@@ -511,12 +511,27 @@ const SCREEN_DISPATCH_TABLE = {
         await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
         context.transitionToScreen('home', {})
       },
+      onUserChoseOptions() { context.transitionToScreen('appOptions', {}) },
       onUserChoseLogout() {
         endUserSession(context.applicationState)
         context.transitionToScreen('login', {})
       },
       onUserChosePrivacyPolicy() { context.transitionToScreen('privacyPolicy', {}) },
       onUserRequestedClose() { context.transitionToScreen('home', { menuWasJustClosed: true }) }
+    })
+  },
+  // Kept on this device, not in the user data: the colors are needed before login.
+  appOptions: function dispatchAppOptions(context) {
+    context.renderFunctions.renderAppOptionsScreen(context.mountElement, context.applicationState, {
+      async onOptionChangeRequested(changedSettings) {
+        await saveDeviceSpecificUserSettings({
+          ...(await getDeviceSpecificUserSettings() || createDefaultDeviceSpecificUserSettings()), ...changedSettings
+        })
+        await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
+        // Opening a screen applies the colors and the lock time.
+        context.transitionToScreen('appOptions', {})
+      },
+      onBackRequested() { context.transitionToScreen('appMenu', {}) }
     })
   },
   privacyPolicy: function dispatchPrivacyPolicy(context) {
@@ -554,7 +569,9 @@ const SCREEN_DISPATCH_TABLE = {
       {},
       context.applicationState,
       {
-        preImportedExampleTemplateName: transitionParametersForCreateImportTopic.preImportedExampleTemplateName || null
+        preImportedExampleTemplateName: transitionParametersForCreateImportTopic.preImportedExampleTemplateName || null,
+        // A person has one menstrual cycle, the only type for now.
+        cycleCanBeAdded: readUserCyclesFromApplicationState(context.applicationState).length === 0
       }
     )
     const postCompletionTransitionTargetScreenName =

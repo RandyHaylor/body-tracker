@@ -1,0 +1,69 @@
+{
+  "about": "What can be chosen in App settings. The first palette is the standard one; its colors are also in src/styles/main.css. A palette only changes the accent colors: the app stays dark, and the colors of the cycle phases keep their meaning. Button text on --color-accent is white, so it needs a contrast of at least 4.5 (tested).",
+  "lockAfterMinutes": {
+    "choices": [1, 2, 5, 10, 15, 30],
+    "standard": 10
+  },
+  "colorPalettes": [
+    {
+      "id": "purple",
+      "name": "Purple",
+      "colors": {
+        "--color-accent": "#764ba2",
+        "--color-accent-hover": "#8a5cb8",
+        "--color-accent-light": "#b9a6ff",
+        "--color-accent-bright": "#c77dff"
+      }
+    },
+    {
+      "id": "blue",
+      "name": "Blue",
+      "colors": {
+        "--color-accent": "#2f69b3",
+        "--color-accent-hover": "#417dc9",
+        "--color-accent-light": "#9fc5ff",
+        "--color-accent-bright": "#5aa9ff"
+      }
+    },
+    {
+      "id": "teal",
+      "name": "Teal",
+      "colors": {
+        "--color-accent": "#0f736b",
+        "--color-accent-hover": "#178a80",
+        "--color-accent-light": "#8fe0d6",
+        "--color-accent-bright": "#2dd4bf"
+      }
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "colors": {
+        "--color-accent": "#3a7541",
+        "--color-accent-hover": "#4a8c52",
+        "--color-accent-light": "#a8dcab",
+        "--color-accent-bright": "#5fd068"
+      }
+    },
+    {
+      "id": "copper",
+      "name": "Copper",
+      "colors": {
+        "--color-accent": "#a1561b",
+        "--color-accent-hover": "#ba6a2b",
+        "--color-accent-light": "#f0c08f",
+        "--color-accent-bright": "#ff9f45"
+      }
+    },
+    {
+      "id": "slate",
+      "name": "Slate",
+      "colors": {
+        "--color-accent": "#566179",
+        "--color-accent-hover": "#69758f",
+        "--color-accent-light": "#c3cbdb",
+        "--color-accent-bright": "#a9b8d6"
+      }
+    }
+  ]
+}

@@ -71,7 +71,7 @@
   line-height: 1.45;
 }
 
-.bt-tutorial-screen-question-points li::marker { color: #b9a6ff; }
+.bt-tutorial-screen-question-points li::marker { color: var(--color-accent-light); }
 
 .bt-tutorial-screen-choice-button {
   padding: 0.85rem 1.2rem;

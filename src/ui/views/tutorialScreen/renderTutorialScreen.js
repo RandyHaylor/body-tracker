@@ -11,8 +11,7 @@ import { renderBouncingBubble } from '../../widgets/bouncingBubble/renderBouncin
 import { fillTextWithCycleWordmark } from '../../widgets/cycleWordmark/fillTextWithCycleWordmark.js'
 
 const TUTORIAL_BUBBLE_SIZE_PX = 260
-// App accent purple (--color-accent in src/styles/main.css).
-const TUTORIAL_BUBBLE_COLOR_HEX = '#764ba2'
+const TUTORIAL_BUBBLE_COLOR = 'var(--color-accent)'
 
 export function renderTutorialScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
@@ -43,7 +42,7 @@ export function renderTutorialScreen(rootElement, applicationState, eventCallbac
       greetingText: step.text,
       useCompactLayout: stepIndex > 0,
       bubbleSizePx: TUTORIAL_BUBBLE_SIZE_PX,
-      bubbleColorHex: TUTORIAL_BUBBLE_COLOR_HEX
+      bubbleColorHex: TUTORIAL_BUBBLE_COLOR
     }, {
       onBubblePopped() { showStep(stepIndex + 1) }
     })

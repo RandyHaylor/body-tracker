@@ -33,7 +33,7 @@
 .bt-cycle-home-widget-wordmark svg {
   width: 1.05em;
   height: 1.05em;
-  color: #b9a6ff;
+  color: var(--color-accent-light);
   transform: rotate(-20deg);
   margin-right: -0.12em;
 }

@@ -1,3 +1,5 @@
+import appOptions from '../options/appOptions.json' with { type: 'json' }
+
 export function createDefaultDeviceSpecificUserSettings() {
   return {
     googleDriveSyncEnabled: false,
@@ -7,6 +9,8 @@ export function createDefaultDeviceSpecificUserSettings() {
     lastLocalFileExportTimestamp: null,
     lastCsvExportTimestamp: null,
     lastGoogleDriveExportTimestamp: null,
-    newUserVisitedHome: false
+    newUserVisitedHome: false,
+    lockAfterMinutes: appOptions.lockAfterMinutes.standard,
+    colorPaletteId: appOptions.colorPalettes[0].id
   };
 }

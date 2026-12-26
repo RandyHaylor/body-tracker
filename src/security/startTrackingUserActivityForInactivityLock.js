@@ -5,9 +5,13 @@
 //
 // V1 quirks preserved verbatim:
 //   - Reset events: pointerdown, pointermove, keydown, scroll, touchstart.
-//     No mousemove, no click, no visibilitychange.
+//     No mousemove, no click.
 //   - Default timeout: 10 minutes = 600000 ms (App.vue:78 in v1).
 //   - Listeners are attached on `document` (not `window`).
+//
+// Timers stand still while a phone sleeps or the app is in the background. So
+// the time since the last activity is also checked on return, and by the first
+// touch, before that counts as new activity.
 
 const DEFAULT_INACTIVITY_TIMEOUT_DURATION_MS = 10 * 60 * 1000;
 
@@ -29,30 +33,45 @@ export function startTrackingUserActivityForInactivityLock(
 
   let pendingTimeoutId = null;
   let isStopped = false;
+  let lastActivityAtMs = Date.now();
 
   function armTimeout() {
     if (pendingTimeoutId !== null) {
       clearTimeout(pendingTimeoutId);
     }
-    pendingTimeoutId = setTimeout(() => {
-      pendingTimeoutId = null;
-      onInactivityTimeoutExpired();
-    }, timeoutDurationMs);
+    lastActivityAtMs = Date.now();
+    pendingTimeoutId = setTimeout(expire, timeoutDurationMs);
+  }
+
+  function expire() {
+    stopTracking();
+    onInactivityTimeoutExpired();
+  }
+
+  function checkWhetherTimeHasPassed() {
+    return Date.now() - lastActivityAtMs >= timeoutDurationMs;
   }
 
   function handleUserActivity() {
     if (isStopped) return;
-    armTimeout();
+    if (checkWhetherTimeHasPassed()) expire();
+    else armTimeout();
+  }
+
+  function handleReturnToApp() {
+    if (!isStopped && document.visibilityState === 'visible' && checkWhetherTimeHasPassed()) expire();
   }
 
   for (const eventName of RESET_EVENT_NAMES) {
     document.addEventListener(eventName, handleUserActivity);
   }
+  document.addEventListener('visibilitychange', handleReturnToApp);
 
   armTimeout();
 
-  return function stopTrackingUserActivityForInactivityLock() {
+  function stopTracking() {
     isStopped = true;
+    document.removeEventListener('visibilitychange', handleReturnToApp);
     for (const eventName of RESET_EVENT_NAMES) {
       document.removeEventListener(eventName, handleUserActivity);
     }
@@ -60,5 +79,7 @@ export function startTrackingUserActivityForInactivityLock(
       clearTimeout(pendingTimeoutId);
       pendingTimeoutId = null;
     }
-  };
+  }
+
+  return stopTracking;
 }

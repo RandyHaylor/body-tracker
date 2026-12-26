@@ -1,9 +1,9 @@
 {
- "version": "0a67c813f6e0",
+ "version": "6f76083c587a",
  "files": [
   [
    "./",
-   "a1eKbtEcBJPigV5ocQ9MRZGXYQ0rjqNv+pmZ/cTM4n4="
+   "rJIOJpYuKAA0c3l7jc251Ng2EEzdfDw1m/BqV5H8rEo="
   ],
   [
    "./manifest.json",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "NE12ngCftB89k6ZvazHvJt1UMuQUagkjBHhPBOcjXiw="
+   "D8AHUbghi1K7bMX8wNFHxpuPdf95jyElMbr+md2nibQ="
   ],
   [
    "./src/app/backUpUserDataToGoogleDriveInBackground.js",
@@ -39,7 +39,7 @@
   ],
   [
    "./src/app/bootApplication.js",
-   "FriiaIdtt8eIZ3dJ4LBh/zcZvt+JVvqOhQhLqofkaYI="
+   "VPAQsJIuS+xoE2q6ZKUiQtW82hAnM3OvA15DJAaXPEM="
   ],
   [
    "./src/app/endUserSession.js",
@@ -342,6 +342,18 @@
    "CGO29er+w9qXMGGFRXcD4ezBKSvFYNd6O+Y2XzOGqY4="
   ],
   [
+   "./src/options/appOptions.json",
+   "J6Iw1qWs0Fn10lcidaFDJc7KBlf3g6wjrwB/cnFsVzQ="
+  ],
+  [
+   "./src/options/applyColorPalette.js",
+   "M7NONjpip9Raglh482kZ/5VwC1lhW1/+YGJ5mJ07qxQ="
+  ],
+  [
+   "./src/options/readLockTimeoutMs.js",
+   "mTUWouG66x+KPOGf9dYFwjLLvQBbwStloBT9VmkoZng="
+  ],
+  [
    "./src/persistence/buildMergeReportFromUserDataMergeOperation.js",
    "0uIEEJIeGgvu//oFQiIXGkMUPj4/0VMbONrRowhhvBI="
   ],
@@ -371,7 +383,7 @@
   ],
   [
    "./src/persistence/createDefaultDeviceSpecificUserSettings.js",
-   "k4kFXv6qp9fbviT9N2//XkAnHPYI3OeBEd0T5J7p3ec="
+   "u8ILeWyPcZbDsx77g562NorV75bNprINAG0LPF9JUuo="
   ],
   [
    "./src/persistence/createEncryptedUserDataFile.js",
@@ -603,7 +615,7 @@
   ],
   [
    "./src/secureInput/styles/secureInput.css",
-   "qbdmwRuDC5Djk+/2cRAZT7ZAmoiqziq9X8FxG8EKbgg="
+   "tvMOaq2sM7wIeKYYhN7s1vH8eO5I9A5qpUDidR343rc="
   ],
   [
    "./src/security/computeUnlockResultByComparingProvidedPasscodeAgainstSessionPasscode.js",
@@ -615,11 +627,11 @@
   ],
   [
    "./src/security/startTrackingUserActivityForInactivityLock.js",
-   "v4W4/atJzYAsJvm1LJ4SilO6h48SgNoQ4NWp1EVgZKI="
+   "p8dxEhp3F29wdUymHv1RDNqdol3Hqy+n/VWXJP91Wp8="
   ],
   [
    "./src/styles/main.css",
-   "/XdGpRndyPkN1gUe4LJ0ZcdJ/vUo+WGW6p2EBWtJBZQ="
+   "mezqP14SVCibXdXbPRnOvevWGG/mWfBeNP5XMZWcu8Q="
   ],
   [
    "./src/topics/buildUserEntryFromQuickTopicReading.js",
@@ -711,11 +723,19 @@
   ],
   [
    "./src/ui/views/appMenuScreen/renderAppMenuScreen.js",
-   "cf7W020sj15nRwOXHhm3AJ8NtYOAGHPxKFsZYexH3nI="
+   "Tv6vrCZaaoggR8SCorKKA4Xz4//CxWlzp587qCYw8rs="
+  ],
+  [
+   "./src/ui/views/appOptionsScreen/appOptionsScreen.css",
+   "gtLVRdBkosRzXlonhWQuXMZMeLHup/e1FiUYaufwKHE="
+  ],
+  [
+   "./src/ui/views/appOptionsScreen/renderAppOptionsScreen.js",
+   "IXasQYP56qF0gGkQGweiyCkVPQOtU+ag6t7OxbzIBII="
   ],
   [
    "./src/ui/views/connectViaGoogleDriveScreen/connectViaGoogleDriveScreen.css",
-   "0F/n+sMT+xdLv2Z5qngTahdOuJFRUxGNj4rGIr+clUk="
+   "3sxObpTdKrILPFzHTbMXNWISBQjIgHHzMxC4g6F2x3k="
   ],
   [
    "./src/ui/views/connectViaGoogleDriveScreen/renderConnectViaGoogleDriveScreen.js",
@@ -723,7 +743,7 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildIdleStageContent.js",
-   "UDhg9QJ2kq+U+g7DAWkgQl7mZOKO+/5ejzVYMRsvRBg="
+   "vu/FISRl3rEHmqYudh9azl9danXnHuTZ424fKVNr0sI="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildImportStageContent.js",
@@ -747,15 +767,15 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/createImportTopicScreen.css",
-   "mRIu4/fFJGUXx5qvFP866j5mGT6xTyONhodOSdlFENc="
+   "Aamn2jX94NVuk5yaUaEmFtjIRlVHYn9Kd4dY6jJNbao="
   ],
   [
    "./src/ui/views/createImportTopicScreen/renderCreateImportTopicScreen.js",
-   "CfW2+z9ln0qRPPVT6fGq1Hps6tuZia0Wk8y5ZTFOAtA="
+   "tseKgEzzecjCnlBmYo4ZWvOZhybM4ihEk+PvQPkQgU4="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
-   "f1CYZ6SwvwdjFxk+eFQKVGaxYXT7t9LaYIzMjizYuR8="
+   "Bx6GpgBFRFhKUZ2K8faZ19/6juXnPkYAAxSeTw4XzeE="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/listOverviewItems.js",
@@ -819,7 +839,7 @@
   ],
   [
    "./src/ui/views/deleteLocalFilesScreen/deleteLocalFilesScreen.css",
-   "wuFvoRrzi0QH9seSmmzjAdEyd12HzcK7uMxbe6bFWw0="
+   "hidyHS0t2vIz6fr9Nmejd17mXO/eQxo18IB/1OC5cmk="
   ],
   [
    "./src/ui/views/deleteLocalFilesScreen/renderDeleteLocalFilesScreen.js",
@@ -827,7 +847,7 @@
   ],
   [
    "./src/ui/views/enableGoogleDriveSyncScreen/enableGoogleDriveSyncScreen.css",
-   "+MlyKeEsICVp2bOlVTI5kUkareMUTq3lUIc7Lbx6X58="
+   "gxfOgmfLw0JEVucX2HD4HCLIT9FaVxFY7InfOyNG5k0="
   ],
   [
    "./src/ui/views/enableGoogleDriveSyncScreen/renderEnableGoogleDriveSyncScreen.js",
@@ -843,7 +863,7 @@
   ],
   [
    "./src/ui/views/exportDataHelpScreen/exportDataHelpScreen.css",
-   "Z00blz8GPcTBOaX6X4zaxhkk/QCu4TPjaYcLZKqMrUw="
+   "9DxGi8hoJlOjY+7CA856AwZ0fBAhJ2PBn5cHiMpPSLM="
   ],
   [
    "./src/ui/views/exportDataHelpScreen/renderExportDataHelpScreen.js",
@@ -859,7 +879,7 @@
   ],
   [
    "./src/ui/views/homeScreen/homeScreen.css",
-   "xj86+7e2i82ikrMltOkW7ilnrC/rdRYUNaGhan9GcVM="
+   "vTviCoZwgkEPbYgdAmQ2YPV1VYg6n1ESGWwFnwLiEJA="
   ],
   [
    "./src/ui/views/homeScreen/renderHomeScreen.js",
@@ -879,7 +899,7 @@
   ],
   [
    "./src/ui/views/introScreen/renderIntroScreen.js",
-   "xitmgb5pNurPtLp5bDzkSxQtztDEVH99pap74He21NY="
+   "KUKhwkwIyuGSfZ/8RasZRDRHLi+v258JMG2fzrJLQkY="
   ],
   [
    "./src/ui/views/lockScreen/lockScreen.css",
@@ -927,11 +947,11 @@
   ],
   [
    "./src/ui/views/tutorialScreen/renderTutorialScreen.js",
-   "USGPoXu+dJiMyizBAFta3paiL4aZUN3I7gMjrnk3mHk="
+   "7LMJKWJu0c2N0TWMUDPThz72P2FD7AivR22QBvF+Evg="
   ],
   [
    "./src/ui/views/tutorialScreen/tutorialScreen.css",
-   "Ap4DIdxe40CA5xv/eSRBOQSzYQkEIYR15bho6BuWLh8="
+   "tNLyYf1khbcDIkN6Lok36zDKohn9qNds2veXJaietfM="
   ],
   [
    "./src/ui/views/unlockMergeScreen/renderUnlockMergeScreen.js",
@@ -995,7 +1015,7 @@
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/cycleHomeWidget.css",
-   "5IPR97UV7wQckNAWmLDoc5/W1bStjLVZMGMfbDRg9xg="
+   "brfxyABQJvWqOfIyUr1SLuZyvsa49jKq5Q1q3mo1Bi0="
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/renderCycleHomeWidget.js",
@@ -1007,7 +1027,7 @@
   ],
   [
    "./src/ui/widgets/cycleWordmark/cycleWordmark.css",
-   "KScdXz8GGPEs3c5kxC6sjbJjPNiwJS5hScLmZXVg9y8="
+   "G2PtP22C6zrqAIJ+FDNNbnAbKxFvMvVn9wu6iInKA2E="
   ],
   [
    "./src/ui/widgets/cycleWordmark/fillTextWithCycleWordmark.js",
@@ -1031,7 +1051,7 @@
   ],
   [
    "./src/ui/widgets/guidedTour/guidedTour.css",
-   "BgJ0AfR5xSyNucjGSJamp03UQwlFKbIymbb9OZQ7iT8="
+   "x63k1QUgNhA/DWYeVKX4JViCpnnJH7j6+Ux8wYOqAO0="
   ],
   [
    "./src/ui/widgets/guidedTour/renderGuidedTour.js",

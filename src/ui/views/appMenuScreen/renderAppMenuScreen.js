@@ -12,6 +12,7 @@
 //     Export CSV, Export User Data File,
 //     Enable Google Drive Sync (when not enabled) OR
 //     Disable Google Drive Sync (red, when enabled),
+//     App settings (v2: lock time and colors),
 //     Log Out (red),
 //     Privacy Policy (secondary).
 // It is closed with the floating menu button, which is an X here.
@@ -33,6 +34,7 @@ const EXPORT_CSV_BUTTON_LABEL_TEXT = 'Export CSV'
 const EXPORT_USER_DATA_FILE_BUTTON_LABEL_TEXT = 'Export User Data File'
 const ENABLE_GOOGLE_DRIVE_SYNC_BUTTON_LABEL_TEXT = 'Enable Google Drive Sync'
 const DISABLE_GOOGLE_DRIVE_SYNC_BUTTON_LABEL_TEXT = 'Disable Google Drive Sync'
+const OPTIONS_BUTTON_LABEL_TEXT = 'App settings'
 const LOGOUT_BUTTON_LABEL_TEXT = 'Log Out'
 const PRIVACY_POLICY_BUTTON_LABEL_TEXT = 'Privacy Policy'
 
@@ -113,6 +115,10 @@ export function renderAppMenuScreen(rootElement, applicationState, eventCallback
     })
   }
 
+  const optionsListener = appendButtonElement(menuPanelElement, ownerDocument, 'options-button', OPTIONS_BUTTON_LABEL_TEXT, false, function handleOptionsClick() {
+    if (typeof callbacksToUse.onUserChoseOptions === 'function') callbacksToUse.onUserChoseOptions()
+  })
+
   const logoutListener = appendButtonElement(menuPanelElement, ownerDocument, 'logout-button', LOGOUT_BUTTON_LABEL_TEXT, true, function handleLogoutClick() {
     if (typeof callbacksToUse.onUserChoseLogout === 'function') callbacksToUse.onUserChoseLogout()
   })
@@ -137,7 +143,7 @@ export function renderAppMenuScreen(rootElement, applicationState, eventCallback
     for (const listener of [
       newTopicListener, importTopicListener, exportTopicTemplateListener, removeTopicsListener,
       myEntriesListener, myGraphsListener, exportCsvListener, exportUserDataFileListener,
-      driveSyncToggleListener, logoutListener, privacyPolicyListener
+      driveSyncToggleListener, optionsListener, logoutListener, privacyPolicyListener
     ]) {
       listener.buttonElement.removeEventListener('click', listener.onClickHandler)
     }

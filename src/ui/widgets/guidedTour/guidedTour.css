@@ -23,7 +23,7 @@
 
 .bt-guided-tour-outline {
   fill: none;
-  stroke: #b9a6ff;
+  stroke: var(--color-accent-light);
   stroke-width: 2;
 }
 
@@ -33,7 +33,7 @@
   gap: 0.5rem;
   width: min(320px, calc(100vw - 1.5rem));
   padding: 0.9rem 1rem 1rem;
-  border: 1px solid rgba(185, 166, 255, 0.45);
+  border: 1px solid color-mix(in srgb, var(--color-accent-light) 45%, transparent);
   border-radius: 20px;
   background: var(--color-surface-raised);
   color: var(--color-text);

@@ -15,8 +15,7 @@ import { checkWhetherLocalEncryptedUserDataExists } from '../../../persistence/c
 const SCREEN_TITLE_TEXT = 'Body Tracker'
 const GET_TRACKING_GREETING_TEXT = 'Get Tracking'
 const GET_TRACKING_BUBBLE_SIZE_PX = 160
-// App accent purple (--color-accent in src/styles/main.css).
-const GET_TRACKING_BUBBLE_COLOR_HEX = '#764ba2'
+const GET_TRACKING_BUBBLE_COLOR = 'var(--color-accent)'
 
 export function renderIntroScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
@@ -46,7 +45,7 @@ export function renderIntroScreen(rootElement, applicationState, eventCallbacks)
       greetingText: GET_TRACKING_GREETING_TEXT,
       useCompactLayout: true,
       bubbleSizePx: GET_TRACKING_BUBBLE_SIZE_PX,
-      bubbleColorHex: GET_TRACKING_BUBBLE_COLOR_HEX
+      bubbleColorHex: GET_TRACKING_BUBBLE_COLOR
     },
     {
       onBubblePopped: function handleGetTrackingBubblePopped() {

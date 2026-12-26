@@ -4,7 +4,8 @@
 // CreateImportTopic.vue.
 //
 // Signature: renderCreateImportTopicScreen(rootElement, applicationState, eventCallbacks)
-// applicationState: { userTopics: TrackedPropertyDefinition[], userEntries: UserEntry[] }
+// applicationState: { userTopics: TrackedPropertyDefinition[], userEntries: UserEntry[],
+//                     cycleCanBeAdded: boolean, whether to offer "Track a Cycle" }
 // eventCallbacks: {
 //   onTopicSaveCompleted(flattenedTopicDefinitionList),
 //   onCancelled()
@@ -160,7 +161,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
         onImportTopicButtonClicked() {
           dispatchFlowEvent({ type: 'IMPORT_TOPIC' })
         }
-      })
+      }, Boolean(applicationState && applicationState.cycleCanBeAdded))
       screenContainer.appendChild(idleStageElement)
     } else if (currentFlowState.step === 'waitingForImportFile') {
       const availableExampleTemplates = loadAllAvailableExampleTopicTemplates()

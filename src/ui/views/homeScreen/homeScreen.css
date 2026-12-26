@@ -62,7 +62,7 @@
   color: var(--color-text-muted);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0.75rem;
-  background: rgba(118, 75, 162, 0.05);
+  background: color-mix(in srgb, var(--color-accent) 5%, transparent);
 }
 
 .bt-home-screen-empty-state-line {

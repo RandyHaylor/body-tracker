@@ -22,6 +22,7 @@ import { renderEnableGoogleDriveSyncScreen } from '../ui/views/enableGoogleDrive
 import { renderUnlockMergeScreen } from '../ui/views/unlockMergeScreen/renderUnlockMergeScreen.js'
 import { renderDeleteLocalFilesScreen } from '../ui/views/deleteLocalFilesScreen/renderDeleteLocalFilesScreen.js'
 import { renderAppMenuScreen } from '../ui/views/appMenuScreen/renderAppMenuScreen.js'
+import { renderAppOptionsScreen } from '../ui/views/appOptionsScreen/renderAppOptionsScreen.js'
 import { renderRemoveTopicsScreen } from '../ui/views/removeTopicsScreen/renderRemoveTopicsScreen.js'
 import { renderCreateImportTopicScreen } from '../ui/views/createImportTopicScreen/renderCreateImportTopicScreen.js'
 import { renderExportTopicTemplateScreen } from '../ui/views/exportTopicTemplateScreen/renderExportTopicTemplateScreen.js'
@@ -44,6 +45,8 @@ import { createApplicationRoutingState } from './applicationStateAndRouting/crea
 import { decideInitialScreenBasedOnLocalDataPresence } from './applicationStateAndRouting/decideInitialScreenBasedOnLocalDataPresence.js'
 import { endUserSession } from './endUserSession.js'
 import { routeToNamedScreen } from './applicationStateAndRouting/routeToNamedScreen.js'
+import { applyColorPalette } from '../options/applyColorPalette.js'
+import { readLockTimeoutMs } from '../options/readLockTimeoutMs.js'
 import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js'
 import { offerAppUpdateWhenAvailable } from '../pwa/offerAppUpdateWhenAvailable.js'
 import { registerServiceWorkerOnWindowLoad } from '../pwa/registerServiceWorkerOnWindowLoad.js'
@@ -61,6 +64,7 @@ const SCREEN_RENDER_FUNCTIONS = {
   renderUnlockMergeScreen: renderUnlockMergeScreen,
   renderDeleteLocalFilesScreen: renderDeleteLocalFilesScreen,
   renderAppMenuScreen: renderAppMenuScreen,
+  renderAppOptionsScreen: renderAppOptionsScreen,
   renderRemoveTopicsScreen: renderRemoveTopicsScreen,
   renderCreateImportTopicScreen: renderCreateImportTopicScreen,
   renderExportTopicTemplateScreen: renderExportTopicTemplateScreen,
@@ -99,7 +103,8 @@ export async function bootApplication() {
     }
   })
 
-  // v1 App.vue:78 + 553-573: 10-minute inactivity timer that locks the app.
+  // v1 App.vue:78 + 553-573: inactivity timer that locks the app, after the
+  // time chosen in App settings.
   // Only run while the user is on an authenticated screen — never on
   // intro, login, passcodeCreation, lockScreen, welcomeBack (where there is
   // no session yet to lock back to). Re-armed on every screen transition.
@@ -108,16 +113,24 @@ export async function bootApplication() {
     'createImportTopic', 'removeTopics', 'exportTopicTemplate', 'exportDataHelp',
     'enableGoogleDriveSync', 'connectViaGoogleDrive', 'unlockMerge',
     'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'cycleTour', 'cycleSetup',
-    'cycleOverview', 'cycleSettings'
+    'cycleOverview', 'cycleSettings', 'appOptions'
   ])
   let stopInactivityLockTrackingFunction = null
+  let trackedLockTimeoutMs = null
   function ensureInactivityLockTrackingMatchesScreen(currentScreenName) {
     const shouldBeTracking = SCREEN_NAMES_THAT_REQUIRE_INACTIVITY_LOCK_TRACKING.has(currentScreenName)
+    const lockTimeoutMs = readLockTimeoutMs(applicationState.deviceSpecificSettings)
+    if (stopInactivityLockTrackingFunction && lockTimeoutMs !== trackedLockTimeoutMs) {
+      stopInactivityLockTrackingFunction()
+      stopInactivityLockTrackingFunction = null
+    }
     if (shouldBeTracking && !stopInactivityLockTrackingFunction) {
+      trackedLockTimeoutMs = lockTimeoutMs
       stopInactivityLockTrackingFunction = startTrackingUserActivityForInactivityLock(
         function onInactivityTimeoutExpiredLockApp() {
           routingState.transitionToScreen('lock', { reason: 'inactivity' })
-        }
+        },
+        { timeoutDurationMs: lockTimeoutMs }
       )
     } else if (!shouldBeTracking && stopInactivityLockTrackingFunction) {
       stopInactivityLockTrackingFunction()
@@ -127,6 +140,7 @@ export async function bootApplication() {
 
   routingState.subscribeToScreenTransitions(function onScreenTransition(screenName, transitionParameters) {
     ensureInactivityLockTrackingMatchesScreen(screenName)
+    applyColorPalette(document.documentElement, applicationState.deviceSpecificSettings)
     routeToNamedScreen({
       screenName: screenName,
       transitionParameters: transitionParameters,

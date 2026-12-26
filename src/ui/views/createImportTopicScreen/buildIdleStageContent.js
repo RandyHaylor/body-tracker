@@ -6,7 +6,7 @@ const IMPORT_TOPIC_BUTTON_LABEL_TEXT = 'Import Topic'
 const BACK_BUTTON_LABEL_TEXT = 'Back'
 const TRACK_CYCLE_BUTTON_LABEL_TEXT = 'Track a Cycle'
 
-export function buildIdleStageContent(ownerDocument, stageEventHandlers) {
+export function buildIdleStageContent(ownerDocument, stageEventHandlers, cycleCanBeAdded) {
   const stageContainer = ownerDocument.createElement('div')
   stageContainer.className = 'bt-create-import-topic-screen-idle-container'
 
@@ -25,13 +25,13 @@ export function buildIdleStageContent(ownerDocument, stageEventHandlers) {
   stageContainer.appendChild(importTopicButton)
 
   // Cycle slice 1 (decided 2026-12-24): a third option creates a cycle from
-  // the Menstrual Cycle preset.
+  // the Menstrual Cycle preset. Not offered when a cycle is already tracked.
   const trackCycleButton = ownerDocument.createElement('button')
   trackCycleButton.type = 'button'
   trackCycleButton.className = 'bt-create-import-topic-screen-track-cycle-button'
   trackCycleButton.textContent = TRACK_CYCLE_BUTTON_LABEL_TEXT
   trackCycleButton.addEventListener('click', stageEventHandlers.onTrackCycleButtonClicked)
-  stageContainer.appendChild(trackCycleButton)
+  if (cycleCanBeAdded) stageContainer.appendChild(trackCycleButton)
 
   // v2 addition: without this the idle stage is a dead end (the import
   // stage's Back returns here, and nothing here left the screen).
