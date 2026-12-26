@@ -10,7 +10,7 @@
     {
       "id": "cycle",
       "kind": "bubble",
-      "text": "For your CYCLE, you log periods and symptoms. The app shows your phases and when to expect the next period."
+      "text": "For your CYCLE, you log periods and symptoms. Your app shows you when to expect your next period, lets you export secure doctor reports, and more."
     },
     { "id": "topics", "kind": "bubble", "text": "For TOPICS, you make an ENTRY whenever something happens." },
     {
@@ -36,6 +36,21 @@
       "text": "A topic is anything you want to log, like headaches, sleep or mood. You start with an example and change what you like.",
       "choices": [
         { "label": "Yes", "action": "setUpFirstTopic" },
+        { "label": "Set up later", "goTo": "driveSync" }
+      ]
+    },
+    {
+      "id": "driveSync",
+      "kind": "question",
+      "title": "Would you like to turn on Google Drive sync?",
+      "text": "Your app saves copies of your data to your own Google Drive, so you can get it back on a new phone. Google may ask you to sign in again now and then.",
+      "points": [
+        "Your data is encrypted before it leaves this device. Neither Google nor anyone who intercepts a file can read it.",
+        "Only your passcode opens it, and your passcode is never sent anywhere.",
+        "The app asks only for access to files it creates. It can’t see anything else in your Drive."
+      ],
+      "choices": [
+        { "label": "Yes", "action": "enableDriveSync" },
         { "label": "Set up later", "action": "finish" }
       ]
     }

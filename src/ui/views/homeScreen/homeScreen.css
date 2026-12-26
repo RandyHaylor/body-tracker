@@ -15,29 +15,6 @@
   flex: 0 0 auto;
 }
 
-.bt-home-screen-logo-menu-button {
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  border-radius: 50%;
-  flex: 0 0 auto;
-  transition: transform var(--hover-fade-duration) ease, filter var(--hover-fade-duration) ease;
-}
-
-.bt-home-screen-logo-menu-button:hover {
-  transform: scale(1.05);
-  filter: brightness(1.15);
-}
-
-.bt-home-screen-logo-menu-button > svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 .bt-home-screen-unsaved-warning-bar-host {
   flex: 1 1 auto;
   display: flex;
@@ -57,7 +34,8 @@
   align-content: start;
   justify-items: center;
   gap: 1rem 1.25rem;
-  padding: 1rem 0.75rem;
+  /* Room below the last bubble for the floating menu button. */
+  padding: 1rem 0.75rem 5.5rem;
 }
 
 .bt-home-screen-cycle-widget-host,

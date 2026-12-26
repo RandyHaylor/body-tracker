@@ -14,10 +14,12 @@
 //     Disable Google Drive Sync (red, when enabled),
 //     Log Out (red),
 //     Privacy Policy (secondary).
-//   Plus a Close button (host-rendered v1 backdrop click).
+// It is closed with the floating menu button, which is an X here.
 //
 // applicationState.deviceSpecificSettings.googleDriveSyncEnabled toggles
 // the Drive button label between Enable and Disable.
+
+import { renderFloatingMenuButton } from '../../widgets/floatingMenuButton/renderFloatingMenuButton.js'
 
 const SECTION_HEADING_TOPIC_MANAGEMENT_TEXT = 'Topic Management'
 const SECTION_HEADING_ENTRY_MANAGEMENT_TEXT = 'Entry Management'
@@ -33,7 +35,6 @@ const ENABLE_GOOGLE_DRIVE_SYNC_BUTTON_LABEL_TEXT = 'Enable Google Drive Sync'
 const DISABLE_GOOGLE_DRIVE_SYNC_BUTTON_LABEL_TEXT = 'Disable Google Drive Sync'
 const LOGOUT_BUTTON_LABEL_TEXT = 'Log Out'
 const PRIVACY_POLICY_BUTTON_LABEL_TEXT = 'Privacy Policy'
-const CLOSE_BUTTON_LABEL_TEXT = 'Close'
 
 function appendButtonElement(parentElement, ownerDocument, classNameSuffix, labelText, danger, onClickHandler) {
   const buttonElement = ownerDocument.createElement('button')
@@ -124,18 +125,23 @@ export function renderAppMenuScreen(rootElement, applicationState, eventCallback
     if (typeof callbacksToUse.onUserChosePrivacyPolicy === 'function') callbacksToUse.onUserChosePrivacyPolicy()
   })
 
-  const closeListener = appendButtonElement(menuPanelElement, ownerDocument, 'close-button', CLOSE_BUTTON_LABEL_TEXT, false, function handleCloseClick() {
-    if (typeof callbacksToUse.onUserRequestedClose === 'function') callbacksToUse.onUserRequestedClose()
+  const removeMenuButton = renderFloatingMenuButton(rootElement, {
+    isMenuOpen: true, wasJustChanged: Boolean(applicationState && applicationState.menuWasJustOpened)
+  }, {
+    onTapped() {
+      if (typeof callbacksToUse.onUserRequestedClose === 'function') callbacksToUse.onUserRequestedClose()
+    }
   })
 
   return function cleanupAppMenuScreen() {
     for (const listener of [
       newTopicListener, importTopicListener, exportTopicTemplateListener, removeTopicsListener,
       myEntriesListener, myGraphsListener, exportCsvListener, exportUserDataFileListener,
-      driveSyncToggleListener, logoutListener, privacyPolicyListener, closeListener
+      driveSyncToggleListener, logoutListener, privacyPolicyListener
     ]) {
       listener.buttonElement.removeEventListener('click', listener.onClickHandler)
     }
+    removeMenuButton()
     rootElement.replaceChildren()
   }
 }

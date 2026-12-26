@@ -12,9 +12,10 @@ Shown by `src/ui/views/tutorialScreen/`. Steps run in order.
 | `kind` | `bubble` (tap to go on) or `question` |
 | `text` | The message. For a question: the smaller text below the title |
 | `title` | Question only. `{cycle}` is drawn with the moon as its C |
+| `points` | Question only, optional. Short reasons, shown as a list |
 | `choices` | Question only. `label`, and either `goTo` (a step `id`) or `action` |
 
-Actions are what the app does next, in the `tutorial` part of `routeToNamedScreen.js`: `trackCycle`, `setUpFirstTopic`, `finish`.
+Actions are what the app does next, in the `tutorial` part of `routeToNamedScreen.js`: `trackCycle`, `setUpFirstTopic`, `enableDriveSync`, `finish`.
 
 ## Tour: `cycleTour.tutorial.json`
 

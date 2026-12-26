@@ -173,6 +173,13 @@ function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEnt
   }
 }
 
+// The tutorial asks about Drive sync, so home does not ask again.
+async function rememberThatDriveQuestionIsAsked() {
+  await saveDeviceSpecificUserSettings({
+    ...(await getDeviceSpecificUserSettings() || createDefaultDeviceSpecificUserSettings()), newUserVisitedHome: true
+  })
+}
+
 // Only one Menstrual Cycle for now: an existing one is used again.
 function addMenstrualCycleThenContinue(context, continueWithCycleId) {
   const existingCycle = readUserCyclesFromApplicationState(context.applicationState)
@@ -322,8 +329,9 @@ const SCREEN_DISPATCH_TABLE = {
     })
   },
   // Steps and texts: src/tutorials/newUser.tutorial.json. stepId: where to go
-  // on after setting up a cycle.
+  // on after setting up a cycle or a topic.
   tutorial: function dispatchTutorial(context) {
+    rememberThatDriveQuestionIsAsked()
     const tutorialActions = {
       trackCycle() {
         addMenstrualCycleThenContinue(context, (cycleId) => context.transitionToScreen('cycleTour', {
@@ -333,9 +341,11 @@ const SCREEN_DISPATCH_TABLE = {
       setUpFirstTopic() {
         context.transitionToScreen('createImportTopic', {
           preImportedExampleTemplateName: 'Migraine',
-          postCompletionTransitionTarget: 'home'
+          postCompletionTransitionTarget: 'tutorial',
+          postCompletionTransitionParameters: { stepId: 'driveSync' }
         })
       },
+      enableDriveSync() { context.transitionToScreen('enableGoogleDriveSync', {}) },
       finish() { context.transitionToScreen('home', {}) }
     }
     context.renderFunctions.renderTutorialScreen(context.mountElement, {
@@ -484,7 +494,9 @@ const SCREEN_DISPATCH_TABLE = {
     })
   },
   appMenu: function dispatchAppMenu(context) {
-    context.renderFunctions.renderAppMenuScreen(context.mountElement, context.applicationState, {
+    context.renderFunctions.renderAppMenuScreen(context.mountElement, {
+      ...context.applicationState, menuWasJustOpened: Boolean(context.transitionParameters.menuWasJustOpened)
+    }, {
       onUserChoseNewTopic() { context.transitionToScreen('createImportTopic', {}) },
       onUserChoseImportTopic() { context.transitionToScreen('createImportTopic', {}) },
       onUserChoseExportTopicTemplate() { context.transitionToScreen('exportTopicTemplate', {}) },
@@ -504,7 +516,7 @@ const SCREEN_DISPATCH_TABLE = {
         context.transitionToScreen('login', {})
       },
       onUserChosePrivacyPolicy() { context.transitionToScreen('privacyPolicy', {}) },
-      onUserRequestedClose() { context.transitionToScreen('home', {}) }
+      onUserRequestedClose() { context.transitionToScreen('home', { menuWasJustClosed: true }) }
     })
   },
   privacyPolicy: function dispatchPrivacyPolicy(context) {
@@ -547,6 +559,7 @@ const SCREEN_DISPATCH_TABLE = {
     )
     const postCompletionTransitionTargetScreenName =
       transitionParametersForCreateImportTopic.postCompletionTransitionTarget || 'home'
+    const postCompletionTransitionParameters = transitionParametersForCreateImportTopic.postCompletionTransitionParameters || {}
     context.renderFunctions.renderCreateImportTopicScreen(
       context.mountElement,
       enrichedApplicationStateForCreateImportTopic,
@@ -560,10 +573,10 @@ const SCREEN_DISPATCH_TABLE = {
           saveUserDataChangeThenContinue(context, (latestUserData) => ({
             userTopics: readArrayOrEmpty(latestUserData.userTopics).concat(readArrayOrEmpty(flattenedTopicDefinitionList))
           }), function transitionAfterSave() {
-            context.transitionToScreen(postCompletionTransitionTargetScreenName, {})
+            context.transitionToScreen(postCompletionTransitionTargetScreenName, postCompletionTransitionParameters)
           })
         },
-        onCancelled() { context.transitionToScreen(postCompletionTransitionTargetScreenName, {}) },
+        onCancelled() { context.transitionToScreen(postCompletionTransitionTargetScreenName, postCompletionTransitionParameters) },
         // Home shows the cycle with a Set up button.
         onTrackCycleRequested() {
           addMenstrualCycleThenContinue(context, () => context.transitionToScreen('home', {}))
@@ -773,7 +786,8 @@ const SCREEN_DISPATCH_TABLE = {
   },
   home: function dispatchHome(context) {
     const homeScreenState = Object.assign({}, context.applicationState, {
-      cycleWidgets: buildCycleWidgetsForTodayFromApplicationState(context.applicationState)
+      cycleWidgets: buildCycleWidgetsForTodayFromApplicationState(context.applicationState),
+      menuWasJustClosed: Boolean(context.transitionParameters.menuWasJustClosed)
     })
     context.renderFunctions.renderHomeScreen(context.mountElement, homeScreenState, {
       onCycleSettingsRequested(requestedCycle) {
@@ -789,7 +803,7 @@ const SCREEN_DISPATCH_TABLE = {
         context.transitionToScreen('cycleSymptomEntry', { cycleId: requestedCycle && requestedCycle.id })
       },
       onTopicBubbleTapped(topic) { context.transitionToScreen('entryCreation', { topic }) },
-      onAppMenuOpenRequested() { context.transitionToScreen('appMenu', {}) },
+      onAppMenuOpenRequested() { context.transitionToScreen('appMenu', { menuWasJustOpened: true }) },
       onUserChoseToConfigureGoogleDriveBackup() { context.transitionToScreen('enableGoogleDriveSync', {}) }
     })
   },

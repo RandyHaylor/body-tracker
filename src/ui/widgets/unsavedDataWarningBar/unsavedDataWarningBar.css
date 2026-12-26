@@ -1,13 +1,9 @@
 .bt-unsaved-data-warning-bar-grid {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
   display: grid;
   grid-template-columns: auto auto;
   gap: 0.15rem 0.5rem;
   align-items: center;
   justify-items: center;
-  z-index: 100;
 }
 
 .bt-unsaved-data-warning-bar-google-drive-sync-label,

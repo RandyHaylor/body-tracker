@@ -4,7 +4,8 @@
 // instructional text verbatim.
 //
 // Signature: renderHomeScreen(rootElement, applicationState, eventCallbacks).
-//   applicationState: { rootTopics: TrackedPropertyDefinition[] }
+//   applicationState: { rootTopics: TrackedPropertyDefinition[],
+//                       menuWasJustClosed?: boolean }
 //   eventCallbacks:   {
 //     onTopicBubbleTapped?: (topic) => void,
 //     onAppMenuOpenRequested?: () => void
@@ -17,11 +18,12 @@ import { getDeviceSpecificUserSettings } from '../../../persistence/getDeviceSpe
 import { saveDeviceSpecificUserSettings } from '../../../persistence/saveDeviceSpecificUserSettings.js'
 import { renderUnsavedDataWarningBar } from '../../widgets/unsavedDataWarningBar/renderUnsavedDataWarningBar.js'
 import { getGoogleDriveBackupStatus, subscribeToGoogleDriveBackupStatus } from '../../../googleDrive/googleDriveBackupStatusState.js'
+import { renderFloatingMenuButton } from '../../widgets/floatingMenuButton/renderFloatingMenuButton.js'
 import { renderCycleHomeWidget } from '../../widgets/cycleHomeWidget/renderCycleHomeWidget.js'
 
 const EMPTY_STATE_LINE_ONE_TEXT = 'To add ENTRIES, first create TOPICS.'
 const EMPTY_STATE_LINE_TWO_TEXT = 'You can export and import TOPIC configuration strings!'
-const EMPTY_STATE_LINE_THREE_TEXT = 'Open menu with the top left button to access features.'
+const EMPTY_STATE_LINE_THREE_TEXT = 'Open the menu with the button at the bottom right to access features.'
 const TOPIC_BUBBLE_SIZE_PX = 160
 
 // v1 App.vue:1207 verbatim message for the first-visit Drive backup prompt.
@@ -36,29 +38,11 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
     ? applicationState.rootTopics
     : []
 
-  // Top region (mirrors v1 App.vue:1047-1060): a logo button on the left
-  // that opens the AppMenu, plus the persistent UnsavedDataWarningBar
-  // status pill on the right showing Drive-sync / export status.
+  // Top region: the persistent UnsavedDataWarningBar status pill showing
+  // Drive-sync / export status.
   const topBarRegionElement = ownerDocument.createElement('div')
   topBarRegionElement.className = 'bt-home-screen-top-bar-region'
   rootElement.appendChild(topBarRegionElement)
-
-  const logoMenuButtonElement = ownerDocument.createElement('button')
-  logoMenuButtonElement.type = 'button'
-  logoMenuButtonElement.className = 'bt-home-screen-logo-menu-button'
-  logoMenuButtonElement.setAttribute('aria-label', 'Body Tracker — open menu')
-  logoMenuButtonElement.innerHTML =
-    '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<circle cx="24" cy="24" r="22" fill="#764ba2" />' +
-    '<text x="24" y="26" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="16" font-weight="bold" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif">BT</text>' +
-    '</svg>'
-  topBarRegionElement.appendChild(logoMenuButtonElement)
-  function handleLogoMenuButtonClick() {
-    if (eventCallbacks && typeof eventCallbacks.onAppMenuOpenRequested === 'function') {
-      eventCallbacks.onAppMenuOpenRequested()
-    }
-  }
-  logoMenuButtonElement.addEventListener('click', handleLogoMenuButtonClick)
 
   const unsavedDataWarningBarHostElement = ownerDocument.createElement('div')
   unsavedDataWarningBarHostElement.className = 'bt-home-screen-unsaved-warning-bar-host'
@@ -169,6 +153,16 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
     }
   }
 
+  const removeMenuButton = renderFloatingMenuButton(rootElement, {
+    isMenuOpen: false, wasJustChanged: Boolean(applicationState?.menuWasJustClosed)
+  }, {
+    onTapped() {
+      if (eventCallbacks && typeof eventCallbacks.onAppMenuOpenRequested === 'function') {
+        eventCallbacks.onAppMenuOpenRequested()
+      }
+    }
+  })
+
   let cleanupScrollbar = null
   try {
     cleanupScrollbar = installAutoHidingScrollbarBehaviorOnElement(bubbleListContainer)
@@ -215,7 +209,7 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
 
   return function cleanupHomeScreen() {
     unsubscribeFromBackupStatus()
-    logoMenuButtonElement.removeEventListener('click', handleLogoMenuButtonClick)
+    removeMenuButton()
     dismissFirstVisitDriveBackupPromptIfMounted()
     for (const cleanupBubble of perBubbleCleanupCallbacks) {
       try { cleanupBubble() } catch (perBubbleCleanupError) { void perBubbleCleanupError }

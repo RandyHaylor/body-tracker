@@ -53,6 +53,10 @@ export function renderTutorialScreen(rootElement, applicationState, eventCallbac
     const cardElement = appendElement(containerElement, 'div', 'bt-tutorial-screen-question')
     fillTextWithCycleWordmark(appendElement(cardElement, 'h2', 'bt-tutorial-screen-question-title'), step.title)
     if (step.text) appendElement(cardElement, 'p', 'bt-tutorial-screen-question-text', step.text)
+    if (step.points) {
+      const pointList = appendElement(cardElement, 'ul', 'bt-tutorial-screen-question-points')
+      for (const onePoint of step.points) appendElement(pointList, 'li', '', onePoint)
+    }
     step.choices.forEach(({ label, goTo, action }, choiceIndex) => {
       const choiceButton = appendElement(cardElement, 'button',
         'bt-tutorial-screen-choice-button' + (choiceIndex === 0 ? ' bt-tutorial-screen-choice-button--main' : ''), label)
