@@ -1,16 +1,19 @@
-// Port of v1 src/main.ts:8-12. Production-only registration on window load.
-// Production is detected at runtime via hostname (no Vite import.meta.env in vanilla JS).
+// Turns on offline use (see public/service-worker.js). Not on localhost, where
+// files change while developing.
+
+async function registerServiceWorker() {
+  try {
+    // Relative to the page: the app may be served from a folder.
+    await navigator.serviceWorker.register('./service-worker.js')
+  } catch (registrationError) {
+    console.warn('Offline use is not available:', registrationError)
+  }
+}
 
 export function registerServiceWorkerOnWindowLoad() {
-  if (!('serviceWorker' in navigator)) {
-    return
-  }
-  const hostname = window.location.hostname
-  const isProduction = hostname !== 'localhost' && hostname !== '127.0.0.1'
-  if (!isProduction) {
-    return
-  }
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/service-worker.js')
-  })
+  if (!('serviceWorker' in navigator)) return
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return
+  // The page may have finished loading before the app got here.
+  if (document.readyState === 'complete') registerServiceWorker()
+  else window.addEventListener('load', registerServiceWorker)
 }

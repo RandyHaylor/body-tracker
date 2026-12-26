@@ -134,12 +134,10 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
       fileNameSpan.textContent = driveFile.name
       fileItemButton.appendChild(fileNameSpan)
 
-      if (!isJustUploadedFile) {
-        const fileDateSpan = ownerDocument.createElement('span')
-        fileDateSpan.className = 'bt-enable-google-drive-sync-screen-file-item-date'
-        fileDateSpan.textContent = new Date(driveFile.modifiedTime).toLocaleString()
-        fileItemButton.appendChild(fileDateSpan)
-      }
+      const fileDateSpan = ownerDocument.createElement('span')
+      fileDateSpan.className = 'bt-enable-google-drive-sync-screen-file-item-date'
+      fileDateSpan.textContent = new Date(driveFile.modifiedTime).toLocaleString()
+      fileItemButton.appendChild(fileDateSpan)
 
       if (isJustUploadedFile) {
         const justUploadedBadge = ownerDocument.createElement('span')

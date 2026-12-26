@@ -1,63 +1,74 @@
 // Render the PWA install entry point. Mirrors v1 InstallPromptButton.vue:
-//   - if the browser captured a beforeinstallprompt event, show the
-//     "Install App" button
-//   - else if the user is on iOS Safari (non-standalone), show a manual
-//     hint explaining how to add to home screen via the Share button
-//   - otherwise render nothing
+//   - once the browser says the app can be installed (often after this is
+//     shown), an "Install App" button
+//   - else if the user is on iOS Safari (non-standalone), a manual hint
+//     explaining how to add to home screen via the Share button
+//   - otherwise nothing
+// Both warn that the installed app can start empty: on iPhones it does not
+// share the data of the browser. The button asks before installing.
 //
 // onInstallPromptAccepted fires after we trigger the native prompt; v1 does
-// not distinguish accepted vs dismissed (it does not await userChoice). We
-// surface the same single-event semantics. onInstallPromptDismissed is
-// reserved for callers that wire in the iOS-hint dismissal in the future.
+// not distinguish accepted vs dismissed (it does not await userChoice).
 
 import { isApplicationCurrentlyInstallable } from '../../../pwa/captureBeforeInstallPromptEvent.js'
 import { triggerNativeInstallPrompt } from '../../../pwa/triggerNativeInstallPrompt.js'
 import { detectIosSafariRequiringManualInstallHint } from '../../../pwa/detectIosSafariRequiringManualInstallHint.js'
+import { renderConfirmationOverlay } from '../confirmationOverlay/renderConfirmationOverlay.js'
+
+const DATA_WARNING_TEXT = 'Have you already used Body Tracker in this browser? First save a data file or turn on Google Drive sync, both in the app menu. The installed app can start empty, and that is how you get your data back.'
 
 export function renderInstallPromptButton(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
   const callbacksToUse = eventCallbacks || {}
+  let removeWarning = null
 
-  const applicationIsInstallable = isApplicationCurrentlyInstallable()
-  const showIosManualHint = !applicationIsInstallable && detectIosSafariRequiringManualInstallHint()
-
-  let installButtonElement = null
-  let handleInstallButtonClick = null
-
-  if (applicationIsInstallable) {
-    installButtonElement = ownerDocument.createElement('button')
-    installButtonElement.type = 'button'
-    installButtonElement.className = 'bt-install-prompt-button-install-button'
-    installButtonElement.textContent = 'Install App'
-    handleInstallButtonClick = function handleInstallButtonClick() {
-      triggerNativeInstallPrompt()
-      if (typeof callbacksToUse.onInstallPromptAccepted === 'function') {
-        callbacksToUse.onInstallPromptAccepted()
-      }
-    }
-    installButtonElement.addEventListener('click', handleInstallButtonClick)
-    rootElement.appendChild(installButtonElement)
-  } else if (showIosManualHint) {
-    const iosHintContainer = ownerDocument.createElement('div')
-    iosHintContainer.className = 'bt-install-prompt-button-ios-hint'
-
-    const firstStepElement = ownerDocument.createElement('p')
-    firstStepElement.className = 'bt-install-prompt-button-ios-hint-step'
-    firstStepElement.textContent = 'To install, tap the Share button'
-    iosHintContainer.appendChild(firstStepElement)
-
-    const secondStepElement = ownerDocument.createElement('p')
-    secondStepElement.className = 'bt-install-prompt-button-ios-hint-step'
-    secondStepElement.textContent = 'then tap "Add to Home Screen"'
-    iosHintContainer.appendChild(secondStepElement)
-
-    rootElement.appendChild(iosHintContainer)
+  function appendElement(containerElement, tagName, className, textContent) {
+    const createdElement = ownerDocument.createElement(tagName)
+    createdElement.className = className
+    if (textContent !== undefined) createdElement.textContent = textContent
+    containerElement.appendChild(createdElement)
+    return createdElement
   }
 
-  return function cleanupInstallPromptButton() {
-    if (installButtonElement && handleInstallButtonClick) {
-      installButtonElement.removeEventListener('click', handleInstallButtonClick)
+  function closeWarning() {
+    if (removeWarning) removeWarning()
+    removeWarning = null
+  }
+
+  function warnThenInstall() {
+    closeWarning()
+    removeWarning = renderConfirmationOverlay(ownerDocument.body, { message: DATA_WARNING_TEXT + ' Install now?', positive: true }, {
+      onConfirmed() {
+        closeWarning()
+        triggerNativeInstallPrompt()
+        renderInstallOption()
+        if (typeof callbacksToUse.onInstallPromptAccepted === 'function') callbacksToUse.onInstallPromptAccepted()
+      },
+      onCancelled: closeWarning
+    })
+  }
+
+  function renderInstallOption() {
+    rootElement.replaceChildren()
+    if (isApplicationCurrentlyInstallable()) {
+      const installButtonElement = appendElement(rootElement, 'button', 'bt-install-prompt-button-install-button', 'Install App')
+      installButtonElement.type = 'button'
+      installButtonElement.addEventListener('click', warnThenInstall)
+    } else if (detectIosSafariRequiringManualInstallHint()) {
+      const iosHintContainer = appendElement(rootElement, 'div', 'bt-install-prompt-button-ios-hint')
+      appendElement(iosHintContainer, 'p', 'bt-install-prompt-button-ios-hint-step', 'To install, tap the Share button')
+      appendElement(iosHintContainer, 'p', 'bt-install-prompt-button-ios-hint-step', 'then tap "Add to Home Screen"')
+      appendElement(iosHintContainer, 'p', 'bt-install-prompt-button-ios-hint-warning', DATA_WARNING_TEXT)
     }
+  }
+
+  renderInstallOption()
+  // captureBeforeInstallPromptEvent.js, loaded before, has handled it by then.
+  window.addEventListener('beforeinstallprompt', renderInstallOption)
+
+  return function cleanupInstallPromptButton() {
+    window.removeEventListener('beforeinstallprompt', renderInstallOption)
+    closeWarning()
     rootElement.replaceChildren()
   }
 }

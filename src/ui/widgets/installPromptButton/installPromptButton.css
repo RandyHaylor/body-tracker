@@ -31,3 +31,11 @@
 .bt-install-prompt-button-ios-hint-step {
   margin: 0;
 }
+
+.bt-install-prompt-button-ios-hint-warning {
+  margin: 0.4rem 0 0;
+  max-width: 300px;
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.4;
+}

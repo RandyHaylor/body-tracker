@@ -63,6 +63,7 @@
   border: 2px solid var(--color-accent, #764ba2);
   border-radius: 0.75rem;
   background: transparent;
+  color: var(--color-text);
   cursor: pointer;
   text-align: left;
 }
@@ -75,7 +76,6 @@
 .bt-enable-google-drive-sync-screen-file-item--current-sync {
   border-color: #3498db;
   background: rgba(52, 152, 219, 0.1);
-  opacity: 0.6;
   cursor: not-allowed;
 }
 

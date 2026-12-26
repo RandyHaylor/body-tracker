@@ -44,6 +44,7 @@ import { decideInitialScreenBasedOnLocalDataPresence } from './applicationStateA
 import { endUserSession } from './endUserSession.js'
 import { routeToNamedScreen } from './applicationStateAndRouting/routeToNamedScreen.js'
 import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js'
+import { offerAppUpdateWhenAvailable } from '../pwa/offerAppUpdateWhenAvailable.js'
 import { registerServiceWorkerOnWindowLoad } from '../pwa/registerServiceWorkerOnWindowLoad.js'
 import { closeSecureKeyboardOnTapOutsideKeyboardAndSecureFields } from '../secureInput/closeSecureKeyboardOnTapOutside.js'
 import { startTrackingUserActivityForInactivityLock } from '../security/startTrackingUserActivityForInactivityLock.js'
@@ -140,6 +141,7 @@ export async function bootApplication() {
   closeSecureKeyboardOnTapOutsideKeyboardAndSecureFields(document)
 
   registerServiceWorkerOnWindowLoad()
+  offerAppUpdateWhenAvailable(rootElement, () => location.reload())
 }
 
 if (typeof document !== 'undefined') {
