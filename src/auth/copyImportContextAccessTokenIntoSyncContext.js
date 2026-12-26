@@ -1,0 +1,15 @@
+// Port of v1 copyAccessToken(ImportingNewUser, EnablingDriveSync) from
+// src/persistence/googleDriveConnectionManager.ts. After a successful
+// import flow, the user may opt to enable ongoing sync without
+// re-authenticating. This lifts the import-context token into the
+// sync-context slot. Per v1, the source token is NOT cleared.
+
+import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js';
+import { saveDeviceSpecificUserSettings } from '../persistence/saveDeviceSpecificUserSettings.js';
+
+export async function copyImportContextAccessTokenIntoSyncContext() {
+  const settings = await getDeviceSpecificUserSettings();
+  if (!settings) return;
+  settings.googleDriveAutoSyncAccessToken = settings.googleDriveFileImportAccessToken;
+  await saveDeviceSpecificUserSettings(settings);
+}

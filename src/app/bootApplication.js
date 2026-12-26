@@ -1,0 +1,147 @@
+// Boot entry. Mounts the three-region application shell, then routes the
+// main region using the router defined in src/app/applicationStateAndRouting/.
+// On boot we check whether local encrypted data is present: if not, we
+// route to the IntroScreen; if present, we route to the LoginScreen.
+// Subsequent transitions are driven by event callbacks each screen
+// invokes — the router translates those into named-screen transitions
+// and re-mounts the right view.
+//
+// The global menu's "Delete Local Files" wipe re-routes back to the
+// initial-decision flow so a wipe consistently lands the user at intro.
+// Service worker registration and the secure-keyboard tap-outside hook
+// are preserved.
+
+import { renderApplicationShellWithThreeRegions } from '../ui/applicationShell/renderApplicationShellWithThreeRegions.js'
+import { renderIntroScreen } from '../ui/views/introScreen/renderIntroScreen.js'
+import { renderPasscodeCreationScreen } from '../ui/views/passcodeCreationScreen/renderPasscodeCreationScreen.js'
+import { renderLoginScreen } from '../ui/views/loginScreen/renderLoginScreen.js'
+import { renderLockScreen } from '../ui/views/lockScreen/renderLockScreen.js'
+import { renderWelcomeBackScreen } from '../ui/views/welcomeBackScreen/renderWelcomeBackScreen.js'
+import { renderConnectViaGoogleDriveScreen } from '../ui/views/connectViaGoogleDriveScreen/renderConnectViaGoogleDriveScreen.js'
+import { renderEnableGoogleDriveSyncScreen } from '../ui/views/enableGoogleDriveSyncScreen/renderEnableGoogleDriveSyncScreen.js'
+import { renderUnlockMergeScreen } from '../ui/views/unlockMergeScreen/renderUnlockMergeScreen.js'
+import { renderDeleteLocalFilesScreen } from '../ui/views/deleteLocalFilesScreen/renderDeleteLocalFilesScreen.js'
+import { renderAppMenuScreen } from '../ui/views/appMenuScreen/renderAppMenuScreen.js'
+import { renderRemoveTopicsScreen } from '../ui/views/removeTopicsScreen/renderRemoveTopicsScreen.js'
+import { renderCreateImportTopicScreen } from '../ui/views/createImportTopicScreen/renderCreateImportTopicScreen.js'
+import { renderExportTopicTemplateScreen } from '../ui/views/exportTopicTemplateScreen/renderExportTopicTemplateScreen.js'
+import { renderExportDataHelpScreen } from '../ui/views/exportDataHelpScreen/renderExportDataHelpScreen.js'
+import { renderHomeScreen } from '../ui/views/homeScreen/renderHomeScreen.js'
+import { renderEntryCreationScreen } from '../ui/views/entryCreationScreen/renderEntryCreationScreen.js'
+import { renderMyEntriesScreen } from '../ui/views/myEntriesScreen/renderMyEntriesScreen.js'
+import { renderEntryEditOverlay } from '../ui/views/entryEditOverlay/renderEntryEditOverlay.js'
+import { renderImportEncryptedFileFromLocalFileSystemScreen } from '../ui/views/importEncryptedFileScreen/renderImportEncryptedFileFromLocalFileSystemScreen.js'
+import { renderPrivacyPolicyScreen } from '../ui/views/privacyPolicyScreen/renderPrivacyPolicyScreen.js'
+import { renderTutorialScreen } from '../ui/views/tutorialScreen/renderTutorialScreen.js'
+import { renderCycleSymptomEntryScreen } from '../ui/views/cycleSymptomEntryScreen/renderCycleSymptomEntryScreen.js'
+import { renderCycleSetupScreen } from '../ui/views/cycleSetupScreen/renderCycleSetupScreen.js'
+import { renderCycleOverviewScreen } from '../ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js'
+import { renderPeriodQuestionWizard } from '../ui/widgets/periodQuestionWizard/renderPeriodQuestionWizard.js'
+import { renderUnusualCycleQuestion } from '../ui/widgets/unusualCycleQuestion/renderUnusualCycleQuestion.js'
+import { renderCycleSettingsScreen } from '../ui/views/cycleSettingsScreen/renderCycleSettingsScreen.js'
+import { createApplicationRoutingState } from './applicationStateAndRouting/createApplicationRoutingState.js'
+import { decideInitialScreenBasedOnLocalDataPresence } from './applicationStateAndRouting/decideInitialScreenBasedOnLocalDataPresence.js'
+import { endUserSession } from './endUserSession.js'
+import { routeToNamedScreen } from './applicationStateAndRouting/routeToNamedScreen.js'
+import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js'
+import { registerServiceWorkerOnWindowLoad } from '../pwa/registerServiceWorkerOnWindowLoad.js'
+import { closeSecureKeyboardOnTapOutsideKeyboardAndSecureFields } from '../secureInput/closeSecureKeyboardOnTapOutside.js'
+import { startTrackingUserActivityForInactivityLock } from '../security/startTrackingUserActivityForInactivityLock.js'
+
+const SCREEN_RENDER_FUNCTIONS = {
+  renderIntroScreen: renderIntroScreen,
+  renderPasscodeCreationScreen: renderPasscodeCreationScreen,
+  renderLoginScreen: renderLoginScreen,
+  renderLockScreen: renderLockScreen,
+  renderWelcomeBackScreen: renderWelcomeBackScreen,
+  renderConnectViaGoogleDriveScreen: renderConnectViaGoogleDriveScreen,
+  renderEnableGoogleDriveSyncScreen: renderEnableGoogleDriveSyncScreen,
+  renderUnlockMergeScreen: renderUnlockMergeScreen,
+  renderDeleteLocalFilesScreen: renderDeleteLocalFilesScreen,
+  renderAppMenuScreen: renderAppMenuScreen,
+  renderRemoveTopicsScreen: renderRemoveTopicsScreen,
+  renderCreateImportTopicScreen: renderCreateImportTopicScreen,
+  renderExportTopicTemplateScreen: renderExportTopicTemplateScreen,
+  renderExportDataHelpScreen: renderExportDataHelpScreen,
+  renderHomeScreen: renderHomeScreen,
+  renderEntryCreationScreen: renderEntryCreationScreen,
+  renderMyEntriesScreen: renderMyEntriesScreen,
+  renderEntryEditOverlay: renderEntryEditOverlay,
+  renderImportEncryptedFileFromLocalFileSystemScreen: renderImportEncryptedFileFromLocalFileSystemScreen,
+  renderPrivacyPolicyScreen: renderPrivacyPolicyScreen,
+  renderTutorialScreen: renderTutorialScreen,
+  renderCycleSymptomEntryScreen: renderCycleSymptomEntryScreen,
+  renderCycleSetupScreen: renderCycleSetupScreen,
+  renderCycleOverviewScreen: renderCycleOverviewScreen,
+  renderCycleSettingsScreen: renderCycleSettingsScreen,
+  renderPeriodQuestionWizard: renderPeriodQuestionWizard,
+  renderUnusualCycleQuestion: renderUnusualCycleQuestion
+}
+
+export async function bootApplication() {
+  const rootElement = document.body
+  const deviceSpecificSettings = await getDeviceSpecificUserSettings()
+
+  const applicationState = {
+    deviceSpecificSettings: deviceSpecificSettings
+  }
+
+  const routingState = createApplicationRoutingState()
+
+  const applicationShellHandle = renderApplicationShellWithThreeRegions({
+    hostElement: rootElement,
+    onAfterDeleteLocalFiles: function onAfterDeleteLocalFilesCallback() {
+      endUserSession(applicationState, { storedDataWasWiped: true })
+      routingState.transitionToScreen('intro', { reason: 'globalMenuWipe' })
+    }
+  })
+
+  // v1 App.vue:78 + 553-573: 10-minute inactivity timer that locks the app.
+  // Only run while the user is on an authenticated screen — never on
+  // intro, login, passcodeCreation, lockScreen, welcomeBack (where there is
+  // no session yet to lock back to). Re-armed on every screen transition.
+  const SCREEN_NAMES_THAT_REQUIRE_INACTIVITY_LOCK_TRACKING = new Set([
+    'home', 'appMenu', 'entryCreation', 'myEntries', 'entryEditOverlay',
+    'createImportTopic', 'removeTopics', 'exportTopicTemplate', 'exportDataHelp',
+    'enableGoogleDriveSync', 'connectViaGoogleDrive', 'unlockMerge',
+    'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'cycleSetup',
+    'cycleOverview', 'cycleSettings'
+  ])
+  let stopInactivityLockTrackingFunction = null
+  function ensureInactivityLockTrackingMatchesScreen(currentScreenName) {
+    const shouldBeTracking = SCREEN_NAMES_THAT_REQUIRE_INACTIVITY_LOCK_TRACKING.has(currentScreenName)
+    if (shouldBeTracking && !stopInactivityLockTrackingFunction) {
+      stopInactivityLockTrackingFunction = startTrackingUserActivityForInactivityLock(
+        function onInactivityTimeoutExpiredLockApp() {
+          routingState.transitionToScreen('lock', { reason: 'inactivity' })
+        }
+      )
+    } else if (!shouldBeTracking && stopInactivityLockTrackingFunction) {
+      stopInactivityLockTrackingFunction()
+      stopInactivityLockTrackingFunction = null
+    }
+  }
+
+  routingState.subscribeToScreenTransitions(function onScreenTransition(screenName, transitionParameters) {
+    ensureInactivityLockTrackingMatchesScreen(screenName)
+    routeToNamedScreen({
+      screenName: screenName,
+      transitionParameters: transitionParameters,
+      applicationShellHandle: applicationShellHandle,
+      applicationState: applicationState,
+      transitionToScreen: routingState.transitionToScreen,
+      renderFunctions: SCREEN_RENDER_FUNCTIONS
+    })
+  })
+
+  const initialScreenName = await decideInitialScreenBasedOnLocalDataPresence()
+  routingState.transitionToScreen(initialScreenName, { reason: 'boot' })
+
+  closeSecureKeyboardOnTapOutsideKeyboardAndSecureFields(document)
+
+  registerServiceWorkerOnWindowLoad()
+}
+
+if (typeof document !== 'undefined') {
+  bootApplication()
+}

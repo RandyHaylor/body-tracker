@@ -1,0 +1,73 @@
+.bt-application-log-overlay-root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(10, 10, 14, 0.92);
+  color: #f5f5f7;
+  z-index: 9999;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bt-application-log-overlay-close-button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: transparent;
+  border: none;
+  font-size: 2rem;
+  line-height: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  cursor: pointer;
+  /* Inline style sets color: #e74c3c — duplicated here as the source of truth
+     for non-jsdom rendering. */
+  color: #e74c3c;
+  z-index: 1;
+}
+
+.bt-application-log-overlay-close-button:hover {
+  background: rgba(231, 76, 60, 0.15);
+  border-radius: 0.25rem;
+}
+
+.bt-application-log-overlay-entries-container {
+  margin-top: 3rem;
+  padding: 0.75rem 1rem 1rem 1rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.bt-application-log-overlay-entry-row {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bt-application-log-overlay-entry-timestamp {
+  flex: 0 0 auto;
+  opacity: 0.7;
+}
+
+.bt-application-log-overlay-entry-level {
+  flex: 0 0 auto;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  align-self: center;
+}
+
+.bt-application-log-overlay-entry-message {
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}

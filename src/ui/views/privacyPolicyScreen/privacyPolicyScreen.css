@@ -1,0 +1,46 @@
+.bt-privacy-policy-screen-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.bt-privacy-policy-screen-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  color: var(--color-text);
+}
+
+.bt-privacy-policy-screen-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.bt-privacy-policy-screen-last-updated {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin: 0 0 1rem 0;
+}
+
+.bt-privacy-policy-screen-section-heading {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 1rem 0 0.25rem 0;
+}
+
+.bt-privacy-policy-screen-paragraph {
+  margin: 0.25rem 0;
+  line-height: 1.5;
+}
+
+.bt-privacy-policy-screen-bullet-list {
+  margin: 0.25rem 0 0.5rem 1.25rem;
+  line-height: 1.5;
+}

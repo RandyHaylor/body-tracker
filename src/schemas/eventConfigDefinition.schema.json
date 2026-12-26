@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EventConfigDefinition",
+  "description": "Defines a tracked topic for import. No IDs — the app assigns internal IDs on ingestion. Parent-child ownership is defined by nesting.",
+  "$ref": "#/definitions/TrackedTopicTemplate",
+  "definitions": {
+    "TrackedTopicTemplate": {
+      "type": "object",
+      "required": ["name", "eventWithDuration", "enabledFields", "children"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventWithDuration": {
+          "type": "boolean"
+        },
+        "enabledFields": {
+          "$ref": "#/definitions/EnabledFields"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TopicDetailTemplate"
+          }
+        },
+        "color": {
+          "$ref": "#/definitions/TopicColor"
+        }
+      }
+    },
+    "TopicDetailTemplate": {
+      "type": "object",
+      "required": ["name", "enabledFields"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "enabledFields": {
+          "$ref": "#/definitions/EnabledFields"
+        }
+      }
+    },
+    "TopicColor": {
+      "type": "object",
+      "required": ["name", "hex"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
+    },
+    "EnabledFields": {
+      "type": "object",
+      "required": ["numeric", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "numeric": {
+          "$ref": "#/definitions/FieldSetting"
+        },
+        "text": {
+          "$ref": "#/definitions/FieldSetting"
+        }
+      }
+    },
+    "FieldSetting": {
+      "type": "object",
+      "required": ["enabled", "defaultValue"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "defaultValue": {
+          "type": ["number", "string"]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,100 @@
+// Counts which symptoms tend to fall in which phases, across finished cycles.
+// Worked out from dates every time and never stored: a symptom is not attached
+// to a phase, its dates just fall somewhere (user, 2026-12-24).
+//
+//   cyclePhases:  see listCyclePhases
+//   cycleRounds:  see listCycleRoundsFromPhases. Left out: unfinished cycles,
+//                 cycles the user left out, and those before a break. Cycles with a predicted period
+//                 count, and are reported separately.
+//   symptoms:     [{ symptomKey, symptomName, firstDate, lastDate,
+//                    numericValue|null, choiceLabel|null, isAbsent }]
+// Returns { countedCycleCount, predictedCycleCount, phases: [{ type, symptoms: [{ symptomKey,
+//   symptomName, cyclesWithSymptom, cycleCount, averageValue|null,
+//   usualChoice|null, firstDayOfPhase, lastDayOfPhase }] }] }
+
+import { loadMenstrualCyclePolicyRuleValuesById } from '../policy/loadMenstrualCyclePolicyRuleValuesById.js'
+import { countCalendarDaysBetweenDateStrings } from './countCalendarDaysBetweenDateStrings.js'
+
+const SUMMARIZED_PHASE_TYPES = ['menstrual', 'follicular', 'luteal']
+
+function calculateAverage(numberList) {
+  if (numberList.length === 0) return null
+  const averageNumber = numberList.reduce((runningSum, oneNumber) => runningSum + oneNumber, 0) / numberList.length
+  return Math.round(averageNumber * 10) / 10
+}
+
+// null when two choices are equally common.
+function findUsualChoice(choiceLabels) {
+  const countByLabel = new Map()
+  for (const oneLabel of choiceLabels) countByLabel.set(oneLabel, (countByLabel.get(oneLabel) || 0) + 1)
+  const sortedCounts = [...countByLabel].sort((leftCount, rightCount) => rightCount[1] - leftCount[1])
+  if (sortedCounts.length === 0) return null
+  if (sortedCounts.length > 1 && sortedCounts[0][1] === sortedCounts[1][1]) return null
+  return sortedCounts[0][0]
+}
+
+function summarizeOneSymptom(symptomRecords, phasesOfType) {
+  let cyclesWithSymptom = 0
+  const recordsInPhase = new Set()
+  const daysOfPhase = []
+  for (const onePhase of phasesOfType) {
+    const overlappingRecords = symptomRecords.filter(
+      (oneRecord) => oneRecord.lastDate >= onePhase.startDate && oneRecord.firstDate <= onePhase.endDate
+    )
+    if (overlappingRecords.length > 0) cyclesWithSymptom += 1
+    for (const oneRecord of overlappingRecords) {
+      recordsInPhase.add(oneRecord)
+      const firstDateInPhase = oneRecord.firstDate > onePhase.startDate ? oneRecord.firstDate : onePhase.startDate
+      const lastDateInPhase = oneRecord.lastDate < onePhase.endDate ? oneRecord.lastDate : onePhase.endDate
+      daysOfPhase.push(
+        countCalendarDaysBetweenDateStrings(onePhase.startDate, firstDateInPhase) + 1,
+        countCalendarDaysBetweenDateStrings(onePhase.startDate, lastDateInPhase) + 1
+      )
+    }
+  }
+  const countedRecords = [...recordsInPhase]
+  return {
+    symptomKey: symptomRecords[0].symptomKey,
+    symptomName: symptomRecords[0].symptomName,
+    cyclesWithSymptom,
+    cycleCount: phasesOfType.length,
+    averageValue: calculateAverage(
+      countedRecords.map((oneRecord) => oneRecord.numericValue).filter((oneValue) => oneValue !== null)
+    ),
+    usualChoice: findUsualChoice(countedRecords.map((oneRecord) => oneRecord.choiceLabel).filter(Boolean)),
+    firstDayOfPhase: Math.min(...daysOfPhase),
+    lastDayOfPhase: Math.max(...daysOfPhase)
+  }
+}
+
+export function summarizeSymptomsByPhase(cyclePhases, cycleRounds, symptoms) {
+  const minimumCyclesWithSymptom =
+    loadMenstrualCyclePolicyRuleValuesById('menstrual.phaseSummary.minimumCyclesWithSymptom').count
+  const countedStartDates = new Set(
+    cycleRounds
+      .filter((oneRound) => oneRound.endDate !== null && !oneRound.isLeftOut && !oneRound.isInterrupted)
+      .map((oneRound) => oneRound.startDate)
+  )
+  const recordsBySymptomKey = new Map()
+  for (const oneSymptom of symptoms) {
+    if (oneSymptom.isAbsent) continue
+    if (!recordsBySymptomKey.has(oneSymptom.symptomKey)) recordsBySymptomKey.set(oneSymptom.symptomKey, [])
+    recordsBySymptomKey.get(oneSymptom.symptomKey).push(oneSymptom)
+  }
+  return {
+    countedCycleCount: countedStartDates.size,
+    predictedCycleCount: cycleRounds.filter((oneRound) => countedStartDates.has(oneRound.startDate) && oneRound.isPredicted).length,
+    phases: SUMMARIZED_PHASE_TYPES.map((phaseType) => {
+      const phasesOfType = cyclePhases.filter(
+        (onePhase) => onePhase.type === phaseType && countedStartDates.has(onePhase.cycleStartDate)
+      )
+      return {
+        type: phaseType,
+        symptoms: [...recordsBySymptomKey.values()]
+          .map((symptomRecords) => summarizeOneSymptom(symptomRecords, phasesOfType))
+          .filter((oneSummary) => oneSummary.cyclesWithSymptom >= minimumCyclesWithSymptom)
+          .sort((leftSummary, rightSummary) => rightSummary.cyclesWithSymptom - leftSummary.cyclesWithSymptom)
+      }
+    })
+  }
+}

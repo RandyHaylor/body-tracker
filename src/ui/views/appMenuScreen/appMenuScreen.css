@@ -1,0 +1,33 @@
+.bt-app-menu-screen-panel {
+  background: var(--color-surface, #1e1e2e);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0;
+  min-width: 230px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.bt-app-menu-screen-item {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  border: none;
+  background: none;
+  color: var(--color-text, #e0e0e0);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms;
+}
+
+.bt-app-menu-screen-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.bt-app-menu-screen-item--danger {
+  color: #e74c3c;
+}
+
+.bt-app-menu-screen-item--danger:hover {
+  background: rgba(231, 76, 60, 0.15);
+}

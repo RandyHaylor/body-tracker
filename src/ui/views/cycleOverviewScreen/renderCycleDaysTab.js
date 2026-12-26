@@ -1,0 +1,385 @@
+// Cycle tab of "My ☾ycle", organised the way other period apps do it (see
+// docs/cycle-planning/overview-research.md): pick a day to see that day's
+// symptoms; look back through a list of cycles. Phases are only a label about
+// today. Symptoms belong to the tracked cycle and have a date; they are never
+// listed by phase (user, 2026-12-24).
+//
+// Signature: renderCycleDaysTab(parentElement, applicationState, eventCallbacks)
+//   applicationState: { cycle, cycleEntries, cyclePhases, cycleStatus, listedItems (see
+//                       listOverviewItems), todayDate, shownDate,
+//                       openedRoundStartDate? }
+//   eventCallbacks:   { onDayShown(calendarDate), onAddSymptomsRequested(calendarDate),
+//                       onCycleChangeRequested(changedCycleFields, shownDate,
+//                                              openedRoundStartDate|null) }
+
+import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
+import { countCalendarDaysBetweenDateStrings } from '../../../cycles/countCalendarDaysBetweenDateStrings.js'
+import { listCycleRoundsFromPhases } from '../../../cycles/listCycleRoundsFromPhases.js'
+import { addConfirmedPeriod } from '../../../cycles/addConfirmedPeriod.js'
+import { checkWhetherDateSpansTouch } from '../../../cycles/checkWhetherDateSpansTouch.js'
+import { findOpenBreak } from '../../../cycles/findOpenBreak.js'
+import { markPeriodAsOutlier } from '../../../cycles/markPeriodAsOutlier.js'
+import { rejectPeriod } from '../../../cycles/rejectPeriod.js'
+import { setPeriodDatesByUser } from '../../../cycles/setPeriodDatesByUser.js'
+import { startNotHavingPeriods } from '../../../cycles/startNotHavingPeriods.js'
+import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
+import { formatMonthAndYear } from '../../formatting/formatMonthAndYear.js'
+import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
+import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
+import { renderPeriodDatesEditor } from '../../widgets/periodDatesEditor/renderPeriodDatesEditor.js'
+
+const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const PHASE_DISPLAY_NAMES = { menstrual: 'Menstrual', follicular: 'Follicular', luteal: 'Luteal' }
+
+function findWeekdayIndex(calendarDate) {
+  return new Date(calendarDate + 'T00:00:00Z').getUTCDay()
+}
+
+function describeStatus(cycleStatus) {
+  if (cycleStatus.isNotHavingPeriods) return 'Not having periods'
+  if (!cycleStatus.dayOfCycle) return null
+  const statusParts = ['Cycle day ' + cycleStatus.dayOfCycle + (cycleStatus.dayIsEstimated ? ' *estimated' : '')]
+  if (cycleStatus.phaseType) {
+    statusParts.push(PHASE_DISPLAY_NAMES[cycleStatus.phaseType] + (cycleStatus.phaseIsEstimated ? ' *estimated' : ''))
+  }
+  if (cycleStatus.nextPeriodEarliestDate) {
+    statusParts.push('Next period '
+      + formatCalendarDateRange(cycleStatus.nextPeriodEarliestDate, cycleStatus.nextPeriodLatestDate))
+  }
+  return statusParts.join(' · ')
+}
+
+export function renderCycleDaysTab(parentElement, applicationState, eventCallbacks) {
+  const ownerDocument = parentElement.ownerDocument
+  const { cycle, cyclePhases, cycleStatus, listedItems, todayDate } = applicationState
+  const periods = cycle.periods || []
+  const notPeriods = cycle.notPeriods || []
+  const removedPredictions = cycle.removedPredictions || []
+  const cycleRounds = listCycleRoundsFromPhases(cyclePhases, periods)
+  let shownDate = applicationState.shownDate
+  let weekFirstDate = addCalendarDaysToDateString(shownDate, -findWeekdayIndex(shownDate))
+  // While one cycle's list is open: { titleText, firstDate|null, lastDate,
+  // cycleRound (null: the time before the first period),
+  // upcomingPeriod? (the next predicted period, not started yet) }.
+  let openedRound = null
+  // While period dates are being set: { period (null: adding one) }.
+  let openedDatesEditor = null
+
+  const tabElement = ownerDocument.createElement('div')
+  tabElement.className = 'bt-cycle-overview-days-tab'
+  parentElement.appendChild(tabElement)
+
+  function appendElement(containerElement, tagName, className, textContent) {
+    const createdElement = ownerDocument.createElement(tagName)
+    createdElement.className = className
+    if (textContent !== undefined) createdElement.textContent = textContent
+    if (tagName === 'button') createdElement.type = 'button'
+    containerElement.appendChild(createdElement)
+    return createdElement
+  }
+
+  function listItemsBetween(firstDate, lastDate) {
+    return listedItems.filter(
+      (oneItem) => oneItem.lastDate >= (firstDate || '') && oneItem.firstDate <= lastDate
+    )
+  }
+
+  function appendItems(containerElement, itemsToShow, emptyText, findReturnDate) {
+    if (itemsToShow.length === 0) appendElement(containerElement, 'p', 'bt-cycle-overview-note', emptyText)
+    for (const oneItem of itemsToShow) {
+      const itemButton = appendElement(containerElement, 'button', 'bt-cycle-overview-item')
+      appendElement(itemButton, 'span', 'bt-cycle-overview-item-title', oneItem.titleText)
+      appendElement(itemButton, 'span', 'bt-cycle-overview-item-time', oneItem.timeText)
+      appendElement(itemButton, 'span', 'bt-cycle-overview-item-chevron', '›')
+      itemButton.addEventListener('click', () => oneItem.openItem(findReturnDate(oneItem)))
+    }
+  }
+
+  function appendWeekArrow(headerRow, arrowText, accessibleLabel, dayShift, isDisabled) {
+    const arrowButton = appendElement(headerRow, 'button', 'bt-calendar-day-picker-month-arrow', arrowText)
+    arrowButton.setAttribute('aria-label', accessibleLabel)
+    arrowButton.disabled = isDisabled
+    arrowButton.addEventListener('click', function showOtherWeek() {
+      weekFirstDate = addCalendarDaysToDateString(weekFirstDate, dayShift)
+      rerenderTab()
+    })
+  }
+
+  function appendWeekStrip() {
+    const stripCard = appendElement(tabElement, 'div', 'bt-cycle-overview-card')
+    const headerRow = appendElement(stripCard, 'div', 'bt-calendar-day-picker-header')
+    appendWeekArrow(headerRow, '‹', 'Previous week', -7, false)
+    appendElement(headerRow, 'span', 'bt-calendar-day-picker-month-title', formatMonthAndYear(addCalendarDaysToDateString(weekFirstDate, 3)))
+    appendWeekArrow(headerRow, '›', 'Next week', 7, addCalendarDaysToDateString(weekFirstDate, 7) > todayDate)
+
+    const stripRow = appendElement(stripCard, 'div', 'bt-cycle-overview-strip')
+    for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
+      const calendarDate = addCalendarDaysToDateString(weekFirstDate, dayIndex)
+      const dayButton = appendElement(stripRow, 'button', 'bt-cycle-overview-strip-day')
+      dayButton.setAttribute('data-strip-date', calendarDate)
+      dayButton.setAttribute('aria-label', WEEKDAY_NAMES[dayIndex] + ', ' + formatShortCalendarDate(calendarDate))
+      dayButton.setAttribute('aria-pressed', String(calendarDate === shownDate))
+      if (calendarDate === todayDate) dayButton.setAttribute('aria-current', 'date')
+      dayButton.disabled = calendarDate > todayDate
+      appendElement(dayButton, 'span', 'bt-cycle-overview-strip-weekday', WEEKDAY_NAMES[dayIndex][0])
+      appendElement(dayButton, 'span', 'bt-cycle-overview-strip-number', String(Number(calendarDate.slice(8))))
+      if (listItemsBetween(calendarDate, calendarDate).length > 0) {
+        appendElement(dayButton, 'span', 'bt-cycle-overview-strip-dot')
+      }
+      dayButton.addEventListener('click', function showDay() {
+        shownDate = calendarDate
+        eventCallbacks.onDayShown(calendarDate)
+        rerenderTab()
+      })
+    }
+  }
+
+  function appendShownDay() {
+    const dayCard = appendElement(tabElement, 'div', 'bt-cycle-overview-card')
+    appendElement(dayCard, 'h3', 'bt-cycle-overview-day-title',
+      (shownDate === todayDate ? 'Today' : WEEKDAY_NAMES[findWeekdayIndex(shownDate)]) + ', ' + formatShortCalendarDate(shownDate))
+    appendItems(dayCard, listItemsBetween(shownDate, shownDate), 'Nothing logged on this day.', () => shownDate)
+    appendElement(dayCard, 'button', 'bt-cycle-overview-add-button', '+ Add symptoms')
+      .addEventListener('click', () => eventCallbacks.onAddSymptomsRequested(shownDate))
+  }
+
+  function describeRound(cycleRound) {
+    if (cycleRound.endDate === null) {
+      const dayOfRound = countCalendarDaysBetweenDateStrings(cycleRound.startDate, todayDate) + 1
+      return {
+        titleText: 'Current cycle', firstDate: cycleRound.startDate, lastDate: todayDate, cycleRound,
+        detailText: 'Since ' + formatShortCalendarDate(cycleRound.startDate) + ' · day ' + dayOfRound + (cycleRound.isPredicted ? ' · predicted' : '')
+      }
+    }
+    let remarkText = ''
+    const breakInside = (cycle.breaks || []).find(
+      (oneBreak) => oneBreak.startDate > cycleRound.startDate && oneBreak.startDate <= cycleRound.endDate
+    )
+    if (breakInside) remarkText = ' · not having periods from ' + formatShortCalendarDate(breakInside.startDate)
+    else if (cycleRound.isLeftOut) remarkText = ' · left out'
+    else if (cycleRound.isPredicted) remarkText = ' · predicted'
+    return {
+      titleText: formatShortCalendarDate(cycleRound.startDate) + ' – ' + formatShortCalendarDate(cycleRound.endDate),
+      firstDate: cycleRound.startDate, lastDate: cycleRound.endDate, cycleRound,
+      detailText: cycleRound.lengthDays + ' days' + remarkText
+    }
+  }
+
+  function appendRoundRow(roundsCard, describedRound) {
+    const roundButton = appendElement(roundsCard, 'button', 'bt-cycle-overview-item bt-cycle-overview-round')
+    appendElement(roundButton, 'span', 'bt-cycle-overview-item-title', describedRound.titleText)
+    appendElement(roundButton, 'span', 'bt-cycle-overview-item-time', describedRound.detailText)
+    appendElement(roundButton, 'span', 'bt-cycle-overview-item-chevron', '›')
+    roundButton.addEventListener('click', function openRound() {
+      openedRound = describedRound
+      rerenderTab()
+    })
+  }
+
+  // A predicted period may not be stored; its dates then come from the phases.
+  function findPeriodOfRound(cycleRound) {
+    const knownPeriod = periods.find((onePeriod) => onePeriod.startDate === cycleRound.startDate)
+    if (knownPeriod) return { period: knownPeriod, isPredicted: Boolean(knownPeriod.isPredicted) }
+    const predictedPhase = cyclePhases.find((onePhase) => onePhase.cycleStartIsPredicted
+      && onePhase.type === 'menstrual' && onePhase.startDate === cycleRound.startDate)
+    return predictedPhase
+      ? { period: { startDate: predictedPhase.startDate, endDate: predictedPhase.endDate }, isPredicted: true }
+      : null
+  }
+
+  function appendRemovedPredictionNotes(roundsCard) {
+    for (const oneDate of removedPredictions) {
+      const noteRow = appendElement(roundsCard, 'div', 'bt-cycle-overview-note-row')
+      appendElement(noteRow, 'span', 'bt-cycle-overview-note', 'The period predicted for ' + formatShortCalendarDate(oneDate) + ' is removed.')
+      appendElement(noteRow, 'button', 'bt-cycle-overview-text-button', 'Undo').addEventListener('click', () => {
+        eventCallbacks.onCycleChangeRequested(
+          { removedPredictions: removedPredictions.filter((otherDate) => otherDate !== oneDate) }, shownDate, null
+        )
+      })
+    }
+  }
+
+  function appendNotPeriodNotes(roundsCard) {
+    for (const oneBleeding of notPeriods) {
+      const noteRow = appendElement(roundsCard, 'div', 'bt-cycle-overview-note-row')
+      appendElement(noteRow, 'span', 'bt-cycle-overview-note',
+        'Bleeding on ' + formatShortCalendarDate(oneBleeding.startDate) + ' is not counted as a period.')
+      appendElement(noteRow, 'button', 'bt-cycle-overview-text-button', 'Undo').addEventListener('click', () => {
+        const daysAreTaken = periods.some((onePeriod) => checkWhetherDateSpansTouch(onePeriod, oneBleeding))
+        eventCallbacks.onCycleChangeRequested({
+          ...(daysAreTaken ? { periods, breaks: cycle.breaks || [] } : addConfirmedPeriod(cycle, oneBleeding)),
+          notPeriods: notPeriods.filter((otherBleeding) => otherBleeding !== oneBleeding)
+        }, shownDate, null)
+      })
+    }
+  }
+
+  function appendOpenBreakNote(roundsCard) {
+    const openBreak = findOpenBreak(cycle)
+    if (!openBreak) return
+    const noteRow = appendElement(roundsCard, 'div', 'bt-cycle-overview-note-row')
+    appendElement(noteRow, 'span', 'bt-cycle-overview-note',
+      'Not having periods ' + (openBreak.startDate > todayDate ? 'from ' : 'since ') + formatShortCalendarDate(openBreak.startDate) + '.')
+    appendElement(noteRow, 'button', 'bt-cycle-overview-text-button', 'Undo').addEventListener('click', () => {
+      eventCallbacks.onCycleChangeRequested({ breaks: cycle.breaks.filter((oneBreak) => oneBreak !== openBreak) }, shownDate, null)
+    })
+  }
+
+  function appendUpcomingPeriod(roundsCard) {
+    const upcomingPhase = cyclePhases.find(
+      (onePhase) => onePhase.type === 'menstrual' && onePhase.state === 'future' && onePhase.cycleStartIsPredicted
+    )
+    if (!upcomingPhase) return
+    // The same range as on the home screen.
+    const datesText = 'starts ' + (cycleStatus.nextPeriodEarliestDate
+      ? formatCalendarDateRange(cycleStatus.nextPeriodEarliestDate, cycleStatus.nextPeriodLatestDate)
+      : formatShortCalendarDate(upcomingPhase.startDate))
+    appendRoundRow(roundsCard, {
+      titleText: 'Next period', detailText: datesText + ' · predicted', cycleRound: null, upcomingPeriod: upcomingPhase
+    })
+  }
+
+  function appendNotHavingPeriodsButton(correctionRow, predictedStartDate) {
+    appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', 'Not having periods')
+      .addEventListener('click', () => eventCallbacks.onCycleChangeRequested(startNotHavingPeriods(cycle, predictedStartDate), shownDate, null))
+  }
+
+  function appendRounds() {
+    const roundsCard = appendElement(tabElement, 'div', 'bt-cycle-overview-card')
+    appendElement(roundsCard, 'h3', 'bt-cycle-overview-panel-label', 'Cycles')
+    if (cycleRounds.length === 0) {
+      appendElement(roundsCard, 'p', 'bt-cycle-overview-note', 'Your cycles show here once a period is known.')
+    } else {
+      appendUpcomingPeriod(roundsCard)
+      for (const oneRound of cycleRounds) appendRoundRow(roundsCard, describeRound(oneRound))
+      const firstStartDate = cycleRounds[cycleRounds.length - 1].startDate
+      const dayBeforeFirstStart = addCalendarDaysToDateString(firstStartDate, -1)
+      if (listItemsBetween(null, dayBeforeFirstStart).length > 0) {
+        appendRoundRow(roundsCard, {
+          titleText: 'Before ' + formatShortCalendarDate(firstStartDate), detailText: '',
+          firstDate: null, lastDate: dayBeforeFirstStart, cycleRound: null
+        })
+      }
+    }
+    appendOpenBreakNote(roundsCard)
+    appendNotPeriodNotes(roundsCard)
+    appendRemovedPredictionNotes(roundsCard)
+    appendElement(roundsCard, 'button', 'bt-cycle-overview-text-button', '+ Add a period').addEventListener('click', () => openDatesEditor(null))
+  }
+
+  function openDatesEditor(period) {
+    openedDatesEditor = { period }
+    rerenderTab()
+  }
+
+  function appendDatesEditor() {
+    const editorCard = appendElement(tabElement, 'div', 'bt-cycle-overview-card')
+    const editedPeriod = openedDatesEditor.period
+    renderPeriodDatesEditor(editorCard, {
+      editedPeriod, otherPeriods: periods.filter((onePeriod) => onePeriod !== editedPeriod), todayDate
+    }, {
+      onSaveRequested(chosenDates) {
+        eventCallbacks.onCycleChangeRequested(
+          setPeriodDatesByUser(cycle, editedPeriod && editedPeriod.startDate, chosenDates, applicationState.cycleEntries),
+          shownDate, chosenDates.startDate
+        )
+      },
+      onCancelled() {
+        openedDatesEditor = null
+        rerenderTab()
+      }
+    })
+  }
+
+  // Corrections change how the cycle is worked out, never the symptoms.
+  function appendCorrections(roundCard, cycleRound) {
+    const { startDate, endDate, isLeftOut, isPredicted } = cycleRound
+    const foundPeriod = findPeriodOfRound(cycleRound)
+    if (isLeftOut) {
+      appendElement(roundCard, 'p', 'bt-cycle-overview-note', 'Left out of averages and predictions.')
+    }
+    const correctionRow = appendElement(roundCard, 'div', 'bt-cycle-overview-correction-row')
+    // Cycles with a prediction in them never count in the averages.
+    if (endDate !== null && (isLeftOut || !isPredicted)) {
+      appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', isLeftOut ? 'Count it again' : 'Leave out of averages')
+        .addEventListener('click', function changeLeftOut() {
+          // The mark is on the period after it: the cycle led up to that one.
+          const changedPeriods = markPeriodAsOutlier(periods, addCalendarDaysToDateString(endDate, 1), !isLeftOut)
+          eventCallbacks.onCycleChangeRequested({ periods: changedPeriods }, shownDate, startDate)
+        })
+    }
+    if (!foundPeriod) return
+    const periodOfRound = foundPeriod.period
+    appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', 'Change period dates')
+      .addEventListener('click', () => openDatesEditor(periodOfRound))
+    if (foundPeriod.isPredicted) {
+      appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', 'Remove this prediction')
+        .addEventListener('click', () => eventCallbacks.onCycleChangeRequested(periods.includes(periodOfRound)
+          ? { periods: periods.filter((onePeriod) => onePeriod !== periodOfRound) }
+          : { removedPredictions: removedPredictions.concat([startDate]).sort() }, shownDate, null))
+      appendNotHavingPeriodsButton(correctionRow, startDate)
+      return
+    }
+    appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', 'This wasn’t a period')
+      .addEventListener('click', function askBeforeMarking() {
+        const removeOverlay = renderConfirmationOverlay(tabElement, {
+          message: 'Don’t count the bleeding on ' + formatShortCalendarDate(startDate)
+            + ' as a period? What you logged stays as it is. You can undo this.',
+          positive: true
+        }, {
+          onConfirmed() {
+            removeOverlay()
+            eventCallbacks.onCycleChangeRequested(rejectPeriod(cycle, periodOfRound), shownDate, null)
+          },
+          onCancelled() { removeOverlay() }
+        })
+      })
+  }
+
+  function appendOpenedRound() {
+    const roundCard = appendElement(tabElement, 'div', 'bt-cycle-overview-card')
+    appendElement(roundCard, 'button', 'bt-cycle-overview-text-button', '‹ All cycles')
+      .addEventListener('click', function closeRound() {
+        openedRound = null
+        rerenderTab()
+      })
+    appendElement(roundCard, 'h3', 'bt-cycle-overview-day-title', openedRound.titleText)
+    if (openedRound.upcomingPeriod) {
+      appendElement(roundCard, 'p', 'bt-cycle-overview-note', openedRound.detailText)
+      appendNotHavingPeriodsButton(
+        appendElement(roundCard, 'div', 'bt-cycle-overview-correction-row'), openedRound.upcomingPeriod.startDate
+      )
+      return
+    }
+    const foundPeriod = openedRound.cycleRound && findPeriodOfRound(openedRound.cycleRound)
+    if (foundPeriod) {
+      const { period, isPredicted } = foundPeriod
+      appendElement(roundCard, 'p', 'bt-cycle-overview-note',
+        'Period ' + formatCalendarDateRange(period.startDate, period.endDate) + (isPredicted ? ' · predicted' : ''))
+    }
+    appendItems(roundCard, listItemsBetween(openedRound.firstDate, openedRound.lastDate), 'Nothing logged in these dates.',
+      (oneItem) => oneItem.firstDate)
+    if (openedRound.cycleRound) appendCorrections(roundCard, openedRound.cycleRound)
+  }
+
+  function rerenderTab() {
+    tabElement.replaceChildren()
+    if (openedDatesEditor) {
+      appendDatesEditor()
+      return
+    }
+    if (openedRound) {
+      appendOpenedRound()
+      return
+    }
+    const statusText = describeStatus(cycleStatus)
+    if (statusText) appendElement(tabElement, 'p', 'bt-cycle-overview-status', statusText)
+    appendWeekStrip()
+    appendShownDay()
+    appendRounds()
+  }
+
+  const roundToReopen = cycleRounds.find((oneRound) => oneRound.startDate === applicationState.openedRoundStartDate)
+  if (roundToReopen) openedRound = describeRound(roundToReopen)
+  rerenderTab()
+}

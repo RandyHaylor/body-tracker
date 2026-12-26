@@ -1,0 +1,107 @@
+.bt-lock-screen-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.bt-lock-screen-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 320px;
+  padding: 0 20px;
+  flex: 1;
+  min-height: 0;
+}
+
+.bt-lock-screen-title {
+  font-size: 1.3rem;
+  font-weight: bold;
+  margin: 0 0 1.5rem 0;
+  text-align: center;
+  background: linear-gradient(
+    90deg,
+    var(--color-text) 0%,
+    var(--color-text) 35%,
+    var(--color-accent) 50%,
+    var(--color-text) 65%,
+    var(--color-text) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: bt-lock-screen-gradient-shift 7s linear infinite;
+}
+
+@keyframes bt-lock-screen-gradient-shift {
+  0% { background-position: -100% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+.bt-lock-screen-attempts-remaining {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+  margin: 0;
+}
+
+.bt-lock-screen-wipe-message {
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+  color: var(--color-danger);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.bt-lock-screen-field-label {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 1rem;
+}
+
+.bt-lock-screen-passcode-field-host {
+  display: flex;
+  flex-direction: column;
+}
+
+.bt-lock-screen-action-buttons {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.bt-lock-screen-unlock-button {
+  flex: 1;
+  padding: 0.7rem 1.2rem;
+  border-radius: 2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-text);
+  transition: background var(--hover-fade-duration) ease;
+}
+
+.bt-lock-screen-unlock-button:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.bt-lock-screen-unlock-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bt-lock-screen-keyboard-host {
+  width: 100%;
+}

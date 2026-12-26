@@ -1,0 +1,135 @@
+{
+  "flow": {
+    "label": "Flow",
+    "choices": [
+      [
+        "none",
+        "None"
+      ],
+      [
+        "light",
+        "Light"
+      ],
+      [
+        "medium",
+        "Medium"
+      ],
+      [
+        "heavy",
+        "Heavy"
+      ]
+    ],
+    "absentValue": "none"
+  },
+  "spotting": {
+    "label": "Spotting",
+    "choices": [
+      [
+        "no",
+        "No"
+      ],
+      [
+        "yes",
+        "Yes"
+      ]
+    ],
+    "absentValue": "no"
+  },
+  "menstrualCramp": {
+    "label": "Menstrual cramp",
+    "choices": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "1"
+      ],
+      [
+        "2",
+        "2"
+      ],
+      [
+        "3",
+        "3"
+      ],
+      [
+        "4",
+        "4"
+      ],
+      [
+        "5",
+        "5"
+      ],
+      [
+        "6",
+        "6"
+      ],
+      [
+        "7",
+        "7"
+      ],
+      [
+        "8",
+        "8"
+      ],
+      [
+        "9",
+        "9"
+      ],
+      [
+        "10",
+        "10"
+      ]
+    ],
+    "absentValue": "0",
+    "isNumeric": true
+  },
+  "ovulationTest": {
+    "label": "Ovulation test",
+    "choices": [
+      [
+        "negative",
+        "Negative"
+      ],
+      [
+        "positive",
+        "Positive"
+      ]
+    ],
+    "absentValue": "negative"
+  },
+  "cervicalMucus": {
+    "label": "Cervical mucus",
+    "choices": [
+      [
+        "dry",
+        "Dry"
+      ],
+      [
+        "creamy",
+        "Creamy"
+      ],
+      [
+        "eggWhite",
+        "Egg-white"
+      ]
+    ]
+  },
+  "temperature": {
+    "label": "Temperature",
+    "choices": [],
+    "isTemperature": true,
+    "acceptedRangeByUnit": {
+      "C": [
+        34,
+        43
+      ],
+      "F": [
+        93,
+        109
+      ]
+    }
+  }
+}

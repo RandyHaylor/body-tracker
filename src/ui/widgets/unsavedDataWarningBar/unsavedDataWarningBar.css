@@ -1,0 +1,69 @@
+.bt-unsaved-data-warning-bar-grid {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.15rem 0.5rem;
+  align-items: center;
+  justify-items: center;
+  z-index: 100;
+}
+
+.bt-unsaved-data-warning-bar-google-drive-sync-label,
+.bt-unsaved-data-warning-bar-export-status-label {
+  font-size: 0.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #888;
+  user-select: none;
+}
+
+.bt-unsaved-data-warning-bar-google-drive-sync-state {
+  font-size: 0.55rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  user-select: none;
+}
+
+.bt-unsaved-data-warning-bar-google-drive-sync-state--enabled {
+  color: #27ae60;
+}
+
+.bt-unsaved-data-warning-bar-google-drive-sync-state--disabled {
+  color: #e74c3c;
+}
+
+.bt-unsaved-data-warning-bar-google-drive-sync-state--problem {
+  max-width: 7rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #e74c3c;
+  border-radius: 2rem;
+  background: none;
+  color: #ff8a7a;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-unsaved-data-warning-bar-status {
+  padding: 0.02rem 0.75rem;
+  border-radius: 2rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  min-width: 10rem;
+  text-align: center;
+}
+
+.bt-unsaved-data-warning-bar-status--warning {
+  border: 2px solid #f39c12;
+  background: linear-gradient(135deg, #fdd870 0%, #f39c12 50%, #a86c0a 100%);
+  color: #000;
+}
+
+.bt-unsaved-data-warning-bar-status--success {
+  border: 2px solid #27ae60;
+  background: linear-gradient(135deg, #48e68e 0%, #27ae60 50%, #145a32 100%);
+  color: #fff;
+}

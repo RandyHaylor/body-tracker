@@ -1,0 +1,237 @@
+/* Ported from v1 SecureKeyboard.vue, SecureTextField.vue, SecurePasswordField.vue
+   scoped style blocks. Class collisions resolved per
+   docs/secure-input/styling-and-css-port-notes.md: shared classes hoisted,
+   @keyframes blink defined once, password-field cursor uses
+   letter-spacing: normal via more-specific selector. */
+
+/* ---- Keyboard ---- */
+.secure-keyboard {
+  /* Rapid key taps must not trigger double-tap-to-zoom (iOS). Pinch-zoom stays available. */
+  touch-action: manipulation;
+  width: 100%;
+  padding: 0.5rem 0.25rem;
+  background: var(--color-background);
+  border-top: 1px solid var(--color-surface);
+}
+.secure-keyboard-host-at-bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  flex: 0 0 auto;
+}
+.secure-keyboard-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.secure-keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 2.25rem;
+}
+.secure-keyboard-key,
+.secure-keyboard-row3-action,
+.secure-keyboard-action,
+.secure-keyboard-space {
+  touch-action: manipulation;
+}
+.secure-keyboard-key {
+  flex: 0 1 2.25rem;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  border: none;
+  padding: 0;
+  background-color: var(--color-accent);
+  background-image:
+    radial-gradient(93% 87% at 87% 89%, rgba(0, 0, 0, 0.23) 0%, transparent 86.18%),
+    radial-gradient(66% 87% at 26% 20%, rgba(255, 255, 255, 0.41) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%);
+  color: var(--color-text);
+  font-size: clamp(0.8rem, 3vw, 1.05rem);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: filter var(--hover-fade-duration), transform 100ms;
+}
+.secure-keyboard-key:active {
+  transform: scale(0.95);
+  filter: brightness(0.85);
+}
+.secure-keyboard-row3-action {
+  flex: 1;
+  border-radius: 9999px;
+  border: none;
+  padding: 0;
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(93% 87% at 87% 89%, rgba(0, 0, 0, 0.23) 0%, transparent 86.18%),
+    radial-gradient(66% 87% at 26% 20%, rgba(255, 255, 255, 0.41) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%);
+  color: var(--color-text);
+  font-size: clamp(0.6rem, 2vw, 0.8rem);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: filter var(--hover-fade-duration), transform 100ms;
+}
+.secure-keyboard-row3-action:active {
+  transform: scale(0.95);
+  filter: brightness(0.85);
+}
+.secure-keyboard-shift {
+  font-size: 1.1rem;
+  font-weight: 900;
+  -webkit-text-stroke: 0.5px currentColor;
+}
+.secure-keyboard-action--shift-active {
+  background-color: var(--color-accent-hover);
+  color: var(--color-text);
+  filter: brightness(1.2);
+}
+.secure-keyboard-bottom-row {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.625rem;
+  padding: 0 0.25rem;
+}
+.secure-keyboard-action {
+  padding: 0.5rem 0.75rem;
+  border-radius: 9999px;
+  border: none;
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(93% 87% at 87% 89%, rgba(0, 0, 0, 0.23) 0%, transparent 86.18%),
+    radial-gradient(66% 87% at 26% 20%, rgba(255, 255, 255, 0.41) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  cursor: pointer;
+  user-select: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: filter var(--hover-fade-duration), transform 100ms;
+}
+.secure-keyboard-action:active {
+  transform: scale(0.95);
+  filter: brightness(0.85);
+}
+.secure-keyboard-space {
+  flex: 1;
+  padding: 0.5rem;
+  border-radius: 9999px;
+  border: none;
+  background-color: var(--color-accent);
+  background-image:
+    radial-gradient(93% 87% at 87% 89%, rgba(0, 0, 0, 0.23) 0%, transparent 86.18%),
+    radial-gradient(66% 87% at 26% 20%, rgba(255, 255, 255, 0.41) 0%, rgba(255, 255, 255, 0) 69.79%, rgba(255, 255, 255, 0) 100%);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  cursor: pointer;
+  user-select: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: filter var(--hover-fade-duration), transform 100ms;
+}
+.secure-keyboard-space:active {
+  transform: scale(0.95);
+  filter: brightness(0.85);
+}
+
+/* ---- Visible text field ---- */
+.secure-text-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #8b5cf6;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* AUTHORIZED v2 addition: recursive user-select:none on visible text field
+   so the rendered buffer text genuinely cannot be selected. */
+.secure-text-field, .secure-text-field * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.secure-text-field-placeholder {
+  color: var(--color-text-muted, #6b7280);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ---- Masked password field ---- */
+.secure-password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #8b5cf6;
+  cursor: pointer;
+  user-select: none;
+  font-size: 1.125rem;
+  letter-spacing: 0.15em;
+}
+.secure-password-field-placeholder {
+  color: var(--color-text-muted, #6b7280);
+  opacity: 0.55;
+  letter-spacing: normal;
+  pointer-events: none;
+}
+
+/* Buffered-content spans should also let clicks fall through to the
+   absolutely-positioned focus-overlay button beneath them. */
+.secure-password-field-content,
+.secure-text-field span:not(.secure-field-clear):not(.secure-field-focus-overlay) {
+  pointer-events: none;
+}
+
+/* ---- Hoisted shared classes (text + password) ---- */
+.secure-field-focus-overlay {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+}
+.secure-field-cursor {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.2em;
+  background: currentColor;
+  vertical-align: text-bottom;
+  margin-left: 1px;
+  animation: blink 2s step-end infinite;
+}
+/* Password-field-specific cursor override: opt back to normal letter-spacing
+   so the cursor sits next to the last bullet rather than being pushed away
+   by the field's 0.15em letter-spacing. */
+.secure-password-field .secure-field-cursor {
+  letter-spacing: normal;
+}
+.secure-field-clear {
+  position: relative;
+  z-index: 1;
+  margin-left: auto;
+  color: #6b7280;
+  font-size: 1rem;
+  cursor: pointer;
+  user-select: none;
+}
+.secure-field-clear--active {
+  color: #e74c3c;
+}
+
+/* ---- Single global keyframes (dedup'd from both field stylesheets) ---- */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}

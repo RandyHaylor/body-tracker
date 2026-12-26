@@ -1,0 +1,113 @@
+// The "Cycle history" report: what the user chose to include, between two dates.
+// Returns { title, introLines, sections: [{ heading, rows: [{ left, right }] }],
+// tableRows: [[date, kind, name, value]] }. sections are for the PDF, tableRows
+// for the archive's table.
+//   listedItems:       see listOverviewItems
+//   includedKeys:      Set of 'cycles' and the symptomKeys to include
+//   Phase averages are never part of it (decided 2026-12-03).
+
+import { checkWhetherPeriodLengthIsKnown } from '../cycles/checkWhetherPeriodLengthIsKnown.js'
+import { countCalendarDaysBetweenDateStrings } from '../cycles/countCalendarDaysBetweenDateStrings.js'
+import { listFinishedCycles } from '../cycles/listFinishedCycles.js'
+import { summarizeCycleLengths } from '../cycles/summarizeCycleLengths.js'
+import { formatCalendarDateRange } from '../ui/formatting/formatCalendarDateRange.js'
+
+const formatRangeWithYear = (firstDate, lastDate) => formatCalendarDateRange(firstDate, lastDate) + ', ' + lastDate.slice(0, 4)
+const formatDateWithYear = (calendarDate) => formatRangeWithYear(calendarDate, calendarDate)
+const formatDayCount = (dayCount) => dayCount + (dayCount === 1 ? ' day' : ' days')
+
+function describeItem(listedItem) {
+  if (listedItem.firstDate !== listedItem.lastDate) return listedItem.reportText
+  const clockTime = new Date(listedItem.startedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+  return listedItem.reportText + ', at ' + clockTime
+}
+
+function describeCycle(finishedCycle) {
+  const remarks = []
+  if (finishedCycle.hasPrediction) remarks.push('starts or ends with a predicted period')
+  if (finishedCycle.isInterrupted) remarks.push('not counted as one cycle')
+  if (finishedCycle.isLeftOut) remarks.push('marked as unusual')
+  return formatDayCount(finishedCycle.lengthDays) + remarks.map((oneRemark) => ', ' + oneRemark).join('')
+}
+
+function describeLengths(cycle, cyclePhases, todayDate) {
+  const { cycleLength, periodLength } = summarizeCycleLengths(cycle, cyclePhases, todayDate)
+  const describeOne = ({ averageDays, shortestDays, longestDays, count }) => (shortestDays === longestDays
+    ? formatDayCount(shortestDays) + (count === 1 ? '' : ' each time')
+    : 'average ' + averageDays + ' days, from ' + shortestDays + ' to ' + longestDays + ' days') + ' (' + count + ' counted)'
+  return [
+    ...(cycleLength ? [{ left: 'Cycle length', right: describeOne(cycleLength) }] : []),
+    ...(periodLength ? [{ left: 'Period length', right: describeOne(periodLength) }] : [])
+  ]
+}
+
+export function buildCycleHistoryReport({ cycle, cyclePhases, listedItems, includedKeys, startDate, endDate, todayDate }) {
+  const checkWhetherInRange = (firstDate, lastDate) => lastDate >= startDate && firstDate <= endDate
+  const sections = []
+  const tableRows = []
+
+  if (includedKeys.has('cycles')) {
+    const periodsInRange = (cycle.periods || []).filter((onePeriod) => checkWhetherInRange(onePeriod.startDate, onePeriod.endDate))
+    const cyclesInRange = listFinishedCycles(cycle.periods || [], cycle).filter((oneCycle) => checkWhetherInRange(oneCycle.startDate, oneCycle.endDate))
+    const breaksInRange = (cycle.breaks || []).filter((oneBreak) => checkWhetherInRange(oneBreak.startDate, oneBreak.endDate || todayDate))
+    const lengthRows = describeLengths(cycle, cyclePhases, todayDate)
+    if (lengthRows.length > 0) sections.push({ heading: 'Lengths, from everything known', rows: lengthRows })
+    if (periodsInRange.length > 0) {
+      sections.push({
+        heading: 'Periods',
+        rows: periodsInRange.map((onePeriod) => ({
+          left: formatRangeWithYear(onePeriod.startDate, onePeriod.endDate),
+          right: (onePeriod.isPredicted || checkWhetherPeriodLengthIsKnown(onePeriod, todayDate)
+            ? formatDayCount(countCalendarDaysBetweenDateStrings(onePeriod.startDate, onePeriod.endDate) + 1)
+            : 'first day, length not known')
+            + (onePeriod.isPredicted ? ' (predicted, nothing was logged)' : '')
+        }))
+      })
+    }
+    if (cyclesInRange.length > 0) {
+      sections.push({
+        heading: 'Cycles',
+        rows: cyclesInRange.map((oneCycle) => ({ left: formatRangeWithYear(oneCycle.startDate, oneCycle.endDate), right: describeCycle(oneCycle) }))
+      })
+    }
+    if (breaksInRange.length > 0) {
+      sections.push({
+        heading: 'Not having periods',
+        rows: breaksInRange.map((oneBreak) => ({
+          left: 'From ' + formatDateWithYear(oneBreak.startDate), right: oneBreak.endDate ? 'until ' + formatDateWithYear(oneBreak.endDate) : 'ongoing'
+        }))
+      })
+    }
+    for (const onePeriod of periodsInRange) {
+      tableRows.push([onePeriod.startDate, onePeriod.isPredicted ? 'Predicted period' : 'Period', 'First day', onePeriod.startDate])
+      tableRows.push([onePeriod.endDate, onePeriod.isPredicted ? 'Predicted period' : 'Period', 'Last day', onePeriod.endDate])
+    }
+  }
+
+  const includedItems = listedItems.filter((oneItem) => includedKeys.has(oneItem.symptomKey) && checkWhetherInRange(oneItem.firstDate, oneItem.lastDate))
+  const itemsByKey = new Map()
+  for (const oneItem of includedItems) {
+    itemsByKey.set(oneItem.symptomKey, (itemsByKey.get(oneItem.symptomKey) || []).concat([oneItem]))
+    const isCycleSymptom = oneItem.symptomKey.startsWith('cycle ')
+    tableRows.push([
+      oneItem.firstDate === oneItem.lastDate ? oneItem.firstDate : oneItem.firstDate + ' to ' + oneItem.lastDate,
+      isCycleSymptom ? 'Cycle symptom' : 'General symptom', oneItem.symptomName, oneItem.reportText
+    ])
+  }
+  for (const sameKindItems of itemsByKey.values()) {
+    sections.push({
+      heading: sameKindItems[0].symptomName,
+      rows: sameKindItems.map((oneItem) => ({ left: formatRangeWithYear(oneItem.firstDate, oneItem.lastDate), right: describeItem(oneItem) }))
+    })
+  }
+
+  return {
+    title: 'Cycle history',
+    introLines: [
+      formatDateWithYear(startDate) + ' to ' + formatDateWithYear(endDate),
+      'From the person’s own records. Days with nothing listed only mean nothing was recorded.'
+    ],
+    sections,
+    tableRows
+  }
+}

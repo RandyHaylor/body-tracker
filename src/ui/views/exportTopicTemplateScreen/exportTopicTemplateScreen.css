@@ -1,0 +1,91 @@
+.bt-export-topic-template-screen-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 320px;
+  padding: 0 20px;
+  flex: 1;
+}
+
+.bt-export-topic-template-screen-header {
+  font-size: 1.3rem;
+  font-weight: bold;
+  margin: 0 0 1rem 0;
+  text-align: center;
+}
+
+.bt-export-topic-template-screen-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.bt-export-topic-template-screen-topic-button {
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 2rem;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 200ms;
+}
+
+.bt-export-topic-template-screen-topic-button:hover {
+  background: var(--color-accent);
+}
+
+.bt-export-topic-template-screen-empty-message {
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.bt-export-topic-template-screen-json-output {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-accent);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-family: monospace;
+  overflow: auto;
+  flex: 1;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.bt-export-topic-template-screen-copy-button {
+  width: 100%;
+  padding: 0.7rem 1.2rem;
+  border-radius: 2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid var(--color-accent);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.bt-export-topic-template-screen-action-buttons {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.bt-export-topic-template-screen-back-button {
+  flex: 1;
+  padding: 0.7rem 1.2rem;
+  border-radius: 2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid var(--color-accent);
+  background: var(--color-background);
+  color: var(--color-text);
+}

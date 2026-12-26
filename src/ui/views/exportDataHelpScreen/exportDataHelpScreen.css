@@ -1,0 +1,72 @@
+.bt-export-data-help-screen-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1rem;
+  width: 100%;
+  /* As tall as its content, so the keyboard comes after it, not over it. */
+  flex: 1 0 auto;
+}
+
+.bt-export-data-help-screen-heading {
+  font-size: 1.3rem;
+  font-weight: bold;
+  margin: 30px 0 0.25rem 0;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.bt-export-data-help-screen-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: rgba(118, 75, 162, 0.1);
+  border: 1px solid rgba(118, 75, 162, 0.3);
+  border-radius: 0.75rem;
+}
+
+.bt-export-data-help-screen-section-title {
+  color: var(--color-text);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.bt-export-data-help-screen-section-body {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.bt-export-data-help-screen-close-button {
+  padding: 0.7rem 1.2rem;
+  border-radius: 2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid var(--color-accent);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.bt-export-data-help-screen-close-button:hover {
+  background: var(--color-accent-hover);
+}
+
+.bt-export-data-help-screen-action-button {
+  align-self: center;
+  padding: 0.7rem 1.4rem;
+  border-radius: 2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid var(--color-accent);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.bt-export-data-help-screen-action-button:disabled {
+  opacity: 0.5;
+}

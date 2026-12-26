@@ -1,0 +1,123 @@
+.bt-cycle-setup-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.bt-cycle-setup-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 0.75rem 1rem 6rem;
+}
+
+.bt-cycle-setup-question-title {
+  margin: 0;
+  text-align: center;
+  font-size: 1.3rem;
+}
+
+.bt-cycle-setup-help {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.bt-cycle-setup-answer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border-radius: 16px;
+  background: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bt-cycle-setup-stepper-label { font-weight: 700; }
+
+.bt-cycle-setup-stepper-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.bt-cycle-setup-stepper-value-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.5rem;
+}
+
+.bt-cycle-setup-stepper-value {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.bt-cycle-setup-stepper-unit {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.bt-cycle-setup-stepper-button {
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-setup-choice-button,
+.bt-cycle-setup-not-sure-button {
+  padding: 0.8rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-setup-not-sure-button { border-color: var(--color-surface-light); }
+
+.bt-cycle-setup-choice-button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.bt-cycle-setup-action-bar {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+}
+
+.bt-cycle-setup-forward-button {
+  padding: 0.75rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bt-cycle-setup-forward-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

@@ -1,0 +1,81 @@
+.bt-intro-screen-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.bt-intro-screen-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  width: 100%;
+  min-height: min-content;
+  padding: 2rem 0;
+}
+
+.bt-intro-screen-title {
+  font-size: 2rem;
+  font-weight: bold;
+  text-shadow: 0 2px 8px var(--color-shadow);
+  background: linear-gradient(
+    90deg,
+    var(--color-text) 0%,
+    var(--color-text) 35%,
+    var(--color-accent) 50%,
+    var(--color-text) 65%,
+    var(--color-text) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: bt-intro-screen-gradient-shift 7s linear infinite;
+  cursor: default;
+  user-select: none;
+}
+
+.bt-intro-screen-bubbles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.bt-intro-screen-start-fresh-link {
+  background: transparent;
+  color: var(--color-text-muted);
+  border: none;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0.5rem 1rem;
+}
+
+.bt-intro-screen-start-fresh-link:hover {
+  color: var(--color-text);
+}
+
+.bt-intro-screen-get-tracking-button {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--hover-fade-duration) ease, transform var(--hover-fade-duration) ease;
+}
+
+.bt-intro-screen-get-tracking-button:hover {
+  background: var(--color-accent-hover);
+  transform: scale(1.05);
+}
+
+@keyframes bt-intro-screen-gradient-shift {
+  0% { background-position: -100% 50%; }
+  100% { background-position: 100% 50%; }
+}

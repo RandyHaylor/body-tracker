@@ -1,0 +1,426 @@
+/* "My ☾ycle": by day and by past cycle, see docs/cycle-planning/overview-research.md */
+.bt-cycle-overview-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.bt-cycle-overview-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.75rem 1rem 0.5rem;
+  font-size: 1.25rem;
+}
+
+.bt-cycle-overview-title svg {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: -0.45rem;
+  color: #b9a6ff;
+  transform: rotate(-20deg);
+}
+
+.bt-cycle-overview-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.5rem 0.9rem;
+}
+
+.bt-cycle-overview-days-tab {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.bt-cycle-overview-status {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.bt-cycle-overview-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.8rem 0.7rem;
+  border-radius: 18px;
+  background: var(--color-surface);
+}
+
+.bt-cycle-overview-day-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.bt-cycle-overview-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+}
+
+.bt-cycle-overview-strip-day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.2rem;
+  height: 4.1rem;
+  padding: 0.4rem 0 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-overview-strip-day[aria-current] { border-color: var(--color-text); }
+.bt-cycle-overview-strip-day[aria-pressed="true"] { background: var(--color-accent); }
+.bt-cycle-overview-strip-day:disabled { opacity: 0.3; cursor: default; }
+
+.bt-cycle-overview-strip-weekday { font-size: 0.7rem; opacity: 0.75; }
+.bt-cycle-overview-strip-number { font-size: 1.05rem; font-weight: 700; }
+
+.bt-cycle-overview-strip-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #ff8a7a;
+}
+
+.bt-cycle-overview-note-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.bt-cycle-overview-correction-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.bt-cycle-overview-correction-row > button { flex: 1 1 auto; }
+
+.bt-cycle-overview-text-button {
+  justify-self: start;
+  padding: 0.4rem 0;
+  border: none;
+  background: none;
+  color: #b9a6ff;
+  font-size: 0.95rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.bt-cycle-overview-panel-label,
+.bt-cycle-overview-note,
+.bt-cycle-overview-item-time,
+.bt-cycle-overview-item-chevron {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.bt-cycle-overview-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-overview-item-title { font-weight: 650; font-size: 0.95rem; }
+
+.bt-cycle-overview-footer {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem 1rem;
+}
+
+.bt-cycle-overview-add-button {
+  padding: 0.8rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-overview-phase--menstrual { --phase-color: #c0504d; }
+.bt-cycle-overview-phase--follicular { --phase-color: #3f8f80; }
+.bt-cycle-overview-phase--luteal { --phase-color: #5b6ea8; }
+.bt-cycle-overview-phase--unknown { --phase-color: #6b6b78; }
+
+.bt-cycle-overview-navigation-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.bt-cycle-overview-round-button {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.bt-cycle-overview-tab-row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.bt-cycle-overview-tab {
+  padding: 0.65rem 0.1rem;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: 650;
+}
+
+.bt-cycle-overview-tab--selected {
+  background: var(--color-surface-light);
+  color: var(--color-text);
+}
+
+.bt-cycle-overview-add-button:disabled,
+.bt-cycle-overview-tab:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Calendar tab */
+.bt-cycle-calendar {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 0.7rem;
+  border-radius: 18px;
+  background: var(--color-surface);
+}
+
+.bt-cycle-calendar-today-line {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.bt-cycle-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 0.4rem;
+}
+
+.bt-cycle-calendar-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 2.7rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-calendar-day:disabled { cursor: default; }
+
+.bt-cycle-calendar-bar {
+  position: absolute;
+  inset: 0.3rem 0;
+  background: var(--phase-color);
+}
+
+.bt-cycle-calendar-bar--estimated {
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0 4px, transparent 4px 8px), var(--phase-color);
+}
+
+.bt-cycle-calendar-bar--expected { opacity: 0.35; }
+
+.bt-cycle-calendar-bar--start {
+  left: 3px;
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+}
+
+.bt-cycle-calendar-bar--end {
+  right: 3px;
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.bt-cycle-calendar-ovulation {
+  position: absolute;
+  inset: 0.05rem 0;
+  border: 2px dashed #e3a440;
+  border-width: 2px 0;
+}
+
+.bt-cycle-calendar-ovulation--start {
+  left: 1px;
+  border-left-width: 2px;
+  border-top-left-radius: 13px;
+  border-bottom-left-radius: 13px;
+}
+
+.bt-cycle-calendar-ovulation--end {
+  right: 1px;
+  border-right-width: 2px;
+  border-top-right-radius: 13px;
+  border-bottom-right-radius: 13px;
+}
+
+.bt-cycle-calendar-legend-swatch--ovulation {
+  height: 0.7rem;
+  border: 2px dashed #e3a440;
+  background: none;
+}
+
+.bt-cycle-calendar-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.55rem;
+  border-radius: 7px;
+  background: var(--color-surface-raised);
+  font-size: 0.8rem;
+}
+
+.bt-cycle-calendar-day[aria-current] .bt-cycle-calendar-tile {
+  color: var(--color-text);
+  font-weight: 800;
+  outline: 2.5px solid var(--color-text);
+  outline-offset: 1px;
+}
+
+.bt-cycle-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 0.9rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.bt-cycle-calendar-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.bt-cycle-calendar-legend-swatch {
+  width: 1rem;
+  height: 0.5rem;
+  border-radius: 4px;
+  background: var(--phase-color);
+}
+
+/* Reports tab */
+.bt-cycle-overview-report-tab-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bt-cycle-overview-report-tab {
+  padding: 0.55rem 0.7rem;
+  border: none;
+  border-top: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-overview-report-tab[aria-pressed="true"] {
+  border-top-color: var(--color-accent);
+  background: var(--color-surface-light);
+  color: var(--color-text);
+}
+
+/* Over the padding of the scrolling area. */
+.bt-cycle-overview-content .secure-keyboard-host-at-bottom {
+  bottom: -0.5rem;
+  margin: 0 -0.9rem;
+}
+
+.bt-cycle-reports-phase-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+}
+
+.bt-cycle-reports-phase-button {
+  padding: 0.65rem 0.2rem;
+  border: 2px solid var(--phase-color);
+  border-radius: 12px;
+  background: none;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-reports-phase-button[aria-pressed="true"] {
+  background: var(--phase-color);
+  color: #fff;
+}
+
+.bt-cycle-reports-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.6rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+}
+
+.bt-cycle-reports-count {
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.bt-cycle-reports-days {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}

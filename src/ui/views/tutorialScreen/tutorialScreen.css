@@ -1,0 +1,44 @@
+.bt-tutorial-screen-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.bt-tutorial-screen-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  width: 100%;
+  min-height: min-content;
+  padding: 2rem 0;
+}
+
+.bt-tutorial-screen-bubble-host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.bt-tutorial-screen-bubble-inner-host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tutorial messages can run long (up to ~100 chars on the third message),
+   so we override the bubble's default greeting font-size for the tutorial
+   only. The 260px bubble + 0.85rem text + 1.25rem padding fits the
+   longest v1 verbatim message comfortably. */
+.bt-tutorial-screen-bubble-host .bt-bouncing-bubble-greeting-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 1.25rem;
+  line-height: 1.35;
+}
+
+.bt-tutorial-screen-bubble-host .bt-bouncing-bubble-greeting-text--compact {
+  font-size: 0.85rem;
+}

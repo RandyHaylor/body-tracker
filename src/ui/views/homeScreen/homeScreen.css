@@ -1,0 +1,94 @@
+.bt-home-screen-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.bt-home-screen-top-bar-region {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  flex: 0 0 auto;
+}
+
+.bt-home-screen-logo-menu-button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  transition: transform var(--hover-fade-duration) ease, filter var(--hover-fade-duration) ease;
+}
+
+.bt-home-screen-logo-menu-button:hover {
+  transform: scale(1.05);
+  filter: brightness(1.15);
+}
+
+.bt-home-screen-logo-menu-button > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bt-home-screen-unsaved-warning-bar-host {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* Locked home design (2026-12-03): topic bubbles in two columns; each
+   ☾ycle widget spans both columns. */
+.bt-home-screen-topic-bubble-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 160px);
+  justify-content: center;
+  align-content: start;
+  justify-items: center;
+  gap: 1rem 1.25rem;
+  padding: 1rem 0.75rem;
+}
+
+.bt-home-screen-cycle-widget-host,
+.bt-home-screen-empty-state {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bt-home-screen-topic-bubble-item {
+  width: 160px;
+  height: 160px;
+  flex-shrink: 0;
+}
+
+.bt-home-screen-empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  margin: 1.5rem auto;
+  max-width: 380px;
+  text-align: center;
+  color: var(--color-text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  background: rgba(118, 75, 162, 0.05);
+}
+
+.bt-home-screen-empty-state-line {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}

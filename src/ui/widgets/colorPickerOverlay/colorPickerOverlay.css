@@ -1,0 +1,47 @@
+.bt-color-picker-overlay-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bt-color-picker-overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.bt-color-picker-overlay-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 2rem;
+  max-width: 300px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  z-index: 1;
+  scrollbar-width: none;
+}
+
+.bt-color-picker-overlay-panel:hover {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.bt-color-picker-overlay-swatch {
+  width: 100%;
+  height: 3rem;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: transform 150ms, border-color 150ms;
+}
+
+.bt-color-picker-overlay-swatch:hover {
+  transform: scale(1.02);
+  border-color: rgba(255, 255, 255, 0.5);
+}

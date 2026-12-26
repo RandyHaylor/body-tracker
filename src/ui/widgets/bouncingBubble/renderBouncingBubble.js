@@ -1,0 +1,131 @@
+// BouncingBubble widget. A round, glossy "heartbeat" bubble that pops on tap
+// (or a horizontal swipe past the threshold). Mirrors v1 BouncingBubble.vue:
+//   - pure tap (drag distance <= 5px) always pops
+//   - drag beyond the threshold pops; smaller drag does NOT pop
+//   - pop animation duration: 300ms (no screen transition path)
+//   - exposes onBubbleTapped (fired immediately on pointerup-as-tap) and
+//     onBubblePopped (fired after pop animation completes)
+//
+// Signature: renderBouncingBubble(rootElement, applicationState, eventCallbacks).
+//   applicationState: {
+//     greetingText?: string,
+//     useCompactLayout?: boolean,
+//     bubbleSizePx?: number,
+//     lockVerticalDrag?: boolean,
+//     bubbleColorHex?: string
+//   }
+//   eventCallbacks: {
+//     onBubbleTapped?: () => void,
+//     onBubblePopped?: () => void
+//   }
+
+const POP_ANIMATION_DURATION_MS = 300
+const TAP_VS_DRAG_THRESHOLD_PX = 5
+const MINIMUM_HORIZONTAL_SWIPE_DISTANCE_PX = 50
+const DEFAULT_BUBBLE_SIZE_PX = 200
+const DEFAULT_GREETING_TEXT = 'Hello'
+
+export function renderBouncingBubble(rootElement, applicationState, eventCallbacks) {
+  const ownerDocument = rootElement.ownerDocument || globalThis.document
+  rootElement.replaceChildren()
+
+  const greetingTextValue = typeof applicationState?.greetingText === 'string'
+    ? applicationState.greetingText
+    : DEFAULT_GREETING_TEXT
+  const bubbleSizePx = typeof applicationState?.bubbleSizePx === 'number'
+    ? applicationState.bubbleSizePx
+    : DEFAULT_BUBBLE_SIZE_PX
+  const useCompactLayout = Boolean(applicationState?.useCompactLayout)
+  const lockVerticalDrag = Boolean(applicationState?.lockVerticalDrag)
+  const bubbleColorHex = typeof applicationState?.bubbleColorHex === 'string'
+    ? applicationState.bubbleColorHex
+    : null
+
+  const bubbleWrapperElement = ownerDocument.createElement('div')
+  bubbleWrapperElement.className = 'bt-bouncing-bubble-wrapper'
+  bubbleWrapperElement.style.setProperty('--bubble-size', `${bubbleSizePx}px`)
+  if (bubbleColorHex) {
+    bubbleWrapperElement.style.setProperty('--bubble-color-hex', bubbleColorHex)
+  }
+  rootElement.appendChild(bubbleWrapperElement)
+
+  const bubbleSurfaceElement = ownerDocument.createElement('div')
+  bubbleSurfaceElement.className = 'bt-bouncing-bubble-surface'
+  if (lockVerticalDrag) {
+    bubbleSurfaceElement.style.touchAction = 'pan-y'
+  }
+  bubbleWrapperElement.appendChild(bubbleSurfaceElement)
+
+  const greetingTextElement = ownerDocument.createElement('span')
+  greetingTextElement.className = 'bt-bouncing-bubble-greeting-text'
+  if (useCompactLayout) {
+    greetingTextElement.classList.add('bt-bouncing-bubble-greeting-text--compact')
+  }
+  greetingTextElement.textContent = greetingTextValue
+  bubbleWrapperElement.appendChild(greetingTextElement)
+
+  let isDragging = false
+  let pointerStartClientX = 0
+  let pointerStartClientY = 0
+  let maximumPointerDragDistancePx = 0
+  let pendingPopTimeoutId = null
+
+  bubbleSurfaceElement.addEventListener('pointerdown', handlePointerDown)
+  bubbleSurfaceElement.addEventListener('pointermove', handlePointerMove)
+  bubbleSurfaceElement.addEventListener('pointerup', handlePointerUp)
+
+  function handlePointerDown(domEvent) {
+    isDragging = true
+    pointerStartClientX = domEvent.clientX
+    pointerStartClientY = domEvent.clientY
+    maximumPointerDragDistancePx = 0
+    if (typeof bubbleSurfaceElement.setPointerCapture === 'function' && domEvent.pointerId !== undefined) {
+      try { bubbleSurfaceElement.setPointerCapture(domEvent.pointerId) } catch (pointerCaptureError) { void pointerCaptureError }
+    }
+  }
+
+  function handlePointerMove(domEvent) {
+    if (!isDragging) return
+    const dragOffsetX = domEvent.clientX - pointerStartClientX
+    const absoluteDragOffsetX = Math.abs(dragOffsetX)
+    if (absoluteDragOffsetX > maximumPointerDragDistancePx) {
+      maximumPointerDragDistancePx = absoluteDragOffsetX
+    }
+  }
+
+  function handlePointerUp(domEvent) {
+    if (!isDragging) return
+    isDragging = false
+    const horizontalSwipeDistancePx = domEvent.clientX - pointerStartClientX
+    const verticalSwipeDistancePx = domEvent.clientY - pointerStartClientY
+    void verticalSwipeDistancePx
+    const wasActualDrag = maximumPointerDragDistancePx > TAP_VS_DRAG_THRESHOLD_PX
+    const shouldPopBubble = !wasActualDrag
+      ? true
+      : Math.abs(horizontalSwipeDistancePx) >= MINIMUM_HORIZONTAL_SWIPE_DISTANCE_PX
+    if (!shouldPopBubble) return
+    if (eventCallbacks && typeof eventCallbacks.onBubbleTapped === 'function') {
+      eventCallbacks.onBubbleTapped()
+    }
+    bubbleWrapperElement.classList.add('bt-bouncing-bubble-wrapper--popping')
+    bubbleSurfaceElement.classList.add('bt-bouncing-bubble-surface--popping')
+    pendingPopTimeoutId = globalThis.setTimeout(() => {
+      pendingPopTimeoutId = null
+      bubbleWrapperElement.style.display = 'none'
+      if (eventCallbacks && typeof eventCallbacks.onBubblePopped === 'function') {
+        eventCallbacks.onBubblePopped()
+      }
+    }, POP_ANIMATION_DURATION_MS)
+  }
+
+  return function cleanupBouncingBubble() {
+    bubbleSurfaceElement.removeEventListener('pointerdown', handlePointerDown)
+    bubbleSurfaceElement.removeEventListener('pointermove', handlePointerMove)
+    bubbleSurfaceElement.removeEventListener('pointerup', handlePointerUp)
+    if (pendingPopTimeoutId !== null) {
+      globalThis.clearTimeout(pendingPopTimeoutId)
+      pendingPopTimeoutId = null
+    }
+    rootElement.replaceChildren()
+  }
+}

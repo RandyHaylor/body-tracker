@@ -1,0 +1,215 @@
+.bt-cycle-symptom-entry-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.bt-cycle-symptom-entry-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 6rem;
+}
+
+.bt-cycle-symptom-entry-heading {
+  margin: 0;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+.bt-cycle-symptom-entry-card {
+  background: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bt-cycle-symptom-entry-when-button {
+  align-self: flex-start;
+  padding: 0.5rem 0.8rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-symptom-entry-time-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+}
+
+.bt-cycle-symptom-entry-temperature-row { grid-template-columns: 1fr 3.5rem; }
+
+.bt-cycle-symptom-entry-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+}
+
+.bt-cycle-symptom-entry-keypad .bt-cycle-symptom-entry-small-button { font-size: 1.15rem; }
+
+.bt-cycle-symptom-entry-add-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.bt-cycle-symptom-entry-item-card > p { margin: 0; }
+
+.bt-cycle-symptom-entry-small-button {
+  padding: 0.6rem 0.4rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-symptom-entry-action-bar--editing { grid-template-columns: 1fr 1fr 1.4fr; }
+
+.bt-cycle-symptom-entry-delete-button {
+  border: 2px solid #c0504d;
+  border-radius: 999px;
+  background: none;
+  color: #ff8a7a;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.bt-cycle-symptom-entry-cycle-day {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.bt-cycle-symptom-entry-hint,
+.bt-cycle-symptom-entry-message {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.bt-cycle-symptom-entry-message:empty { display: none; }
+.bt-cycle-symptom-entry-message { color: var(--color-warning); }
+
+.bt-cycle-symptom-entry-item-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bt-cycle-symptom-entry-item-label {
+  font-weight: 700;
+  margin-right: auto;
+}
+
+.bt-cycle-symptom-entry-duration-label {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.bt-cycle-symptom-entry-duration-wrap { position: relative; }
+
+.bt-cycle-symptom-entry-duration-button {
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 9px;
+  padding: 0.3rem 0.6rem;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-symptom-entry-duration-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.7);
+}
+
+.bt-cycle-symptom-entry-duration-menu button {
+  text-align: left;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.bt-cycle-symptom-entry-duration-menu button[aria-selected="true"] {
+  font-weight: 700;
+  background: var(--color-surface-light);
+}
+
+.bt-cycle-symptom-entry-choice-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--color-background);
+}
+
+.bt-cycle-symptom-entry-choice-button {
+  border: none;
+  border-radius: 9px;
+  padding: 0.5rem 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-symptom-entry-choice-button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.bt-cycle-symptom-entry-action-bar:not(.bt-cycle-symptom-entry-action-bar--editing) {
+  grid-template-columns: 1fr 1.4fr;
+}
+
+.bt-cycle-symptom-entry-action-bar {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+}
+
+.bt-cycle-symptom-entry-save-button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.75rem;
+  font-weight: 700;
+  background: var(--color-accent);
+  color: #fff;
+  cursor: pointer;
+}

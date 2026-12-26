@@ -1,0 +1,268 @@
+{
+  "default": {
+    "name": "My Topic",
+    "eventWithDuration": false,
+    "enabledFields": {
+      "numeric": { "enabled": false, "defaultValue": 0 },
+      "text": { "enabled": false, "defaultValue": "" }
+    },
+    "color": {
+      "name": "Purple",
+      "hex": "#9b59b6"
+    },
+    "children": [
+      {
+        "name": "My Topic's Custom Detail",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": true, "defaultValue": "notes" }
+        }
+      }
+    ]
+  },
+  "Migraine": {
+    "name": "Migraine",
+    "eventWithDuration": true,
+    "enabledFields": {
+      "numeric": { "enabled": false, "defaultValue": 0 },
+      "text": { "enabled": false, "defaultValue": "" }
+    },
+    "color": {
+      "name": "Purple",
+      "hex": "#9b59b6"
+    },
+    "children": [
+      {
+        "name": "Pain Level",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": false, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Nausea",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Notes",
+        "enabledFields": {
+          "numeric": { "enabled": false, "defaultValue": 0 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      }
+    ]
+  },
+  "Mood": {
+    "name": "Mood",
+    "eventWithDuration": false,
+    "enabledFields": {
+      "numeric": { "enabled": false, "defaultValue": 0 },
+      "text": { "enabled": false, "defaultValue": "" }
+    },
+    "color": {
+      "name": "Green",
+      "hex": "#27ae60"
+    },
+    "children": [
+      {
+        "name": "Happiness",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Anxiety",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Gratitude",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      }
+    ]
+  },
+  "Stomach Ache": {
+    "name": "Stomach Ache",
+    "eventWithDuration": true,
+    "enabledFields": {
+      "numeric": { "enabled": false, "defaultValue": 0 },
+      "text": { "enabled": false, "defaultValue": "" }
+    },
+    "color": {
+      "name": "Orange",
+      "hex": "#e67e22"
+    },
+    "children": [
+      {
+        "name": "Pain",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Nausea",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Notes",
+        "enabledFields": {
+          "numeric": { "enabled": false, "defaultValue": 0 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      }
+    ]
+  },
+  "Back Pain": {
+    "name": "Back Pain",
+    "eventWithDuration": true,
+    "enabledFields": {
+      "numeric": { "enabled": false, "defaultValue": 0 },
+      "text": { "enabled": false, "defaultValue": "" }
+    },
+    "color": {
+      "name": "Red",
+      "hex": "#e74c3c"
+    },
+    "children": [
+      {
+        "name": "Pain",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Location",
+        "enabledFields": {
+          "numeric": { "enabled": false, "defaultValue": 0 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Notes",
+        "enabledFields": {
+          "numeric": { "enabled": false, "defaultValue": 0 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      }
+    ]
+  },
+  "Fasting": {
+    "name": "Fasting",
+    "eventWithDuration": true,
+    "enabledFields": {
+      "numeric": { "enabled": false, "defaultValue": 0 },
+      "text": { "enabled": false, "defaultValue": "" }
+    },
+    "color": {
+      "name": "Teal",
+      "hex": "#1abc9c"
+    },
+    "children": [
+      {
+        "name": "Energy Level",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Hunger",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": false, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Notes",
+        "enabledFields": {
+          "numeric": { "enabled": false, "defaultValue": 0 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      }
+    ]
+  },
+  "Tinnitus": {
+    "name": "Tinnitus",
+    "eventWithDuration": true,
+    "enabledFields": {
+      "numeric": { "enabled": false, "defaultValue": 0 },
+      "text": { "enabled": false, "defaultValue": "" }
+    },
+    "color": {
+      "name": "Blue",
+      "hex": "#2980b9"
+    },
+    "children": [
+      {
+        "name": "Loudness",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": false, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Pitch",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Notes",
+        "enabledFields": {
+          "numeric": { "enabled": false, "defaultValue": 0 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      }
+    ]
+  },
+  "Workout": {
+    "name": "Workout",
+    "eventWithDuration": true,
+    "enabledFields": {
+      "numeric": { "enabled": false, "defaultValue": 0 },
+      "text": { "enabled": false, "defaultValue": "" }
+    },
+    "color": {
+      "name": "Yellow",
+      "hex": "#f1c40f"
+    },
+    "children": [
+      {
+        "name": "Intensity",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 5 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Type",
+        "enabledFields": {
+          "numeric": { "enabled": false, "defaultValue": 0 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      },
+      {
+        "name": "Notes",
+        "enabledFields": {
+          "numeric": { "enabled": false, "defaultValue": 0 },
+          "text": { "enabled": true, "defaultValue": "" }
+        }
+      }
+    ]
+  }
+}

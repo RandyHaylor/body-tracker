@@ -1,0 +1,877 @@
+// Routing dispatcher. Given a screen name, mounts the corresponding
+// view into the application shell's main region and supplies event
+// callbacks that re-route by calling `transitionToScreen`. Unknown or
+// not-yet-implemented target screens render a small placeholder div.
+//
+// All view render functions are injected so the module is unit-testable
+// without pulling in real DOM-heavy view code. The caller (bootApplication)
+// supplies the real renderers.
+
+import { filterRootTopicsFromUserTopicList } from '../../topics/filterRootTopicsFromUserTopicList.js'
+import { loginWithPasscodeAndLoadDecryptedUserData } from '../../persistence/loginWithPasscodeAndLoadDecryptedUserData.js'
+import { createCsvArchiveFile } from '../../csv/createCsvArchiveFile.js'
+import { createDefaultDeviceSpecificUserSettings } from '../../persistence/createDefaultDeviceSpecificUserSettings.js'
+import { createEncryptedUserDataFile } from '../../persistence/createEncryptedUserDataFile.js'
+import { replaceStoredUserDataWithEncryptedRecord } from '../../persistence/replaceStoredUserDataWithEncryptedRecord.js'
+import { saveDeviceSpecificUserSettings } from '../../persistence/saveDeviceSpecificUserSettings.js'
+import { recordCorrectPasscodeAttemptToResetWipeCounter } from '../../security/recordWrongPasscodeAttemptAndCheckForWipeThreshold.js'
+import { getDeviceSpecificUserSettings } from '../../persistence/getDeviceSpecificUserSettings.js'
+import { loadDecryptedUserDataFromIndexedDbWithPasscode } from '../../persistence/loadDecryptedUserDataFromIndexedDbWithPasscode.js'
+import { saveDecryptedUserDataToIndexedDbWithPasscode } from '../../persistence/saveDecryptedUserDataToIndexedDbWithPasscode.js'
+import { getEncryptedUserDataSessionPasscode } from '../../persistence/getEncryptedUserDataSessionPasscode.js'
+import { readSessionPasscodeState } from '../../persistence/encryptedUserDataSessionPasscodeState.js'
+import { endUserSession } from '../endUserSession.js'
+import { disableGoogleDriveSync } from '../../persistence/disableGoogleDriveSync.js'
+import { runUserDataStorageTaskExclusively } from '../../persistence/runUserDataStorageTaskExclusively.js'
+import { backUpUserDataToGoogleDriveInBackground } from '../backUpUserDataToGoogleDriveInBackground.js'
+import { renderErrorBubbleOverlay } from '../../ui/widgets/errorBubbleOverlay/renderErrorBubbleOverlay.js'
+import { createMenstrualCycleFromPreset } from '../../cycles/createMenstrualCycleFromPreset.js'
+import { buildCycleEntryFromPickedReading } from '../../cycles/buildCycleEntryFromPickedReading.js'
+import { estimateMenstrualCycleStatusForDate } from '../../cycles/estimateMenstrualCycleStatusForDate.js'
+import { applyLoggedFlowToPeriods } from '../../cycles/applyLoggedFlowToPeriods.js'
+import { confirmBleedingAsPeriod } from '../../cycles/confirmBleedingAsPeriod.js'
+import { buildUserEntryFromQuickTopicReading } from '../../topics/buildUserEntryFromQuickTopicReading.js'
+import { listTopicsForQuickEntry } from '../../topics/listTopicsForQuickEntry.js'
+import { offerFileForDownload } from '../../report/offerFileForDownload.js'
+import { markPeriodAsOutlier } from '../../cycles/markPeriodAsOutlier.js'
+import { setLastPeriodStartFromSetup } from '../../cycles/setLastPeriodStartFromSetup.js'
+import { listCyclePhases } from '../../cycles/listCyclePhases.js'
+import { convertIsoTimestampToLocalCalendarDateString } from '../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
+
+const NOT_SAVED_MESSAGE_TEXT = 'Not saved. Your phone could not store this change. Tap here, then try again.'
+
+// The one way screens change user data: apply the change, save it encrypted
+// under the session passcode, and only then go on. buildPartialUpdate gets the
+// latest user data and returns the fields to replace. After a save, a Drive
+// backup starts in the background. If the save fails, nothing changes in
+// memory, the user stays on the screen and is told.
+async function saveUserDataChangeThenContinue(context, buildPartialUpdate, continueAfterSave) {
+  const applicationState = context.applicationState
+  if (!applicationState || !applicationState.userData) {
+    continueAfterSave()
+    return
+  }
+  let sessionEndedMeanwhile = false
+  try {
+    await runUserDataStorageTaskExclusively(async function saveChangedUserData() {
+      const sessionPasscode = getEncryptedUserDataSessionPasscode()
+      const updatedUserData = Object.assign({}, applicationState.userData, buildPartialUpdate(applicationState.userData))
+      await saveDecryptedUserDataToIndexedDbWithPasscode(updatedUserData, sessionPasscode)
+      // Logged out or wiped during the save: keep decrypted data out of memory.
+      sessionEndedMeanwhile = readSessionPasscodeState() !== sessionPasscode
+      if (!sessionEndedMeanwhile) populateApplicationStateWithDecryptedUserData(applicationState, updatedUserData)
+    })
+  } catch (saveError) {
+    console.error('Saving user data failed:', saveError)
+    const removeErrorOverlay = renderErrorBubbleOverlay(
+      context.mountElement,
+      { errorMessage: NOT_SAVED_MESSAGE_TEXT },
+      { onDismissed() { removeErrorOverlay() } }
+    )
+    return
+  }
+  if (sessionEndedMeanwhile) return
+  startGoogleDriveBackupInBackground(context)
+  continueAfterSave()
+}
+
+// changedCycleFields: the fields to replace, or a function that gets the latest
+// cycle and user data and returns them.
+function saveCycleChangeThenContinue(context, cycleIdentifier, changedCycleFields, continueAfterSave) {
+  return saveUserDataChangeThenContinue(context, (latestUserData) => ({
+    userCycles: readArrayOrEmpty(latestUserData.userCycles).map((oneUserCycle) => {
+      if (oneUserCycle.id !== cycleIdentifier) return oneUserCycle
+      const fieldsToReplace = typeof changedCycleFields === 'function'
+        ? changedCycleFields(oneUserCycle, latestUserData)
+        : changedCycleFields
+      return { ...oneUserCycle, ...fieldsToReplace }
+    })
+  }), continueAfterSave)
+}
+
+// Saves changed readings together with what they mean for the cycle's periods.
+// Flow that may be a period but does not fit the pattern is saved first; then
+// the user is asked about it. After a period was added, the user may be asked
+// whether the cycle leading up to it was unusual.
+function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEntries, savedFlowEntry, topicReadings, temperatureUnit }, continueAfterSave) {
+  let bleedingToAskAbout = null
+  let cycleToAskAbout = null
+  let periodsAfterSave = []
+  return saveUserDataChangeThenContinue(context, (latestUserData) => {
+    const cycleEntries = changeCycleEntries(readArrayOrEmpty(latestUserData.cycleEntries))
+    const userCycles = readArrayOrEmpty(latestUserData.userCycles).map((oneUserCycle) => {
+      if (oneUserCycle.id !== cycleIdentifier) return oneUserCycle
+      const flowResult = applyLoggedFlowToPeriods(oneUserCycle, cycleEntries, savedFlowEntry)
+      bleedingToAskAbout = flowResult.bleedingToAskAbout
+      cycleToAskAbout = flowResult.cycleToAskAbout
+      periodsAfterSave = flowResult.periods
+      return {
+        ...oneUserCycle, periods: flowResult.periods, breaks: flowResult.breaks, ...(temperatureUnit ? { temperatureUnit } : {})
+      }
+    })
+    // Topics reported on the same screen are general entries, not the cycle's.
+    const topicEntries = readArrayOrEmpty(topicReadings)
+      .map((oneReading) => buildUserEntryFromQuickTopicReading(
+        oneReading, readArrayOrEmpty(latestUserData.userTopics), () => globalThis.crypto.randomUUID()
+      ))
+      .filter(Boolean)
+    return {
+      cycleEntries, userCycles,
+      ...(topicEntries.length > 0 ? { userEntries: readArrayOrEmpty(latestUserData.userEntries).concat(topicEntries) } : {})
+    }
+  }, function askOrContinue() {
+    if (!bleedingToAskAbout) {
+      askAboutUnusualCycleOrContinue()
+      return
+    }
+    const removeWizard = context.renderFunctions.renderPeriodQuestionWizard(context.mountElement, {
+      bleeding: bleedingToAskAbout, periods: periodsAfterSave
+    }, {
+      onPeriodConfirmed(startDate) {
+        saveAnswer((latestCycle) => {
+          const { periods, breaks, cycleToAskAbout: foundCycle } = confirmBleedingAsPeriod(latestCycle, bleedingToAskAbout, startDate)
+          cycleToAskAbout = foundCycle
+          return { periods, breaks }
+        })
+      },
+      onPeriodDenied() {
+        saveAnswer((latestCycle) => ({
+          notPeriods: readArrayOrEmpty(latestCycle.notPeriods)
+            .concat([{ ...bleedingToAskAbout, startIsSetByUser: false, endIsSetByUser: false }])
+        }))
+      }
+    })
+    function saveAnswer(buildCycleFields) {
+      saveCycleChangeThenContinue(context, cycleIdentifier, buildCycleFields, function closeWizardThenContinue() {
+        removeWizard()
+        askAboutUnusualCycleOrContinue()
+      })
+    }
+  })
+
+  function askAboutUnusualCycleOrContinue() {
+    if (!cycleToAskAbout) {
+      continueAfterSave()
+      return
+    }
+    const removeQuestion = context.renderFunctions.renderUnusualCycleQuestion(context.mountElement, { cycleToAskAbout }, {
+      onAnswered(isUnusual) {
+        function closeQuestionThenContinue() {
+          removeQuestion()
+          continueAfterSave()
+        }
+        if (!isUnusual) {
+          closeQuestionThenContinue()
+          return
+        }
+        saveCycleChangeThenContinue(context, cycleIdentifier, (latestCycle) => ({
+          periods: markPeriodAsOutlier(latestCycle.periods, cycleToAskAbout.periodStartDate, true)
+        }), closeQuestionThenContinue)
+      }
+    })
+  }
+}
+
+function startGoogleDriveBackupInBackground(context) {
+  backUpUserDataToGoogleDriveInBackground(context.applicationState, {
+    async onNewerBackupMerged() {
+      await reloadApplicationStateFromIndexedDbAfterMerge(context.applicationState)
+      // Home would otherwise keep showing the data from before the merge.
+      if (context.applicationState.userData && context.applicationState.currentScreenName === 'home') context.transitionToScreen('home', {})
+    }
+  })
+}
+
+function readArrayOrEmpty(maybeArray) {
+  return Array.isArray(maybeArray) ? maybeArray : []
+}
+
+function readTodayLocalCalendarDate() {
+  return convertIsoTimestampToLocalCalendarDateString(new Date().toISOString())
+}
+
+function readUserCyclesFromApplicationState(applicationState) {
+  const storedUserCycles = applicationState && applicationState.userData && applicationState.userData.userCycles
+  return Array.isArray(storedUserCycles) ? storedUserCycles : []
+}
+
+function readCycleEntriesFromApplicationState(applicationState) {
+  const storedCycleEntries = applicationState && applicationState.userData && applicationState.userData.cycleEntries
+  return Array.isArray(storedCycleEntries) ? storedCycleEntries : []
+}
+
+function buildCycleWidgetsForTodayFromApplicationState(applicationState) {
+  const allCycleEntries = readCycleEntriesFromApplicationState(applicationState)
+  return readUserCyclesFromApplicationState(applicationState).map((oneUserCycle) => ({
+    cycle: oneUserCycle,
+    cycleStatus: estimateMenstrualCycleStatusForDate(allCycleEntries, oneUserCycle, readTodayLocalCalendarDate())
+  }))
+}
+
+function populateApplicationStateWithDecryptedUserData(applicationState, decryptedUserData) {
+  if (!applicationState || !decryptedUserData) return
+  applicationState.userData = decryptedUserData
+  applicationState.rootTopics = filterRootTopicsFromUserTopicList(decryptedUserData.userTopics)
+}
+
+// Merges write straight to IndexedDB. Without this reload, memory keeps the
+// pre-merge copy and the next save would overwrite the merged data.
+async function reloadApplicationStateFromIndexedDbAfterMerge(applicationState) {
+  try {
+    const sessionPasscode = getEncryptedUserDataSessionPasscode()
+    const storedUserData = await loadDecryptedUserDataFromIndexedDbWithPasscode(sessionPasscode)
+    if (readSessionPasscodeState() !== sessionPasscode) return
+    populateApplicationStateWithDecryptedUserData(applicationState, storedUserData)
+  } catch (reloadError) {
+    console.error('Reload after merge failed:', reloadError)
+  }
+}
+
+// Home and the app menu read the Drive sync state from memory.
+async function reloadDeviceSpecificSettingsIntoApplicationState(applicationState) {
+  applicationState.deviceSpecificSettings = await getDeviceSpecificUserSettings()
+}
+
+// Removes a root topic and its detail definitions (childPropertyIds).
+// Entries are kept: reports list every symptom in the data, including
+// symptoms whose topic was removed.
+function filterOutTopicAndItsDetails(userTopics, rootTopicIdentifierToRemove) {
+  const rootTopicToRemove = userTopics.find((oneTopic) => oneTopic && oneTopic.id === rootTopicIdentifierToRemove)
+  const identifiersToRemove = new Set([rootTopicIdentifierToRemove].concat(
+    readArrayOrEmpty(rootTopicToRemove && rootTopicToRemove.childPropertyIds)
+  ))
+  return userTopics.filter((oneTopic) => !(oneTopic && identifiersToRemove.has(oneTopic.id)))
+}
+
+function buildEntryCreationApplicationStateForTopic(applicationState, selectedTopicForEntry) {
+  const allUserTopicsArray = (applicationState && applicationState.userData && Array.isArray(applicationState.userData.userTopics))
+    ? applicationState.userData.userTopics
+    : []
+  const allUserEntriesArray = (applicationState && applicationState.userData && Array.isArray(applicationState.userData.userEntries))
+    ? applicationState.userData.userEntries
+    : []
+  const childDetailDefinitionsForTopic = []
+  if (selectedTopicForEntry && Array.isArray(selectedTopicForEntry.childPropertyIds)) {
+    for (const oneChildPropertyId of selectedTopicForEntry.childPropertyIds) {
+      const matchingChildTopic = allUserTopicsArray.find(function findById(oneTopic) {
+        return oneTopic && oneTopic.id === oneChildPropertyId
+      })
+      if (matchingChildTopic) childDetailDefinitionsForTopic.push(matchingChildTopic)
+    }
+  }
+  return Object.assign({}, applicationState, {
+    topic: selectedTopicForEntry,
+    details: childDetailDefinitionsForTopic,
+    allTopics: allUserTopicsArray,
+    userEntries: allUserEntriesArray
+  })
+}
+
+function mountPlaceholder(mountElement, placeholderClassName, placeholderText) {
+  const placeholderElement = mountElement.ownerDocument.createElement('div')
+  placeholderElement.className = placeholderClassName
+  placeholderElement.textContent = placeholderText
+  mountElement.appendChild(placeholderElement)
+}
+
+const SCREEN_DISPATCH_TABLE = {
+  intro: function dispatchIntro(context) {
+    context.renderFunctions.renderIntroScreen(context.mountElement, context.applicationState, {
+      onUserChoseExistingUserPath() { context.transitionToScreen('login', {}) },
+      onUserChoseNewUserPath() { context.transitionToScreen('passcodeCreation', {}) },
+      onUserChoseNewUserPathAfterAcknowledgingExistingDataLoss() {
+        context.transitionToScreen('deleteLocalFiles', { postDeletionContext: 'createNewUser' })
+      }
+    })
+  },
+  passcodeCreation: function dispatchPasscodeCreation(context) {
+    context.renderFunctions.renderPasscodeCreationScreen(context.mountElement, context.applicationState, {
+      onPasscodeCreationCompleted(freshlyCreatedUserData) {
+        populateApplicationStateWithDecryptedUserData(context.applicationState, freshlyCreatedUserData)
+        // v1 App.vue:445-450: brand-new users (no topics yet) go through
+        // the welcome tutorial first; users who already have topics (e.g.
+        // imported data) skip straight to home.
+        const userHasNoTopicsYet = !freshlyCreatedUserData
+          || !Array.isArray(freshlyCreatedUserData.userTopics)
+          || freshlyCreatedUserData.userTopics.length === 0
+        if (userHasNoTopicsYet) {
+          context.transitionToScreen('tutorial', {})
+        } else {
+          context.transitionToScreen('home', {})
+        }
+      },
+      onUserRequestedBack() { context.transitionToScreen('login', {}) }
+    })
+  },
+  tutorial: function dispatchTutorial(context) {
+    context.renderFunctions.renderTutorialScreen(context.mountElement, context.applicationState, {
+      // v1 App.vue:390-407: after the final bubble pop OR Skip, the user
+      // is routed into the topic-flow with the Migraine example template
+      // pre-imported. v2 surfaces this as a transitionParameter that
+      // createImportTopic reads on mount.
+      onUserChoseToContinueToFirstTopicSetup() {
+        context.transitionToScreen('createImportTopic', {
+          preImportedExampleTemplateName: 'Migraine',
+          postCompletionTransitionTarget: 'home'
+        })
+      }
+    })
+  },
+  login: function dispatchLogin(context) {
+    context.renderFunctions.renderLoginScreen(context.mountElement, context.applicationState, {
+      onLoginCompleted(decryptedUserData) {
+        populateApplicationStateWithDecryptedUserData(context.applicationState, decryptedUserData)
+        context.transitionToScreen('home', { decryptedUserData })
+      },
+      onAllAttemptsExhaustedAndDataWiped() {
+        endUserSession(context.applicationState, { storedDataWasWiped: true })
+        context.transitionToScreen('intro', {})
+      },
+      onUserChoseCreateNewLocalUser() { context.transitionToScreen('passcodeCreation', {}) },
+      onUserChoseCreateNewLocalUserAfterAcknowledgingExistingDataLoss() {
+        context.transitionToScreen('deleteLocalFiles', { postDeletionContext: 'createNewUser' })
+      },
+      onUserChoseImportFromEncryptedFile() { context.transitionToScreen('importEncryptedFile', {}) },
+      onUserChoseImportFromEncryptedFileAfterAcknowledgingExistingDataLoss() {
+        // The former data stays until the file has been opened.
+        context.transitionToScreen('importEncryptedFile', {})
+      },
+      onUserChoseImportFromGoogleDrive() { context.transitionToScreen('connectViaGoogleDrive', {}) },
+      onUserChoseImportFromGoogleDriveAfterAcknowledgingExistingDataLoss() {
+        context.transitionToScreen('deleteLocalFiles', { postDeletionContext: 'importFromGoogleDrive' })
+      },
+      onUserChoseDeleteLocalFiles() { context.transitionToScreen('deleteLocalFiles', {}) },
+      onUserRequestedBack() { context.transitionToScreen('intro', {}) }
+    })
+  },
+  importEncryptedFile: function dispatchImportEncryptedFile(context) {
+    context.renderFunctions.renderImportEncryptedFileFromLocalFileSystemScreen(context.mountElement, context.applicationState, {
+      async onLoadRequested(encryptedRecord, passcode) {
+        const loadedUserData = await replaceStoredUserDataWithEncryptedRecord(encryptedRecord, passcode)
+        recordCorrectPasscodeAttemptToResetWipeCounter()
+        await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
+        populateApplicationStateWithDecryptedUserData(context.applicationState, loadedUserData)
+        // With sync on, the loaded data is what Drive should have now.
+        startGoogleDriveBackupInBackground(context)
+        context.transitionToScreen('home', {})
+      },
+      onUserRequestedBack() { context.transitionToScreen('login', {}) }
+    })
+  },
+  lock: function dispatchLock(context) {
+    context.renderFunctions.renderLockScreen(context.mountElement, context.applicationState, {
+      onUnlockSucceeded() { context.transitionToScreen('home', {}) },
+      onAllAttemptsExhaustedAndDataWiped() {
+        endUserSession(context.applicationState, { storedDataWasWiped: true })
+        context.transitionToScreen('intro', {})
+      }
+    })
+  },
+  welcomeBack: function dispatchWelcomeBack(context) {
+    context.renderFunctions.renderWelcomeBackScreen(context.mountElement, context.applicationState, {
+      onContinueRequested() { context.transitionToScreen('login', {}) },
+      onUserRequestedBack() { context.transitionToScreen('intro', {}) },
+      // v1 parity: WelcomeBack is the post-import passcode prompt. Submitted
+      // passcode is the imported file's passcode -- on success we populate
+      // applicationState and route to home; on failure we surface the same
+      // wrong-pin treatment the LoginScreen does.
+      async onUserSubmittedPasscode(typedPasscode) {
+        try {
+          const decryptedUserData = await loginWithPasscodeAndLoadDecryptedUserData(typedPasscode)
+          if (!decryptedUserData) {
+            context.transitionToScreen('login', {})
+            return
+          }
+          populateApplicationStateWithDecryptedUserData(context.applicationState, decryptedUserData)
+          context.transitionToScreen('home', { decryptedUserData })
+        } catch (decryptionError) {
+          void decryptionError
+          context.transitionToScreen('login', {})
+        }
+      }
+    })
+  },
+  connectViaGoogleDrive: function dispatchConnectViaGoogleDrive(context) {
+    context.renderFunctions.renderConnectViaGoogleDriveScreen(context.mountElement, context.applicationState, {
+      // v1 routes import-success to welcomeBack so the user enters the
+      // imported file's passcode. WelcomeBack onUserSubmittedPasscode then
+      // populates applicationState and routes to home.
+      onImportCompleted() { context.transitionToScreen('welcomeBack', {}) },
+      onCancelled() { context.transitionToScreen('intro', {}) }
+    })
+  },
+  enableGoogleDriveSync: function dispatchEnableGoogleDriveSync(context) {
+    context.renderFunctions.renderEnableGoogleDriveSyncScreen(context.mountElement, context.applicationState, {
+      onStoredUserDataMayHaveChanged() {
+        return reloadApplicationStateFromIndexedDbAfterMerge(context.applicationState)
+      },
+      onIncomingDriveBackupStashed() { context.transitionToScreen('unlockMerge', {}) },
+      onSyncEnabledSuccessfully() { return reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState) },
+      onSyncDisabled() { return reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState) },
+      onCancelled() { context.transitionToScreen('home', {}) }
+    })
+  },
+  unlockMerge: function dispatchUnlockMerge(context) {
+    context.renderFunctions.renderUnlockMergeScreen(context.mountElement, context.applicationState, {
+      async onMergeCompleted(mergeReport) {
+        await reloadApplicationStateFromIndexedDbAfterMerge(context.applicationState)
+        startGoogleDriveBackupInBackground(context)
+        context.transitionToScreen('home', { mergeReport })
+      },
+      onCancelled() { context.transitionToScreen('home', {}) }
+    })
+  },
+  deleteLocalFiles: function dispatchDeleteLocalFiles(context) {
+    // Context-aware post-deletion routing (mirrors v1 App.vue:150-165
+    // handleOverwriteConfirmed). transitionParameters.postDeletionContext
+    // tells us where to chain after the wipe finishes:
+    //   'createNewUser'        -> passcodeCreation
+    //   'importFromGoogleDrive'-> connectViaGoogleDrive
+    //   (anything else / null) -> intro
+    const postDeletionContextValue = context.transitionParameters
+      ? context.transitionParameters.postDeletionContext
+      : null
+    context.renderFunctions.renderDeleteLocalFilesScreen(context.mountElement, context.applicationState, {
+      onDeletionCompleted() {
+        endUserSession(context.applicationState, { storedDataWasWiped: true })
+        if (postDeletionContextValue === 'createNewUser') {
+          context.transitionToScreen('passcodeCreation', {})
+          return
+        }
+        if (postDeletionContextValue === 'importFromGoogleDrive') {
+          context.transitionToScreen('connectViaGoogleDrive', {})
+          return
+        }
+        context.transitionToScreen('intro', {})
+      },
+      onCancelled() {
+        // Cancel from a chained-context-driven entry returns to login (the
+        // hub the user came from). Cancel from the menu-bar entry returns
+        // to the menu the user came from.
+        if (postDeletionContextValue) {
+          context.transitionToScreen('login', {})
+          return
+        }
+        context.transitionToScreen('appMenu', {})
+      }
+    })
+  },
+  appMenu: function dispatchAppMenu(context) {
+    context.renderFunctions.renderAppMenuScreen(context.mountElement, context.applicationState, {
+      onUserChoseNewTopic() { context.transitionToScreen('createImportTopic', {}) },
+      onUserChoseImportTopic() { context.transitionToScreen('createImportTopic', {}) },
+      onUserChoseExportTopicTemplate() { context.transitionToScreen('exportTopicTemplate', {}) },
+      onUserChoseRemoveTopics() { context.transitionToScreen('removeTopics', {}) },
+      onUserChoseMyEntries() { context.transitionToScreen('myEntries', {}) },
+      onUserChoseMyGraphs() { context.transitionToScreen('myEntries', {}) },
+      onUserChoseExportCsv() { context.transitionToScreen('exportDataHelp', {}) },
+      onUserChoseExportUserDataFile() { context.transitionToScreen('exportDataHelp', {}) },
+      onUserChoseEnableGoogleDriveSync() { context.transitionToScreen('enableGoogleDriveSync', {}) },
+      async onUserChoseDisableGoogleDriveSync() {
+        await disableGoogleDriveSync()
+        await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
+        context.transitionToScreen('home', {})
+      },
+      onUserChoseLogout() {
+        endUserSession(context.applicationState)
+        context.transitionToScreen('login', {})
+      },
+      onUserChosePrivacyPolicy() { context.transitionToScreen('privacyPolicy', {}) },
+      onUserRequestedClose() { context.transitionToScreen('home', {}) }
+    })
+  },
+  privacyPolicy: function dispatchPrivacyPolicy(context) {
+    context.renderFunctions.renderPrivacyPolicyScreen(context.mountElement, context.applicationState, {
+      onUserRequestedBack() { context.transitionToScreen('appMenu', {}) }
+    })
+  },
+  removeTopics: function dispatchRemoveTopics(context) {
+    // The screen reads applicationState.userTopics; topics live under userData.
+    const removeTopicsScreenState = Object.assign({}, context.applicationState, {
+      userTopics: (context.applicationState.userData && context.applicationState.userData.userTopics) || []
+    })
+    context.renderFunctions.renderRemoveTopicsScreen(context.mountElement, removeTopicsScreenState, {
+      onTopicRemovalRequested(rootTopicIdentifierToRemove) {
+        saveUserDataChangeThenContinue(context, (latestUserData) => ({
+          userTopics: filterOutTopicAndItsDetails(readArrayOrEmpty(latestUserData.userTopics), rootTopicIdentifierToRemove)
+        }), function reshowRemoveTopicsAfterSave() {
+          context.transitionToScreen('removeTopics', {})
+        })
+      },
+      onDone() { context.transitionToScreen('appMenu', {}) },
+      // The screen's Back fires onAllRemovalsCompleted (not onDone).
+      onAllRemovalsCompleted() { context.transitionToScreen('appMenu', {}) },
+      onCreateTopicRequested() { context.transitionToScreen('createImportTopic', {}) },
+      onExportTopicRequested() { context.transitionToScreen('exportTopicTemplate', {}) }
+    })
+  },
+  createImportTopic: function dispatchCreateImportTopic(context) {
+    // Merge transitionParameters into the applicationState handed to the
+    // screen so it can read preImportedExampleTemplateName /
+    // postCompletionTransitionTarget without us breaking the existing
+    // (rootElement, applicationState, eventCallbacks) render-function shape.
+    const transitionParametersForCreateImportTopic = context.transitionParameters || {}
+    const enrichedApplicationStateForCreateImportTopic = Object.assign(
+      {},
+      context.applicationState,
+      {
+        preImportedExampleTemplateName: transitionParametersForCreateImportTopic.preImportedExampleTemplateName || null
+      }
+    )
+    const postCompletionTransitionTargetScreenName =
+      transitionParametersForCreateImportTopic.postCompletionTransitionTarget || 'home'
+    context.renderFunctions.renderCreateImportTopicScreen(
+      context.mountElement,
+      enrichedApplicationStateForCreateImportTopic,
+      {
+        // The screen emits onTopicSaveCompleted(flattenedTopicDefinitionList).
+        // Append the flattened defs to applicationState.userData.userTopics,
+        // re-derive rootTopics so HomeScreen renders them, and persist to IDB
+        // under the current session passcode (mirrors v1 handleTopicSaved /
+        // handleUserDataChanged in App.vue).
+        onTopicSaveCompleted(flattenedTopicDefinitionList) {
+          saveUserDataChangeThenContinue(context, (latestUserData) => ({
+            userTopics: readArrayOrEmpty(latestUserData.userTopics).concat(readArrayOrEmpty(flattenedTopicDefinitionList))
+          }), function transitionAfterSave() {
+            context.transitionToScreen(postCompletionTransitionTargetScreenName, {})
+          })
+        },
+        onCancelled() { context.transitionToScreen(postCompletionTransitionTargetScreenName, {}) },
+        // Cycle slice 1: create one Menstrual Cycle from the preset (only one
+        // for now), save it encrypted, then go home where its widget shows.
+        onTrackCycleRequested() {
+          function goHomeAfterCycleCreated() { context.transitionToScreen('home', {}) }
+          const menstrualCycleAlreadyExists = readUserCyclesFromApplicationState(context.applicationState).some(
+            (oneUserCycle) => oneUserCycle.createdFromPreset === 'Menstrual Cycle'
+          )
+          if (menstrualCycleAlreadyExists) {
+            goHomeAfterCycleCreated()
+            return
+          }
+          saveUserDataChangeThenContinue(context, (latestUserData) => ({
+            userCycles: readArrayOrEmpty(latestUserData.userCycles).concat([createMenstrualCycleFromPreset({
+              generateIdentifier: () => globalThis.crypto.randomUUID(),
+              createdAtIsoTimestamp: new Date().toISOString()
+            })])
+          }), goHomeAfterCycleCreated)
+        }
+      }
+    )
+  },
+  cycleSymptomEntry: function dispatchCycleSymptomEntry(context) {
+    // entryId: edit that reading. startOnDate: a past day to add for.
+    // overviewDate: opened from the cycle overview, so return to that day
+    // there; otherwise return home.
+    const { cycleId: requestedCycleIdentifier, entryId: editedEntryIdentifier, startOnDate, overviewDate } = context.transitionParameters
+    const requestedCycle = readUserCyclesFromApplicationState(context.applicationState)
+      .find((oneUserCycle) => oneUserCycle.id === requestedCycleIdentifier)
+    const allCycleEntries = readCycleEntriesFromApplicationState(context.applicationState)
+    function leaveScreen(shownDate) {
+      if (overviewDate === undefined) context.transitionToScreen('home', {})
+      else context.transitionToScreen('cycleOverview', { cycleId: requestedCycleIdentifier, shownDate })
+    }
+    context.renderFunctions.renderCycleSymptomEntryScreen(context.mountElement, {
+      cycle: requestedCycle,
+      cyclePhases: listCyclePhases(allCycleEntries, requestedCycle, readTodayLocalCalendarDate()),
+      startOnDate,
+      addableTopics: listTopicsForQuickEntry(readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)),
+      editedEntry: editedEntryIdentifier
+        ? allCycleEntries.find((oneCycleEntry) => oneCycleEntry.id === editedEntryIdentifier)
+        : null
+    }, {
+      // One cycleEntries record per picked reading; each names its cycle.
+      onSaveRequested(pickedReadings, topicReadings) {
+        const savedAtIsoTimestamp = new Date().toISOString()
+        const builtCycleEntries = pickedReadings.map((onePickedReading) => buildCycleEntryFromPickedReading({
+          generateIdentifier: () => editedEntryIdentifier || globalThis.crypto.randomUUID(),
+          cycleIdentifier: requestedCycleIdentifier,
+          readingItem: onePickedReading.item,
+          readingValue: onePickedReading.value,
+          readingUnit: onePickedReading.unit,
+          readingTiming: onePickedReading.timing,
+          whenIsoTimestamp: onePickedReading.when || savedAtIsoTimestamp,
+          untilIsoTimestamp: onePickedReading.until,
+          recordedAtIsoTimestamp: savedAtIsoTimestamp
+        }))
+        const temperatureReading = pickedReadings.find((oneReading) => oneReading.item === 'temperature')
+        saveCycleEntriesThenContinue(context, requestedCycleIdentifier, {
+          topicReadings,
+          temperatureUnit: temperatureReading && temperatureReading.unit,
+          savedFlowEntry: builtCycleEntries.find((oneCycleEntry) => oneCycleEntry.item === 'flow') || null,
+          changeCycleEntries: (latestCycleEntries) => (editedEntryIdentifier
+            ? latestCycleEntries.map((oneCycleEntry) => (oneCycleEntry.id === editedEntryIdentifier
+              ? { ...builtCycleEntries[0], recordedAt: oneCycleEntry.recordedAt, editedAt: savedAtIsoTimestamp }
+              : oneCycleEntry))
+            : latestCycleEntries.concat(builtCycleEntries))
+        }, function leaveAfterCycleEntriesSaved() {
+          leaveScreen(convertIsoTimestampToLocalCalendarDateString(builtCycleEntries.concat(readArrayOrEmpty(topicReadings))[0].when))
+        })
+      },
+      onDeleteRequested() {
+        saveCycleEntriesThenContinue(context, requestedCycleIdentifier, {
+          savedFlowEntry: null,
+          changeCycleEntries: (latestCycleEntries) => latestCycleEntries
+            .filter((oneCycleEntry) => oneCycleEntry.id !== editedEntryIdentifier)
+        }, function leaveAfterCycleEntryDeleted() {
+          leaveScreen(overviewDate)
+        })
+      },
+      onCancelled() { leaveScreen(overviewDate) }
+    })
+  },
+  cycleOverview: function dispatchCycleOverview(context) {
+    const { cycleId: requestedCycleIdentifier, shownDate, openedRoundStartDate } = context.transitionParameters
+    const requestedCycle = readUserCyclesFromApplicationState(context.applicationState)
+      .find((oneUserCycle) => oneUserCycle.id === requestedCycleIdentifier)
+    const allCycleEntries = readCycleEntriesFromApplicationState(context.applicationState)
+    const todayDate = readTodayLocalCalendarDate()
+    context.renderFunctions.renderCycleOverviewScreen(context.mountElement, {
+      cycle: requestedCycle,
+      cyclePhases: listCyclePhases(allCycleEntries, requestedCycle, todayDate),
+      cycleStatus: estimateMenstrualCycleStatusForDate(allCycleEntries, requestedCycle, todayDate),
+      cycleEntries: allCycleEntries,
+      userEntries: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userEntries),
+      todayDate,
+      shownDate,
+      openedRoundStartDate
+    }, {
+      onCycleChangeRequested(changedCycleFields, dateToShow, roundStartDateToOpen) {
+        saveCycleChangeThenContinue(context, requestedCycleIdentifier, changedCycleFields, function reshowOverview() {
+          context.transitionToScreen('cycleOverview', {
+            cycleId: requestedCycleIdentifier, shownDate: dateToShow, openedRoundStartDate: roundStartDateToOpen
+          })
+        })
+      },
+      // Today means now; a past day the user picked means that day.
+      onAddSymptomsRequested(calendarDate) {
+        context.transitionToScreen('cycleSymptomEntry', {
+          cycleId: requestedCycleIdentifier,
+          startOnDate: calendarDate < todayDate ? calendarDate : null,
+          overviewDate: calendarDate
+        })
+      },
+      onReadingRequested(cycleEntry, calendarDate) {
+        context.transitionToScreen('cycleSymptomEntry', {
+          cycleId: requestedCycleIdentifier, entryId: cycleEntry.id, overviewDate: calendarDate
+        })
+      },
+      onGeneralEntryRequested(userEntry, calendarDate) {
+        context.transitionToScreen('entryEditOverlay', {
+          entry: userEntry,
+          returnTo: {
+            screenName: 'cycleOverview',
+            transitionParameters: { cycleId: requestedCycleIdentifier, shownDate: calendarDate }
+          }
+        })
+      },
+      onSettingsRequested() {
+        context.transitionToScreen('cycleSettings', { cycleId: requestedCycleIdentifier, openedFromOverview: true })
+      },
+      onReportFileReady(createdFile) { offerFileForDownload(context.mountElement.ownerDocument, createdFile) },
+      checkWhetherIsAppPasscode: (password) => password === getEncryptedUserDataSessionPasscode(),
+      onBackRequested() { context.transitionToScreen('home', {}) }
+    })
+  },
+  cycleSetup: function dispatchCycleSetup(context) {
+    // settingsParameters: opened from the settings screen, so return there.
+    const { cycleId: requestedCycleIdentifier, settingsParameters } = context.transitionParameters
+    function leaveScreen() {
+      if (settingsParameters) context.transitionToScreen('cycleSettings', settingsParameters)
+      else context.transitionToScreen('home', {})
+    }
+    const requestedCycle = readUserCyclesFromApplicationState(context.applicationState)
+      .find((oneUserCycle) => oneUserCycle.id === requestedCycleIdentifier)
+    const lastPeriod = readArrayOrEmpty(requestedCycle && requestedCycle.periods).at(-1)
+    context.renderFunctions.renderCycleSetupScreen(context.mountElement, {
+      cycle: requestedCycle,
+      lastPeriodStartDate: lastPeriod ? lastPeriod.startDate : null,
+      todayDate: readTodayLocalCalendarDate()
+    }, {
+      onSaveRequested({ lastPeriodStartDate, setupAnswers, timingMode, acceptedCycleLengths }) {
+        saveCycleChangeThenContinue(context, requestedCycleIdentifier, (latestCycle, latestUserData) => ({
+          setupAnswers,
+          timingMode,
+          ...(acceptedCycleLengths ? { acceptedCycleLengths } : {}),
+          ...setLastPeriodStartFromSetup({ ...latestCycle, setupAnswers }, lastPeriodStartDate, latestUserData.cycleEntries)
+        }), leaveScreen)
+      },
+      onCancelled: leaveScreen
+    })
+  },
+  cycleSettings: function dispatchCycleSettings(context) {
+    const settingsParameters = context.transitionParameters
+    const { cycleId: requestedCycleIdentifier, openedFromOverview } = settingsParameters
+    context.renderFunctions.renderCycleSettingsScreen(context.mountElement, {
+      cycle: readUserCyclesFromApplicationState(context.applicationState)
+        .find((oneUserCycle) => oneUserCycle.id === requestedCycleIdentifier),
+      todayDate: readTodayLocalCalendarDate(),
+      addableTopics: listTopicsForQuickEntry(readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)),
+      scrollPosition: settingsParameters.scrollPosition
+    }, {
+      onCycleChangeRequested(changedCycleFields, scrollPosition) {
+        saveCycleChangeThenContinue(context, requestedCycleIdentifier, changedCycleFields, function reshowSettings() {
+          context.transitionToScreen('cycleSettings', { ...settingsParameters, scrollPosition })
+        })
+      },
+      onEnterCycleInfoRequested() {
+        context.transitionToScreen('cycleSetup', { cycleId: requestedCycleIdentifier, settingsParameters })
+      },
+      onBackRequested() {
+        if (openedFromOverview) context.transitionToScreen('cycleOverview', { cycleId: requestedCycleIdentifier })
+        else context.transitionToScreen('home', {})
+      }
+    })
+  },
+  exportTopicTemplate: function dispatchExportTopicTemplate(context) {
+    context.renderFunctions.renderExportTopicTemplateScreen(context.mountElement, context.applicationState, {
+      onDone() { context.transitionToScreen('removeTopics', {}) }
+    })
+  },
+  exportDataHelp: function dispatchExportDataHelp(context) {
+    // exportTimestampName: tells the unsaved data warning what is saved.
+    async function offerExportedFile(createdFile, exportTimestampName) {
+      if (!createdFile) throw new Error('there is no stored data to export')
+      offerFileForDownload(context.mountElement.ownerDocument, createdFile)
+      await saveDeviceSpecificUserSettings({
+        ...(await getDeviceSpecificUserSettings() || createDefaultDeviceSpecificUserSettings()),
+        [exportTimestampName]: new Date().toISOString()
+      })
+      await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
+    }
+    context.renderFunctions.renderExportDataHelpScreen(context.mountElement, context.applicationState, {
+      async onUserDataFileRequested() {
+        await offerExportedFile(await createEncryptedUserDataFile(), 'lastLocalFileExportTimestamp')
+      },
+      async onCsvArchiveRequested(password) {
+        await offerExportedFile(await createCsvArchiveFile(context.applicationState.userData, password, readTodayLocalCalendarDate()), 'lastCsvExportTimestamp')
+      },
+      checkWhetherIsAppPasscode: (password) => password === getEncryptedUserDataSessionPasscode(),
+      onDone() { context.transitionToScreen('appMenu', {}) }
+    })
+  },
+  home: function dispatchHome(context) {
+    const homeScreenState = Object.assign({}, context.applicationState, {
+      cycleWidgets: buildCycleWidgetsForTodayFromApplicationState(context.applicationState)
+    })
+    context.renderFunctions.renderHomeScreen(context.mountElement, homeScreenState, {
+      onCycleSettingsRequested(requestedCycle) {
+        context.transitionToScreen('cycleSettings', { cycleId: requestedCycle.id })
+      },
+      onCycleOverviewRequested(requestedCycle) {
+        context.transitionToScreen('cycleOverview', { cycleId: requestedCycle.id })
+      },
+      onCycleSetupRequested(requestedCycle) {
+        context.transitionToScreen('cycleSetup', { cycleId: requestedCycle && requestedCycle.id })
+      },
+      onNewSymptomsRequested(requestedCycle) {
+        context.transitionToScreen('cycleSymptomEntry', { cycleId: requestedCycle && requestedCycle.id })
+      },
+      onTopicBubbleTapped(topic) { context.transitionToScreen('entryCreation', { topic }) },
+      onAppMenuOpenRequested() { context.transitionToScreen('appMenu', {}) },
+      onUserChoseToConfigureGoogleDriveBackup() { context.transitionToScreen('enableGoogleDriveSync', {}) }
+    })
+  },
+  entryCreation: function dispatchEntryCreation(context) {
+    // Enrich applicationState with the topic + derived details + allTopics + userEntries
+    // so the screen can render. Without this enrichment the screen receives
+    // applicationState.topic === undefined and the form goes blank.
+    const selectedTopicForEntryCreation = context.transitionParameters
+      ? context.transitionParameters.topic
+      : null
+    const enrichedApplicationStateForEntryCreation = buildEntryCreationApplicationStateForTopic(
+      context.applicationState,
+      selectedTopicForEntryCreation
+    )
+    context.renderFunctions.renderEntryCreationScreen(context.mountElement, enrichedApplicationStateForEntryCreation, {
+      // v1 handleEntrySaved: append the new entry to userData.userEntries,
+      // persist to IDB, then back up to Drive if sync is on.
+      onEntrySaveCompleted(builtUserEntry) {
+        saveUserDataChangeThenContinue(context, (latestUserData) => ({
+          // Editing and deleting go by id, so every entry gets one here.
+          userEntries: readArrayOrEmpty(latestUserData.userEntries)
+            .concat(builtUserEntry ? [{ id: globalThis.crypto.randomUUID(), ...builtUserEntry }] : [])
+        }), function transitionAfterSave() {
+          context.transitionToScreen('home', {})
+        })
+      },
+      onCancelled() { context.transitionToScreen('home', {}) }
+    })
+  },
+  myEntries: function dispatchMyEntries(context) {
+    // Pass the live userEntries into applicationState so the list renders
+    // the latest data after save/edit/delete round-trips.
+    const enrichedApplicationStateForMyEntries = Object.assign({}, context.applicationState, {
+      userEntries: (context.applicationState && context.applicationState.userData && Array.isArray(context.applicationState.userData.userEntries))
+        ? context.applicationState.userData.userEntries
+        : [],
+      userTopics: (context.applicationState && context.applicationState.userData && Array.isArray(context.applicationState.userData.userTopics))
+        ? context.applicationState.userData.userTopics
+        : []
+    })
+    context.renderFunctions.renderMyEntriesScreen(context.mountElement, enrichedApplicationStateForMyEntries, {
+      onEntryRowClicked(entry) { context.transitionToScreen('entryEditOverlay', { entry }) },
+      onCancelled() { context.transitionToScreen('home', {}) }
+    })
+  },
+  entryEditOverlay: function dispatchEntryEditOverlay(context) {
+    // returnTo: the screen that opened this one, if not My Entries.
+    const returnTarget = context.transitionParameters.returnTo || { screenName: 'myEntries', transitionParameters: {} }
+    function leaveScreen() { context.transitionToScreen(returnTarget.screenName, returnTarget.transitionParameters) }
+    // Forward the entry param into applicationState so the overlay form
+    // pre-fills with its values.
+    const entryToEdit = context.transitionParameters ? context.transitionParameters.entry : null
+    const enrichedApplicationStateForEntryEdit = Object.assign({}, context.applicationState, {
+      entry: entryToEdit,
+      userTopics: (context.applicationState && context.applicationState.userData && Array.isArray(context.applicationState.userData.userTopics))
+        ? context.applicationState.userData.userTopics
+        : []
+    })
+    context.renderFunctions.renderEntryEditOverlay(context.mountElement, enrichedApplicationStateForEntryEdit, {
+      onEntryEditCompleted(updatedEntry) {
+        saveUserDataChangeThenContinue(context, (latestUserData) => ({
+          userEntries: readArrayOrEmpty(latestUserData.userEntries).map((oneExistingEntry) => (
+            oneExistingEntry && updatedEntry && updatedEntry.id && oneExistingEntry.id === updatedEntry.id ? updatedEntry : oneExistingEntry
+          ))
+        }), function transitionAfterSave() {
+          leaveScreen()
+        })
+      },
+      onEntryDeleted(deletedEntry) {
+        const deletedEntryIdentifier = deletedEntry && deletedEntry.id ? deletedEntry.id : null
+        if (!deletedEntryIdentifier) {
+          leaveScreen()
+          return
+        }
+        saveUserDataChangeThenContinue(context, (latestUserData) => ({
+          userEntries: readArrayOrEmpty(latestUserData.userEntries).filter((oneExistingEntry) => (
+            !(oneExistingEntry && oneExistingEntry.id === deletedEntryIdentifier)
+          ))
+        }), function transitionAfterSave() {
+          leaveScreen()
+        })
+      },
+      onCancelled() { leaveScreen() }
+    })
+  }
+}
+
+export function routeToNamedScreen(routingContext) {
+  const screenName = routingContext.screenName
+  const applicationShellHandle = routingContext.applicationShellHandle
+  const dispatchHandler = SCREEN_DISPATCH_TABLE[screenName]
+  if (routingContext.applicationState) routingContext.applicationState.currentScreenName = screenName
+
+  applicationShellHandle.replaceCurrentScreenInMainRegionWith(function mountChosenScreen(mountElement) {
+    if (typeof dispatchHandler !== 'function') {
+      mountPlaceholder(mountElement, 'bt-unknown-screen-placeholder', 'Screen "' + screenName + '" not implemented')
+      return
+    }
+    dispatchHandler({
+      mountElement: mountElement,
+      applicationState: routingContext.applicationState,
+      transitionToScreen: routingContext.transitionToScreen,
+      renderFunctions: routingContext.renderFunctions,
+      transitionParameters: routingContext.transitionParameters || {}
+    })
+  })
+}

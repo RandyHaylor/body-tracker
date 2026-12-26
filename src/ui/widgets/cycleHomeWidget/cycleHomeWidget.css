@@ -1,0 +1,107 @@
+/* ☾ycle home widget — locked design (docs/cycle-planning/mocks/home-widget-LOCKED.html),
+   adapted to the app's current dark theme. No idle animation. */
+.bt-cycle-home-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -12px rgba(0, 0, 0, 0.7);
+  max-height: 160px;
+  box-sizing: border-box;
+}
+
+.bt-cycle-home-widget-status-line,
+.bt-cycle-home-widget-button-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.bt-cycle-home-widget-wordmark {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--color-text);
+  flex: 0 0 auto;
+}
+
+.bt-cycle-home-widget-wordmark svg {
+  width: 1.05em;
+  height: 1.05em;
+  color: #b9a6ff;
+  transform: rotate(-20deg);
+  margin-right: -0.12em;
+}
+
+.bt-cycle-home-widget-chips {
+  display: flex;
+  gap: 0.3rem;
+  margin-left: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.bt-cycle-home-widget-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.bt-cycle-home-widget-phase-chip--menstrual { --phase-chip-color: #c0504d; }
+.bt-cycle-home-widget-phase-chip--follicular { --phase-chip-color: #3f8f80; }
+.bt-cycle-home-widget-phase-chip--luteal { --phase-chip-color: #5b6ea8; }
+
+.bt-cycle-home-widget-phase-chip {
+  background: var(--phase-chip-color, var(--color-surface-light));
+  color: #fff;
+}
+
+.bt-cycle-home-widget-day-chip--estimated,
+.bt-cycle-home-widget-phase-chip--estimated {
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0 4px, transparent 4px 8px);
+}
+
+.bt-cycle-home-widget-button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  font-weight: 650;
+  font-size: 0.85rem;
+  color: var(--color-text);
+  background: var(--color-surface-light);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-home-widget-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.bt-cycle-home-widget-settings-button {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.bt-cycle-home-widget-overview-button {
+  flex: 1 1 auto;
+}
+
+.bt-cycle-home-widget-setup-button,
+.bt-cycle-home-widget-new-symptoms-button {
+  flex: 1.2 1 auto;
+  background: var(--color-accent);
+  color: #fff;
+}

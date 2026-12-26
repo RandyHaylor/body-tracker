@@ -1,0 +1,57 @@
+.bt-import-encrypted-file-screen-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.bt-import-encrypted-file-screen-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2rem 1.5rem 1rem;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.bt-import-encrypted-file-screen-heading {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.bt-import-encrypted-file-screen-message,
+.bt-import-encrypted-file-screen-file-name {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.bt-import-encrypted-file-screen-file-name {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.bt-import-encrypted-file-screen-field-host {
+  width: 100%;
+  max-width: 280px;
+}
+
+.bt-import-encrypted-file-screen-action-button {
+  align-self: center;
+  padding: 0.7rem 1.4rem;
+  border-radius: 2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid var(--color-accent);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.bt-import-encrypted-file-screen-action-button:disabled {
+  opacity: 0.5;
+}

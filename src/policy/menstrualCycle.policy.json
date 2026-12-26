@@ -1,0 +1,159 @@
+{
+  "policyName": "Menstrual Cycle preset",
+  "rules": [
+    {
+      "id": "menstrual.cycle.acceptedLengthDays",
+      "version": 1,
+      "status": "sourced",
+      "description": "The time between two period starts is accepted as one cycle only inside these limits. They decide which cycles count and when logged flow is a period without asking; the user can change them. 21 is the lower limit for every age after the first year of periods. 45 is the upper limit for teens; for adults sources say 35 or 38. 45 was chosen as one default for all (user, 2026-12-24).",
+      "values": {
+        "minimumDays": 21,
+        "maximumDays": 45,
+        "smallestChoiceDays": 10,
+        "largestChoiceDays": 90
+      },
+      "referenceIds": [
+        "pcos-guideline-2023",
+        "normal-menstrual-cycle-2022",
+        "bull-2019-cycle-characteristics"
+      ]
+    },
+    {
+      "id": "menstrual.outlier.percentFromUsual",
+      "version": 1,
+      "status": "sourced",
+      "description": "A cycle further from the usual length than this, and outside the shortest and longest the user entered, brings up the question whether it was unusual. In the source 95% of cycles are 24% shorter to 25% longer than the average; for a usual of 28 days it gives 21 to 35, the guideline's adult limits.",
+      "values": {
+        "percent": 25
+      },
+      "referenceIds": [
+        "fehring-2006-cycle-variability",
+        "pcos-guideline-2023"
+      ]
+    },
+    {
+      "id": "menstrual.period.minimumDaysBetweenStarts",
+      "version": 1,
+      "status": "sourced",
+      "description": "Two dates closer than this mean the same period, for example when setup is answered again or a backup is merged. It is the shortest cycle the source accepts.",
+      "values": {
+        "days": 10
+      },
+      "referenceIds": [
+        "bull-2019-cycle-characteristics"
+      ]
+    },
+    {
+      "id": "menstrual.period.maximumGapDays",
+      "version": 1,
+      "status": "sourced",
+      "description": "Flow belongs to the same period over a gap of at most this many days without flow.",
+      "values": {
+        "days": 1
+      },
+      "referenceIds": [
+        "apple-womens-health-study-2023"
+      ]
+    },
+    {
+      "id": "menstrual.prediction.minimumCyclesFromLogsOnly",
+      "version": 1,
+      "status": "user-decision",
+      "description": "With no cycle length entered, no prediction until this many full cycles are logged. Decided 2026-12-24. No accepted standard: Apple needs 2 period logs (1 full cycle), the family planning handbook 6 cycles.",
+      "values": {
+        "count": 2
+      },
+      "referenceIds": [
+        "apple-cycle-tracking-ifu",
+        "fp-handbook-calendar-method"
+      ]
+    },
+    {
+      "id": "menstrual.prediction.enteredLengthWeightInCycles",
+      "version": 1,
+      "status": "user-decision",
+      "description": "In 'adapt', the entered cycle length counts as this many logged cycles. Decided 2026-12-24. No accepted standard.",
+      "values": {
+        "count": 3
+      },
+      "referenceIds": []
+    },
+    {
+      "id": "menstrual.prediction.recentCyclesUsed",
+      "version": 1,
+      "status": "sourced",
+      "description": "The plain average uses up to this many of the most recent cycles that count. The source predicts each next cycle from the average of 10.",
+      "values": {
+        "count": 10
+      },
+      "referenceIds": [
+        "li-2021-next-cycle-prediction"
+      ]
+    },
+    {
+      "id": "menstrual.prediction.minimumDaysEitherSide",
+      "version": 1,
+      "status": "sourced",
+      "description": "The predicted range is never narrower than this on either side, because tested predictions are no more precise.",
+      "values": {
+        "days": 3
+      },
+      "referenceIds": [
+        "apple-cycle-tracking-ifu"
+      ]
+    },
+    {
+      "id": "menstrual.prediction.daysAhead",
+      "version": 1,
+      "status": "user-decision",
+      "description": "How many days past the last known period to predict, unless the user picks another of the choices. After that it is a break and the next period starts the cycle over. Decided 2026-12-24.",
+      "values": {
+        "days": 90,
+        "choices": [
+          30,
+          60,
+          90,
+          180,
+          365
+        ]
+      },
+      "referenceIds": []
+    },
+    {
+      "id": "menstrual.luteal.estimatedLengthDays",
+      "version": 1,
+      "status": "sourced",
+      "description": "Estimated luteal phase length, counted back from the expected next period start.",
+      "values": {
+        "days": 13
+      },
+      "referenceIds": [
+        "schmalenberger-2021-luteal-length",
+        "apple-cycle-tracking-support"
+      ]
+    },
+    {
+      "id": "menstrual.ovulation.likelyDays",
+      "version": 1,
+      "status": "sourced",
+      "description": "Likely ovulation is shown the usual luteal length before the next period start, this many days either side: one standard deviation of the luteal length (2.1 days), rounded. An estimate from dates only.",
+      "values": {
+        "daysEitherSide": 2
+      },
+      "referenceIds": [
+        "schmalenberger-2021-luteal-length",
+        "apple-cycle-tracking-support"
+      ]
+    },
+    {
+      "id": "menstrual.phaseSummary.minimumCyclesWithSymptom",
+      "version": 1,
+      "status": "user-decision",
+      "description": "A symptom is shown for a phase only after it fell in that phase in at least this many cycles. Decided 2026-12.",
+      "values": {
+        "count": 2
+      },
+      "referenceIds": []
+    }
+  ]
+}

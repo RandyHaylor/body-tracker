@@ -1,0 +1,35 @@
+// Port of v1 signIn(GoogleDriveContext.EnablingDriveSync, true) from
+// src/persistence/googleDriveConnectionManager.ts. Persists the access
+// token under googleDriveAutoSyncAccessToken and ALWAYS forces
+// prompt:'select_account' so users binding a device to ongoing sync
+// must explicitly pick the Google account (privacy stance documented
+// in docs/auth/scopes-and-client-id.md section 3).
+
+import {
+  GOOGLE_OAUTH_CLIENT_ID,
+  GOOGLE_OAUTH_DRIVE_FILE_SCOPE
+} from './googleOAuthClientConfiguration.js';
+import { saveDeviceSpecificUserSettings } from '../persistence/saveDeviceSpecificUserSettings.js';
+import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js';
+import { createDefaultDeviceSpecificUserSettings } from '../persistence/createDefaultDeviceSpecificUserSettings.js';
+
+export function signInWithGoogleForEnablingDriveSyncContext() {
+  return new Promise((resolve) => {
+    const tokenClient = globalThis.google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_OAUTH_CLIENT_ID,
+      scope: GOOGLE_OAUTH_DRIVE_FILE_SCOPE,
+      callback: async (tokenResponse) => {
+        if (tokenResponse && tokenResponse.access_token) {
+          const existing = await getDeviceSpecificUserSettings();
+          const settings = existing || createDefaultDeviceSpecificUserSettings();
+          settings.googleDriveAutoSyncAccessToken = tokenResponse.access_token;
+          await saveDeviceSpecificUserSettings(settings);
+          resolve(true);
+        } else {
+          resolve(false);
+        }
+      }
+    });
+    tokenClient.requestAccessToken({ prompt: 'select_account' });
+  });
+}

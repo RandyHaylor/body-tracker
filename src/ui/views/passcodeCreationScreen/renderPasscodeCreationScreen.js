@@ -1,0 +1,278 @@
+// Renders the first-launch "create your passcode" screen using the secure
+// on-screen keyboard subsystem. No native input elements are used. The view
+// follows the project's view-render-function pattern: returns a cleanup
+// function that detaches every listener and child the view created.
+//
+// Mirrors the v1 PasscodeCreation.vue two-stage flow:
+//   Stage 1: warning + initial passcode + confirm passcode + Create Passcode
+//   Stage 2: severe warning + final re-entry + final severe warning + acknowledge
+// The passcode is the local-only encryption key. There is no reset path, so
+// the multi-stage flow plus the warnings are intentional safeguards.
+
+import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
+import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
+import { saveDecryptedUserDataToIndexedDbWithPasscode } from '../../../persistence/saveDecryptedUserDataToIndexedDbWithPasscode.js'
+import { setEncryptedUserDataSessionPasscode } from '../../../persistence/setEncryptedUserDataSessionPasscode.js'
+
+const SCREEN_TITLE_TEXT = 'Create your passcode'
+const PASSCODE_MISMATCH_MESSAGE_TEXT = 'Passcodes do not match'
+const SUBMIT_BUTTON_LABEL_TEXT = 'Create Passcode'
+const ACKNOWLEDGE_BUTTON_LABEL_TEXT = 'Create Passcode'
+const STAGE_TWO_GO_BACK_BUTTON_LABEL_TEXT = 'Go Back'
+const STAGE_ONE_BACK_BUTTON_LABEL_TEXT = 'Back'
+const MINIMUM_PASSCODE_LENGTH = 8
+const STAGE_ONE_WARNING_TEXT = 'You must remember your passcode. Your data is encrypted and cannot be accessed without it.'
+const STAGE_TWO_FIRST_SEVERE_WARNING_TEXT = 'Your data cannot be recovered if you forget your passcode. There is no reset option. Please store it somewhere safe.'
+const STAGE_TWO_SECOND_SEVERE_WARNING_TEXT = 'This is your final confirmation. By proceeding, you acknowledge that you are responsible for remembering your passcode.'
+const STAGE_TWO_FIELD_PLACEHOLDER_TEXT = 'Enter passcode again'
+const STAGE_ONE_FIRST_PASSCODE_FIELD_LABEL_TEXT = 'Passcode (8+ alphanumeric)'
+const STAGE_ONE_CONFIRM_PASSCODE_FIELD_LABEL_TEXT = 'Confirm Passcode'
+const STAGE_TWO_REENTRY_PASSCODE_FIELD_LABEL_TEXT = 'Re-enter Passcode'
+
+function appendFieldLabel(parentElement, ownerDocument, labelText) {
+  const labelElement = ownerDocument.createElement('div')
+  labelElement.className = 'bt-passcode-creation-screen-field-label'
+  labelElement.textContent = labelText
+  parentElement.appendChild(labelElement)
+}
+
+function buildFreshEmptyUserDataRecord() {
+  return {
+    schemaVersion: 1,
+    lastChangedTimestamp: null,
+    userTopics: [],
+    userEntries: []
+  }
+}
+
+export function renderPasscodeCreationScreen(rootElement, applicationState, eventCallbacks) {
+  const ownerDocument = rootElement.ownerDocument || globalThis.document
+  rootElement.replaceChildren()
+
+  // Layout shell: rootElement acts as a flex column whose two children are
+  // (1) the scrollable screen content container and (2) the keyboard host.
+  // The keyboard host sits in normal document flow BELOW the content so it
+  // never overlaps. When the keyboard is hidden, content takes the full
+  // viewport height; when visible, content shrinks to make room above it.
+  rootElement.classList.add('bt-passcode-creation-screen-shell')
+
+  const screenContainer = ownerDocument.createElement('div')
+  screenContainer.className = 'bt-passcode-creation-screen-container'
+  rootElement.appendChild(screenContainer)
+
+  const screenTitleHeading = ownerDocument.createElement('h2')
+  screenTitleHeading.className = 'bt-passcode-creation-screen-title'
+  screenTitleHeading.textContent = SCREEN_TITLE_TEXT
+  screenContainer.appendChild(screenTitleHeading)
+
+  // ---------- Stage one ----------
+  const stageOneContainer = ownerDocument.createElement('div')
+  stageOneContainer.className = 'bt-passcode-creation-screen-stage-one-container'
+  screenContainer.appendChild(stageOneContainer)
+
+  const stageOneWarningElement = ownerDocument.createElement('p')
+  stageOneWarningElement.className = 'bt-passcode-creation-screen-stage-one-warning'
+  stageOneWarningElement.textContent = STAGE_ONE_WARNING_TEXT
+  stageOneContainer.appendChild(stageOneWarningElement)
+
+  appendFieldLabel(stageOneContainer, ownerDocument, STAGE_ONE_FIRST_PASSCODE_FIELD_LABEL_TEXT)
+  const firstPasscodeFieldHost = ownerDocument.createElement('div')
+  firstPasscodeFieldHost.className = 'bt-passcode-creation-screen-field-host'
+  stageOneContainer.appendChild(firstPasscodeFieldHost)
+
+  appendFieldLabel(stageOneContainer, ownerDocument, STAGE_ONE_CONFIRM_PASSCODE_FIELD_LABEL_TEXT)
+  const confirmPasscodeFieldHost = ownerDocument.createElement('div')
+  confirmPasscodeFieldHost.className = 'bt-passcode-creation-screen-field-host'
+  stageOneContainer.appendChild(confirmPasscodeFieldHost)
+
+  const firstPasscodeField = renderSecureMaskedPasswordField(firstPasscodeFieldHost, {
+    placeholder: 'Enter passcode'
+  })
+  const confirmPasscodeField = renderSecureMaskedPasswordField(confirmPasscodeFieldHost, {
+    placeholder: 'Confirm passcode'
+  })
+
+  const mismatchMessageElement = ownerDocument.createElement('p')
+  mismatchMessageElement.className = 'bt-passcode-creation-screen-mismatch-message'
+  mismatchMessageElement.style.display = 'none'
+  mismatchMessageElement.textContent = PASSCODE_MISMATCH_MESSAGE_TEXT
+  stageOneContainer.appendChild(mismatchMessageElement)
+
+  const submitButtonElement = ownerDocument.createElement('button')
+  submitButtonElement.type = 'button'
+  submitButtonElement.className = 'bt-passcode-creation-screen-submit-button'
+  submitButtonElement.textContent = SUBMIT_BUTTON_LABEL_TEXT
+  submitButtonElement.disabled = true
+  stageOneContainer.appendChild(submitButtonElement)
+
+  // Stage-1 Back button (v1 PasscodeCreation.vue:79-80). Routes the user
+  // back to the previous screen (intro / loginScreen hub) without saving.
+  const stageOneBackButtonElement = ownerDocument.createElement('button')
+  stageOneBackButtonElement.type = 'button'
+  stageOneBackButtonElement.className = 'bt-passcode-creation-screen-back-button bt-themed-back-button'
+  stageOneBackButtonElement.textContent = STAGE_ONE_BACK_BUTTON_LABEL_TEXT
+  stageOneContainer.appendChild(stageOneBackButtonElement)
+  function handleStageOneBackButtonClick() {
+    if (eventCallbacks && typeof eventCallbacks.onUserRequestedBack === 'function') {
+      eventCallbacks.onUserRequestedBack()
+    }
+  }
+  stageOneBackButtonElement.addEventListener('click', handleStageOneBackButtonClick)
+
+  // ---------- Shared keyboard ----------
+  const keyboardHostElement = ownerDocument.createElement('div')
+  keyboardHostElement.className = 'bt-passcode-creation-screen-keyboard-host'
+  rootElement.appendChild(keyboardHostElement)
+  const keyboardInstance = renderSecureOnScreenKeyboard(keyboardHostElement)
+
+  // Stage two field is created lazily on transition so that initial DOM
+  // contains exactly the two stage-one fields.
+  let finalReentryField = null
+  let acknowledgeButtonElement = null
+  let stageTwoContainer = null
+
+  function recomputeStageOneValidationState() {
+    const firstPasscodeText = firstPasscodeField.readBufferedContent()
+    const confirmPasscodeText = confirmPasscodeField.readBufferedContent()
+    const bothFieldsAreNonEmpty = firstPasscodeText.length > 0 && confirmPasscodeText.length > 0
+    const passcodesMatch = firstPasscodeText === confirmPasscodeText
+    const meetsMinimumLength = firstPasscodeText.length >= MINIMUM_PASSCODE_LENGTH
+    const showMismatchMessage = bothFieldsAreNonEmpty && !passcodesMatch
+    mismatchMessageElement.style.display = showMismatchMessage ? '' : 'none'
+    submitButtonElement.disabled = !(bothFieldsAreNonEmpty && passcodesMatch && meetsMinimumLength)
+  }
+
+  function recomputeStageTwoValidationState() {
+    if (!finalReentryField || !acknowledgeButtonElement) return
+    const finalReentryText = finalReentryField.readBufferedContent()
+    const chosenPasscodeText = firstPasscodeField.readBufferedContent()
+    acknowledgeButtonElement.disabled = !(finalReentryText.length > 0 && finalReentryText === chosenPasscodeText)
+  }
+
+  function wrapFieldRegistrationWithChangeNotification(fieldInterface, onChangeCallback) {
+    const originalAppendCharacter = fieldInterface.fieldRegistration.appendCharacter
+    const originalDeleteLastCharacter = fieldInterface.fieldRegistration.deleteLastCharacter
+    const originalClearBuffer = fieldInterface.fieldRegistration.clearBuffer
+    fieldInterface.fieldRegistration.appendCharacter = function appendCharacterWithRevalidation(character) {
+      originalAppendCharacter.call(fieldInterface.fieldRegistration, character)
+      onChangeCallback()
+    }
+    fieldInterface.fieldRegistration.deleteLastCharacter = function deleteLastCharacterWithRevalidation() {
+      originalDeleteLastCharacter.call(fieldInterface.fieldRegistration)
+      onChangeCallback()
+    }
+    fieldInterface.fieldRegistration.clearBuffer = function clearBufferWithRevalidation() {
+      originalClearBuffer.call(fieldInterface.fieldRegistration)
+      onChangeCallback()
+    }
+  }
+  wrapFieldRegistrationWithChangeNotification(firstPasscodeField, recomputeStageOneValidationState)
+  wrapFieldRegistrationWithChangeNotification(confirmPasscodeField, recomputeStageOneValidationState)
+
+  function transitionToStageTwo() {
+    stageOneContainer.remove()
+
+    stageTwoContainer = ownerDocument.createElement('div')
+    stageTwoContainer.className = 'bt-passcode-creation-screen-stage-two-container'
+    screenContainer.appendChild(stageTwoContainer)
+
+    const firstSevereWarningElement = ownerDocument.createElement('p')
+    firstSevereWarningElement.className = 'bt-passcode-creation-screen-stage-two-severe-warning'
+    firstSevereWarningElement.textContent = STAGE_TWO_FIRST_SEVERE_WARNING_TEXT
+    stageTwoContainer.appendChild(firstSevereWarningElement)
+
+    appendFieldLabel(stageTwoContainer, ownerDocument, STAGE_TWO_REENTRY_PASSCODE_FIELD_LABEL_TEXT)
+    const finalReentryFieldHost = ownerDocument.createElement('div')
+    finalReentryFieldHost.className = 'bt-passcode-creation-screen-field-host'
+    stageTwoContainer.appendChild(finalReentryFieldHost)
+    finalReentryField = renderSecureMaskedPasswordField(finalReentryFieldHost, {
+      placeholder: STAGE_TWO_FIELD_PLACEHOLDER_TEXT
+    })
+    wrapFieldRegistrationWithChangeNotification(finalReentryField, recomputeStageTwoValidationState)
+
+    const secondSevereWarningElement = ownerDocument.createElement('p')
+    secondSevereWarningElement.className = 'bt-passcode-creation-screen-stage-two-severe-warning'
+    secondSevereWarningElement.textContent = STAGE_TWO_SECOND_SEVERE_WARNING_TEXT
+    stageTwoContainer.appendChild(secondSevereWarningElement)
+
+    const goBackButtonElement = ownerDocument.createElement('button')
+    goBackButtonElement.type = 'button'
+    goBackButtonElement.className = 'bt-passcode-creation-screen-go-back-button bt-themed-back-button'
+    goBackButtonElement.textContent = STAGE_TWO_GO_BACK_BUTTON_LABEL_TEXT
+    goBackButtonElement.addEventListener('click', transitionBackToStageOne)
+    stageTwoContainer.appendChild(goBackButtonElement)
+
+    acknowledgeButtonElement = ownerDocument.createElement('button')
+    acknowledgeButtonElement.type = 'button'
+    acknowledgeButtonElement.className = 'bt-passcode-creation-screen-acknowledge-button'
+    acknowledgeButtonElement.textContent = ACKNOWLEDGE_BUTTON_LABEL_TEXT
+    acknowledgeButtonElement.disabled = true
+    acknowledgeButtonElement.addEventListener('click', handleAcknowledgeButtonClick)
+    stageTwoContainer.appendChild(acknowledgeButtonElement)
+
+    recomputeStageTwoValidationState()
+  }
+
+  function transitionBackToStageOne() {
+    if (stageTwoContainer) {
+      if (finalReentryField) {
+        finalReentryField.destroy()
+        finalReentryField = null
+      }
+      stageTwoContainer.remove()
+      stageTwoContainer = null
+      acknowledgeButtonElement = null
+    }
+    screenContainer.appendChild(stageOneContainer)
+    recomputeStageOneValidationState()
+  }
+
+  function handleSubmitButtonClick() {
+    const chosenPasscodeText = firstPasscodeField.readBufferedContent()
+    const confirmedPasscodeText = confirmPasscodeField.readBufferedContent()
+    if (chosenPasscodeText.length < MINIMUM_PASSCODE_LENGTH) return
+    if (chosenPasscodeText !== confirmedPasscodeText) {
+      mismatchMessageElement.style.display = ''
+      return
+    }
+    transitionToStageTwo()
+  }
+  submitButtonElement.addEventListener('click', handleSubmitButtonClick)
+
+  async function handleAcknowledgeButtonClick() {
+    const chosenPasscodeText = firstPasscodeField.readBufferedContent()
+    const finalReentryText = finalReentryField ? finalReentryField.readBufferedContent() : ''
+    if (finalReentryText !== chosenPasscodeText || chosenPasscodeText.length === 0) return
+    if (acknowledgeButtonElement) acknowledgeButtonElement.disabled = true
+    const freshEmptyUserData = buildFreshEmptyUserDataRecord()
+    await saveDecryptedUserDataToIndexedDbWithPasscode(freshEmptyUserData, chosenPasscodeText)
+    setEncryptedUserDataSessionPasscode(chosenPasscodeText)
+    firstPasscodeField.clearBuffer()
+    confirmPasscodeField.clearBuffer()
+    if (finalReentryField) finalReentryField.clearBuffer()
+    if (eventCallbacks && typeof eventCallbacks.onPasscodeCreationCompleted === 'function') {
+      // Pass the freshly-saved user data so the router can populate
+      // applicationState.userData / rootTopics in one place. Without this
+      // HomeScreen renders the empty-state on the very first launch even
+      // though IDB has the empty user-data record.
+      eventCallbacks.onPasscodeCreationCompleted(freshEmptyUserData)
+    }
+  }
+
+  recomputeStageOneValidationState()
+
+  return function cleanupPasscodeCreationScreen() {
+    submitButtonElement.removeEventListener('click', handleSubmitButtonClick)
+    stageOneBackButtonElement.removeEventListener('click', handleStageOneBackButtonClick)
+    firstPasscodeField.destroy()
+    confirmPasscodeField.destroy()
+    if (finalReentryField) {
+      finalReentryField.destroy()
+      finalReentryField = null
+    }
+    keyboardInstance.destroy()
+    keyboardHostElement.remove()
+    rootElement.classList.remove('bt-passcode-creation-screen-shell')
+    rootElement.replaceChildren()
+  }
+}
