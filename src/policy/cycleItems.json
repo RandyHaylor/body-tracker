@@ -116,20 +116,5 @@
         "Egg-white"
       ]
     ]
-  },
-  "temperature": {
-    "label": "Temperature",
-    "choices": [],
-    "isTemperature": true,
-    "acceptedRangeByUnit": {
-      "C": [
-        34,
-        43
-      ],
-      "F": [
-        93,
-        109
-      ]
-    }
   }
 }

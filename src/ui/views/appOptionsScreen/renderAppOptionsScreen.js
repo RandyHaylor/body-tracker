@@ -1,4 +1,5 @@
-// "App settings", for the whole app: when it locks, and its colors. The choices are in
+// "App settings", for the whole app: when it locks, the temperature
+// unit, and its colors. The choices are in
 // src/options/appOptions.json. Every tap is saved and used right away.
 //
 // Signature: renderAppOptionsScreen(rootElement, applicationState, eventCallbacks)
@@ -11,7 +12,7 @@ import { createDefaultDeviceSpecificUserSettings } from '../../../persistence/cr
 
 export function renderAppOptionsScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
-  const { lockAfterMinutes, colorPaletteId } = { ...createDefaultDeviceSpecificUserSettings(), ...applicationState.deviceSpecificSettings }
+  const { lockAfterMinutes, temperatureUnit, colorPaletteId } = { ...createDefaultDeviceSpecificUserSettings(), ...applicationState.deviceSpecificSettings }
   rootElement.replaceChildren()
   rootElement.classList.add('bt-app-options-shell')
 
@@ -44,6 +45,11 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
   const lockChoices = appendCard('Lock after', 'How long the app can be left alone before it locks and asks for your passcode.')
   for (const oneMinuteCount of appOptions.lockAfterMinutes.choices) {
     appendChoice(lockChoices, oneMinuteCount + ' min', oneMinuteCount === lockAfterMinutes, { lockAfterMinutes: oneMinuteCount })
+  }
+
+  const unitChoices = appendCard('Temperature', 'The unit for entering and showing temperatures.')
+  for (const oneUnit of appOptions.temperatureUnit.choices) {
+    appendChoice(unitChoices, '°' + oneUnit, oneUnit === temperatureUnit, { temperatureUnit: oneUnit })
   }
 
   const paletteChoices = appendCard('Colors', 'Used on this device. Topics and cycle phases keep their own colors.')

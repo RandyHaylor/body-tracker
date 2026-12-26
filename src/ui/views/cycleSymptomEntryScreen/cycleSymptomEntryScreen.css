@@ -51,16 +51,6 @@
   gap: 0.35rem;
 }
 
-.bt-cycle-symptom-entry-temperature-row { grid-template-columns: 1fr 3.5rem; }
-
-.bt-cycle-symptom-entry-keypad {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.35rem;
-}
-
-.bt-cycle-symptom-entry-keypad .bt-cycle-symptom-entry-small-button { font-size: 1.15rem; }
-
 .bt-cycle-symptom-entry-add-list {
   display: grid;
   grid-template-columns: 1fr 1fr;

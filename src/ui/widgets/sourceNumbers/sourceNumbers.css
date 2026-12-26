@@ -1,0 +1,121 @@
+/* The circle is small, the area around it that can be tapped is not. */
+.bt-source-number {
+  position: relative;
+  display: inline-block;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0 0 0 0.25rem;
+  padding: 0;
+  border: 1px solid var(--color-accent-light);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-accent-light);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 0.3em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-source-number-with-word { white-space: nowrap; }
+
+.bt-source-number::before { content: attr(data-source-number); }
+
+.bt-source-number::after {
+  content: '';
+  position: absolute;
+  inset: -0.85rem;
+}
+
+.bt-source-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.bt-source-panel-card {
+  display: grid;
+  gap: 0.8rem;
+  width: min(100%, 26rem);
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 1.1rem 1rem 1rem;
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.bt-source-panel-title,
+.bt-source-panel-text,
+.bt-source-panel-source-title,
+.bt-source-panel-detail,
+.bt-source-panel-quote { margin: 0; }
+
+.bt-source-panel-title { font-size: 1.05rem; }
+
+.bt-source-panel-text {
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.bt-source-panel-source {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.8rem;
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+}
+
+.bt-source-panel-source-title {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.bt-source-panel-detail {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.bt-source-panel-quote {
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--color-accent-light);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.bt-source-panel-link {
+  justify-self: start;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+/* Always in sight, however long the sources are. */
+.bt-source-panel-close-button {
+  position: sticky;
+  bottom: 0;
+  padding: 0.8rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}

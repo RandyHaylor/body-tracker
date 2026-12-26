@@ -19,6 +19,8 @@ import { addConfirmedPeriod } from '../../../cycles/addConfirmedPeriod.js'
 import { checkWhetherDateSpansTouch } from '../../../cycles/checkWhetherDateSpansTouch.js'
 import { findOpenBreak } from '../../../cycles/findOpenBreak.js'
 import { markPeriodAsOutlier } from '../../../cycles/markPeriodAsOutlier.js'
+import { pickNextPeriodExplanationId } from '../../../cycles/pickNextPeriodExplanationId.js'
+import { pickPhaseExplanationId } from '../../../cycles/pickPhaseExplanationId.js'
 import { rejectPeriod } from '../../../cycles/rejectPeriod.js'
 import { setPeriodDatesByUser } from '../../../cycles/setPeriodDatesByUser.js'
 import { startNotHavingPeriods } from '../../../cycles/startNotHavingPeriods.js'
@@ -27,6 +29,7 @@ import { formatMonthAndYear } from '../../formatting/formatMonthAndYear.js'
 import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
 import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
 import { renderPeriodDatesEditor } from '../../widgets/periodDatesEditor/renderPeriodDatesEditor.js'
+import { createSourceNumbers } from '../../widgets/sourceNumbers/createSourceNumbers.js'
 
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const PHASE_DISPLAY_NAMES = { menstrual: 'Menstrual', follicular: 'Follicular', luteal: 'Luteal' }
@@ -35,18 +38,28 @@ function findWeekdayIndex(calendarDate) {
   return new Date(calendarDate + 'T00:00:00Z').getUTCDay()
 }
 
-function describeStatus(cycleStatus) {
-  if (cycleStatus.isNotHavingPeriods) return 'Not having periods'
-  if (!cycleStatus.dayOfCycle) return null
-  const statusParts = ['Cycle day ' + cycleStatus.dayOfCycle + (cycleStatus.dayIsEstimated ? ' *estimated' : '')]
-  if (cycleStatus.phaseType) {
-    statusParts.push(PHASE_DISPLAY_NAMES[cycleStatus.phaseType] + (cycleStatus.phaseIsEstimated ? ' *estimated' : ''))
+// The parts of the status line: [{ text, explanationId? }], with an explanation
+// for each part that is worked out instead of logged.
+function listStatusParts(cycle, cycleStatus) {
+  if (cycleStatus.isNotHavingPeriods) return [{ text: 'Not having periods' }]
+  if (!cycleStatus.dayOfCycle) return []
+  const buildPart = (partText, isEstimated, explanationId) => (
+    isEstimated ? { text: partText + ' *estimated', explanationId } : { text: partText }
+  )
+  const { phaseType } = cycleStatus
+  const statusParts = [buildPart('Cycle day ' + cycleStatus.dayOfCycle, cycleStatus.dayIsEstimated, pickNextPeriodExplanationId(cycle))]
+  if (phaseType) {
+    statusParts.push(buildPart(
+      PHASE_DISPLAY_NAMES[phaseType], cycleStatus.phaseIsEstimated, pickPhaseExplanationId(phaseType, cycleStatus.dayIsEstimated, cycle)
+    ))
   }
   if (cycleStatus.nextPeriodEarliestDate) {
-    statusParts.push('Next period '
-      + formatCalendarDateRange(cycleStatus.nextPeriodEarliestDate, cycleStatus.nextPeriodLatestDate))
+    statusParts.push({
+      text: 'Next period ' + formatCalendarDateRange(cycleStatus.nextPeriodEarliestDate, cycleStatus.nextPeriodLatestDate),
+      explanationId: pickNextPeriodExplanationId(cycle)
+    })
   }
-  return statusParts.join(' · ')
+  return statusParts
 }
 
 export function renderCycleDaysTab(parentElement, applicationState, eventCallbacks) {
@@ -64,6 +77,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
   let openedRound = null
   // While period dates are being set: { period (null: adding one) }.
   let openedDatesEditor = null
+  let appendSourceNumber = null
 
   const tabElement = ownerDocument.createElement('div')
   tabElement.className = 'bt-cycle-overview-days-tab'
@@ -76,6 +90,16 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     if (tagName === 'button') createdElement.type = 'button'
     containerElement.appendChild(createdElement)
     return createdElement
+  }
+
+  function appendStatus() {
+    const statusParts = listStatusParts(cycle, cycleStatus)
+    if (statusParts.length === 0) return
+    const statusElement = appendElement(tabElement, 'p', 'bt-cycle-overview-status')
+    statusParts.forEach(({ text, explanationId }, partIndex) => {
+      statusElement.append((partIndex > 0 ? ' · ' : '') + text)
+      if (explanationId) appendSourceNumber(statusElement, explanationId)
+    })
   }
 
   function listItemsBetween(firstDate, lastDate) {
@@ -345,7 +369,9 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
       })
     appendElement(roundCard, 'h3', 'bt-cycle-overview-day-title', openedRound.titleText)
     if (openedRound.upcomingPeriod) {
-      appendElement(roundCard, 'p', 'bt-cycle-overview-note', openedRound.detailText)
+      appendSourceNumber(
+        appendElement(roundCard, 'p', 'bt-cycle-overview-note', openedRound.detailText), pickNextPeriodExplanationId(cycle)
+      )
       appendNotHavingPeriodsButton(
         appendElement(roundCard, 'div', 'bt-cycle-overview-correction-row'), openedRound.upcomingPeriod.startDate
       )
@@ -354,8 +380,9 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     const foundPeriod = openedRound.cycleRound && findPeriodOfRound(openedRound.cycleRound)
     if (foundPeriod) {
       const { period, isPredicted } = foundPeriod
-      appendElement(roundCard, 'p', 'bt-cycle-overview-note',
+      const periodElement = appendElement(roundCard, 'p', 'bt-cycle-overview-note',
         'Period ' + formatCalendarDateRange(period.startDate, period.endDate) + (isPredicted ? ' · predicted' : ''))
+      if (isPredicted) appendSourceNumber(periodElement, pickNextPeriodExplanationId(cycle))
     }
     appendItems(roundCard, listItemsBetween(openedRound.firstDate, openedRound.lastDate), 'Nothing logged in these dates.',
       (oneItem) => oneItem.firstDate)
@@ -364,6 +391,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
 
   function rerenderTab() {
     tabElement.replaceChildren()
+    appendSourceNumber = createSourceNumbers(tabElement)
     if (openedDatesEditor) {
       appendDatesEditor()
       return
@@ -372,8 +400,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
       appendOpenedRound()
       return
     }
-    const statusText = describeStatus(cycleStatus)
-    if (statusText) appendElement(tabElement, 'p', 'bt-cycle-overview-status', statusText)
+    appendStatus()
     appendWeekStrip()
     appendShownDay()
     appendRounds()

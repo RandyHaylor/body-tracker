@@ -6,13 +6,17 @@
 // has since changed. Falls back to NOT rendering a field if JSON parse fails.
 //
 // Signature: renderEntryEditOverlay(rootElement, applicationState, eventCallbacks).
-//   applicationState: { entry: UserEntry }
+//   applicationState: { entry: UserEntry, deviceSpecificSettings?: for the temperature unit }
 //   eventCallbacks: {
 //     onEntryEditCompleted?: (updatedEntry) => void,
 //     onEntryDeleted?: (entry) => void,
 //     onCancelled?: () => void
 //   }
 
+import { convertTemperature } from '../../../temperature/convertTemperature.js'
+import { describeTemperatureProblem } from '../../../temperature/describeTemperatureProblem.js'
+import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
+import { renderTemperaturePad } from '../../widgets/temperaturePad/renderTemperaturePad.js'
 import { renderNumericDial } from '../../widgets/numericDial/renderNumericDial.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
@@ -30,6 +34,7 @@ export function renderEntryEditOverlay(rootElement, applicationState, eventCallb
   rootElement.classList.add('bt-entry-edit-overlay-shell')
 
   const editingEntry = applicationState.entry
+  const temperatureUnit = readTemperatureUnit(applicationState.deviceSpecificSettings)
 
   let parsedTopicTemplate = null
   try {
@@ -101,6 +106,7 @@ export function renderEntryEditOverlay(rootElement, applicationState, eventCallb
   const editedDetailValueState = (editingEntry.details || []).map((detailRecord) => ({
     detailName: detailRecord.detailName,
     numericValue: detailRecord.numericValue,
+    unit: detailRecord.unit,
     textValue: detailRecord.textValue,
     readBufferedTextValue: () => detailRecord.textValue
   }))
@@ -118,7 +124,16 @@ export function renderEntryEditOverlay(rootElement, applicationState, eventCallb
     detailNameLabel.textContent = stateForDetail.detailName
     detailContainer.appendChild(detailNameLabel)
 
-    if (isNumericFieldEnabledForDetailName(stateForDetail.detailName)) {
+    if (stateForDetail.unit) {
+      perDetailCleanupCallbacks.push(renderTemperaturePad(detailContainer, {
+        enteredText: String(convertTemperature(stateForDetail.numericValue, stateForDetail.unit, temperatureUnit)), unit: temperatureUnit
+      }, {
+        onTextChanged(enteredText) {
+          Object.assign(stateForDetail, { changedText: enteredText, numericValue: Number(enteredText), unit: temperatureUnit })
+          problemElement.textContent = ''
+        }
+      }))
+    } else if (isNumericFieldEnabledForDetailName(stateForDetail.detailName)) {
       const numericDialHost = ownerDocument.createElement('div')
       numericDialHost.className = 'bt-entry-edit-overlay-numeric-dial-host'
       detailContainer.appendChild(numericDialHost)
@@ -159,6 +174,11 @@ export function renderEntryEditOverlay(rootElement, applicationState, eventCallb
     }
   }
 
+  const problemElement = ownerDocument.createElement('p')
+  problemElement.className = 'bt-temperature-pad-problem'
+  problemElement.setAttribute('role', 'status')
+  fieldsContainer.appendChild(problemElement)
+
   const actionButtonsContainer = ownerDocument.createElement('div')
   actionButtonsContainer.className = 'bt-entry-edit-overlay-action-buttons bt-fixed-bottom-action-bar'
   overlayContentElement.appendChild(actionButtonsContainer)
@@ -193,11 +213,19 @@ export function renderEntryEditOverlay(rootElement, applicationState, eventCallb
     }
   }
   function handleUpdateButtonClick() {
+    const problemText = editedDetailValueState
+      .filter((oneState) => oneState.changedText !== undefined)
+      .map((oneState) => describeTemperatureProblem(oneState.changedText, temperatureUnit)).find(Boolean)
+    if (problemText) {
+      problemElement.textContent = problemText
+      return
+    }
     const updatedEntry = {
       ...editingEntry,
       details: editedDetailValueState.map((stateForDetail) => ({
         detailName: stateForDetail.detailName,
         numericValue: stateForDetail.numericValue,
+        ...(stateForDetail.unit ? { unit: stateForDetail.unit } : {}),
         textValue: stateForDetail.readBufferedTextValue()
       }))
     }

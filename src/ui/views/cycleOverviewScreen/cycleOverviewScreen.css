@@ -349,39 +349,6 @@
 }
 
 /* Reports tab */
-.bt-cycle-overview-report-tab-row {
-  display: flex;
-  justify-content: center;
-  gap: 0.4rem;
-  padding-top: 0.4rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.bt-cycle-overview-report-tab {
-  padding: 0.55rem 0.7rem;
-  border: none;
-  border-top: 2px solid transparent;
-  border-radius: 8px;
-  background: none;
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-  font-weight: 650;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.bt-cycle-overview-report-tab[aria-pressed="true"] {
-  border-top-color: var(--color-accent);
-  background: var(--color-surface-light);
-  color: var(--color-text);
-}
-
-/* Over the padding of the scrolling area. */
-.bt-cycle-overview-content .secure-keyboard-host-at-bottom {
-  bottom: -0.5rem;
-  margin: 0 -0.9rem;
-}
-
 .bt-cycle-reports-phase-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

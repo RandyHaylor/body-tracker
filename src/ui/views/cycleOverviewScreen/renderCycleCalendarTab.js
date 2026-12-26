@@ -10,10 +10,13 @@
 import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
 import { calculateCyclePattern } from '../../../cycles/calculateCyclePattern.js'
 import { listLikelyOvulationDays } from '../../../cycles/listLikelyOvulationDays.js'
+import { pickNextPeriodExplanationId } from '../../../cycles/pickNextPeriodExplanationId.js'
+import { pickPhaseExplanationId } from '../../../cycles/pickPhaseExplanationId.js'
 import { readPredictAheadDays } from '../../../cycles/readPredictAheadDays.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
 import { formatMonthAndYear } from '../../formatting/formatMonthAndYear.js'
 import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
+import { createSourceNumbers } from '../../widgets/sourceNumbers/createSourceNumbers.js'
 
 const WEEKDAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const LEGEND_PHASES = [['menstrual', 'Menstrual'], ['follicular', 'Follicular'], ['luteal', 'Luteal']]
@@ -30,14 +33,17 @@ function findLastShownDate(phase, todayDate) {
   return phase.state === 'future' ? phase.startDate : todayDate
 }
 
+const findCurrentPhase = (cyclePhases) => cyclePhases.find((onePhase) => onePhase.state === 'current')
+const checkWhetherPhaseIsEstimated = (phase) => Boolean(phase) && phase.type !== 'unknown' && (phase.startIsEstimated || phase.endIsEstimated)
+
 function describeToday(cyclePhases) {
-  const currentPhase = cyclePhases.find((onePhase) => onePhase.state === 'current')
+  const currentPhase = findCurrentPhase(cyclePhases)
   if (!currentPhase || currentPhase.type === 'unknown') return 'Today: phase not known'
   const phaseName = LEGEND_PHASES.find(([phaseType]) => phaseType === currentPhase.type)[1]
   return 'Today: ' + phaseName + ', '
     + (currentPhase.startIsEstimated ? '~' : '') + formatShortCalendarDate(currentPhase.startDate)
     + (currentPhase.endDate ? ' → ' + (currentPhase.endIsEstimated ? '~' : '') + formatShortCalendarDate(currentPhase.endDate) : '')
-    + (currentPhase.startIsEstimated || currentPhase.endIsEstimated ? ' *estimated' : '')
+    + (checkWhetherPhaseIsEstimated(currentPhase) ? ' *estimated' : '')
 }
 
 function describeDateSource(cycle, cycleStatus) {
@@ -118,7 +124,12 @@ export function renderCycleCalendarTab(parentElement, applicationState, eventCal
 
   function rerenderMonth() {
     calendarCard.replaceChildren()
-    appendElement(calendarCard, 'p', 'bt-cycle-calendar-today-line', describeToday(cyclePhases))
+    const appendSourceNumber = createSourceNumbers(calendarCard)
+    const todayLine = appendElement(calendarCard, 'p', 'bt-cycle-calendar-today-line', describeToday(cyclePhases))
+    const currentPhase = findCurrentPhase(cyclePhases)
+    if (checkWhetherPhaseIsEstimated(currentPhase)) {
+      appendSourceNumber(todayLine, pickPhaseExplanationId(currentPhase.type, currentPhase.cycleStartIsPredicted, cycle))
+    }
 
     const shownMonthText = shownMonthFirstDate.slice(0, 7)
     const headerRow = appendElement(calendarCard, 'div', 'bt-calendar-day-picker-header')
@@ -152,8 +163,11 @@ export function renderCycleCalendarTab(parentElement, applicationState, eventCal
       appendElement(ovulationLegend, 'i', 'bt-cycle-calendar-legend-swatch bt-cycle-calendar-legend-swatch--ovulation')
       appendElement(ovulationLegend, 'span', '', 'Likely ovulation')
     }
-    appendElement(calendarCard, 'p', 'bt-cycle-overview-note', describeDateSource(cycle, cycleStatus))
-    if (likelyOvulationDays.length > 0) appendElement(calendarCard, 'p', 'bt-cycle-overview-note', OVULATION_NOTE_TEXT)
+    const dateSourceNote = appendElement(calendarCard, 'p', 'bt-cycle-overview-note', describeDateSource(cycle, cycleStatus))
+    if (cycleStatus.nextPeriodEarliestDate) appendSourceNumber(dateSourceNote, pickNextPeriodExplanationId(cycle))
+    if (likelyOvulationDays.length > 0) {
+      appendSourceNumber(appendElement(calendarCard, 'p', 'bt-cycle-overview-note', OVULATION_NOTE_TEXT), 'likelyOvulation')
+    }
   }
   rerenderMonth()
 }

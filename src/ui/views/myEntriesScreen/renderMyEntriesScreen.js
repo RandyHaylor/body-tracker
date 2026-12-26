@@ -5,12 +5,15 @@
 // button. Tapping an entry row emits onEntryRowClicked(entry).
 //
 // Signature: renderMyEntriesScreen(rootElement, applicationState, eventCallbacks).
-//   applicationState: { userEntries: UserEntry[], topicNames: string[] }
+//   applicationState: { userEntries: UserEntry[], topicNames: string[],
+//                       deviceSpecificSettings?: for the temperature unit }
 //   eventCallbacks:   {
 //     onEntryRowClicked?: (entry) => void,
 //     onCancelled?: () => void
 //   }
 
+import { formatTemperature } from '../../../temperature/formatTemperature.js'
+import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
 
 const HEADING_PRIMARY_TEXT = 'MY ENTRIES'
@@ -100,11 +103,16 @@ export function renderMyEntriesScreen(rootElement, applicationState, eventCallba
   }
 
   function formatNumericLevelsForEntry(userEntry) {
-    const nonZeroNumericValues = (userEntry.details || [])
+    const detailRecords = userEntry.details || []
+    const nonZeroNumericValues = detailRecords
+      .filter((detailRecord) => !detailRecord.unit)
       .map((detailRecord) => detailRecord.numericValue)
       .filter((numericValue) => numericValue !== 0)
-    if (nonZeroNumericValues.length === 0) return ''
-    return 'Levels: ' + nonZeroNumericValues.join(', ')
+    return detailRecords
+      .filter((detailRecord) => detailRecord.unit)
+      .map((detailRecord) => formatTemperature(detailRecord.numericValue, detailRecord.unit, readTemperatureUnit(applicationState.deviceSpecificSettings)))
+      .concat(nonZeroNumericValues.length > 0 ? ['Levels: ' + nonZeroNumericValues.join(', ')] : [])
+      .join(', ')
   }
 
   function rerenderEntryList() {

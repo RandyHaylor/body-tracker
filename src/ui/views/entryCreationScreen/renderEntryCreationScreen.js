@@ -11,13 +11,17 @@
 //     topic: TrackedPropertyDefinition,
 //     details: TrackedPropertyDefinition[],
 //     allTopics: TrackedPropertyDefinition[],
-//     userEntries?: UserEntry[]
+//     userEntries?: UserEntry[],
+//     deviceSpecificSettings?: for the temperature unit
 //   }
 //   eventCallbacks: {
 //     onEntrySaveCompleted?: (savedEntry) => void,
 //     onCancelled?: () => void
 //   }
 
+import { describeTemperatureProblem } from '../../../temperature/describeTemperatureProblem.js'
+import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
+import { renderTemperaturePad } from '../../widgets/temperaturePad/renderTemperaturePad.js'
 import { renderNumericDial } from '../../widgets/numericDial/renderNumericDial.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
@@ -43,6 +47,7 @@ export function renderEntryCreationScreen(rootElement, applicationState, eventCa
   const selectedTopic = applicationState.topic
   const detailDefinitionList = Array.isArray(applicationState.details) ? applicationState.details : []
   const allTopicDefinitions = Array.isArray(applicationState.allTopics) ? applicationState.allTopics : []
+  const temperatureUnit = readTemperatureUnit(applicationState.deviceSpecificSettings)
   const previousUserEntries = Array.isArray(applicationState.userEntries) ? applicationState.userEntries : []
 
   const screenContainer = ownerDocument.createElement('div')
@@ -159,7 +164,15 @@ export function renderEntryCreationScreen(rootElement, applicationState, eventCa
     detailNameLabel.textContent = detailDefinition.name
     detailContainer.appendChild(detailNameLabel)
 
-    if (numericIsEnabled) {
+    if (numericIsEnabled && detailDefinition.enabledFields.numeric.isTemperature) {
+      perDetailEntryValueState[detailDefinition.id].temperatureText = ''
+      perDetailCleanupCallbacks.push(renderTemperaturePad(detailContainer, { enteredText: '', unit: temperatureUnit }, {
+        onTextChanged(enteredText) {
+          Object.assign(perDetailEntryValueState[detailDefinition.id], { temperatureText: enteredText, numericValue: Number(enteredText) })
+          problemElement.textContent = ''
+        }
+      }))
+    } else if (numericIsEnabled) {
       const numericDialHost = ownerDocument.createElement('div')
       numericDialHost.className = 'bt-entry-creation-screen-numeric-dial-host'
       detailContainer.appendChild(numericDialHost)
@@ -196,6 +209,11 @@ export function renderEntryCreationScreen(rootElement, applicationState, eventCa
     }
   }
 
+  const problemElement = ownerDocument.createElement('p')
+  problemElement.className = 'bt-temperature-pad-problem'
+  problemElement.setAttribute('role', 'status')
+  detailsListContainer.appendChild(problemElement)
+
   const actionButtonsContainer = ownerDocument.createElement('div')
   actionButtonsContainer.className = 'bt-entry-creation-screen-action-buttons bt-fixed-bottom-action-bar'
   screenContainer.appendChild(actionButtonsContainer)
@@ -222,6 +240,13 @@ export function renderEntryCreationScreen(rootElement, applicationState, eventCa
   cancelButton.addEventListener('click', handleCancelButtonClick)
 
   function handleSaveButtonClick() {
+    const problemText = Object.values(perDetailEntryValueState)
+      .filter((oneState) => oneState.temperatureText !== undefined)
+      .map((oneState) => describeTemperatureProblem(oneState.temperatureText, temperatureUnit)).find(Boolean)
+    if (problemText) {
+      problemElement.textContent = problemText
+      return
+    }
     const builtUserEntry = buildUserEntryFromCurrentFormState()
     if (eventCallbacks && typeof eventCallbacks.onEntrySaveCompleted === 'function') {
       eventCallbacks.onEntrySaveCompleted(builtUserEntry)
@@ -251,6 +276,7 @@ export function renderEntryCreationScreen(rootElement, applicationState, eventCa
         return {
           detailName: detailDefinition.name,
           numericValue: stateForThisDetail?.numericValue ?? 0,
+          ...(stateForThisDetail?.temperatureText === undefined ? {} : { unit: temperatureUnit }),
           textValue: stateForThisDetail?.readBufferedTextValue() ?? ''
         }
       })

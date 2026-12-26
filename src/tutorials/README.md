@@ -25,7 +25,7 @@ Tips that point at parts of a screen, one at a time. Shown by `src/ui/widgets/gu
 |---|---|
 | `id` | Unique name |
 | `element` | CSS selector of what the tip is about. All matches are highlighted together. Leave it out for a tip about the whole screen |
-| `title`, `text` | The tip |
+| `title`, `text` | The tip. `{source:phases}` right after a cycle fact becomes a source number; the ids are the `explanations` in `src/policy/menstrualCycle.policy.json` |
 
 `finishButtonText` is the last button. `example` is the made-up cycle shown behind the tips.
 

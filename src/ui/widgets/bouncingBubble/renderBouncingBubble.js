@@ -21,6 +21,8 @@
 
 const POP_ANIMATION_DURATION_MS = 300
 const TAP_VS_DRAG_THRESHOLD_PX = 5
+const SAME_TAP_DISTANCE_PX = 10
+const SAME_TAP_DURATION_MS = 400
 const MINIMUM_HORIZONTAL_SWIPE_DISTANCE_PX = 50
 const DEFAULT_BUBBLE_SIZE_PX = 200
 const DEFAULT_GREETING_TEXT = 'Hello'
@@ -93,6 +95,22 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
     }
   }
 
+  // The browser still sends a click for the same tap. The next screen is there
+  // by then, so it would press whatever is under the finger.
+  function ignoreClickOfThisTap({ clientX, clientY }) {
+    function stopSameClick(clickEvent) {
+      // detail 0: not from a finger or a mouse, but from a keyboard.
+      if (clickEvent.detail === 0) return
+      if (Math.hypot(clickEvent.clientX - clientX, clickEvent.clientY - clientY) > SAME_TAP_DISTANCE_PX) return
+      clickEvent.stopPropagation()
+      clickEvent.preventDefault()
+      stopListening()
+    }
+    function stopListening() { ownerDocument.removeEventListener('click', stopSameClick, true) }
+    ownerDocument.addEventListener('click', stopSameClick, true)
+    globalThis.setTimeout(stopListening, SAME_TAP_DURATION_MS)
+  }
+
   function handlePointerUp(domEvent) {
     if (!isDragging) return
     isDragging = false
@@ -104,6 +122,7 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
       ? true
       : Math.abs(horizontalSwipeDistancePx) >= MINIMUM_HORIZONTAL_SWIPE_DISTANCE_PX
     if (!shouldPopBubble) return
+    ignoreClickOfThisTap(domEvent)
     if (eventCallbacks && typeof eventCallbacks.onBubbleTapped === 'function') {
       eventCallbacks.onBubbleTapped()
     }

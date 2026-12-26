@@ -29,12 +29,14 @@ import { renderErrorBubbleOverlay } from '../../ui/widgets/errorBubbleOverlay/re
 import { createMenstrualCycleFromPreset } from '../../cycles/createMenstrualCycleFromPreset.js'
 import { buildCycleEntryFromPickedReading } from '../../cycles/buildCycleEntryFromPickedReading.js'
 import { estimateMenstrualCycleStatusForDate } from '../../cycles/estimateMenstrualCycleStatusForDate.js'
+import { addEarlierPeriodStartsFromSetup } from '../../cycles/addEarlierPeriodStartsFromSetup.js'
 import { applyLoggedFlowToPeriods } from '../../cycles/applyLoggedFlowToPeriods.js'
 import { confirmBleedingAsPeriod } from '../../cycles/confirmBleedingAsPeriod.js'
 import { buildUserEntryFromQuickTopicReading } from '../../topics/buildUserEntryFromQuickTopicReading.js'
 import { listTopicsForQuickEntry } from '../../topics/listTopicsForQuickEntry.js'
 import { offerFileForDownload } from '../../report/offerFileForDownload.js'
 import { markPeriodAsOutlier } from '../../cycles/markPeriodAsOutlier.js'
+import { removeCycleFromUserData } from '../../cycles/removeCycleFromUserData.js'
 import { setLastPeriodStartFromSetup } from '../../cycles/setLastPeriodStartFromSetup.js'
 import { listCyclePhases } from '../../cycles/listCyclePhases.js'
 import { convertIsoTimestampToLocalCalendarDateString } from '../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
@@ -94,7 +96,7 @@ function saveCycleChangeThenContinue(context, cycleIdentifier, changedCycleField
 // Flow that may be a period but does not fit the pattern is saved first; then
 // the user is asked about it. After a period was added, the user may be asked
 // whether the cycle leading up to it was unusual.
-function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEntries, savedFlowEntry, topicReadings, temperatureUnit }, continueAfterSave) {
+function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEntries, savedFlowEntry, topicReadings }, continueAfterSave) {
   let bleedingToAskAbout = null
   let cycleToAskAbout = null
   let periodsAfterSave = []
@@ -106,9 +108,7 @@ function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEnt
       bleedingToAskAbout = flowResult.bleedingToAskAbout
       cycleToAskAbout = flowResult.cycleToAskAbout
       periodsAfterSave = flowResult.periods
-      return {
-        ...oneUserCycle, periods: flowResult.periods, breaks: flowResult.breaks, ...(temperatureUnit ? { temperatureUnit } : {})
-      }
+      return { ...oneUserCycle, periods: flowResult.periods, breaks: flowResult.breaks }
     })
     // Topics reported on the same screen are general entries, not the cycle's.
     const topicEntries = readArrayOrEmpty(topicReadings)
@@ -180,12 +180,26 @@ async function rememberThatDriveQuestionIsAsked() {
   })
 }
 
-// Only one Menstrual Cycle for now: an existing one is used again.
-function addMenstrualCycleThenContinue(context, continueWithCycleId) {
-  const existingCycle = readUserCyclesFromApplicationState(context.applicationState)
-    .find((oneUserCycle) => oneUserCycle.createdFromPreset === 'Menstrual Cycle')
+function findMenstrualCycle(cycles) {
+  return readArrayOrEmpty(cycles).find((oneCycle) => oneCycle.createdFromPreset === 'Menstrual Cycle')
+}
+
+// Only one Menstrual Cycle for now: an existing one is used again, also one
+// that was removed with its data kept. Calls
+// continueAfterAdding(cycleId, { wasRestored }).
+function addMenstrualCycleThenContinue(context, continueAfterAdding) {
+  const { userCycles, removedCycles } = context.applicationState.userData || {}
+  const existingCycle = findMenstrualCycle(userCycles)
   if (existingCycle) {
-    continueWithCycleId(existingCycle.id)
+    continueAfterAdding(existingCycle.id, { wasRestored: false })
+    return
+  }
+  const removedCycle = findMenstrualCycle(removedCycles)
+  if (removedCycle) {
+    saveUserDataChangeThenContinue(context, (latestUserData) => ({
+      userCycles: readArrayOrEmpty(latestUserData.userCycles).concat([removedCycle]),
+      removedCycles: readArrayOrEmpty(latestUserData.removedCycles).filter((oneCycle) => oneCycle.id !== removedCycle.id)
+    }), () => continueAfterAdding(removedCycle.id, { wasRestored: true }))
     return
   }
   const createdCycle = createMenstrualCycleFromPreset({
@@ -194,7 +208,7 @@ function addMenstrualCycleThenContinue(context, continueWithCycleId) {
   })
   saveUserDataChangeThenContinue(context, (latestUserData) => ({
     userCycles: readArrayOrEmpty(latestUserData.userCycles).concat([createdCycle])
-  }), () => continueWithCycleId(createdCycle.id))
+  }), () => continueAfterAdding(createdCycle.id, { wasRestored: false }))
 }
 
 function startGoogleDriveBackupInBackground(context) {
@@ -495,14 +509,34 @@ const SCREEN_DISPATCH_TABLE = {
   },
   appMenu: function dispatchAppMenu(context) {
     context.renderFunctions.renderAppMenuScreen(context.mountElement, {
-      ...context.applicationState, menuWasJustOpened: Boolean(context.transitionParameters.menuWasJustOpened)
+      ...context.applicationState, menuWasJustOpened: Boolean(context.transitionParameters.menuWasJustOpened),
+      cycleIsTracked: readUserCyclesFromApplicationState(context.applicationState).length > 0
     }, {
       onUserChoseNewTopic() { context.transitionToScreen('createImportTopic', {}) },
       onUserChoseImportTopic() { context.transitionToScreen('createImportTopic', {}) },
       onUserChoseExportTopicTemplate() { context.transitionToScreen('exportTopicTemplate', {}) },
       onUserChoseRemoveTopics() { context.transitionToScreen('removeTopics', {}) },
+      onUserChoseTrackCycle() {
+        addMenstrualCycleThenContinue(context, function setUpUnlessRestored(cycleId, { wasRestored }) {
+          if (wasRestored) context.transitionToScreen('home', {})
+          else context.transitionToScreen('cycleTour', { cycleId })
+        })
+      },
+      onUserChoseRemoveCycle() {
+        const trackedCycle = findMenstrualCycle(context.applicationState.userData.userCycles)
+        const removeQuestion = context.renderFunctions.renderRemoveCycleQuestion(context.mountElement, {
+          onRemovalConfirmed({ clearsData }) {
+            saveUserDataChangeThenContinue(
+              context,
+              (latestUserData) => removeCycleFromUserData(latestUserData, trackedCycle.id, clearsData),
+              () => context.transitionToScreen('home', {})
+            )
+          },
+          onCancelled() { removeQuestion() }
+        })
+      },
       onUserChoseMyEntries() { context.transitionToScreen('myEntries', {}) },
-      onUserChoseMyGraphs() { context.transitionToScreen('myEntries', {}) },
+      onUserChoseReports() { context.transitionToScreen('reports', {}) },
       onUserChoseExportCsv() { context.transitionToScreen('exportDataHelp', {}) },
       onUserChoseExportUserDataFile() { context.transitionToScreen('exportDataHelp', {}) },
       onUserChoseEnableGoogleDriveSync() { context.transitionToScreen('enableGoogleDriveSync', {}) },
@@ -571,7 +605,9 @@ const SCREEN_DISPATCH_TABLE = {
       {
         preImportedExampleTemplateName: transitionParametersForCreateImportTopic.preImportedExampleTemplateName || null,
         // A person has one menstrual cycle, the only type for now.
-        cycleCanBeAdded: readUserCyclesFromApplicationState(context.applicationState).length === 0
+        cycleCanBeAdded: readUserCyclesFromApplicationState(context.applicationState).length === 0,
+        temperatureCanBeAdded: !readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)
+          .some((oneTopic) => oneTopic.enabledFields?.numeric?.isTemperature)
       }
     )
     const postCompletionTransitionTargetScreenName =
@@ -617,6 +653,7 @@ const SCREEN_DISPATCH_TABLE = {
       cycle: requestedCycle,
       cyclePhases: listCyclePhases(allCycleEntries, requestedCycle, readTodayLocalCalendarDate()),
       startOnDate,
+      deviceSpecificSettings: context.applicationState.deviceSpecificSettings,
       addableTopics: listTopicsForQuickEntry(readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)),
       editedEntry: editedEntryIdentifier
         ? allCycleEntries.find((oneCycleEntry) => oneCycleEntry.id === editedEntryIdentifier)
@@ -630,16 +667,13 @@ const SCREEN_DISPATCH_TABLE = {
           cycleIdentifier: requestedCycleIdentifier,
           readingItem: onePickedReading.item,
           readingValue: onePickedReading.value,
-          readingUnit: onePickedReading.unit,
           readingTiming: onePickedReading.timing,
           whenIsoTimestamp: onePickedReading.when || savedAtIsoTimestamp,
           untilIsoTimestamp: onePickedReading.until,
           recordedAtIsoTimestamp: savedAtIsoTimestamp
         }))
-        const temperatureReading = pickedReadings.find((oneReading) => oneReading.item === 'temperature')
         saveCycleEntriesThenContinue(context, requestedCycleIdentifier, {
           topicReadings,
-          temperatureUnit: temperatureReading && temperatureReading.unit,
           savedFlowEntry: builtCycleEntries.find((oneCycleEntry) => oneCycleEntry.item === 'flow') || null,
           changeCycleEntries: (latestCycleEntries) => (editedEntryIdentifier
             ? latestCycleEntries.map((oneCycleEntry) => (oneCycleEntry.id === editedEntryIdentifier
@@ -674,6 +708,7 @@ const SCREEN_DISPATCH_TABLE = {
       cycleStatus: estimateMenstrualCycleStatusForDate(allCycleEntries, requestedCycle, todayDate),
       cycleEntries: allCycleEntries,
       userEntries: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userEntries),
+      deviceSpecificSettings: context.applicationState.deviceSpecificSettings,
       todayDate,
       shownDate,
       openedRoundStartDate
@@ -710,9 +745,31 @@ const SCREEN_DISPATCH_TABLE = {
       onSettingsRequested() {
         context.transitionToScreen('cycleSettings', { cycleId: requestedCycleIdentifier, openedFromOverview: true })
       },
-      onReportFileReady(createdFile) { offerFileForDownload(context.mountElement.ownerDocument, createdFile) },
-      checkWhetherIsAppPasscode: (password) => password === getEncryptedUserDataSessionPasscode(),
+      onReportsRequested() {
+        context.transitionToScreen('reports', { returnTo: { screenName: 'cycleOverview', transitionParameters: { cycleId: requestedCycleIdentifier } } })
+      },
       onBackRequested() { context.transitionToScreen('home', {}) }
+    })
+  },
+  // For the whole app, with or without a cycle. returnTo: { screenName,
+  // transitionParameters } of the screen it was opened from; else home.
+  reports: function dispatchReports(context) {
+    const { returnTo = { screenName: 'home', transitionParameters: {} } } = context.transitionParameters
+    const userData = context.applicationState.userData || {}
+    const trackedCycle = readArrayOrEmpty(userData.userCycles)[0] || null
+    const cycleEntries = readArrayOrEmpty(userData.cycleEntries)
+    const todayDate = readTodayLocalCalendarDate()
+    context.renderFunctions.renderReportsScreen(context.mountElement, {
+      cycle: trackedCycle,
+      cyclePhases: trackedCycle ? listCyclePhases(cycleEntries, trackedCycle, todayDate) : [],
+      cycleEntries,
+      userEntries: readArrayOrEmpty(userData.userEntries),
+      deviceSpecificSettings: context.applicationState.deviceSpecificSettings,
+      todayDate
+    }, {
+      onFileReady(createdFile) { offerFileForDownload(context.mountElement.ownerDocument, createdFile) },
+      checkWhetherIsAppPasscode: (password) => password === getEncryptedUserDataSessionPasscode(),
+      onBackRequested() { context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters) }
     })
   },
   // Before the first setup of a cycle. returnTo: see cycleSetup.
@@ -739,13 +796,16 @@ const SCREEN_DISPATCH_TABLE = {
       lastPeriodStartDate: lastPeriod ? lastPeriod.startDate : null,
       todayDate: readTodayLocalCalendarDate()
     }, {
-      onSaveRequested({ lastPeriodStartDate, setupAnswers, timingMode, acceptedCycleLengths }) {
-        saveCycleChangeThenContinue(context, requestedCycleIdentifier, (latestCycle, latestUserData) => ({
-          setupAnswers,
-          timingMode,
-          ...(acceptedCycleLengths ? { acceptedCycleLengths } : {}),
-          ...setLastPeriodStartFromSetup({ ...latestCycle, setupAnswers }, lastPeriodStartDate, latestUserData.cycleEntries)
-        }), leaveScreen)
+      onSaveRequested({ lastPeriodStartDate, earlierPeriodStartDates = [], setupAnswers, timingMode, acceptedCycleLengths }) {
+        saveCycleChangeThenContinue(context, requestedCycleIdentifier, (latestCycle, { cycleEntries }) => {
+          const answeredFields = { setupAnswers, timingMode, ...(acceptedCycleLengths ? { acceptedCycleLengths } : {}) }
+          const answeredCycle = { ...latestCycle, ...answeredFields }
+          const lastPeriodFields = setLastPeriodStartFromSetup(answeredCycle, lastPeriodStartDate, cycleEntries)
+          return {
+            ...answeredFields,
+            ...addEarlierPeriodStartsFromSetup({ ...answeredCycle, ...lastPeriodFields }, earlierPeriodStartDates, cycleEntries)
+          }
+        }, leaveScreen)
       },
       onCancelled: leaveScreen
     })

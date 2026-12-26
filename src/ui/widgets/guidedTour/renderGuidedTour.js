@@ -4,9 +4,12 @@
 //
 // Signature: renderGuidedTour(rootElement, tour, eventCallbacks)
 //   tour:           { steps: [{ id, element?: CSS selector in rootElement, title, text }],
-//                     finishButtonText }
+//                     finishButtonText }. {source:explanationId} in a text becomes a
+//                   source number (see createSourceNumbers.js).
 //   eventCallbacks: { onFinished() }, after the last tip or Skip
 // Returns a function that removes the tour.
+
+import { createSourceNumbers } from '../sourceNumbers/createSourceNumbers.js'
 
 const SPACE_AROUND_TARGET_PX = 6
 const CORNER_RADIUS_PX = 14
@@ -91,6 +94,15 @@ export function renderGuidedTour(rootElement, { steps, finishButtonText }, event
     arrowElement.style.left = targetCenter + 'px'
   }
 
+  function fillTipText(textElement, tipText) {
+    const appendSourceNumber = createSourceNumbers(tourElement)
+    // Every second part is what the brackets captured: an explanation id.
+    tipText.split(/\{source:(\w+)\}/).forEach((textPart, partIndex) => {
+      if (partIndex % 2 === 1) appendSourceNumber(textElement, textPart)
+      else textElement.append(textPart)
+    })
+  }
+
   function appendStepButton(containerElement, className, buttonText, showNext) {
     appendElement(containerElement, 'button', className, buttonText).addEventListener('click', showNext)
   }
@@ -111,7 +123,7 @@ export function renderGuidedTour(rootElement, { steps, finishButtonText }, event
     appendElement(headerRow, 'span', 'bt-guided-tour-progress', stepIndex + 1 + ' of ' + steps.length)
     if (!isLastStep) appendStepButton(headerRow, 'bt-guided-tour-skip-button', 'Skip', eventCallbacks.onFinished)
     appendElement(tipElement, 'h3', 'bt-guided-tour-title', title)
-    appendElement(tipElement, 'p', 'bt-guided-tour-text', text)
+    fillTipText(appendElement(tipElement, 'p', 'bt-guided-tour-text'), text)
     const buttonRow = appendElement(tipElement, 'div', 'bt-guided-tour-button-row')
     if (stepIndex > 0) appendStepButton(buttonRow, 'bt-guided-tour-back-button', 'Back', () => showStep(shownStepIndex - 1))
     appendStepButton(buttonRow, 'bt-guided-tour-next-button', isLastStep ? finishButtonText : 'Next', () => {

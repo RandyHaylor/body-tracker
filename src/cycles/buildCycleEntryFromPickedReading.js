@@ -7,7 +7,6 @@ export function buildCycleEntryFromPickedReading({
   cycleIdentifier,
   readingItem,
   readingValue,
-  readingUnit,
   readingTiming,
   whenIsoTimestamp,
   untilIsoTimestamp,
@@ -18,8 +17,6 @@ export function buildCycleEntryFromPickedReading({
     cycleId: cycleIdentifier,
     item: readingItem,
     value: readingValue,
-    // Only temperatures have a unit.
-    ...(readingUnit ? { unit: readingUnit } : {}),
     timing: readingTiming,
     when: whenIsoTimestamp,
     // Only time ranges have an end.

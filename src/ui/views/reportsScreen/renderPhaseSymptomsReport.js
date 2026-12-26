@@ -1,13 +1,17 @@
-// Reports tab of "My ☾ycle": which symptoms tend to happen in which phase,
+// Symptoms by phase: which symptoms tend to happen in which phase,
 // counted across finished cycles (see summarizeSymptomsByPhase). Always shows
 // the count, never only an average.
 //
-// Signature: renderCycleReportsTab(parentElement, applicationState)
-//   applicationState: { cycle, cyclePhases, listedItems (see listOverviewItems) }
+// Signature: renderPhaseSymptomsReport(parentElement, applicationState)
+//   applicationState: { cycle, cyclePhases, listedItems (see listOverviewItems),
+//                       temperatureReadings (see listTemperatureReadings), temperatureUnit }
 
+import { averageReadingsByPhase } from '../../../cycles/averageReadingsByPhase.js'
+import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
 import { listCycleRoundsFromPhases } from '../../../cycles/listCycleRoundsFromPhases.js'
 import { summarizeSymptomsByPhase } from '../../../cycles/summarizeSymptomsByPhase.js'
 import { loadMenstrualCyclePolicyRuleValuesById } from '../../../policy/loadMenstrualCyclePolicyRuleValuesById.js'
+import { createSourceNumbers } from '../../widgets/sourceNumbers/createSourceNumbers.js'
 
 const PHASE_DISPLAY_NAMES = { menstrual: 'Menstrual', follicular: 'Follicular', luteal: 'Luteal' }
 
@@ -22,12 +26,14 @@ function describeDays({ firstDayOfPhase, lastDayOfPhase }) {
     + ' of this phase'
 }
 
-export function renderCycleReportsTab(parentElement, applicationState) {
+export function renderPhaseSymptomsReport(parentElement, applicationState) {
   const ownerDocument = parentElement.ownerDocument
-  const { cycle, cyclePhases, listedItems } = applicationState
-  const phaseSummary = summarizeSymptomsByPhase(
-    cyclePhases, listCycleRoundsFromPhases(cyclePhases, cycle.periods), listedItems
-  )
+  const { cycle, cyclePhases, listedItems, temperatureReadings, temperatureUnit } = applicationState
+  const cycleRounds = listCycleRoundsFromPhases(cyclePhases, cycle.periods)
+  const phaseSummary = summarizeSymptomsByPhase(cyclePhases, cycleRounds, listedItems)
+  const averageTemperatures = averageReadingsByPhase(cyclePhases, cycleRounds, temperatureReadings.map(({ timestamp, temperature }) => ({
+    calendarDate: convertIsoTimestampToLocalCalendarDateString(timestamp), value: temperature
+  })))
   const minimumCycles = loadMenstrualCyclePolicyRuleValuesById('menstrual.phaseSummary.minimumCyclesWithSymptom').count
   let shownPhaseType = 'menstrual'
 
@@ -65,6 +71,7 @@ export function renderCycleReportsTab(parentElement, applicationState) {
     }
 
     const shownSymptoms = phaseSummary.phases.find((onePhase) => onePhase.type === shownPhaseType).symptoms
+    const averageTemperature = averageTemperatures[shownPhaseType]
     if (shownSymptoms.length === 0) {
       appendElement(reportsCard, 'p', 'bt-cycle-overview-note', 'Nothing has repeated in this phase yet.')
     }
@@ -75,9 +82,16 @@ export function renderCycleReportsTab(parentElement, applicationState) {
         'in ' + oneSymptom.cyclesWithSymptom + ' of ' + oneSymptom.cycleCount + ' cycles')
       appendElement(symptomRow, 'span', 'bt-cycle-reports-days', describeDays(oneSymptom))
     }
-    appendElement(reportsCard, 'p', 'bt-cycle-overview-note',
+    if (averageTemperature) {
+      const { averageValue, readingCount } = averageTemperature
+      const temperatureRow = appendElement(reportsCard, 'div', 'bt-cycle-reports-row')
+      appendElement(temperatureRow, 'span', 'bt-cycle-overview-item-title', 'Temperature · average ' + averageValue + '\u00a0°' + temperatureUnit)
+      appendElement(temperatureRow, 'span', 'bt-cycle-reports-count', 'from ' + readingCount + (readingCount === 1 ? ' reading' : ' readings'))
+    }
+    const countNote = appendElement(reportsCard, 'p', 'bt-cycle-overview-note',
       'From ' + phaseSummary.countedCycleCount + ' finished cycles. Shown once something has happened in at least '
         + minimumCycles + ' of them. Phases are estimated from your period dates.')
+    createSourceNumbers(reportsCard)(countNote, 'phases')
     if (phaseSummary.predictedCycleCount > 0) {
       appendElement(reportsCard, 'p', 'bt-cycle-overview-note',
         phaseSummary.predictedCycleCount + ' of them start or end with a predicted period.')

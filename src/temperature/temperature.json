@@ -1,0 +1,22 @@
+{
+  "about": "Temperature is a topic like any other, except that its number is typed. Nothing here knows about cycles. acceptedRangeByUnit only stops typing errors; it is not a medical limit.",
+  "acceptedRangeByUnit": { "F": [93, 109], "C": [34, 43] },
+  "topicTemplate": {
+    "name": "Temperature",
+    "eventWithDuration": false,
+    "enabledFields": {
+      "numeric": { "enabled": false, "defaultValue": 0 },
+      "text": { "enabled": false, "defaultValue": "" }
+    },
+    "color": { "name": "Orange", "hex": "#e67e22" },
+    "children": [
+      {
+        "name": "Temperature",
+        "enabledFields": {
+          "numeric": { "enabled": true, "defaultValue": 0, "isTemperature": true },
+          "text": { "enabled": false, "defaultValue": "" }
+        }
+      }
+    ]
+  }
+}

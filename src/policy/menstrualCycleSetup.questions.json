@@ -10,6 +10,15 @@
       "earliestDaysAgo": 90
     },
     {
+      "id": "earlierPeriodStarts",
+      "kind": "earlierPeriodStarts",
+      "onlyWhenAnswered": "lastPeriodStartDate",
+      "title": "Earlier periods",
+      "help": "Add the first day of any earlier periods you remember, as many as you like. They go in your log and can help predict the next one. Nothing to add? Tap Next.",
+      "canBeAnsweredNotSure": false,
+      "earliestDaysAgo": 3650
+    },
+    {
       "id": "usualCycleLength",
       "kind": "days",
       "title": "Usual cycle length",

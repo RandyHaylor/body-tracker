@@ -9,7 +9,6 @@
 //     When time) or Time range (from the When date to a last day). There is no
 //     "whole phase" symptom (user, 2026-12-24).
 //   - Editing shows only the edited reading, with Delete.
-//   - Temperature has its own number pad and unit, and no duration.
 //   - The user's own topics can be reported here too. They are saved to the
 //     topic, never to the cycle.
 //   - "+ Add item" shows a hidden item or topic, for this time only.
@@ -17,25 +16,27 @@
 //
 // Signature: renderCycleSymptomEntryScreen(rootElement, applicationState, eventCallbacks)
 //   applicationState: { cycle, cyclePhases, startOnDate?, editedEntry?,
-//                       addableTopics? (see listTopicsForQuickEntry) }
-//   eventCallbacks:   { onSaveRequested(readings[{item, value, unit?, timing, when, until?}],
-//                         topicReadings?[{topicId, numericValues, when}]),
+//                       addableTopics? (see listTopicsForQuickEntry),
+//                       deviceSpecificSettings?: for the temperature unit }
+//   eventCallbacks:   { onSaveRequested(readings[{item, value, timing, when, until?}],
+//                         topicReadings?[{topicId, numericValues, temperatureUnit?, when}]),
 //                       onDeleteRequested(), onCancelled() }
 
 import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
 import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
 import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
 import { countCalendarDaysBetweenDateStrings } from '../../../cycles/countCalendarDaysBetweenDateStrings.js'
+import { describeTemperatureProblem } from '../../../temperature/describeTemperatureProblem.js'
+import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
 import { formatDateAndTime } from '../../formatting/formatDateAndTime.js'
 import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
 import { renderCalendarDayPicker } from '../../widgets/calendarDayPicker/renderCalendarDayPicker.js'
+import { renderTemperaturePad } from '../../widgets/temperaturePad/renderTemperaturePad.js'
 import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
 
 const DURATION_OPTIONS = [['specific', 'Specific time'], ['range', 'Time range']]
 const NUMERIC_DETAIL_CHOICES = Array.from({ length: 11 }, (unusedValue, choiceIndex) => [String(choiceIndex), String(choiceIndex)])
-const KEYPAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫']
-const LONGEST_TEMPERATURE_TEXT = 6
 const TIME_STEPS = [['−1 h', -60], ['−5 m', -5], ['+5 m', 5], ['+1 h', 60]]
 // Only keeps the month arrows from going back forever.
 const EARLIEST_DATE_DAYS_AGO = 3650
@@ -71,8 +72,9 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
     .filter((oneIdentifier) => addableTopics.some((oneTopic) => oneTopic.topicId === oneIdentifier))
   // topicId -> { [detailId]: number }; present once anything was tapped.
   const pickedNumbersByTopic = {}
-  let temperatureUnit = (editedEntry && editedEntry.unit) || displayedCycle.temperatureUnit || 'C'
-  let keypadIsOpen = false
+  // detailId -> what was typed for a detail that is a temperature.
+  const temperatureTextByDetail = {}
+  const temperatureUnit = readTemperatureUnit(applicationState && applicationState.deviceSpecificSettings)
   let addItemListIsOpen = false
   const rangeLastDateByItem = {}
   for (const oneItemName of shownItemNames) timingByItem[oneItemName] = 'specific'
@@ -264,38 +266,6 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
     itemCard.appendChild(choiceRow)
   }
 
-  function appendTemperatureEntry(itemCard) {
-    const enteredText = pickedValueByItem.temperature
-    const entryRow = ownerDocument.createElement('div')
-    entryRow.className = 'bt-cycle-symptom-entry-time-row bt-cycle-symptom-entry-temperature-row'
-    itemCard.appendChild(entryRow)
-    appendSmallButton(entryRow, enteredText ? enteredText + ' °' + temperatureUnit : 'Enter °' + temperatureUnit, function toggleKeypad() {
-      keypadIsOpen = !keypadIsOpen
-      rerenderScreen()
-    })
-    const otherUnit = temperatureUnit === 'C' ? 'F' : 'C'
-    appendSmallButton(entryRow, '°' + otherUnit, function changeUnit() {
-      temperatureUnit = otherUnit
-      rerenderScreen()
-    })
-    if (!keypadIsOpen) return
-    const keypadElement = ownerDocument.createElement('div')
-    keypadElement.className = 'bt-cycle-symptom-entry-keypad'
-    itemCard.appendChild(keypadElement)
-    for (const oneKey of KEYPAD_KEYS) {
-      appendSmallButton(keypadElement, oneKey, function pressKey() {
-        const currentText = pickedValueByItem.temperature || ''
-        let changedText = currentText
-        if (oneKey === '⌫') changedText = currentText.slice(0, -1)
-        else if (!(oneKey === '.' && currentText.includes('.')) && currentText.length < LONGEST_TEMPERATURE_TEXT) changedText += oneKey
-        pickedValueByItem.temperature = changedText || undefined
-        messageElement.textContent = ''
-        rerenderScreen()
-      })
-      keypadElement.lastChild.setAttribute('data-keypad-key', oneKey)
-    }
-  }
-
   function buildTopicCard(topicIdentifier) {
     const { topicName, numericDetails } = addableTopics.find((oneTopic) => oneTopic.topicId === topicIdentifier)
     const topicCard = ownerDocument.createElement('div')
@@ -315,14 +285,28 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
         else pickedNumbersByTopic[topicIdentifier] = {}
       })
     }
-    for (const { detailId, detailName } of numericDetails) {
-      appendText('bt-cycle-symptom-entry-hint', detailName)
-      appendChoiceRow(topicCard, NUMERIC_DETAIL_CHOICES, (choiceValue) => Boolean(pickedNumbers) && pickedNumbers[detailId] === Number(choiceValue), function pickNumber(choiceValue) {
-        const { [detailId]: formerNumber, ...otherNumbers } = pickedNumbers || {}
-        const changedNumbers = formerNumber === Number(choiceValue) ? otherNumbers : { ...otherNumbers, [detailId]: Number(choiceValue) }
-        if (Object.keys(changedNumbers).length > 0) pickedNumbersByTopic[topicIdentifier] = changedNumbers
-        else delete pickedNumbersByTopic[topicIdentifier]
-      })
+    // null: nothing picked.
+    function changeNumber(detailId, changedNumber) {
+      const { [detailId]: formerNumber, ...otherNumbers } = pickedNumbersByTopic[topicIdentifier] || {}
+      const changedNumbers = changedNumber === null || formerNumber === changedNumber ? otherNumbers : { ...otherNumbers, [detailId]: changedNumber }
+      if (Object.keys(changedNumbers).length > 0) pickedNumbersByTopic[topicIdentifier] = changedNumbers
+      else delete pickedNumbersByTopic[topicIdentifier]
+    }
+    for (const { detailId, detailName, isTemperature } of numericDetails) {
+      if (detailName !== topicName) appendText('bt-cycle-symptom-entry-hint', detailName)
+      if (isTemperature) {
+        renderTemperaturePad(topicCard, { enteredText: temperatureTextByDetail[detailId] || '', unit: temperatureUnit }, {
+          onTextChanged(enteredText) {
+            temperatureTextByDetail[detailId] = enteredText
+            changeNumber(detailId, null)
+            if (enteredText) changeNumber(detailId, Number(enteredText))
+            messageElement.textContent = ''
+          }
+        })
+        continue
+      }
+      appendChoiceRow(topicCard, NUMERIC_DETAIL_CHOICES, (choiceValue) => Boolean(pickedNumbers) && pickedNumbers[detailId] === Number(choiceValue),
+        (choiceValue) => changeNumber(detailId, Number(choiceValue)))
     }
     appendText('bt-cycle-symptom-entry-hint', 'Saves to your ' + topicName + ' topic, not to the cycle.')
     return topicCard
@@ -370,12 +354,6 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
     itemLabel.className = 'bt-cycle-symptom-entry-item-label'
     itemLabel.textContent = itemDefinition.label
     itemHeaderRow.appendChild(itemLabel)
-
-    if (itemDefinition.isTemperature) {
-      itemCard.appendChild(itemHeaderRow)
-      appendTemperatureEntry(itemCard)
-      return itemCard
-    }
 
     const durationLabel = ownerDocument.createElement('span')
     durationLabel.className = 'bt-cycle-symptom-entry-duration-label'
@@ -454,20 +432,22 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
         + CYCLE_ITEM_DEFINITIONS[itemNameWithoutLastDay].label + '.'
       return
     }
-    const enteredTemperature = pickedItemNames.includes('temperature') ? Number(pickedValueByItem.temperature) : null
-    const [lowestTemperature, highestTemperature] = CYCLE_ITEM_DEFINITIONS.temperature.acceptedRangeByUnit[temperatureUnit]
-    if (enteredTemperature !== null && !(enteredTemperature >= lowestTemperature && enteredTemperature <= highestTemperature)) {
-      messageElement.textContent = 'Check the temperature: it should be between ' + lowestTemperature + ' and ' + highestTemperature + ' °' + temperatureUnit + '.'
+    const temperatureProblemText = pickedTopicIdentifiers
+      .flatMap((oneIdentifier) => Object.keys(pickedNumbersByTopic[oneIdentifier]))
+      .filter((detailIdentifier) => temperatureTextByDetail[detailIdentifier])
+      .map((detailIdentifier) => describeTemperatureProblem(temperatureTextByDetail[detailIdentifier], temperatureUnit)).find(Boolean)
+    if (temperatureProblemText) {
+      messageElement.textContent = temperatureProblemText
       return
     }
     const whenIsoTimestamp = readWhenIsoTimestamp()
     const topicReadings = pickedTopicIdentifiers.map((oneIdentifier) => ({
-      topicId: oneIdentifier, numericValues: pickedNumbersByTopic[oneIdentifier], when: whenIsoTimestamp
+      topicId: oneIdentifier, numericValues: pickedNumbersByTopic[oneIdentifier], when: whenIsoTimestamp,
+      ...(Object.keys(pickedNumbersByTopic[oneIdentifier]).some((detailIdentifier) => temperatureTextByDetail[detailIdentifier]) ? { temperatureUnit } : {})
     }))
     const pickedReadings = pickedItemNames.map((oneItemName) => ({
       item: oneItemName,
       value: pickedValueByItem[oneItemName],
-      ...(oneItemName === 'temperature' ? { unit: temperatureUnit } : {}),
       timing: timingByItem[oneItemName],
       when: whenIsoTimestamp,
       ...(timingByItem[oneItemName] === 'range'

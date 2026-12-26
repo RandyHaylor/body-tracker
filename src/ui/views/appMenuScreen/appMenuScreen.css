@@ -1,35 +1,98 @@
+.bt-app-menu-screen-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/* Right above the floating menu button, lined up with its right edge. */
 .bt-app-menu-screen-panel {
-  background: var(--color-surface, #1e1e2e);
-  border-radius: 0.75rem;
-  padding: 0.5rem 0;
-  min-width: 230px;
-  /* Room below the last item for the floating menu button. */
-  margin-bottom: 5rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  position: fixed;
+  right: calc(1.1rem + env(safe-area-inset-right));
+  bottom: calc(1.1rem + 58px + 0.7rem + env(safe-area-inset-bottom));
+  z-index: 16;
+  width: min(18.5rem, calc(100vw - 2.2rem));
+  max-height: calc(100dvh - 58px - 3rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 0.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transform-origin: bottom right;
+}
+
+.bt-app-menu-screen-panel::-webkit-scrollbar { display: none; }
+
+.bt-app-menu-screen-panel--opens { animation: bt-app-menu-screen-open 180ms ease-out; }
+
+@keyframes bt-app-menu-screen-open {
+  from { opacity: 0; transform: translateY(10px) scale(0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-app-menu-screen-panel--opens { animation: none; }
+}
+
+.bt-app-menu-screen-group + .bt-app-menu-screen-group {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.bt-app-menu-screen-section-heading {
+  padding: 0.45rem 0.75rem 0.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 
 .bt-app-menu-screen-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
   width: 100%;
-  padding: 0.75rem 1.25rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
   border: none;
+  border-radius: 13px;
   background: none;
-  color: var(--color-text, #e0e0e0);
+  color: var(--color-text);
   font-size: 0.95rem;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background 150ms;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--hover-fade-duration);
 }
 
-.bt-app-menu-screen-item:hover {
-  background: rgba(255, 255, 255, 0.08);
+.bt-app-menu-screen-item-icon {
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: var(--color-accent-light);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.bt-app-menu-screen-item--danger {
-  color: #e74c3c;
+.bt-app-menu-screen-item:hover,
+.bt-app-menu-screen-item:active { background: var(--color-surface-raised); }
+
+.bt-app-menu-screen-item:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: -2px;
 }
 
-.bt-app-menu-screen-item--danger:hover {
-  background: rgba(231, 76, 60, 0.15);
-}
+/* Lighter than --color-danger, to be readable as small text on the panel. */
+.bt-app-menu-screen-item--danger { color: #ff8a7d; }
+.bt-app-menu-screen-item--danger .bt-app-menu-screen-item-icon { stroke: currentColor; }
+
+.bt-app-menu-screen-item--danger:hover,
+.bt-app-menu-screen-item--danger:active { background: var(--color-danger-soft); }

@@ -1,0 +1,15 @@
+// Every temperature in the topics' entries, oldest first, in one unit:
+//   [{ timestamp, temperature }]
+// A detail of an entry is a temperature if it has a unit.
+
+import { convertTemperature } from './convertTemperature.js'
+
+export function listTemperatureReadings(userEntries, unit) {
+  return userEntries
+    .flatMap((oneEntry) => (oneEntry.details || [])
+      .filter((oneDetail) => oneDetail.unit)
+      .map((oneDetail) => ({
+        timestamp: oneEntry.timestamp, temperature: convertTemperature(oneDetail.numericValue, oneDetail.unit, unit)
+      })))
+    .sort((leftReading, rightReading) => new Date(leftReading.timestamp) - new Date(rightReading.timestamp))
+}

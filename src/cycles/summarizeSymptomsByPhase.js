@@ -14,6 +14,7 @@
 
 import { loadMenstrualCyclePolicyRuleValuesById } from '../policy/loadMenstrualCyclePolicyRuleValuesById.js'
 import { countCalendarDaysBetweenDateStrings } from './countCalendarDaysBetweenDateStrings.js'
+import { listCountedCycleStartDates } from './listCountedCycleStartDates.js'
 
 const SUMMARIZED_PHASE_TYPES = ['menstrual', 'follicular', 'luteal']
 
@@ -70,11 +71,7 @@ function summarizeOneSymptom(symptomRecords, phasesOfType) {
 export function summarizeSymptomsByPhase(cyclePhases, cycleRounds, symptoms) {
   const minimumCyclesWithSymptom =
     loadMenstrualCyclePolicyRuleValuesById('menstrual.phaseSummary.minimumCyclesWithSymptom').count
-  const countedStartDates = new Set(
-    cycleRounds
-      .filter((oneRound) => oneRound.endDate !== null && !oneRound.isLeftOut && !oneRound.isInterrupted)
-      .map((oneRound) => oneRound.startDate)
-  )
+  const countedStartDates = listCountedCycleStartDates(cycleRounds)
   const recordsBySymptomKey = new Map()
   for (const oneSymptom of symptoms) {
     if (oneSymptom.isAbsent) continue

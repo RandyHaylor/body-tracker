@@ -1,10 +1,13 @@
-// Pure function: merges the cycle parts of UserData (userCycles, cycleEntries).
+// Pure function: merges the cycle parts of UserData (userCycles, removedCycles,
+// cycleEntries).
 //   - A cycle matches by id, or by preset (only one Menstrual Cycle exists per
 //     user). Existing wins; from the incoming copy only periods are taken.
 //   - Incoming periods, and bleeding marked as not a period, are added unless
 //     the existing cycle already says something about those days.
 //   - Incoming readings are re-pointed at the matched existing cycle, since
 //     each device generated its own cycle id.
+//   - Whether a matched cycle is tracked or removed is decided here, not by the
+//     incoming copy; either way its kept data is merged.
 //   - Readings dedupe by id, so merging the same backup twice adds nothing.
 //   - Missing or malformed lists count as empty.
 
@@ -43,9 +46,13 @@ function mergePeriodsOfCycle(existingCycle, incomingCycle, mergedCycleEntries) {
 }
 
 export function mergeIncomingCycleDataIntoExistingCycleData(existing, incoming) {
-  const mergedCycles = Array.isArray(existing.userCycles) ? [...existing.userCycles] : []
+  const existingRemovedCycles = Array.isArray(existing.removedCycles) ? existing.removedCycles : []
+  const removedCycleIds = new Set(existingRemovedCycles.map((oneCycle) => oneCycle.id))
+  // Tracked ones first: they match before removed ones.
+  const mergedCycles = (Array.isArray(existing.userCycles) ? existing.userCycles : []).concat(existingRemovedCycles)
   const mergedCycleEntries = Array.isArray(existing.cycleEntries) ? [...existing.cycleEntries] : []
-  const incomingCycles = Array.isArray(incoming.userCycles) ? incoming.userCycles : []
+  const incomingRemovedCycles = Array.isArray(incoming.removedCycles) ? incoming.removedCycles : []
+  const incomingCycles = (Array.isArray(incoming.userCycles) ? incoming.userCycles : []).concat(incomingRemovedCycles)
   const incomingCycleEntries = Array.isArray(incoming.cycleEntries) ? incoming.cycleEntries : []
 
   const mergedCycleIdByIncomingCycleId = new Map()
@@ -55,7 +62,10 @@ export function mergeIncomingCycleDataIntoExistingCycleData(existing, incoming) 
       || mergedCycles.find((oneCycle) => incomingCycle.createdFromPreset
         && oneCycle.createdFromPreset === incomingCycle.createdFromPreset)
     if (matchingCycle) matchedCyclePairs.push([matchingCycle, incomingCycle])
-    else mergedCycles.push(incomingCycle)
+    else {
+      mergedCycles.push(incomingCycle)
+      if (incomingRemovedCycles.includes(incomingCycle)) removedCycleIds.add(incomingCycle.id)
+    }
     mergedCycleIdByIncomingCycleId.set(incomingCycle.id, (matchingCycle || incomingCycle).id)
   }
 
@@ -74,5 +84,9 @@ export function mergeIncomingCycleDataIntoExistingCycleData(existing, incoming) 
     mergedCycles[cycleIndex] = mergePeriodsOfCycle(mergedCycles[cycleIndex], incomingCycle, mergedCycleEntries)
   }
 
-  return { userCycles: mergedCycles, cycleEntries: mergedCycleEntries }
+  return {
+    userCycles: mergedCycles.filter((oneCycle) => !removedCycleIds.has(oneCycle.id)),
+    ...(removedCycleIds.size > 0 ? { removedCycles: mergedCycles.filter((oneCycle) => removedCycleIds.has(oneCycle.id)) } : {}),
+    cycleEntries: mergedCycleEntries
+  }
 }

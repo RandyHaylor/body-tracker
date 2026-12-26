@@ -16,7 +16,8 @@
       "url": "https://www.apple.com/legal/ifu/cycle-tracking/4-0/ct-ifu-4-0-en_AU.pdf",
       "quote": "The cycle tracking feature requires at least two period logs to provide enough data for period start predictions. / Period start predictions are within the limits of the equivalence bounds of +/– 3 days from the actual period start.",
       "accessed": "2026-12-24",
-      "verified": true
+      "verified": true,
+      "isShownInApp": false
     },
     {
       "id": "apple-cycle-tracking-support",
@@ -25,7 +26,8 @@
       "url": "https://support.apple.com/120356",
       "quote": "calculated by subtracting 13 days (the luteal phase) from the estimated next cycle start date",
       "accessed": "2026-12-24",
-      "verified": true
+      "verified": true,
+      "isShownInApp": false
     },
     {
       "id": "fp-handbook-calendar-method",
@@ -59,8 +61,8 @@
       "title": "How to study the menstrual cycle: Practical tools and recommendations",
       "organization": "Schmalenberger KM et al. Psychoneuroendocrinology. 2021",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8363181",
-      "quote": "The average length of the luteal phase is 13.3 days ( SD = 2.1; 95% CI: 9–18 days)",
-      "accessed": "2026-12-24",
+      "quote": "The average length of the luteal phase is 13.3 days (SD = 2.1; 95% CI: 9–18 days)",
+      "accessed": "2026-12-26",
       "verified": true
     },
     {
@@ -77,8 +79,8 @@
       "title": "Recommendations from the 2023 international evidence-based guideline for the assessment and management of polycystic ovary syndrome",
       "organization": "International PCOS guideline network",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10505534",
-      "quote": "1 to <3 years post menarche: <21 or >45 days. • 3 years post menarche to perimenopause: <21 or >35 days or <8 cycles per year.",
-      "accessed": "2026-12-24",
+      "quote": "Irregular menstrual cycles are defined as follows: … 1 to <3 years post menarche: <21 or >45 days. • 3 years post menarche to perimenopause: <21 or >35 days or <8 cycles per year.",
+      "accessed": "2026-12-26",
       "verified": true
     },
     {
@@ -87,7 +89,7 @@
       "organization": "Current Problems in Pediatric and Adolescent Health Care, 2022",
       "url": "https://pubmed.ncbi.nlm.nih.gov/35527220/",
       "quote": "the vast majority of cycles will be fairly regular, lasting 21 to 45 days in length",
-      "accessed": "2026-12-24",
+      "accessed": "2026-12-26",
       "verified": true
     },
     {
@@ -96,7 +98,7 @@
       "organization": "Fehring RJ et al. 2006",
       "url": "https://pubmed.ncbi.nlm.nih.gov/16700687/",
       "quote": "Mean total length was 28.9 days (SD = 3.4) with 95% of the cycles between 22 and 36 days.",
-      "accessed": "2026-12-24",
+      "accessed": "2026-12-26",
       "verified": true
     },
     {
@@ -104,8 +106,26 @@
       "title": "Predicting the next menstrual cycle from self-tracked data, accounting for skipped tracking (Clue app data, 186,106 people)",
       "organization": "Li K et al. 2021",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8714275",
-      "quote": "training on the first 10 cycle lengths and predicting next cycle start of the 11th cycle / the predicted next cycle for each user is the average (or median) of their previously observed cycle lengths",
-      "accessed": "2026-12-24",
+      "quote": "the predicted next cycle for each user is the average (or median) of their previously observed cycle lengths … training on the first 10 cycle lengths and predicting next cycle start of the 11th cycle",
+      "accessed": "2026-12-26",
+      "verified": true
+    },
+    {
+      "id": "fehring-2006-follicular-varies",
+      "title": "Variability in the phases of the menstrual cycle",
+      "organization": "Fehring RJ et al. 2006",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16700687/",
+      "quote": "The follicular phase contributes most to this variability.",
+      "accessed": "2026-12-26",
+      "verified": true
+    },
+    {
+      "id": "johnson-2018-ovulation-from-dates",
+      "title": "Can apps and calendar methods predict ovulation with accuracy?",
+      "organization": "Johnson S et al. Curr Med Res Opin. 2018 (authors include staff of SPD, a test maker)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29749274/",
+      "quote": "Ovulation day varies considerably for any given menstrual cycle length, thus it is not possible for calendar/app methods that use cycle-length information alone to accurately predict the day of ovulation.",
+      "accessed": "2026-12-26",
       "verified": true
     }
   ]

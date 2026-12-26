@@ -155,5 +155,63 @@
       },
       "referenceIds": []
     }
+  ],
+  "aboutExplanations": "Shown when someone taps a source number: how the app got to what it shows, and the medical source, if there is one. {ruleId.valueName} is filled in from the rules above.",
+  "explanations": [
+    {
+      "id": "nextPeriodFromEnteredLength",
+      "text": "The app adds the cycle length you entered to the first day of your latest period. If you entered your shortest and longest cycle, the dates shown cover those too. This comes from your own numbers, not from a medical source.",
+      "referenceIds": []
+    },
+    {
+      "id": "nextPeriodFromEnteredLengthAndLogs",
+      "text": "The app adds your average cycle length to the first day of your latest period. The average uses your latest cycles, up to {menstrual.prediction.recentCyclesUsed.count}, and the cycle length you entered. The dates shown also cover your shortest and longest cycle. Your number counts as {menstrual.prediction.enteredLengthWeightInCycles.count} cycles, which is the app’s own choice, not a medical rule.",
+      "referenceIds": [
+        "li-2021-next-cycle-prediction"
+      ]
+    },
+    {
+      "id": "nextPeriodFromLogs",
+      "text": "The app adds your average cycle length to the first day of your latest period. The average uses your latest cycles, up to {menstrual.prediction.recentCyclesUsed.count}. The dates shown also cover the shortest and longest of them. Predictions start after {menstrual.prediction.minimumCyclesFromLogsOnly.count} full cycles, which is the app’s own choice, not a medical rule.",
+      "referenceIds": [
+        "li-2021-next-cycle-prediction"
+      ]
+    },
+    {
+      "id": "periodDays",
+      "text": "The app uses the period length you entered. This comes from your own numbers, not from a medical source.",
+      "referenceIds": []
+    },
+    {
+      "id": "phases",
+      "text": "The app counts {menstrual.luteal.estimatedLengthDays.days} days back from the start of the next period, known or expected. Those days are the luteal phase. The days between your period and the luteal phase are the follicular phase. {menstrual.luteal.estimatedLengthDays.days} days is an average, so yours can be shorter or longer.",
+      "referenceIds": [
+        "schmalenberger-2021-luteal-length",
+        "apple-cycle-tracking-support"
+      ]
+    },
+    {
+      "id": "likelyOvulation",
+      "text": "The app counts {menstrual.luteal.estimatedLengthDays.days} days back from the start of the next period, and shows {menstrual.ovulation.likelyDays.daysEitherSide} days before and after that day. Dates alone cannot show the exact day.",
+      "referenceIds": [
+        "schmalenberger-2021-luteal-length",
+        "johnson-2018-ovulation-from-dates"
+      ]
+    },
+    {
+      "id": "follicularVaries",
+      "text": "In a study of 141 women, the follicular phase made the most difference to how long a cycle was.",
+      "referenceIds": [
+        "fehring-2006-follicular-varies"
+      ]
+    },
+    {
+      "id": "cycleLimits",
+      "text": "The app starts with {menstrual.cycle.acceptedLengthDays.minimumDays} to {menstrual.cycle.acceptedLengthDays.maximumDays} days. The sources use different upper limits for different ages. Using one pair for everyone is the app’s own choice, and you can change it.",
+      "referenceIds": [
+        "pcos-guideline-2023",
+        "normal-menstrual-cycle-2022"
+      ]
+    }
   ]
 }

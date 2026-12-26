@@ -1,152 +1,131 @@
-// In-page application menu screen. Mirrors the v1 AppMenu.vue button set
-// (https://.../src/components/AppMenu.vue) verbatim labels, flattened so
-// each submenu's items appear with a section heading instead of a click-
-// to-expand toggle. Routing wires each button to the corresponding v2
-// screen via the host-supplied callback.
+// The app menu: a panel above the floating menu button at the bottom right. Has
+// the buttons of v1's AppMenu.vue with the same labels, plus the cycle and the
+// app settings, in groups instead of click-to-expand submenus. A tap next to
+// the panel or on the floating button, which is an X here, closes it.
 //
-// v1 button labels (verbatim):
-//   Topic Management section: New Topic, Import Topic, Export Topic
-//     Template, Remove Topics (red).
-//   Entry Management section: My Entries, My Graphs.
-//   Root:
-//     Export CSV, Export User Data File,
-//     Enable Google Drive Sync (when not enabled) OR
-//     Disable Google Drive Sync (red, when enabled),
-//     App settings (v2: lock time and colors),
-//     Log Out (red),
-//     Privacy Policy (secondary).
-// It is closed with the floating menu button, which is an X here.
-//
-// applicationState.deviceSpecificSettings.googleDriveSyncEnabled toggles
-// the Drive button label between Enable and Disable.
+// Signature: renderAppMenuScreen(rootElement, applicationState, eventCallbacks)
+//   applicationState: { cycleIsTracked, menuWasJustOpened,
+//                       deviceSpecificSettings: { googleDriveSyncEnabled } }
+//   eventCallbacks: see callbackName below, and onUserRequestedClose()
+// Returns a cleanup function.
 
 import { renderFloatingMenuButton } from '../../widgets/floatingMenuButton/renderFloatingMenuButton.js'
 
-const SECTION_HEADING_TOPIC_MANAGEMENT_TEXT = 'Topic Management'
-const SECTION_HEADING_ENTRY_MANAGEMENT_TEXT = 'Entry Management'
-const NEW_TOPIC_BUTTON_LABEL_TEXT = 'New Topic'
-const IMPORT_TOPIC_BUTTON_LABEL_TEXT = 'Import Topic'
-const EXPORT_TOPIC_TEMPLATE_BUTTON_LABEL_TEXT = 'Export Topic Template'
-const REMOVE_TOPICS_BUTTON_LABEL_TEXT = 'Remove Topics'
-const MY_ENTRIES_BUTTON_LABEL_TEXT = 'My Entries'
-const MY_GRAPHS_BUTTON_LABEL_TEXT = 'My Graphs'
-const EXPORT_CSV_BUTTON_LABEL_TEXT = 'Export CSV'
-const EXPORT_USER_DATA_FILE_BUTTON_LABEL_TEXT = 'Export User Data File'
-const ENABLE_GOOGLE_DRIVE_SYNC_BUTTON_LABEL_TEXT = 'Enable Google Drive Sync'
-const DISABLE_GOOGLE_DRIVE_SYNC_BUTTON_LABEL_TEXT = 'Disable Google Drive Sync'
-const OPTIONS_BUTTON_LABEL_TEXT = 'App settings'
-const LOGOUT_BUTTON_LABEL_TEXT = 'Log Out'
-const PRIVACY_POLICY_BUTTON_LABEL_TEXT = 'Privacy Policy'
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 
-function appendButtonElement(parentElement, ownerDocument, classNameSuffix, labelText, danger, onClickHandler) {
-  const buttonElement = ownerDocument.createElement('button')
-  buttonElement.type = 'button'
-  buttonElement.className =
-    'bt-app-menu-screen-item bt-app-menu-screen-' + classNameSuffix +
-    (danger ? ' bt-app-menu-screen-item--danger' : '')
-  buttonElement.textContent = labelText
-  buttonElement.addEventListener('click', onClickHandler)
-  parentElement.appendChild(buttonElement)
-  return { buttonElement, onClickHandler }
+// Line icons on a 24 x 24 grid.
+const ICON_PATHS = {
+  add: 'M12 5v14M5 12h14',
+  import: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14',
+  export: 'M12 15V4M7.5 8.5 12 4l4.5 4.5M5 20h14',
+  remove: 'M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13M10.5 11v5.5M13.5 11v5.5',
+  cycle: 'M19.5 12a7.5 7.5 0 1 1-2.6-5.7M17.5 2.8v3.9h-3.9',
+  list: 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01',
+  graph: 'M4 4v16h16M8 15l3.5-4 3 2.5L20 8',
+  table: 'M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9',
+  file: 'M6.5 3.5h7l4 4v13h-11zM13.5 3.5v4h4',
+  cloud: 'M7 18.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.7 1.2A3.4 3.4 0 0 1 17 18.5z',
+  settings: 'M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9M15 5.5v4M9 14.5v4',
+  privacy: 'M12 3.5 5.5 6v5.5c0 4.2 2.7 7.3 6.5 9 3.8-1.7 6.5-4.8 6.5-9V6z',
+  logout: 'M10 4.5H5.5v15H10M14.5 8l4 4-4 4M18.5 12H10'
 }
 
-function appendSectionHeading(parentElement, ownerDocument, text) {
-  const headingElement = ownerDocument.createElement('div')
-  headingElement.className = 'bt-app-menu-screen-section-heading'
-  headingElement.textContent = text
-  parentElement.appendChild(headingElement)
+function listMenuGroups({ cycleIsTracked, isGoogleDriveSyncEnabled }) {
+  return [
+    {
+      heading: 'Topic Management',
+      items: [
+        { name: 'new-topic-button', label: 'New Topic', icon: 'add', callbackName: 'onUserChoseNewTopic' },
+        { name: 'import-topic-button', label: 'Import Topic', icon: 'import', callbackName: 'onUserChoseImportTopic' },
+        { name: 'export-topic-template-button', label: 'Export Topic Template', icon: 'export', callbackName: 'onUserChoseExportTopicTemplate' },
+        { name: 'remove-topics-button', label: 'Remove Topics', icon: 'remove', isDanger: true, callbackName: 'onUserChoseRemoveTopics' },
+        cycleIsTracked
+          ? { name: 'cycle-button', label: 'Remove cycle', icon: 'cycle', isDanger: true, callbackName: 'onUserChoseRemoveCycle' }
+          : { name: 'cycle-button', label: 'Track your cycle', icon: 'cycle', callbackName: 'onUserChoseTrackCycle' }
+      ]
+    },
+    {
+      heading: 'Entry Management',
+      items: [
+        { name: 'my-entries-button', label: 'My Entries', icon: 'list', callbackName: 'onUserChoseMyEntries' },
+        { name: 'reports-button', label: 'Reports and graphs', icon: 'graph', callbackName: 'onUserChoseReports' }
+      ]
+    },
+    {
+      heading: 'Your data',
+      items: [
+        { name: 'export-csv-button', label: 'Export CSV', icon: 'table', callbackName: 'onUserChoseExportCsv' },
+        { name: 'export-user-data-file-button', label: 'Export User Data File', icon: 'file', callbackName: 'onUserChoseExportUserDataFile' },
+        isGoogleDriveSyncEnabled
+          ? { name: 'disable-google-drive-sync-button', label: 'Disable Google Drive Sync', icon: 'cloud', isDanger: true, callbackName: 'onUserChoseDisableGoogleDriveSync' }
+          : { name: 'enable-google-drive-sync-button', label: 'Enable Google Drive Sync', icon: 'cloud', callbackName: 'onUserChoseEnableGoogleDriveSync' }
+      ]
+    },
+    {
+      heading: 'App',
+      items: [
+        { name: 'options-button', label: 'App settings', icon: 'settings', callbackName: 'onUserChoseOptions' },
+        { name: 'privacy-policy-button', label: 'Privacy Policy', icon: 'privacy', callbackName: 'onUserChosePrivacyPolicy' },
+        { name: 'logout-button', label: 'Log Out', icon: 'logout', isDanger: true, callbackName: 'onUserChoseLogout' }
+      ]
+    }
+  ]
 }
 
 export function renderAppMenuScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
-  const callbacksToUse = eventCallbacks || {}
+  const { cycleIsTracked, menuWasJustOpened, deviceSpecificSettings } = applicationState || {}
   rootElement.replaceChildren()
 
-  const isGoogleDriveSyncEnabled = !!(
-    applicationState &&
-    applicationState.deviceSpecificSettings &&
-    applicationState.deviceSpecificSettings.googleDriveSyncEnabled
-  )
-
-  const menuPanelElement = ownerDocument.createElement('div')
-  menuPanelElement.className = 'bt-app-menu-screen-panel'
-  rootElement.appendChild(menuPanelElement)
-
-  // --- Topic Management section ---
-  appendSectionHeading(menuPanelElement, ownerDocument, SECTION_HEADING_TOPIC_MANAGEMENT_TEXT)
-  const newTopicListener = appendButtonElement(menuPanelElement, ownerDocument, 'new-topic-button', NEW_TOPIC_BUTTON_LABEL_TEXT, false, function handleNewTopicClick() {
-    if (typeof callbacksToUse.onUserChoseNewTopic === 'function') callbacksToUse.onUserChoseNewTopic()
-  })
-  const importTopicListener = appendButtonElement(menuPanelElement, ownerDocument, 'import-topic-button', IMPORT_TOPIC_BUTTON_LABEL_TEXT, false, function handleImportTopicClick() {
-    if (typeof callbacksToUse.onUserChoseImportTopic === 'function') callbacksToUse.onUserChoseImportTopic()
-  })
-  const exportTopicTemplateListener = appendButtonElement(menuPanelElement, ownerDocument, 'export-topic-template-button', EXPORT_TOPIC_TEMPLATE_BUTTON_LABEL_TEXT, false, function handleExportTopicTemplateClick() {
-    if (typeof callbacksToUse.onUserChoseExportTopicTemplate === 'function') callbacksToUse.onUserChoseExportTopicTemplate()
-  })
-  const removeTopicsListener = appendButtonElement(menuPanelElement, ownerDocument, 'remove-topics-button', REMOVE_TOPICS_BUTTON_LABEL_TEXT, true, function handleRemoveTopicsClick() {
-    if (typeof callbacksToUse.onUserChoseRemoveTopics === 'function') callbacksToUse.onUserChoseRemoveTopics()
-  })
-
-  // --- Entry Management section ---
-  appendSectionHeading(menuPanelElement, ownerDocument, SECTION_HEADING_ENTRY_MANAGEMENT_TEXT)
-  const myEntriesListener = appendButtonElement(menuPanelElement, ownerDocument, 'my-entries-button', MY_ENTRIES_BUTTON_LABEL_TEXT, false, function handleMyEntriesClick() {
-    if (typeof callbacksToUse.onUserChoseMyEntries === 'function') callbacksToUse.onUserChoseMyEntries()
-  })
-  const myGraphsListener = appendButtonElement(menuPanelElement, ownerDocument, 'my-graphs-button', MY_GRAPHS_BUTTON_LABEL_TEXT, false, function handleMyGraphsClick() {
-    if (typeof callbacksToUse.onUserChoseMyGraphs === 'function') callbacksToUse.onUserChoseMyGraphs()
-  })
-
-  // --- Root buttons ---
-  const exportCsvListener = appendButtonElement(menuPanelElement, ownerDocument, 'export-csv-button', EXPORT_CSV_BUTTON_LABEL_TEXT, false, function handleExportCsvClick() {
-    if (typeof callbacksToUse.onUserChoseExportCsv === 'function') callbacksToUse.onUserChoseExportCsv()
-  })
-  const exportUserDataFileListener = appendButtonElement(menuPanelElement, ownerDocument, 'export-user-data-file-button', EXPORT_USER_DATA_FILE_BUTTON_LABEL_TEXT, false, function handleExportUserDataFileClick() {
-    if (typeof callbacksToUse.onUserChoseExportUserDataFile === 'function') callbacksToUse.onUserChoseExportUserDataFile()
-  })
-
-  let driveSyncToggleListener
-  if (isGoogleDriveSyncEnabled) {
-    driveSyncToggleListener = appendButtonElement(menuPanelElement, ownerDocument, 'disable-google-drive-sync-button', DISABLE_GOOGLE_DRIVE_SYNC_BUTTON_LABEL_TEXT, true, function handleDisableDriveClick() {
-      if (typeof callbacksToUse.onUserChoseDisableGoogleDriveSync === 'function') callbacksToUse.onUserChoseDisableGoogleDriveSync()
-    })
-  } else {
-    driveSyncToggleListener = appendButtonElement(menuPanelElement, ownerDocument, 'enable-google-drive-sync-button', ENABLE_GOOGLE_DRIVE_SYNC_BUTTON_LABEL_TEXT, false, function handleEnableDriveClick() {
-      if (typeof callbacksToUse.onUserChoseEnableGoogleDriveSync === 'function') callbacksToUse.onUserChoseEnableGoogleDriveSync()
-    })
+  function callBack(callbackName) {
+    if (eventCallbacks && typeof eventCallbacks[callbackName] === 'function') eventCallbacks[callbackName]()
   }
 
-  const optionsListener = appendButtonElement(menuPanelElement, ownerDocument, 'options-button', OPTIONS_BUTTON_LABEL_TEXT, false, function handleOptionsClick() {
-    if (typeof callbacksToUse.onUserChoseOptions === 'function') callbacksToUse.onUserChoseOptions()
-  })
+  function appendElement(parentElement, tagName, className, textContent) {
+    const createdElement = ownerDocument.createElement(tagName)
+    createdElement.className = className
+    if (textContent !== undefined) createdElement.textContent = textContent
+    parentElement.appendChild(createdElement)
+    return createdElement
+  }
 
-  const logoutListener = appendButtonElement(menuPanelElement, ownerDocument, 'logout-button', LOGOUT_BUTTON_LABEL_TEXT, true, function handleLogoutClick() {
-    if (typeof callbacksToUse.onUserChoseLogout === 'function') callbacksToUse.onUserChoseLogout()
-  })
+  function appendIcon(parentElement, iconName) {
+    const iconElement = ownerDocument.createElementNS(SVG_NAMESPACE, 'svg')
+    iconElement.setAttribute('class', 'bt-app-menu-screen-item-icon')
+    iconElement.setAttribute('viewBox', '0 0 24 24')
+    iconElement.setAttribute('aria-hidden', 'true')
+    const pathElement = ownerDocument.createElementNS(SVG_NAMESPACE, 'path')
+    pathElement.setAttribute('d', ICON_PATHS[iconName])
+    iconElement.appendChild(pathElement)
+    parentElement.appendChild(iconElement)
+  }
 
-  const dividerElement = ownerDocument.createElement('div')
-  dividerElement.className = 'bt-app-menu-screen-divider'
-  menuPanelElement.appendChild(dividerElement)
+  appendElement(rootElement, 'div', 'bt-app-menu-screen-backdrop')
+    .addEventListener('click', () => callBack('onUserRequestedClose'))
 
-  const privacyPolicyListener = appendButtonElement(menuPanelElement, ownerDocument, 'privacy-policy-button', PRIVACY_POLICY_BUTTON_LABEL_TEXT, false, function handlePrivacyPolicyClick() {
-    if (typeof callbacksToUse.onUserChosePrivacyPolicy === 'function') callbacksToUse.onUserChosePrivacyPolicy()
-  })
+  const panelElement = appendElement(rootElement, 'nav', 'bt-app-menu-screen-panel')
+  panelElement.setAttribute('aria-label', 'Menu')
+  if (menuWasJustOpened) panelElement.classList.add('bt-app-menu-screen-panel--opens')
+  for (const oneGroup of listMenuGroups({
+    cycleIsTracked, isGoogleDriveSyncEnabled: Boolean(deviceSpecificSettings && deviceSpecificSettings.googleDriveSyncEnabled)
+  })) {
+    const groupElement = appendElement(panelElement, 'div', 'bt-app-menu-screen-group')
+    appendElement(groupElement, 'div', 'bt-app-menu-screen-section-heading', oneGroup.heading)
+    for (const { name, label, icon, isDanger, callbackName } of oneGroup.items) {
+      const itemButton = appendElement(groupElement, 'button', 'bt-app-menu-screen-item bt-app-menu-screen-' + name)
+      itemButton.type = 'button'
+      if (isDanger) itemButton.classList.add('bt-app-menu-screen-item--danger')
+      appendIcon(itemButton, icon)
+      appendElement(itemButton, 'span', 'bt-app-menu-screen-item-label', label)
+      itemButton.addEventListener('click', () => callBack(callbackName))
+    }
+  }
 
   const removeMenuButton = renderFloatingMenuButton(rootElement, {
-    isMenuOpen: true, wasJustChanged: Boolean(applicationState && applicationState.menuWasJustOpened)
-  }, {
-    onTapped() {
-      if (typeof callbacksToUse.onUserRequestedClose === 'function') callbacksToUse.onUserRequestedClose()
-    }
-  })
+    isMenuOpen: true, wasJustChanged: Boolean(menuWasJustOpened)
+  }, { onTapped: () => callBack('onUserRequestedClose') })
 
   return function cleanupAppMenuScreen() {
-    for (const listener of [
-      newTopicListener, importTopicListener, exportTopicTemplateListener, removeTopicsListener,
-      myEntriesListener, myGraphsListener, exportCsvListener, exportUserDataFileListener,
-      driveSyncToggleListener, optionsListener, logoutListener, privacyPolicyListener
-    ]) {
-      listener.buttonElement.removeEventListener('click', listener.onClickHandler)
-    }
     removeMenuButton()
     rootElement.replaceChildren()
   }

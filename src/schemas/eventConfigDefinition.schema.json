@@ -81,6 +81,9 @@
         },
         "defaultValue": {
           "type": ["number", "string"]
+        },
+        "isTemperature": {
+          "type": "boolean"
         }
       }
     }

@@ -4,6 +4,10 @@
     "choices": [1, 2, 5, 10, 15, 30],
     "standard": 10
   },
+  "temperatureUnit": {
+    "choices": ["F", "C"],
+    "standard": "F"
+  },
   "colorPalettes": [
     {
       "id": "purple",

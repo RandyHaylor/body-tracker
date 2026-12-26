@@ -5,7 +5,8 @@
 //
 // Signature: renderCreateImportTopicScreen(rootElement, applicationState, eventCallbacks)
 // applicationState: { userTopics: TrackedPropertyDefinition[], userEntries: UserEntry[],
-//                     cycleCanBeAdded: boolean, whether to offer "Track a Cycle" }
+//                     cycleCanBeAdded, temperatureCanBeAdded: boolean, whether to
+//                     offer "Track a Cycle" and "Track Temperature" }
 // eventCallbacks: {
 //   onTopicSaveCompleted(flattenedTopicDefinitionList),
 //   onCancelled()
@@ -21,6 +22,7 @@ import { transitionTopicFlow, createIdleState } from '../../../topics/transition
 import { validateTopicTemplateAgainstEventConfigDefinitionSchema } from '../../../topics/validateTopicTemplateAgainstEventConfigDefinitionSchema.js'
 import { flattenNestedTopicTemplateIntoTrackedPropertyDefinitionList } from '../../../topics/flattenNestedTopicTemplateIntoTrackedPropertyDefinitionList.js'
 import { generateRandomPropertyIdentifierForTrackedProperty } from '../../../topics/generateRandomPropertyIdentifierForTrackedProperty.js'
+import { createTemperatureTopicTemplate } from '../../../temperature/createTemperatureTopicTemplate.js'
 import { buildIdleStageContent } from './buildIdleStageContent.js'
 import { buildImportStageContent } from './buildImportStageContent.js'
 import { buildValidationFailedStageContent } from './buildValidationFailedStageContent.js'
@@ -144,6 +146,13 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
             eventCallbacks.onTrackCycleRequested()
           }
         },
+        onTrackTemperatureButtonClicked() {
+          if (eventCallbacks && typeof eventCallbacks.onTopicSaveCompleted === 'function') {
+            eventCallbacks.onTopicSaveCompleted(flattenNestedTopicTemplateIntoTrackedPropertyDefinitionList(
+              createTemperatureTopicTemplate(), generateRandomPropertyIdentifierForTrackedProperty
+            ))
+          }
+        },
         onCreateNewTopicButtonClicked() {
           dispatchFlowEvent({ type: 'CREATE_NEW_TOPIC' })
           const defaultTemplateForNewTopic = loadDefaultEmptyTopicTemplate()
@@ -161,7 +170,10 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
         onImportTopicButtonClicked() {
           dispatchFlowEvent({ type: 'IMPORT_TOPIC' })
         }
-      }, Boolean(applicationState && applicationState.cycleCanBeAdded))
+      }, {
+        cycleCanBeAdded: Boolean(applicationState && applicationState.cycleCanBeAdded),
+        temperatureCanBeAdded: Boolean(applicationState && applicationState.temperatureCanBeAdded)
+      })
       screenContainer.appendChild(idleStageElement)
     } else if (currentFlowState.step === 'waitingForImportFile') {
       const availableExampleTemplates = loadAllAvailableExampleTopicTemplates()

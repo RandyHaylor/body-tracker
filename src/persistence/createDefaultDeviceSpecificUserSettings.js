@@ -11,6 +11,7 @@ export function createDefaultDeviceSpecificUserSettings() {
     lastGoogleDriveExportTimestamp: null,
     newUserVisitedHome: false,
     lockAfterMinutes: appOptions.lockAfterMinutes.standard,
+    temperatureUnit: appOptions.temperatureUnit.standard,
     colorPaletteId: appOptions.colorPalettes[0].id
   };
 }

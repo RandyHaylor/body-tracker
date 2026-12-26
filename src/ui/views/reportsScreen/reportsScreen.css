@@ -1,0 +1,296 @@
+.bt-reports-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.bt-reports-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 1rem;
+}
+
+.bt-reports-content > * { flex: none; }
+.bt-reports-content[hidden] { display: none; }
+
+.bt-reports-title {
+  margin: 0.2rem 0 0;
+  text-align: center;
+  font-size: 1.3rem;
+}
+
+.bt-reports-heading,
+.bt-graph-panel-label {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bt-reports-heading { margin: 0.7rem 0.25rem 0; }
+
+.bt-reports-list {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.bt-reports-list-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-reports-list-button + .bt-reports-list-button { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.bt-reports-list-text { display: grid; gap: 0.15rem; }
+
+.bt-reports-list-description {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.bt-reports-list-arrow {
+  color: var(--color-text-muted);
+  font-size: 1.3rem;
+}
+
+.bt-graph-panel {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.bt-graph-panel-section {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 0.8rem 0.65rem;
+  border: 1px solid rgba(118, 75, 162, 0.3);
+  border-radius: 12px;
+  background: rgba(118, 75, 162, 0.1);
+}
+
+.bt-graph-panel-section[hidden],
+.bt-graph-panel > [hidden] { display: none; }
+.bt-graph-panel-graph { gap: 0.4rem; }
+
+.bt-graph-panel-note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.bt-graph-panel-label { margin: 0; }
+
+.bt-graph-panel-hint {
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  opacity: 0.8;
+}
+
+.bt-graph-panel-sources,
+.bt-graph-panel-choices,
+.bt-graph-panel-legend-group {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.bt-graph-panel-chip-row,
+.bt-graph-panel-source-list,
+.bt-graph-panel-choice-row,
+.bt-graph-panel-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.bt-graph-panel-choice-row .bt-graph-panel-label { min-width: 2.9rem; }
+
+.bt-graph-panel-chip,
+.bt-graph-panel-legend-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.4rem;
+  border: 1px solid rgba(118, 75, 162, 0.6);
+  border-radius: 999px;
+  background: rgba(118, 75, 162, 0.25);
+  color: var(--color-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.bt-graph-panel-source { padding-left: 0.8rem; }
+
+.bt-graph-panel-remove {
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.bt-graph-panel-add {
+  padding: 0 0.9rem;
+  border-style: dashed;
+  background: none;
+  color: var(--color-accent-light);
+  cursor: pointer;
+}
+
+.bt-graph-panel-choice {
+  min-height: 2.2rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid rgba(118, 75, 162, 0.5);
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-graph-panel-choice[aria-pressed="true"] {
+  border-color: var(--color-accent-light);
+  background: rgba(118, 75, 162, 0.45);
+  color: var(--color-text);
+}
+
+.bt-graph-panel-choice:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.bt-graph-panel-divider { color: var(--color-accent-hover); }
+
+.bt-graph-panel-legend-title {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.bt-graph-panel-legend-item--hidden {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: none;
+  color: #7d8290;
+}
+
+.bt-graph-panel-legend-item--hidden .bt-graph-panel-swatch { opacity: 0.35; }
+
+/* The color is small, the area around it that can be tapped is not. */
+.bt-graph-panel-swatch {
+  position: relative;
+  flex: none;
+  width: 2.1rem;
+  min-height: 2.4rem;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.bt-graph-panel-swatch::before {
+  content: '';
+  position: absolute;
+  inset: 0.7rem 0.35rem 0.7rem 0.7rem;
+  border-radius: 50%;
+  background: var(--swatch-color);
+}
+
+.bt-graph-panel-swatch--shading::before {
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg, var(--swatch-color) 0 2px, transparent 2px 5px);
+}
+
+.bt-graph-panel-swatch--phases { cursor: default; }
+
+.bt-graph-panel-swatch--phases::before {
+  border-radius: 3px;
+  background: linear-gradient(90deg, #c0504d 33%, #3f8f80 33% 66%, #5b6ea8 66%);
+}
+
+.bt-graph-panel-legend-name {
+  min-height: 2.4rem;
+  padding: 0 0.8rem 0 0.2rem;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-graph-view {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+/* Up and down still scrolls the page; sideways and two fingers are the graph's. */
+.bt-graph-view-host {
+  min-width: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.bt-graph-view-plot {
+  display: block;
+  user-select: none;
+}
+
+.bt-graph-view-bar {
+  position: relative;
+  height: 1.4rem;
+}
+
+.bt-graph-view-bar::before,
+.bt-graph-view-bar-thumb::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 3px);
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.bt-graph-view-bar-thumb {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.bt-graph-view-bar-thumb::before { background: var(--color-accent); }
+
+.bt-graph-view-value {
+  min-height: 1.3em;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}

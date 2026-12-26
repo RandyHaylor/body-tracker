@@ -64,6 +64,10 @@ export function buildReviewDetailStageContent(ownerDocument, stageData, stageEve
   numericDialHostElement.className = 'bt-create-import-topic-screen-review-detail-numeric-dial-host'
   stageContainer.appendChild(numericDialHostElement)
   let currentNumericDefaultValue = stageData.currentDetail.enabledFields.numeric.defaultValue
+  // An imported temperature detail is typed on every entry: no default to pick.
+  if (stageData.currentDetail.enabledFields.numeric.isTemperature) {
+    for (const oneElement of [numericEnabledLabel, numericDefaultLabel, numericDialHostElement]) oneElement.hidden = true
+  }
   renderNumericDial(numericDialHostElement, {
     selectedNumericValue: currentNumericDefaultValue,
     isDisabled: !detailNumericEnabledCheckbox.checked

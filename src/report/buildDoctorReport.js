@@ -1,9 +1,11 @@
-// The "Cycle history" report: what the user chose to include, between two dates.
+// The doctor report: what the user chose to include, between two dates.
 // Returns { title, introLines, sections: [{ heading, rows: [{ left, right }] }],
 // tableRows: [[date, kind, name, value]] }. sections are for the PDF, tableRows
 // for the archive's table.
+//   cycle:             null for someone who does not track one
 //   listedItems:       see listOverviewItems
-//   includedKeys:      Set of 'cycles' and the symptomKeys to include
+//   includedKeys:      Set of 'periods', 'cycleLengths', 'breaks' and the
+//                      symptomKeys to include
 //   Phase averages are never part of it (decided 2026-12-03).
 
 import { checkWhetherPeriodLengthIsKnown } from '../cycles/checkWhetherPeriodLengthIsKnown.js'
@@ -41,18 +43,18 @@ function describeLengths(cycle, cyclePhases, todayDate) {
   ]
 }
 
-export function buildCycleHistoryReport({ cycle, cyclePhases, listedItems, includedKeys, startDate, endDate, todayDate }) {
+export function buildDoctorReport({ cycle, cyclePhases, listedItems, includedKeys, startDate, endDate, todayDate }) {
   const checkWhetherInRange = (firstDate, lastDate) => lastDate >= startDate && firstDate <= endDate
   const sections = []
   const tableRows = []
 
-  if (includedKeys.has('cycles')) {
+  if (cycle) {
     const periodsInRange = (cycle.periods || []).filter((onePeriod) => checkWhetherInRange(onePeriod.startDate, onePeriod.endDate))
     const cyclesInRange = listFinishedCycles(cycle.periods || [], cycle).filter((oneCycle) => checkWhetherInRange(oneCycle.startDate, oneCycle.endDate))
     const breaksInRange = (cycle.breaks || []).filter((oneBreak) => checkWhetherInRange(oneBreak.startDate, oneBreak.endDate || todayDate))
     const lengthRows = describeLengths(cycle, cyclePhases, todayDate)
-    if (lengthRows.length > 0) sections.push({ heading: 'Lengths, from everything known', rows: lengthRows })
-    if (periodsInRange.length > 0) {
+    if (includedKeys.has('cycleLengths') && lengthRows.length > 0) sections.push({ heading: 'Lengths, from everything known', rows: lengthRows })
+    if (includedKeys.has('periods') && periodsInRange.length > 0) {
       sections.push({
         heading: 'Periods',
         rows: periodsInRange.map((onePeriod) => ({
@@ -64,13 +66,13 @@ export function buildCycleHistoryReport({ cycle, cyclePhases, listedItems, inclu
         }))
       })
     }
-    if (cyclesInRange.length > 0) {
+    if (includedKeys.has('cycleLengths') && cyclesInRange.length > 0) {
       sections.push({
         heading: 'Cycles',
         rows: cyclesInRange.map((oneCycle) => ({ left: formatRangeWithYear(oneCycle.startDate, oneCycle.endDate), right: describeCycle(oneCycle) }))
       })
     }
-    if (breaksInRange.length > 0) {
+    if (includedKeys.has('breaks') && breaksInRange.length > 0) {
       sections.push({
         heading: 'Not having periods',
         rows: breaksInRange.map((oneBreak) => ({
@@ -78,7 +80,7 @@ export function buildCycleHistoryReport({ cycle, cyclePhases, listedItems, inclu
         }))
       })
     }
-    for (const onePeriod of periodsInRange) {
+    for (const onePeriod of includedKeys.has('periods') ? periodsInRange : []) {
       tableRows.push([onePeriod.startDate, onePeriod.isPredicted ? 'Predicted period' : 'Period', 'First day', onePeriod.startDate])
       tableRows.push([onePeriod.endDate, onePeriod.isPredicted ? 'Predicted period' : 'Period', 'Last day', onePeriod.endDate])
     }
@@ -102,7 +104,7 @@ export function buildCycleHistoryReport({ cycle, cyclePhases, listedItems, inclu
   }
 
   return {
-    title: 'Cycle history',
+    title: 'Health report',
     introLines: [
       formatDateWithYear(startDate) + ' to ' + formatDateWithYear(endDate),
       'From the person’s own records. Days with nothing listed only mean nothing was recorded.'

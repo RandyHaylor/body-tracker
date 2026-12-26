@@ -1,9 +1,9 @@
 {
- "version": "6f76083c587a",
+ "version": "da7191090842",
  "files": [
   [
    "./",
-   "rJIOJpYuKAA0c3l7jc251Ng2EEzdfDw1m/BqV5H8rEo="
+   "y6CFnAdiaA4rxLy10eQE1BJuaSS8JEETN08Wwh9HJhE="
   ],
   [
    "./manifest.json",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "D8AHUbghi1K7bMX8wNFHxpuPdf95jyElMbr+md2nibQ="
+   "BYc8o9y/nCb2xomGBhuYRDE1+tFtj/9o9lWcLGK1wz4="
   ],
   [
    "./src/app/backUpUserDataToGoogleDriveInBackground.js",
@@ -39,7 +39,7 @@
   ],
   [
    "./src/app/bootApplication.js",
-   "VPAQsJIuS+xoE2q6ZKUiQtW82hAnM3OvA15DJAaXPEM="
+   "znYIBxzM24XcF6C0PbXpS7dBPN+RYkMXusSIK+n2EpA="
   ],
   [
    "./src/app/endUserSession.js",
@@ -103,7 +103,7 @@
   ],
   [
    "./src/csv/serializeUserDataIntoCsvText.js",
-   "jxCINy3nSByLo2Q3OFr9MIW4Qey372dm+x8rS4CRKbM="
+   "0eMUZeDyOnRa98AKeNAe9OahP8GSPzYMu+Ys+o7W/zU="
   ],
   [
    "./src/cycles/addCalendarDaysToDateString.js",
@@ -114,6 +114,10 @@
    "fCrISdg4IdDjyQhxPXpjyipWm28Js3uxo2u9BVbx2yk="
   ],
   [
+   "./src/cycles/addEarlierPeriodStartsFromSetup.js",
+   "XwpbaFXKjqQyQoSeIZWEC+bdAoBfoC2cqEGcp7BFsEQ="
+  ],
+  [
    "./src/cycles/adjustPeriodsToLoggedFlow.js",
    "8sCy8xhboXlbwsSA45qIGoWpxSPadrpYH15wMxQeB4I="
   ],
@@ -122,8 +126,12 @@
    "x3P6YaQp5WqB5KuhFGGzrQM+lZTkEng0bXcSxdYoTTA="
   ],
   [
+   "./src/cycles/averageReadingsByPhase.js",
+   "K4N44g0O5qu9BsOkGYp0aA1v1RPivwpF5rA1j0fs714="
+  ],
+  [
    "./src/cycles/buildCycleEntryFromPickedReading.js",
-   "X1sO0J+VM551CzOZHWIMCQAvA1Do3fLWrBlivPaShek="
+   "g0EvG33yUKSChoHKHJIK1qQXb+DPQSw9x3PjKdHPvUs="
   ],
   [
    "./src/cycles/calculateCyclePattern.js",
@@ -151,11 +159,15 @@
   ],
   [
    "./src/cycles/createMenstrualCycleFromPreset.js",
-   "D6fMVFw0201h/IM0KPoLCC1y5YkHD2F2sTkZuGZgsE8="
+   "kFV3dYZnNtHu2IOzhQWPDg7x4mMFsBCl93HA8GTqsuE="
   ],
   [
    "./src/cycles/detectUsualLengths.js",
    "aZ8A995aMOwFf/LtbCfO5MhB6L1d8s8DTkgOMcmJ9UA="
+  ],
+  [
+   "./src/cycles/enterPeriodStartFromSetup.js",
+   "Z7ndXvBpJyY/ZY8fTg7cMVs6yf6vk+TJlXb7JCSsr4w="
   ],
   [
    "./src/cycles/estimateMenstrualCycleStatusForDate.js",
@@ -172,6 +184,10 @@
   [
    "./src/cycles/keepPeriodsApart.js",
    "YI1Q/tpEiNuI5x78NvHzJOTtR/yaLtoh1fMLGeNvp6M="
+  ],
+  [
+   "./src/cycles/listCountedCycleStartDates.js",
+   "dOLbdmZLxUqzqqK0VxRJQCThWwJ72drrp/Bp2Gv4DqA="
   ],
   [
    "./src/cycles/listCyclePhases.js",
@@ -202,6 +218,14 @@
    "QraSqa/Tu2pRcMIyEroql9BU4c1cEHBtyfUf3Jc6tUw="
   ],
   [
+   "./src/cycles/pickNextPeriodExplanationId.js",
+   "5DWYPIiapAw4W4k03+hH02FMjVhf+j9HPvdFihdbJF8="
+  ],
+  [
+   "./src/cycles/pickPhaseExplanationId.js",
+   "s8vmww955SoM4cM8Fun1/l+bAf7Fd1VtMcH7kMfLG5o="
+  ],
+  [
    "./src/cycles/predictNextPeriodRange.js",
    "TfOVtcuxB1c1CINFF8jLrY1ruGdWOBCnG1IHx9+wDM4="
   ],
@@ -222,8 +246,12 @@
    "VUqxh56YTsM6N0gEe2hl49dLdJxGBLxkISNnOhZnE8s="
   ],
   [
+   "./src/cycles/removeCycleFromUserData.js",
+   "RXeirqdXlKIIzwiLztESZkIMMstrZba8fYQG8jZ89sk="
+  ],
+  [
    "./src/cycles/setLastPeriodStartFromSetup.js",
-   "vyfS1ivEopmcoTvprHOUVfs/XDft7+JfQXeLW68W4ro="
+   "Bo07nd1M9tDnmGO1A5HeqKFw/2DBlecrBXczT5H0wLM="
   ],
   [
    "./src/cycles/setPeriodDatesByUser.js",
@@ -239,7 +267,7 @@
   ],
   [
    "./src/cycles/summarizeSymptomsByPhase.js",
-   "O5NhJ7QougxRtscKuiMzaAe8U2sVF3SToVAAJcmK22I="
+   "ZFViQn0qtgtV+FCVRzE8rERo47umehqr5//x/jF4kso="
   ],
   [
    "./src/encryption/decryptUserDataCiphertextWithDerivedAesGcmKey.js",
@@ -302,6 +330,58 @@
    "/hS7lgRoG5rUVd5p2ssJcdv19jmhkDXm+YHy6nLGpLw="
   ],
   [
+   "./src/graphs/assignSeriesColors.js",
+   "Xlo/n3pNnuHm+c8bag3JMvoD6y+Q7J0hOjOvnRZbMCE="
+  ],
+  [
+   "./src/graphs/calculateCurveSegments.js",
+   "422qM/hePDWFfDjnDRoEd4qUr0kAOwBTZF6+Z8g31uY="
+  ],
+  [
+   "./src/graphs/calculateTemperatureScale.js",
+   "lw/9emQ43ifAhJmN60XRPf2zKids1v06+xj3TtCb2RE="
+  ],
+  [
+   "./src/graphs/calculateTimeTicks.js",
+   "baTU4UEUc6ayx597okZEro73jI9OdV6EIxVwL6VXm9w="
+  ],
+  [
+   "./src/graphs/convertGraphLayoutToPdfCommands.js",
+   "7PaoUrN57Sm/S029WEDH0L8TV1tUTgrU/joT4keka/4="
+  ],
+  [
+   "./src/graphs/findTimeBounds.js",
+   "mctoUaqmChYDNwmmx5SLfRobVM08qVW/6ImbeRvXuIk="
+  ],
+  [
+   "./src/graphs/layOutGraph.js",
+   "qOOIxeRUVvyhyBk3tAwUTqgCr/cmLQAULURM0ClWcQI="
+  ],
+  [
+   "./src/graphs/listEventRanges.js",
+   "3jputw/j71nKHrRpUYBCzmEPofo1yOsmtnXFcEt5i6w="
+  ],
+  [
+   "./src/graphs/listGraphSources.js",
+   "ny39H9heQd2yDn9edV96mDWA1bHFc9g14LFWmr/GAE8="
+  ],
+  [
+   "./src/graphs/listShownSeries.js",
+   "956CN7Dyhj3NBIsg2piX8MBqs5nI7mrDeYCmDJf/fo8="
+  ],
+  [
+   "./src/graphs/moveTimeView.js",
+   "W+5TmQFZKRDKIXW9/BAPqw6k3QF5MbS5h2jsKGZxe1k="
+  ],
+  [
+   "./src/graphs/renderGraphLayoutAsSvg.js",
+   "11+G6AoEPnEeMTGBPlPiN/f19/3gLCfU4YmTIfQbukg="
+  ],
+  [
+   "./src/graphs/zoomTimeView.js",
+   "OwGZDgEXOo7pyuuZSUW3CjzKclBMNt1wefpSzwSAq1w="
+  ],
+  [
    "./src/indexedDbKeyValueStore/clearAllEntriesInIndexedDbKeyValueStore.js",
    "WxgeEsU61nnUJPnB7zbZDtbh9KYOr1lIA0ESMtJA2+g="
   ],
@@ -343,7 +423,7 @@
   ],
   [
    "./src/options/appOptions.json",
-   "J6Iw1qWs0Fn10lcidaFDJc7KBlf3g6wjrwB/cnFsVzQ="
+   "4ILHXgVNoTGpkcPaijRaMCyeb8du3yD2gaR/1cfRxfo="
   ],
   [
    "./src/options/applyColorPalette.js",
@@ -383,7 +463,7 @@
   ],
   [
    "./src/persistence/createDefaultDeviceSpecificUserSettings.js",
-   "u8ILeWyPcZbDsx77g562NorV75bNprINAG0LPF9JUuo="
+   "otYp9Vfc4Q5lJc15c2NwD1XG3Tlu2Gf5OepSUF/VnXE="
   ],
   [
    "./src/persistence/createEncryptedUserDataFile.js",
@@ -431,7 +511,7 @@
   ],
   [
    "./src/persistence/mergeIncomingCycleDataIntoExistingCycleData.js",
-   "EEx3o+yuLAD1l0IXd6uduInjlfY+7Hq3JROqd9Srb3A="
+   "BFestGveGxjURnTbjAN9MqIaxNb60FzYXTfeZkBzLdM="
   ],
   [
    "./src/persistence/mergeIncomingUserDataIntoExistingUserData.js",
@@ -487,7 +567,7 @@
   ],
   [
    "./src/policy/cycleItems.json",
-   "pYJZZrkLKmXkQzJjC+XVI4H9nJxIR2Lm2iIW8SU1hp0="
+   "1S1bs3sKnAc9PFRnt6r9uyGS9wJwa7Nwbk2ZqIXZel0="
   ],
   [
    "./src/policy/loadMenstrualCyclePolicyRuleValuesById.js",
@@ -495,15 +575,19 @@
   ],
   [
    "./src/policy/menstrualCycle.policy.json",
-   "OsdlNTqLk4DJG0DOD5lhEVmthqjXw5MB2Ofr1i+N/q4="
+   "+0mGU/pkZ1nawAxW/WBahWIsIc07XTMSV1pZYQ16Jjc="
   ],
   [
    "./src/policy/menstrualCycleSetup.questions.json",
-   "BrKnaz7x44z92nM+9tB+iAodJtom9zOn3s/jXeUfPxk="
+   "AXcQ5QOrLlocTc7Er9mpxWjhyCeL9lAc2Uv4RWSvWYM="
+  ],
+  [
+   "./src/policy/readPolicyExplanationById.js",
+   "e6qAPSTZtRqzjgJgaxIIeYwpRWRhfrylkKON79HvM0w="
   ],
   [
    "./src/policy/references.json",
-   "oRz3KQqoJBfDXhR1c1b/ZuJ+omYvRSUNUXO5GOTgyWU="
+   "2nlJ4YY8oQnavSPW5EHKvmjIF5FCR3LtC6hbYG3bg7U="
   ],
   [
    "./src/pwa/captureBeforeInstallPromptEvent.js",
@@ -530,8 +614,12 @@
    "Hp+GK1FIVJaxXIXrcOOF/s/akq2oLOaJ3HMKZKF84hs="
   ],
   [
-   "./src/report/buildCycleHistoryReport.js",
-   "+f1m3Ga+LOUqdp69yHa2J47zaIAagkekaP/UT0hTDaE="
+   "./src/report/buildDoctorReport.js",
+   "J+HjXw+SiCUeXpUSL8BSiOq1YM+NiiMe+bDXHtGPtQQ="
+  ],
+  [
+   "./src/report/buildGraphReport.js",
+   "jcShtOfBLCgojhP42SXVT5qO2XM5Vhvhvbw2T6LAzEM="
   ],
   [
    "./src/report/buildPasswordProtectedPdf.js",
@@ -546,12 +634,20 @@
    "5DQwSoZqbNzu2i1O0yHQEWgTNO9xY5M/mXPQAvvRxyo="
   ],
   [
-   "./src/report/createCycleHistoryFile.js",
-   "iyDJc15GQFaxTySqRhxw1BprQtV7WtQYtCwKjamuXBQ="
+   "./src/report/createReportFile.js",
+   "frHq0WfWkFpuNy3ud+2mvw2byzgr0GBphGI3ZKzyZK8="
   ],
   [
    "./src/report/describeFilePasswordProblem.js",
    "yP3VH/Nryiko4sNl5O5JPs/LirYfw1/ehJ7aRKw7lYU="
+  ],
+  [
+   "./src/report/encodePdfCharacter.js",
+   "KXu7GHkC7iYF+9afIkgr8b5YN6bZ594PBCCbqLtF/yg="
+  ],
+  [
+   "./src/report/encodePdfText.js",
+   "qAaM68PHSugOs1MZf3MBhjVkThByk0mRtyZavGFyk2Q="
   ],
   [
    "./src/report/encryptAesCbcWithoutPadding.js",
@@ -563,7 +659,11 @@
   ],
   [
    "./src/report/layOutReportPages.js",
-   "0kCpbvIocqJuq4QlCJVkeJjwaZtFHyGb5oRYJh9RG5M="
+   "UaBjFb7eRb+0dRp8hNWRWNEubzZspgmosXqPL44Sqbw="
+  ],
+  [
+   "./src/report/measurePdfText.js",
+   "LJS0UHb8P1YYyFAz19BbkNzkO3yWwtO98v/CuW4PrlQ="
   ],
   [
    "./src/report/offerFileForDownload.js",
@@ -571,7 +671,7 @@
   ],
   [
    "./src/schemas/eventConfigDefinition.schema.json",
-   "506Ybce8YsAwk1ftQAje8dXRVdYTLxF/B8JlejqDPPw="
+   "DKF3ITBPE8gagOEI6KJNg9xO+ReEvNFwkXQzMRDwjHI="
   ],
   [
    "./src/secureInput/appendCharacterToActiveSecureField.js",
@@ -634,8 +734,36 @@
    "mezqP14SVCibXdXbPRnOvevWGG/mWfBeNP5XMZWcu8Q="
   ],
   [
+   "./src/temperature/convertTemperature.js",
+   "fQXtV5BcEyk06ubmphkhidOGQQhM+am9tYk/jfdBvmU="
+  ],
+  [
+   "./src/temperature/createTemperatureTopicTemplate.js",
+   "w9CDanweLXx+yLUE55y8/z4iQPceGplpL9ar4Hbkxrs="
+  ],
+  [
+   "./src/temperature/describeTemperatureProblem.js",
+   "HjsBFuJreY5dId70mJ6cVYDcuBXdwA58eFwI1dsoguk="
+  ],
+  [
+   "./src/temperature/formatTemperature.js",
+   "TnyssG4zupEqim5iV8OadzJdPCciKfq4qZJ10f+Mgk0="
+  ],
+  [
+   "./src/temperature/listTemperatureReadings.js",
+   "FNnBdvuzI+HsE0BUok/8mc0UGRscPd9LFCTv7AN+sEk="
+  ],
+  [
+   "./src/temperature/readTemperatureUnit.js",
+   "fbBFtMPobwTVuvhV9bdNLg4OXQbk7jp1masHEOq9EkE="
+  ],
+  [
+   "./src/temperature/temperature.json",
+   "IMEREQX1CcaEskskqo++32K6KkFZLAG2MOqSDF2umHI="
+  ],
+  [
    "./src/topics/buildUserEntryFromQuickTopicReading.js",
-   "jSd+FlnCt+v216ig2rWAzLIOjWwrErXs6qI0UWH3hv8="
+   "XdYoaWDWXbXVqqfmAzaiJAlYN3NISLaYXONk7j+4Lxc="
   ],
   [
    "./src/topics/filterRootTopicsFromUserTopicList.js",
@@ -655,7 +783,7 @@
   ],
   [
    "./src/topics/listTopicsForQuickEntry.js",
-   "N45AxGZntUktv5pIq9siRAwyfyFvFFMZHaUwTh89RDc="
+   "0tzRFtiSNcbS7dr664CeaaRjku9RSjnjXeJaFRG7Fdw="
   ],
   [
    "./src/topics/transitionTopicFlow.js",
@@ -671,7 +799,7 @@
   ],
   [
    "./src/tutorials/cycleTour.tutorial.json",
-   "m0H/YTNICzFkHss4yjbFOeys8BGZDNoZyGrpUWGIBdo="
+   "xakMWSnrtrKppGW9qd3DTEU+eYFOfp/7HSAvySDa9yM="
   ],
   [
    "./src/tutorials/newUser.tutorial.json",
@@ -719,11 +847,11 @@
   ],
   [
    "./src/ui/views/appMenuScreen/appMenuScreen.css",
-   "oPMsRvRFDDUUdzDAlO/wg0qN7Cp6KQmhYdUEUixwjvQ="
+   "N/LPI71w15NkJq8/8/XBv746tTOhlqFExRGS4Ta6hrc="
   ],
   [
    "./src/ui/views/appMenuScreen/renderAppMenuScreen.js",
-   "Tv6vrCZaaoggR8SCorKKA4Xz4//CxWlzp587qCYw8rs="
+   "qTRV6LqoH+gBWBJRiAlYaD9EP4O/aQxRR3szJhYR7E8="
   ],
   [
    "./src/ui/views/appOptionsScreen/appOptionsScreen.css",
@@ -731,7 +859,7 @@
   ],
   [
    "./src/ui/views/appOptionsScreen/renderAppOptionsScreen.js",
-   "IXasQYP56qF0gGkQGweiyCkVPQOtU+ag6t7OxbzIBII="
+   "yo8cSbI3aMsITGMnkISaMJ11pmJK4/GqC4ivA+u7vI4="
   ],
   [
    "./src/ui/views/connectViaGoogleDriveScreen/connectViaGoogleDriveScreen.css",
@@ -743,7 +871,7 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildIdleStageContent.js",
-   "vu/FISRl3rEHmqYudh9azl9danXnHuTZ424fKVNr0sI="
+   "iWyCrIWyCBXdaiK/Q4flAfa72RD7FCIydYirPgQLRzY="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildImportStageContent.js",
@@ -751,7 +879,7 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewDetailStageContent.js",
-   "6ydA3tBwCvi/5Dne8MIZ/yhSqDfZF6v0q8B1i7V4Z9k="
+   "u37TwmPejn79DcFMRYCuD+eyCNj2FL2JgI1cz73b3v4="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewParentStageContent.js",
@@ -771,39 +899,27 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/renderCreateImportTopicScreen.js",
-   "tseKgEzzecjCnlBmYo4ZWvOZhybM4ihEk+PvQPkQgU4="
+   "UtMFhQOfpGpIFTKdj4K9VTk9/QpDuVJzee+rqx4EgTw="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
-   "Bx6GpgBFRFhKUZ2K8faZ19/6juXnPkYAAxSeTw4XzeE="
+   "BpbZq0atJb+17OzkFiSQGO7VtkdCZVvY/P9+QieaPcQ="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/listOverviewItems.js",
-   "+A9X4o5nQEZqcEC9uGtEs8wrHHKsQljsyxGJtgcLfTA="
+   "s9kxxpdeY6GrvCdKOy3xAXSAMEmroranpbrTiBB2oVA="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleCalendarTab.js",
-   "+4ggm76c1d/50wbe+HTVk+Y60fuADspHTHoGbw13k9o="
+   "Nzh8eC7uYYv/N2vqhUyQSVKOUG8K5RBbw8wJtsMiSMc="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleDaysTab.js",
-   "6WWaKwFyW02+uAGq/NwDtKa5g/e8DTNOmMJK+5LRXAc="
-  ],
-  [
-   "./src/ui/views/cycleOverviewScreen/renderCycleHistoryReportForm.js",
-   "Ci1YfUucIDa3n6DmXaWJSRjGXUqyIisuh2AAUmIMc2w="
+   "suFYTB15nPrul+MvrU3kyNEyc2IDZ6FdN9FVRgVX4bs="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js",
-   "cfMO+fLSXTYS+eH4SHlLGprxmJLeM88cA/Je7hHbXQc="
-  ],
-  [
-   "./src/ui/views/cycleOverviewScreen/renderCycleReportsTab.js",
-   "keb66+VCvGcg5T+I1dY+48GqbSkP3gzW9KThZrZUbt8="
-  ],
-  [
-   "./src/ui/views/cycleOverviewScreen/renderCycleStatsReport.js",
-   "Ftjri9YFtttEEj0O1wk6tTFwWzVgdpoC2Rn/flT7Wbc="
+   "I7jKm1a4GCB5jUdZEUZQGGEUvL6aWgmYP8uAwnGKgBc="
   ],
   [
    "./src/ui/views/cycleSettingsScreen/cycleSettingsScreen.css",
@@ -811,23 +927,23 @@
   ],
   [
    "./src/ui/views/cycleSettingsScreen/renderCycleSettingsScreen.js",
-   "XnuX+Pb2sNaSm6L5fvn0KbQstrqCEEZbVXcdPuvnwjw="
+   "rZ4FbNEiZET4JeR4OQfzcYCO0m9aPpa8bj3wcCwqgwY="
   ],
   [
    "./src/ui/views/cycleSetupScreen/cycleSetupScreen.css",
-   "4xqJixcf9tM342/Apba54c4Az4RQprZ7aLT6jIZYL1Y="
+   "qH3cvM7CGB6fugArPaXOb8O9+KOg50P4RPdYno/3Hcc="
   ],
   [
    "./src/ui/views/cycleSetupScreen/renderCycleSetupScreen.js",
-   "NT5YDfLKy3Q5tkLHr7ZnReTNEd/IRJvv+lHNdm9m8kI="
+   "cpIG45VBkz+wFKWd7lBjoqHg6VTCvWb5m1pWjLx/O9I="
   ],
   [
    "./src/ui/views/cycleSymptomEntryScreen/cycleSymptomEntryScreen.css",
-   "mZm8gNXWsdiuhWmzUmiuARvl7i7o+qiRcPAd4cSC+FE="
+   "nywKlfRBWpWgZ4zKYvqxx80V5UqdkH2cvyRnH7fTFe4="
   ],
   [
    "./src/ui/views/cycleSymptomEntryScreen/renderCycleSymptomEntryScreen.js",
-   "eqyiErk3RPq4d08XETEKjxprifyw2BMnRYiLtoLJ1jA="
+   "s3rWHXnKKvL3d5HD57tx3+K/t1VdtjTeyVw6o9+Crr8="
   ],
   [
    "./src/ui/views/cycleTourScreen/cycleTourScreen.css",
@@ -855,11 +971,11 @@
   ],
   [
    "./src/ui/views/entryCreationScreen/renderEntryCreationScreen.js",
-   "3f4jrROgm0AccjLrrliDkGIiUkFXng1MVr7ROZAPxIw="
+   "GUe0q4MW1gGrQVEEo6GgJJsKDNHz3cbuFPCYrjFv44c="
   ],
   [
    "./src/ui/views/entryEditOverlay/renderEntryEditOverlay.js",
-   "PMDT2KSIFacULrGOzKSqSxnSVQqJx6/LPjIKujFWmpo="
+   "EdewuZs5d8ETM2LFKHK4CA/INlhde+kbjiApzkOuzT8="
   ],
   [
    "./src/ui/views/exportDataHelpScreen/exportDataHelpScreen.css",
@@ -919,7 +1035,7 @@
   ],
   [
    "./src/ui/views/myEntriesScreen/renderMyEntriesScreen.js",
-   "A3dEiV7TP8wUwfXm+xCA/CewS7bBgYUKbM6+a3Ko6hI="
+   "CqR16zB73w5fNuQGYACHaH4Q2EdE/4DC74RekHo16W4="
   ],
   [
    "./src/ui/views/passcodeCreationScreen/passcodeCreationScreen.css",
@@ -944,6 +1060,34 @@
   [
    "./src/ui/views/removeTopicsScreen/renderRemoveTopicsScreen.js",
    "Xf/0O4vqKRzrLKlVb4MWrBZ50X0C5Eg8IKRIQKAEpNg="
+  ],
+  [
+   "./src/ui/views/reportsScreen/renderCycleLengthsReport.js",
+   "ghuPI9MPxrG89ua3z0++hXrrkXbo5D4hVOCLi7f5SAA="
+  ],
+  [
+   "./src/ui/views/reportsScreen/renderDoctorReportForm.js",
+   "21vRp/fXsPM3LmLFgwY5XZ5LY5uT6QenOYC1p6o1F90="
+  ],
+  [
+   "./src/ui/views/reportsScreen/renderGraphExportForm.js",
+   "vy7uussuHHkoYKUZ8jghbkL6eAqNhUyxshYeMv6HZL0="
+  ],
+  [
+   "./src/ui/views/reportsScreen/renderGraphPanel.js",
+   "JRRVDYdJm4AKiYImyt/PQe9rwa90KOHE3dqs8BcfeM0="
+  ],
+  [
+   "./src/ui/views/reportsScreen/renderPhaseSymptomsReport.js",
+   "yLnJf80uRfLbE/YTcTKjYqWvcEwhlXZ8lMyKK33wq3A="
+  ],
+  [
+   "./src/ui/views/reportsScreen/renderReportsScreen.js",
+   "AzzM23xC7THZYeBNyoLKKpgKN4vfow0Hz89Rorn2B+I="
+  ],
+  [
+   "./src/ui/views/reportsScreen/reportsScreen.css",
+   "QxfA7+lsG188BcO/WlxTi2vxHm5fFDYbbC1zNBTrPX4="
   ],
   [
    "./src/ui/views/tutorialScreen/renderTutorialScreen.js",
@@ -987,7 +1131,7 @@
   ],
   [
    "./src/ui/widgets/bouncingBubble/renderBouncingBubble.js",
-   "LYifoiL276BbKPyq8/Ys7BmmfjogTTuoTkGFIO2DiYY="
+   "D9FSost/HqrWimCzRmGvm+V6B2ddJKpxV0F+SUO56nE="
   ],
   [
    "./src/ui/widgets/calendarDayPicker/calendarDayPicker.css",
@@ -1050,12 +1194,16 @@
    "iuBwRbZp/LGjTUh/QwBRtMann62BDIsY85VBV+l0qnQ="
   ],
   [
+   "./src/ui/widgets/graphView/renderGraphView.js",
+   "fT/qFM/SskW9KhNzWBvWP19dBJSGJPOSjfr44E3CKzk="
+  ],
+  [
    "./src/ui/widgets/guidedTour/guidedTour.css",
    "x63k1QUgNhA/DWYeVKX4JViCpnnJH7j6+Ux8wYOqAO0="
   ],
   [
    "./src/ui/widgets/guidedTour/renderGuidedTour.js",
-   "+Azxnl6iMH2n5+UU6IpzTGOnc/sqWYt9cF+5yNX69Kk="
+   "e6DXQnH17+bMipvfNvdBYtqs7+eMIwCE7rIi/+IEDxI="
   ],
   [
    "./src/ui/widgets/installPromptButton/installPromptButton.css",
@@ -1094,12 +1242,44 @@
    "wPRYEeePnVfnnXIzx/MbkTlVyj00hCf1AMVghjDfxxE="
   ],
   [
+   "./src/ui/widgets/protectedFileForm/renderProtectedFileForm.js",
+   "KNmn3yAiC/jmctS5QwD6mxwr1AbTV5HnkgNgPcSRnpw="
+  ],
+  [
    "./src/ui/widgets/refreshAppOverlay/refreshAppOverlay.css",
    "+XAmM8yvJ8LO/xjPj4wesS4cYJmJRCItA9RvnifiU2U="
   ],
   [
    "./src/ui/widgets/refreshAppOverlay/renderRefreshAppOverlay.js",
    "xh/i597timT6bDWthwOCjrknCYNMuzaLrKjm7hd+gxQ="
+  ],
+  [
+   "./src/ui/widgets/removeCycleQuestion/removeCycleQuestion.css",
+   "bOoCBeNUN2hcDErO6dDys6EjuzJEoIfT/mdIxNWLig0="
+  ],
+  [
+   "./src/ui/widgets/removeCycleQuestion/renderRemoveCycleQuestion.js",
+   "vj0fwsYbxuxbmLEbCeU2vCIMetcTMKBPZnhqTFUos8c="
+  ],
+  [
+   "./src/ui/widgets/sourceNumbers/createSourceNumbers.js",
+   "uGg6a1NSNJprajCtLXrM3MPJTUtNHYlwW1wcR56ImSI="
+  ],
+  [
+   "./src/ui/widgets/sourceNumbers/renderSourcePanel.js",
+   "yqQogM3zHH2ZdTOZwoAu+Qr9cV1OBt3mdi+WUqq77LU="
+  ],
+  [
+   "./src/ui/widgets/sourceNumbers/sourceNumbers.css",
+   "rtLftqD+RA5hn3fWlivDWGMu49Ilt6u/0oA3ERCEtoo="
+  ],
+  [
+   "./src/ui/widgets/temperaturePad/renderTemperaturePad.js",
+   "5xpipd2GE+zIPeVnEYbg/oRbKpq6aU02qyNzrFxF/jI="
+  ],
+  [
+   "./src/ui/widgets/temperaturePad/temperaturePad.css",
+   "Cs+yCzmw6vrx4lF6a0PXh/ymWOTge9iVznxOMaFg3PY="
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/renderUnsavedDataWarningBar.js",

@@ -1,7 +1,7 @@
 // Creates a user-owned cycle instance from the "Menstrual Cycle" preset.
 // Cycles follow the topic paradigm: the user creates an instance, the app
 // ships presets to start from. Default entry items: flow, spotting,
-// menstrual cramp; ovulation test, cervical mucus and temperature are off.
+// menstrual cramp; ovulation test and cervical mucus are off.
 
 import { loadMenstrualCyclePolicyRuleValuesById } from '../policy/loadMenstrualCyclePolicyRuleValuesById.js'
 
@@ -16,8 +16,7 @@ export function createMenstrualCycleFromPreset({ generateIdentifier, createdAtIs
       { item: 'spotting', shown: true },
       { item: 'menstrualCramp', shown: true },
       { item: 'ovulationTest', shown: false },
-      { item: 'cervicalMucus', shown: false },
-      { item: 'temperature', shown: false }
+      { item: 'cervicalMucus', shown: false }
     ],
     // 'fixed' | 'adapt' | 'logsOnly'; chosen in the setup wizard.
     timingMode: 'logsOnly',

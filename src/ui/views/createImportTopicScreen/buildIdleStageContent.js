@@ -5,8 +5,9 @@ const CREATE_NEW_TOPIC_BUTTON_LABEL_TEXT = 'Create New Topic'
 const IMPORT_TOPIC_BUTTON_LABEL_TEXT = 'Import Topic'
 const BACK_BUTTON_LABEL_TEXT = 'Back'
 const TRACK_CYCLE_BUTTON_LABEL_TEXT = 'Track a Cycle'
+const TRACK_TEMPERATURE_BUTTON_LABEL_TEXT = 'Track Temperature'
 
-export function buildIdleStageContent(ownerDocument, stageEventHandlers, cycleCanBeAdded) {
+export function buildIdleStageContent(ownerDocument, stageEventHandlers, { cycleCanBeAdded, temperatureCanBeAdded }) {
   const stageContainer = ownerDocument.createElement('div')
   stageContainer.className = 'bt-create-import-topic-screen-idle-container'
 
@@ -32,6 +33,16 @@ export function buildIdleStageContent(ownerDocument, stageEventHandlers, cycleCa
   trackCycleButton.textContent = TRACK_CYCLE_BUTTON_LABEL_TEXT
   trackCycleButton.addEventListener('click', stageEventHandlers.onTrackCycleButtonClicked)
   if (cycleCanBeAdded) stageContainer.appendChild(trackCycleButton)
+
+  // Temperature is a ready-made topic: nothing to set up first.
+  if (temperatureCanBeAdded) {
+    const trackTemperatureButton = ownerDocument.createElement('button')
+    trackTemperatureButton.type = 'button'
+    trackTemperatureButton.className = 'bt-create-import-topic-screen-track-cycle-button'
+    trackTemperatureButton.textContent = TRACK_TEMPERATURE_BUTTON_LABEL_TEXT
+    trackTemperatureButton.addEventListener('click', stageEventHandlers.onTrackTemperatureButtonClicked)
+    stageContainer.appendChild(trackTemperatureButton)
+  }
 
   // v2 addition: without this the idle stage is a dead end (the import
   // stage's Back returns here, and nothing here left the screen).

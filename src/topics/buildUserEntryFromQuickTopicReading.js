@@ -1,13 +1,14 @@
 // Builds the general entry for a topic reported on the cycle's New symptoms
 // screen: the same record as the topic's own screen makes, at the chosen time.
 // Details that were not picked get their default. Null if the topic is gone.
-//   topicReading: { topicId, numericValues: { [detailId]: number }, when }
+//   topicReading: { topicId, numericValues: { [detailId]: number }, when,
+//                   temperatureUnit?: the unit of the temperatures among them }
 
 import { unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate } from './unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate.js'
 
 const FALLBACK_TOPIC_COLOR_HEX = '#764ba2'
 
-export function buildUserEntryFromQuickTopicReading({ topicId, numericValues, when }, userTopics, generateIdentifier) {
+export function buildUserEntryFromQuickTopicReading({ topicId, numericValues, temperatureUnit, when }, userTopics, generateIdentifier) {
   const topic = userTopics.find((oneTopic) => oneTopic.id === topicId)
   if (!topic) return null
   const details = (topic.childPropertyIds || [])
@@ -22,6 +23,7 @@ export function buildUserEntryFromQuickTopicReading({ topicId, numericValues, wh
     details: details.map((oneDetail) => ({
       detailName: oneDetail.name,
       numericValue: numericValues[oneDetail.id] ?? oneDetail.enabledFields?.numeric?.defaultValue ?? 0,
+      ...(oneDetail.enabledFields?.numeric?.isTemperature ? { unit: temperatureUnit } : {}),
       textValue: oneDetail.enabledFields?.text?.defaultValue ?? ''
     }))
   }

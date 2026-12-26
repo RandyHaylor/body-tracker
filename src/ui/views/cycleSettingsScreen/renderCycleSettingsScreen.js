@@ -16,6 +16,7 @@ import { readPredictAheadDays } from '../../../cycles/readPredictAheadDays.js'
 import { loadMenstrualCyclePolicyRuleValuesById } from '../../../policy/loadMenstrualCyclePolicyRuleValuesById.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
 import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
+import { createSourceNumbers } from '../../widgets/sourceNumbers/createSourceNumbers.js'
 
 const TIMING_CHOICES = setupQuestionsJsonContents.questions.find((oneQuestion) => oneQuestion.kind === 'timingChoice').choices
 const NOT_ANSWERED_TEXT = 'Not sure'
@@ -62,17 +63,19 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
 
   function appendSwitchRow(parentElement, switchLabel, isOn, isDisabled, handleSwitch) {
     const switchRow = appendElement(parentElement, 'div', 'bt-cycle-settings-row')
-    appendElement(switchRow, 'span', '', switchLabel)
+    const labelElement = appendElement(switchRow, 'span', '', switchLabel)
     const switchButton = appendElement(switchRow, 'button', 'bt-cycle-settings-switch')
     switchButton.setAttribute('role', 'switch')
     switchButton.setAttribute('aria-label', switchLabel)
     switchButton.setAttribute('aria-checked', String(isOn))
     switchButton.disabled = isDisabled
     switchButton.addEventListener('click', () => handleSwitch(!isOn))
+    return labelElement
   }
 
   appendElement(rootElement, 'h2', 'bt-cycle-settings-title', 'Cycle settings')
   const contentElement = appendElement(rootElement, 'div', 'bt-cycle-settings-content')
+  const appendSourceNumber = createSourceNumbers(rootElement)
 
   // Saving redraws the screen; the scroll position is handed back to keep it.
   function requestChange(changedCycleFields) {
@@ -93,10 +96,10 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
   appendSwitchRow(predictionCard, 'Show predictions', cycle.predictionsAreShown !== false, false, function changeShown(predictionsAreShown) {
     requestChange({ predictionsAreShown })
   })
-  appendSwitchRow(
+  appendSourceNumber(appendSwitchRow(
     predictionCard, 'Show ovulation day estimate', cycle.ovulationEstimateIsShown !== false, cycle.predictionsAreShown === false,
     function changeOvulationShown(ovulationEstimateIsShown) { requestChange({ ovulationEstimateIsShown }) }
-  )
+  ), 'likelyOvulation')
   for (const oneChoice of TIMING_CHOICES) {
     const isChosen = cycle.timingMode === oneChoice.timingMode
     const choiceButton = appendElement(predictionCard, 'button', 'bt-cycle-setup-choice-button', oneChoice.label)
@@ -172,8 +175,9 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
   appendLimitStepper('Longest', acceptedLengths.maximumDays, (maximumDays) => (
     { minimumDays: Math.min(acceptedLengths.minimumDays, maximumDays), maximumDays }
   ))
-  appendElement(limitsCard, 'p', 'bt-cycle-settings-note',
-    'Days from one period to the next. Flow within these limits is added as a period; outside them the app asks. Cycles outside them do not count in averages.')
+  appendSourceNumber(appendElement(limitsCard, 'p', 'bt-cycle-settings-note',
+    'Days from one period to the next. Flow within these limits is added as a period; outside them the app asks. Cycles outside them do not count in averages.'),
+  'cycleLimits')
 
   const cyclesLeftOut = listFinishedCycles(cycle.periods || [], cycle).filter((oneCycle) => oneCycle.isLeftOut)
   if (cyclesLeftOut.length > 0) {

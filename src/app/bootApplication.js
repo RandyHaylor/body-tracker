@@ -38,8 +38,10 @@ import { renderCycleSymptomEntryScreen } from '../ui/views/cycleSymptomEntryScre
 import { renderCycleTourScreen } from '../ui/views/cycleTourScreen/renderCycleTourScreen.js'
 import { renderCycleSetupScreen } from '../ui/views/cycleSetupScreen/renderCycleSetupScreen.js'
 import { renderCycleOverviewScreen } from '../ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js'
+import { renderReportsScreen } from '../ui/views/reportsScreen/renderReportsScreen.js'
 import { renderPeriodQuestionWizard } from '../ui/widgets/periodQuestionWizard/renderPeriodQuestionWizard.js'
 import { renderUnusualCycleQuestion } from '../ui/widgets/unusualCycleQuestion/renderUnusualCycleQuestion.js'
+import { renderRemoveCycleQuestion } from '../ui/widgets/removeCycleQuestion/renderRemoveCycleQuestion.js'
 import { renderCycleSettingsScreen } from '../ui/views/cycleSettingsScreen/renderCycleSettingsScreen.js'
 import { createApplicationRoutingState } from './applicationStateAndRouting/createApplicationRoutingState.js'
 import { decideInitialScreenBasedOnLocalDataPresence } from './applicationStateAndRouting/decideInitialScreenBasedOnLocalDataPresence.js'
@@ -80,9 +82,11 @@ const SCREEN_RENDER_FUNCTIONS = {
   renderCycleTourScreen: renderCycleTourScreen,
   renderCycleSetupScreen: renderCycleSetupScreen,
   renderCycleOverviewScreen: renderCycleOverviewScreen,
+  renderReportsScreen: renderReportsScreen,
   renderCycleSettingsScreen: renderCycleSettingsScreen,
   renderPeriodQuestionWizard: renderPeriodQuestionWizard,
-  renderUnusualCycleQuestion: renderUnusualCycleQuestion
+  renderUnusualCycleQuestion: renderUnusualCycleQuestion,
+  renderRemoveCycleQuestion: renderRemoveCycleQuestion
 }
 
 export async function bootApplication() {
@@ -113,7 +117,7 @@ export async function bootApplication() {
     'createImportTopic', 'removeTopics', 'exportTopicTemplate', 'exportDataHelp',
     'enableGoogleDriveSync', 'connectViaGoogleDrive', 'unlockMerge',
     'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'cycleTour', 'cycleSetup',
-    'cycleOverview', 'cycleSettings', 'appOptions'
+    'cycleOverview', 'cycleSettings', 'appOptions', 'reports'
   ])
   let stopInactivityLockTrackingFunction = null
   let trackedLockTimeoutMs = null

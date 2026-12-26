@@ -30,19 +30,19 @@
       "id": "follicular",
       "element": ".bt-cycle-calendar-bar.bt-cycle-overview-phase--follicular",
       "title": "Follicular phase",
-      "text": "From the end of your period until ovulation. This part varies the most, which is why some cycles are longer than others."
+      "text": "From the end of your period until ovulation. This part varies the most{source:follicularVaries}, which is why some cycles are longer than others."
     },
     {
       "id": "ovulation",
       "element": ".bt-cycle-calendar-ovulation",
       "title": "Likely ovulation",
-      "text": "The days an egg is most likely released. It is only an estimate from your dates, so don’t rely on it to prevent or plan a pregnancy."
+      "text": "The days an egg is most likely released. It is only an estimate from your dates, so don’t rely on it to prevent or plan a pregnancy.{source:likelyOvulation}"
     },
     {
       "id": "luteal",
       "element": ".bt-cycle-calendar-bar.bt-cycle-overview-phase--luteal",
       "title": "Luteal phase",
-      "text": "From ovulation to your next period, usually about 13 days. Many people notice symptoms here, and logging them helps you see your own pattern."
+      "text": "From ovulation to your next period, usually about 13 days{source:phases}. Many people notice symptoms here, and logging them helps you see your own pattern."
     },
     {
       "id": "nextPeriod",
