@@ -40,6 +40,16 @@ export function renderSecureOnScreenKeyboard(hostElement) {
   keyboardRoot.style.display = 'none'
   hostElement.appendChild(keyboardRoot)
 
+  // A flash of the border instead of a vibration. The same for every key, so it
+  // never shows which one was pressed.
+  keyboardRoot.addEventListener('pointerdown', function pulseKeyboard(event) {
+    if (!event.target.closest('button')) return
+    keyboardRoot.classList.remove('secure-keyboard--pulsing')
+    // Reading the size makes the browser start the animation over.
+    void keyboardRoot.offsetWidth
+    keyboardRoot.classList.add('secure-keyboard--pulsing')
+  })
+
   function computeActiveRows() {
     const baseRows = KEYBOARDS[activeCharacterSetName]
     if (activeCharacterSetName === 'letters' && isShiftActive) {

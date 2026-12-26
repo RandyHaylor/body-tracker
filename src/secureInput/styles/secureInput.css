@@ -12,6 +12,25 @@
   padding: 0.5rem 0.25rem;
   background: var(--color-background);
   border-top: 1px solid var(--color-surface);
+  position: relative;
+}
+/* Flashes on every key press. Drawn inside, so screen edges never cut it off. */
+.secure-keyboard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #c77dff;
+  border-radius: 14px;
+  box-shadow: 0 0 14px #a855f7, inset 0 0 18px rgba(168, 85, 247, 0.75);
+  opacity: 0;
+  pointer-events: none;
+}
+.secure-keyboard--pulsing::after {
+  animation: secure-keyboard-pulse 260ms ease-out;
+}
+@keyframes secure-keyboard-pulse {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
 }
 .secure-keyboard-host-at-bottom {
   position: sticky;
