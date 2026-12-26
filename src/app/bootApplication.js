@@ -34,6 +34,7 @@ import { renderImportEncryptedFileFromLocalFileSystemScreen } from '../ui/views/
 import { renderPrivacyPolicyScreen } from '../ui/views/privacyPolicyScreen/renderPrivacyPolicyScreen.js'
 import { renderTutorialScreen } from '../ui/views/tutorialScreen/renderTutorialScreen.js'
 import { renderCycleSymptomEntryScreen } from '../ui/views/cycleSymptomEntryScreen/renderCycleSymptomEntryScreen.js'
+import { renderCycleTourScreen } from '../ui/views/cycleTourScreen/renderCycleTourScreen.js'
 import { renderCycleSetupScreen } from '../ui/views/cycleSetupScreen/renderCycleSetupScreen.js'
 import { renderCycleOverviewScreen } from '../ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js'
 import { renderPeriodQuestionWizard } from '../ui/widgets/periodQuestionWizard/renderPeriodQuestionWizard.js'
@@ -72,6 +73,7 @@ const SCREEN_RENDER_FUNCTIONS = {
   renderPrivacyPolicyScreen: renderPrivacyPolicyScreen,
   renderTutorialScreen: renderTutorialScreen,
   renderCycleSymptomEntryScreen: renderCycleSymptomEntryScreen,
+  renderCycleTourScreen: renderCycleTourScreen,
   renderCycleSetupScreen: renderCycleSetupScreen,
   renderCycleOverviewScreen: renderCycleOverviewScreen,
   renderCycleSettingsScreen: renderCycleSettingsScreen,
@@ -105,7 +107,7 @@ export async function bootApplication() {
     'home', 'appMenu', 'entryCreation', 'myEntries', 'entryEditOverlay',
     'createImportTopic', 'removeTopics', 'exportTopicTemplate', 'exportDataHelp',
     'enableGoogleDriveSync', 'connectViaGoogleDrive', 'unlockMerge',
-    'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'cycleSetup',
+    'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'cycleTour', 'cycleSetup',
     'cycleOverview', 'cycleSettings'
   ])
   let stopInactivityLockTrackingFunction = null

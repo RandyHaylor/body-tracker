@@ -1,0 +1,59 @@
+{
+  "about": "Tips shown over an example calendar before the cycle setup questions. See README.md in this folder. The example is made up; the calendar is the real one, so it always looks like the app. Cycle facts must match src/policy/menstrualCycle.policy.json and its references.",
+  "example": {
+    "todayDate": "2026-03-10",
+    "cycle": {
+      "id": "example",
+      "timingMode": "fixed",
+      "setupAnswers": { "usualCycleLengthDays": 28, "usualPeriodLengthDays": 5 },
+      "predictAheadDays": 30,
+      "periods": [
+        { "startDate": "2026-03-01", "endDate": "2026-03-05", "startIsSetByUser": true, "endIsSetByUser": true }
+      ],
+      "breaks": []
+    }
+  },
+  "finishButtonText": "Start setup",
+  "steps": [
+    {
+      "id": "wholeCycle",
+      "title": "One cycle, start to finish",
+      "text": "A cycle runs from the first day of a period to the day before the next one. This example shows how the app draws it."
+    },
+    {
+      "id": "period",
+      "element": ".bt-cycle-calendar-bar--logged",
+      "title": "Your period",
+      "text": "The days you bleed. The first day starts a new cycle, so it is the most useful day to log."
+    },
+    {
+      "id": "follicular",
+      "element": ".bt-cycle-calendar-bar.bt-cycle-overview-phase--follicular",
+      "title": "Follicular phase",
+      "text": "From the end of your period until ovulation. This part varies the most, which is why some cycles are longer than others."
+    },
+    {
+      "id": "ovulation",
+      "element": ".bt-cycle-calendar-ovulation",
+      "title": "Likely ovulation",
+      "text": "The days an egg is most likely released. It is only an estimate from your dates, so don’t rely on it to prevent or plan a pregnancy."
+    },
+    {
+      "id": "luteal",
+      "element": ".bt-cycle-calendar-bar.bt-cycle-overview-phase--luteal",
+      "title": "Luteal phase",
+      "text": "From ovulation to your next period, usually about 13 days. Many people notice symptoms here, and logging them helps you see your own pattern."
+    },
+    {
+      "id": "nextPeriod",
+      "element": ".bt-cycle-calendar-bar--expected.bt-cycle-overview-phase--menstrual",
+      "title": "Your next period",
+      "text": "When the app expects your next period. Faint days are still to come, striped days are estimated, and solid days are the ones you logged."
+    },
+    {
+      "id": "yourTurn",
+      "title": "Now yours",
+      "text": "Next are a few questions about your own cycle. Not sure is always fine, and you can change your answers later in the cycle settings."
+    }
+  ]
+}

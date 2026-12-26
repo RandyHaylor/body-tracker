@@ -11,6 +11,7 @@
 
 import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
+import { setActiveSecureFieldRegistration } from '../../../secureInput/secureInputActiveFieldRegistry.js'
 import { saveDecryptedUserDataToIndexedDbWithPasscode } from '../../../persistence/saveDecryptedUserDataToIndexedDbWithPasscode.js'
 import { setEncryptedUserDataSessionPasscode } from '../../../persistence/setEncryptedUserDataSessionPasscode.js'
 
@@ -211,6 +212,8 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
     stageTwoContainer.appendChild(acknowledgeButtonElement)
 
     recomputeStageTwoValidationState()
+    // Ready to type, with the keyboard up.
+    setActiveSecureFieldRegistration(finalReentryField.fieldRegistration)
   }
 
   function transitionBackToStageOne() {

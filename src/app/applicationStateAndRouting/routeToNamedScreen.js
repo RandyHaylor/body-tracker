@@ -7,6 +7,7 @@
 // without pulling in real DOM-heavy view code. The caller (bootApplication)
 // supplies the real renderers.
 
+import newUserTutorial from '../../tutorials/newUser.tutorial.json' with { type: 'json' }
 import { filterRootTopicsFromUserTopicList } from '../../topics/filterRootTopicsFromUserTopicList.js'
 import { loginWithPasscodeAndLoadDecryptedUserData } from '../../persistence/loginWithPasscodeAndLoadDecryptedUserData.js'
 import { createCsvArchiveFile } from '../../csv/createCsvArchiveFile.js'
@@ -172,6 +173,23 @@ function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEnt
   }
 }
 
+// Only one Menstrual Cycle for now: an existing one is used again.
+function addMenstrualCycleThenContinue(context, continueWithCycleId) {
+  const existingCycle = readUserCyclesFromApplicationState(context.applicationState)
+    .find((oneUserCycle) => oneUserCycle.createdFromPreset === 'Menstrual Cycle')
+  if (existingCycle) {
+    continueWithCycleId(existingCycle.id)
+    return
+  }
+  const createdCycle = createMenstrualCycleFromPreset({
+    generateIdentifier: () => globalThis.crypto.randomUUID(),
+    createdAtIsoTimestamp: new Date().toISOString()
+  })
+  saveUserDataChangeThenContinue(context, (latestUserData) => ({
+    userCycles: readArrayOrEmpty(latestUserData.userCycles).concat([createdCycle])
+  }), () => continueWithCycleId(createdCycle.id))
+}
+
 function startGoogleDriveBackupInBackground(context) {
   backUpUserDataToGoogleDriveInBackground(context.applicationState, {
     async onNewerBackupMerged() {
@@ -303,18 +321,27 @@ const SCREEN_DISPATCH_TABLE = {
       onUserRequestedBack() { context.transitionToScreen('login', {}) }
     })
   },
+  // Steps and texts: src/tutorials/newUser.tutorial.json. stepId: where to go
+  // on after setting up a cycle.
   tutorial: function dispatchTutorial(context) {
-    context.renderFunctions.renderTutorialScreen(context.mountElement, context.applicationState, {
-      // v1 App.vue:390-407: after the final bubble pop OR Skip, the user
-      // is routed into the topic-flow with the Migraine example template
-      // pre-imported. v2 surfaces this as a transitionParameter that
-      // createImportTopic reads on mount.
-      onUserChoseToContinueToFirstTopicSetup() {
+    const tutorialActions = {
+      trackCycle() {
+        addMenstrualCycleThenContinue(context, (cycleId) => context.transitionToScreen('cycleTour', {
+          cycleId, returnTo: { screenName: 'tutorial', transitionParameters: { stepId: 'firstTopic' } }
+        }))
+      },
+      setUpFirstTopic() {
         context.transitionToScreen('createImportTopic', {
           preImportedExampleTemplateName: 'Migraine',
           postCompletionTransitionTarget: 'home'
         })
-      }
+      },
+      finish() { context.transitionToScreen('home', {}) }
+    }
+    context.renderFunctions.renderTutorialScreen(context.mountElement, {
+      tutorial: newUserTutorial, startStepId: context.transitionParameters.stepId
+    }, {
+      onActionRequested(action) { tutorialActions[action]() }
     })
   },
   login: function dispatchLogin(context) {
@@ -537,23 +564,9 @@ const SCREEN_DISPATCH_TABLE = {
           })
         },
         onCancelled() { context.transitionToScreen(postCompletionTransitionTargetScreenName, {}) },
-        // Cycle slice 1: create one Menstrual Cycle from the preset (only one
-        // for now), save it encrypted, then go home where its widget shows.
+        // Home shows the cycle with a Set up button.
         onTrackCycleRequested() {
-          function goHomeAfterCycleCreated() { context.transitionToScreen('home', {}) }
-          const menstrualCycleAlreadyExists = readUserCyclesFromApplicationState(context.applicationState).some(
-            (oneUserCycle) => oneUserCycle.createdFromPreset === 'Menstrual Cycle'
-          )
-          if (menstrualCycleAlreadyExists) {
-            goHomeAfterCycleCreated()
-            return
-          }
-          saveUserDataChangeThenContinue(context, (latestUserData) => ({
-            userCycles: readArrayOrEmpty(latestUserData.userCycles).concat([createMenstrualCycleFromPreset({
-              generateIdentifier: () => globalThis.crypto.randomUUID(),
-              createdAtIsoTimestamp: new Date().toISOString()
-            })])
-          }), goHomeAfterCycleCreated)
+          addMenstrualCycleThenContinue(context, () => context.transitionToScreen('home', {}))
         }
       }
     )
@@ -672,11 +685,20 @@ const SCREEN_DISPATCH_TABLE = {
       onBackRequested() { context.transitionToScreen('home', {}) }
     })
   },
+  // Before the first setup of a cycle. returnTo: see cycleSetup.
+  cycleTour: function dispatchCycleTour(context) {
+    const { cycleId, returnTo } = context.transitionParameters
+    context.renderFunctions.renderCycleTourScreen(context.mountElement, {}, {
+      onFinished() { context.transitionToScreen('cycleSetup', { cycleId, returnTo }) }
+    })
+  },
   cycleSetup: function dispatchCycleSetup(context) {
     // settingsParameters: opened from the settings screen, so return there.
-    const { cycleId: requestedCycleIdentifier, settingsParameters } = context.transitionParameters
+    // returnTo: { screenName, transitionParameters } to go on with; else home.
+    const { cycleId: requestedCycleIdentifier, settingsParameters, returnTo } = context.transitionParameters
     function leaveScreen() {
       if (settingsParameters) context.transitionToScreen('cycleSettings', settingsParameters)
+      else if (returnTo) context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters)
       else context.transitionToScreen('home', {})
     }
     const requestedCycle = readUserCyclesFromApplicationState(context.applicationState)
@@ -761,7 +783,7 @@ const SCREEN_DISPATCH_TABLE = {
         context.transitionToScreen('cycleOverview', { cycleId: requestedCycle.id })
       },
       onCycleSetupRequested(requestedCycle) {
-        context.transitionToScreen('cycleSetup', { cycleId: requestedCycle && requestedCycle.id })
+        context.transitionToScreen('cycleTour', { cycleId: requestedCycle && requestedCycle.id })
       },
       onNewSymptomsRequested(requestedCycle) {
         context.transitionToScreen('cycleSymptomEntry', { cycleId: requestedCycle && requestedCycle.id })

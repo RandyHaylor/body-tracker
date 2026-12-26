@@ -1,0 +1,43 @@
+{
+  "about": "What a new user sees after creating a passcode. See README.md in this folder.",
+  "steps": [
+    { "id": "hello", "kind": "bubble", "text": "Hello" },
+    {
+      "id": "whatYouCanTrack",
+      "kind": "bubble",
+      "text": "You can track your CYCLE, log TOPICS like headaches, sleep or mood, or do both!"
+    },
+    {
+      "id": "cycle",
+      "kind": "bubble",
+      "text": "For your CYCLE, you log periods and symptoms. The app shows your phases and when to expect the next period."
+    },
+    { "id": "topics", "kind": "bubble", "text": "For TOPICS, you make an ENTRY whenever something happens." },
+    {
+      "id": "ongoingTopics",
+      "kind": "bubble",
+      "text": "TOPICS can be configured so ENTRIES indicate a start, update, or end to an ongoing situation."
+    },
+    { "id": "details", "kind": "bubble", "text": "TOPICS have one or more DETAILS attached to provide information." },
+    {
+      "id": "trackCycle",
+      "kind": "question",
+      "title": "Would you like to track your {cycle}?",
+      "text": "See where you are in your cycle and when to expect your next period. First we show you how it works, then we ask a few questions.",
+      "choices": [
+        { "label": "Yes", "action": "trackCycle" },
+        { "label": "Set up later", "goTo": "firstTopic" }
+      ]
+    },
+    {
+      "id": "firstTopic",
+      "kind": "question",
+      "title": "Would you like to set up your first topic?",
+      "text": "A topic is anything you want to log, like headaches, sleep or mood. You start with an example and change what you like.",
+      "choices": [
+        { "label": "Yes", "action": "setUpFirstTopic" },
+        { "label": "Set up later", "action": "finish" }
+      ]
+    }
+  ]
+}

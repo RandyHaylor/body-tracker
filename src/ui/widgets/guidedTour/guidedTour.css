@@ -1,0 +1,109 @@
+/* Covers the screen, so only the tip can be tapped. */
+.bt-guided-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+}
+
+.bt-guided-tour--about-everything {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.bt-guided-tour-highlight,
+.bt-guided-tour-highlight svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bt-guided-tour-highlight[hidden] { display: none; }
+
+.bt-guided-tour-shade { fill: rgba(0, 0, 0, 0.62); }
+
+.bt-guided-tour-outline {
+  fill: none;
+  stroke: #b9a6ff;
+  stroke-width: 2;
+}
+
+.bt-guided-tour-tip {
+  position: absolute;
+  display: grid;
+  gap: 0.5rem;
+  width: min(320px, calc(100vw - 1.5rem));
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid rgba(185, 166, 255, 0.45);
+  border-radius: 20px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: 0 10px 30px var(--color-shadow);
+}
+
+.bt-guided-tour-arrow {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  transform: rotate(45deg);
+  background: var(--color-surface-raised);
+}
+
+.bt-guided-tour-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 1.6rem;
+}
+
+.bt-guided-tour-progress {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.bt-guided-tour-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.bt-guided-tour-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.bt-guided-tour-button-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+
+.bt-guided-tour-skip-button,
+.bt-guided-tour-back-button,
+.bt-guided-tour-next-button {
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text);
+  font-size: 0.92rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-guided-tour-skip-button {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.bt-guided-tour-back-button,
+.bt-guided-tour-next-button {
+  padding: 0.6rem 1.1rem;
+}
+
+.bt-guided-tour-next-button {
+  background: var(--color-accent);
+  color: #fff;
+}

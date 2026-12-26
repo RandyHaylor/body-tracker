@@ -1,103 +1,81 @@
-// New-user tutorial screen. Mirrors v1 src/App.vue:128-134 + lines 969-975:
-// shows ONE BouncingBubble at a time with a sequence of greeting messages.
-// Tapping the bubble advances through the messages; after the final pop
-// (or clicking Skip) we invoke onUserChoseToContinueToFirstTopicSetup so
-// the host can route the user into the first-topic-setup flow with the
-// Migraine example template pre-loaded (per v1 handleBubblePopped /
-// handleSkipTutorial in App.vue:390-407).
+// Plays a tutorial made of steps (see src/tutorials/README.md): bubbles to tap
+// through, and questions whose answers lead to another step or ask the app to
+// do something.
+//
+// Signature: renderTutorialScreen(rootElement, applicationState, eventCallbacks)
+//   applicationState: { tutorial, startStepId? }
+//   eventCallbacks:   { onActionRequested(action) }
+// Returns a cleanup function.
 
 import { renderBouncingBubble } from '../../widgets/bouncingBubble/renderBouncingBubble.js'
+import { fillTextWithCycleWordmark } from '../../widgets/cycleWordmark/fillTextWithCycleWordmark.js'
 
-export const TUTORIAL_GREETING_MESSAGES_VERBATIM_FROM_V1 = [
-  'Hello',
-  'You can track TOPICS by making ENTRIES for them!',
-  'TOPICS can be configured so ENTRIES indicate a start, update, or end to an ongoing situation.',
-  'TOPICS have one or more DETAILS attached to provide information.',
-  "Continue to set up your first TOPIC and it's DETAILS!"
-]
-
-const SKIP_BUTTON_LABEL_TEXT = 'Skip'
 const TUTORIAL_BUBBLE_SIZE_PX = 260
 // App accent purple (--color-accent in src/styles/main.css).
 const TUTORIAL_BUBBLE_COLOR_HEX = '#764ba2'
 
 export function renderTutorialScreen(rootElement, applicationState, eventCallbacks) {
-  const ownerDocument = rootElement.ownerDocument || globalThis.document
+  const ownerDocument = rootElement.ownerDocument
+  const { steps } = applicationState.tutorial
+  let cleanupBubble = null
+
   rootElement.replaceChildren()
   rootElement.classList.add('bt-tutorial-screen-shell')
 
-  const screenContainer = ownerDocument.createElement('div')
-  screenContainer.className = 'bt-tutorial-screen-container'
-  rootElement.appendChild(screenContainer)
-
-  const bubbleHostElement = ownerDocument.createElement('div')
-  bubbleHostElement.className = 'bt-tutorial-screen-bubble-host'
-  screenContainer.appendChild(bubbleHostElement)
-
-  const fixedActionBarRegionElement = ownerDocument.createElement('div')
-  fixedActionBarRegionElement.className = 'bt-tutorial-screen-fixed-action-bar-region bt-fixed-bottom-action-bar'
-  rootElement.appendChild(fixedActionBarRegionElement)
-
-  const skipButtonElement = ownerDocument.createElement('button')
-  skipButtonElement.type = 'button'
-  skipButtonElement.className = 'bt-tutorial-screen-skip-button bt-themed-back-button'
-  skipButtonElement.textContent = SKIP_BUTTON_LABEL_TEXT
-  fixedActionBarRegionElement.appendChild(skipButtonElement)
-
-  let currentTutorialMessageIndex = 0
-  let cleanupCurrentBubbleInstance = null
-
-  function dismissCurrentBubbleIfMounted() {
-    if (typeof cleanupCurrentBubbleInstance === 'function') {
-      cleanupCurrentBubbleInstance()
-      cleanupCurrentBubbleInstance = null
-    }
+  function appendElement(containerElement, tagName, className, textContent) {
+    const createdElement = ownerDocument.createElement(tagName)
+    createdElement.className = className
+    if (textContent !== undefined) createdElement.textContent = textContent
+    if (tagName === 'button') createdElement.type = 'button'
+    containerElement.appendChild(createdElement)
+    return createdElement
   }
 
-  function fireContinueToFirstTopicSetupCallback() {
-    if (eventCallbacks && typeof eventCallbacks.onUserChoseToContinueToFirstTopicSetup === 'function') {
-      eventCallbacks.onUserChoseToContinueToFirstTopicSetup()
-    }
+  function clearStep() {
+    if (cleanupBubble) cleanupBubble()
+    cleanupBubble = null
+    rootElement.replaceChildren()
   }
 
-  function renderBubbleForCurrentMessage() {
-    dismissCurrentBubbleIfMounted()
-    bubbleHostElement.replaceChildren()
-    const innerHostElement = ownerDocument.createElement('div')
-    innerHostElement.className = 'bt-tutorial-screen-bubble-inner-host'
-    bubbleHostElement.appendChild(innerHostElement)
-    cleanupCurrentBubbleInstance = renderBouncingBubble(
-      innerHostElement,
-      {
-        greetingText: TUTORIAL_GREETING_MESSAGES_VERBATIM_FROM_V1[currentTutorialMessageIndex],
-        useCompactLayout: currentTutorialMessageIndex > 0,
-        bubbleSizePx: TUTORIAL_BUBBLE_SIZE_PX,
-        bubbleColorHex: TUTORIAL_BUBBLE_COLOR_HEX
-      },
-      {
-        onBubblePopped: function handleBubblePopped() {
-          currentTutorialMessageIndex = currentTutorialMessageIndex + 1
-          if (currentTutorialMessageIndex >= TUTORIAL_GREETING_MESSAGES_VERBATIM_FROM_V1.length) {
-            fireContinueToFirstTopicSetupCallback()
-            return
-          }
-          renderBubbleForCurrentMessage()
-        }
-      }
-    )
+  function showBubble(containerElement, step, stepIndex) {
+    const bubbleHostElement = appendElement(containerElement, 'div', 'bt-tutorial-screen-bubble-host')
+    cleanupBubble = renderBouncingBubble(bubbleHostElement, {
+      greetingText: step.text,
+      useCompactLayout: stepIndex > 0,
+      bubbleSizePx: TUTORIAL_BUBBLE_SIZE_PX,
+      bubbleColorHex: TUTORIAL_BUBBLE_COLOR_HEX
+    }, {
+      onBubblePopped() { showStep(stepIndex + 1) }
+    })
   }
 
-  function handleSkipButtonClick() {
-    fireContinueToFirstTopicSetupCallback()
+  function showQuestion(containerElement, step) {
+    const cardElement = appendElement(containerElement, 'div', 'bt-tutorial-screen-question')
+    fillTextWithCycleWordmark(appendElement(cardElement, 'h2', 'bt-tutorial-screen-question-title'), step.title)
+    if (step.text) appendElement(cardElement, 'p', 'bt-tutorial-screen-question-text', step.text)
+    step.choices.forEach(({ label, goTo, action }, choiceIndex) => {
+      const choiceButton = appendElement(cardElement, 'button',
+        'bt-tutorial-screen-choice-button' + (choiceIndex === 0 ? ' bt-tutorial-screen-choice-button--main' : ''), label)
+      choiceButton.addEventListener('click', function answerQuestion() {
+        if (goTo) showStep(steps.findIndex((oneStep) => oneStep.id === goTo))
+        else eventCallbacks.onActionRequested(action)
+      })
+    })
   }
-  skipButtonElement.addEventListener('click', handleSkipButtonClick)
 
-  renderBubbleForCurrentMessage()
+  function showStep(stepIndex) {
+    clearStep()
+    const step = steps[stepIndex]
+    const containerElement = appendElement(rootElement, 'div', 'bt-tutorial-screen-container')
+    if (step.kind === 'bubble') showBubble(containerElement, step, stepIndex)
+    else showQuestion(containerElement, step)
+  }
+
+  const { startStepId } = applicationState
+  showStep(startStepId ? steps.findIndex((oneStep) => oneStep.id === startStepId) : 0)
 
   return function cleanupTutorialScreen() {
-    skipButtonElement.removeEventListener('click', handleSkipButtonClick)
-    dismissCurrentBubbleIfMounted()
+    clearStep()
     rootElement.classList.remove('bt-tutorial-screen-shell')
-    rootElement.replaceChildren()
   }
 }

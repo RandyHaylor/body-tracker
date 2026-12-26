@@ -10,10 +10,9 @@
 //   eventCallbacks:   { onNewSymptomsRequested?(cycle), onSetupRequested?(cycle),
 //                     onSettingsRequested?(cycle), onOverviewRequested?(cycle) }
 
+import { buildMoonAsLetterCSvgMarkup } from '../cycleWordmark/buildMoonAsLetterCSvgMarkup.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
 
-const MOON_AS_LETTER_C_SVG_MARKUP =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3.6A9 9 0 1 0 17 20.4 7.4 7.4 0 1 1 17 3.6Z" fill="currentColor"/></svg>'
 const PHASE_DISPLAY_NAMES = { menstrual: 'Menstrual', follicular: 'Follicular', luteal: 'Luteal' }
 
 export function renderCycleHomeWidget(rootElement, applicationState, eventCallbacks) {
@@ -33,7 +32,7 @@ export function renderCycleHomeWidget(rootElement, applicationState, eventCallba
   const wordmarkElement = ownerDocument.createElement('span')
   wordmarkElement.className = 'bt-cycle-home-widget-wordmark'
   wordmarkElement.setAttribute('aria-label', 'Cycle')
-  wordmarkElement.innerHTML = MOON_AS_LETTER_C_SVG_MARKUP + '<span>ycle</span>'
+  wordmarkElement.innerHTML = buildMoonAsLetterCSvgMarkup() + '<span>ycle</span>'
   statusLine.appendChild(wordmarkElement)
 
   const chipGroup = ownerDocument.createElement('span')

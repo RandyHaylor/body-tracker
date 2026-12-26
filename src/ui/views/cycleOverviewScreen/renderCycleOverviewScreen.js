@@ -18,6 +18,7 @@
 //                       onSettingsRequested(), onBackRequested(),
 //                       onReportFileReady(file), checkWhetherIsAppPasscode(password) }
 
+import { buildMoonAsLetterCSvgMarkup } from '../../widgets/cycleWordmark/buildMoonAsLetterCSvgMarkup.js'
 import { listOverviewItems } from './listOverviewItems.js'
 import { renderCycleCalendarTab } from './renderCycleCalendarTab.js'
 import { renderCycleDaysTab } from './renderCycleDaysTab.js'
@@ -26,8 +27,6 @@ import { renderCycleReportsTab } from './renderCycleReportsTab.js'
 import { renderCycleStatsReport } from './renderCycleStatsReport.js'
 
 const REPORT_NAMES = ['Stats', 'Phase symptoms', 'Generate report']
-const MOON_AS_LETTER_C_SVG_MARKUP =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3.6A9 9 0 1 0 17 20.4 7.4 7.4 0 1 1 17 3.6Z" fill="currentColor"/></svg>'
 
 export function renderCycleOverviewScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
@@ -93,7 +92,7 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     rootElement.replaceChildren()
     const titleElement = appendElement(rootElement, 'h2', 'bt-cycle-overview-title')
     titleElement.setAttribute('aria-label', 'My Cycle')
-    titleElement.innerHTML = 'My ' + MOON_AS_LETTER_C_SVG_MARKUP + '<span>ycle</span>'
+    titleElement.innerHTML = 'My ' + buildMoonAsLetterCSvgMarkup() + '<span>ycle</span>'
     const contentElement = appendElement(rootElement, 'div', 'bt-cycle-overview-content')
     if (shownTabName === 'Calendar') {
       renderCycleCalendarTab(contentElement, applicationState, {
