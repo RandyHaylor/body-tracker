@@ -1,5 +1,5 @@
 {
- "version": "8682992b9287",
+ "version": "677ce89c131f",
  "files": [
   [
    "./",
@@ -1139,11 +1139,11 @@
   ],
   [
    "./src/ui/views/homeScreen/homeScreen.css",
-   "d5KJWKeme7PXrm9oEuFPNMNEOUwg946AAbaX5ROmnt0="
+   "hpnFD4c/ZwEoQiKC1T0zX/VWebADXxIdkAIVWX/m1XE="
   ],
   [
    "./src/ui/views/homeScreen/renderHomeScreen.js",
-   "oHgHGi+MQon64xAo7ku6n5Yubx0+KW/a0iD0mIMu73U="
+   "2+lprMIElc7s+bnpmingiE9M7LUkbOzNxlEurtXMmf4="
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/importEncryptedFileScreen.css",
@@ -1323,7 +1323,7 @@
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/cycleHomeWidget.css",
-   "JhWOp78Fvn7mTTKhH4ui2MK00ooHLyjXS4Xs57DdILg="
+   "InKlx3VzeYvBzn5VStIVEebPguIdkJ7QA0mtWG7zxOE="
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/renderCycleHomeWidget.js",

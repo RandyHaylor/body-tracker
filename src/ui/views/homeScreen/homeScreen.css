@@ -56,12 +56,13 @@
   box-sizing: border-box;
 }
 
-/* The cycle, then the menu button at its right. The button is as wide as in
-   floatingMenuButton.css and does not move, so the menu opens from it. */
+/* The cycle sits above the bottom edge, and the menu button lies 14px over its
+   bottom right corner. The button's size and place are in floatingMenuButton.css
+   (58px, 1.1rem from the edges); 1rem is the page's own padding. */
 .bt-home-screen-cycle-widget-host {
   flex: none;
   box-sizing: border-box;
-  padding: 0.6rem calc(58px + 0.7rem) 0 0;
+  padding: 0.6rem 1.1rem calc(1.1rem + 58px - 14px - 1rem) 0;
 }
 
 .bt-home-screen-topic-bubble-list:has(+ .bt-home-screen-cycle-widget-host) { padding-bottom: 1rem; }

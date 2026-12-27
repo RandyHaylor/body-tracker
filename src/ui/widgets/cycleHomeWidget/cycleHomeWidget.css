@@ -4,7 +4,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding: 0.75rem 0.85rem;
+  /* Below the buttons there is room for the menu button to lie over the corner. */
+  padding: 0.75rem 0.85rem 1.15rem;
   border-radius: 22px;
   background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
   border: 1px solid var(--color-line);
@@ -122,7 +123,7 @@
   color: var(--color-on-accent);
 }
 
-/* Beside the menu button there is less room: the three buttons stay on one line. */
+/* The three buttons stay on one line. */
 .bt-cycle-home-widget-button-line > .bt-cycle-home-widget-button {
   min-height: 2.25rem;
   white-space: nowrap;

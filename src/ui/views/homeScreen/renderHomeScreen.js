@@ -153,8 +153,8 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
     appendAddButton(bubbleListContainer)
   }
 
-  // The cycle stays at the bottom of the screen while the bubbles scroll, with
-  // room at its right for the menu button (user, 2026-12-27).
+  // The cycle stays below the bubbles while they scroll. The menu button lies
+  // over its bottom right corner (user, 2026-12-27).
   for (const oneCycleWidget of cycleWidgetList) {
     const cycleWidgetHostElement = ownerDocument.createElement('div')
     cycleWidgetHostElement.className = 'bt-home-screen-cycle-widget-host'
