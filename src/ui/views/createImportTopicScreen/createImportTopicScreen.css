@@ -44,7 +44,7 @@
   width: 100%;
   padding: 0.75rem 1.25rem;
   border-radius: 2rem;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   background: transparent;
   color: var(--color-text);
   font-size: 1rem;
@@ -93,7 +93,7 @@
   width: 100%;
   padding: 0.7rem 1.2rem;
   border-radius: 2rem;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   background: transparent;
   color: var(--color-text);
   font-size: 0.95rem;
@@ -111,12 +111,12 @@
 }
 
 .bt-create-import-topic-screen-validation-error-list li {
-  color: #e74c3c;
+  color: var(--color-danger);
   font-size: 0.9rem;
   padding: 0.5rem 0.75rem;
-  background: rgba(231, 76, 60, 0.1);
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
   border-radius: 0.5rem;
-  border-left: 3px solid #e74c3c;
+  border-left: 3px solid var(--color-danger);
 }
 
 .bt-create-import-topic-screen-duration-checkbox-label {
@@ -130,6 +130,24 @@
 
 .bt-create-import-topic-screen-field-hint {
   margin: -0.35rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.bt-create-import-topic-screen-auto-end {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.bt-create-import-topic-screen-auto-end[hidden] { display: none; }
+
+.bt-create-import-topic-screen-auto-end-hint {
+  margin: 0;
   color: var(--color-text-muted);
   font-size: 0.8rem;
   line-height: 1.4;
@@ -156,7 +174,7 @@
 
 .bt-create-import-topic-screen-example-template-dropdown {
   padding: 0.6rem 0.75rem;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   border-radius: 0.5rem;
   background: var(--color-background);
   color: var(--color-text);
@@ -166,10 +184,10 @@
 .bt-create-import-topic-screen-color-button {
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
-  border: 2px solid rgba(255, 255, 255, 0.2);
+  border: 2px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
   font-size: 0.9rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--topic-text-color, var(--color-text));
   cursor: pointer;
 }
 
@@ -259,7 +277,7 @@
   flex: 1;
   padding: 0.7rem 1.2rem;
   border-radius: 2rem;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   background: transparent;
   color: var(--color-text);
   font-size: 0.95rem;
@@ -269,6 +287,7 @@
 
 .bt-create-import-topic-screen-review-detail-next-button {
   background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 /* ---- Summary stage ---- */
@@ -315,7 +334,7 @@
   font-size: 1rem;
   font-weight: 500;
   padding: 0.5rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
   border-radius: 0.5rem;
   background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   min-width: 60%;
@@ -347,7 +366,7 @@
   flex: 1;
   padding: 0.7rem 1.2rem;
   border-radius: 2rem;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   background: transparent;
   color: var(--color-text);
   font-size: 0.95rem;
@@ -357,4 +376,5 @@
 
 .bt-create-import-topic-screen-summary-save-button {
   background: var(--color-accent);
+  color: var(--color-on-accent);
 }

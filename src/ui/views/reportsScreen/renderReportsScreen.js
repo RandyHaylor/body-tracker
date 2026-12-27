@@ -75,7 +75,7 @@ export function renderReportsScreen(rootElement, applicationState, eventCallback
   appendElement(mainElement, 'h3', 'bt-reports-heading', 'Graphs')
   const cleanupGraphPanel = renderGraphPanel(mainElement, graphSources, {
     onExportRequested: (graphState) => openReport(renderGraphExportForm, graphState)
-  })
+  }, applicationState.deviceSpecificSettings)
 
   if (cycle) {
     appendElement(mainElement, 'h3', 'bt-reports-heading', 'Your cycle')

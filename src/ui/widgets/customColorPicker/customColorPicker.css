@@ -1,0 +1,100 @@
+.bt-custom-color-picker {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: var(--color-backdrop);
+}
+
+.bt-custom-color-picker-card {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 340px;
+  padding: 1.1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.bt-custom-color-picker-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.bt-custom-color-picker-square,
+.bt-custom-color-picker-hue {
+  position: relative;
+  border-radius: 12px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.bt-custom-color-picker-square {
+  height: min(12rem, 34vh);
+  /* Nearly square, so that a tap in a corner still counts. */
+  border-radius: 3px;
+  background:
+    linear-gradient(to top, var(--color-shade), transparent),
+    linear-gradient(to right, var(--color-gloss), transparent),
+    var(--picked-hue-color);
+}
+
+.bt-custom-color-picker-hue {
+  height: 2.2rem;
+  background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
+}
+
+.bt-custom-color-picker-square:focus-visible,
+.bt-custom-color-picker-hue:focus-visible {
+  outline: 3px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+
+.bt-custom-color-picker-handle {
+  position: absolute;
+  top: var(--handle-top, 50%);
+  left: var(--handle-left);
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 3px solid var(--color-gloss);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--color-shade), inset 0 0 0 1px var(--color-shade);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.bt-custom-color-picker-square .bt-custom-color-picker-handle { background: var(--picked-color); }
+.bt-custom-color-picker-hue .bt-custom-color-picker-handle { background: var(--picked-hue-color); }
+
+.bt-custom-color-picker-sample {
+  margin: 0;
+  padding: 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--picked-color);
+  color: var(--picked-text-color);
+  font-weight: 650;
+  text-align: center;
+}
+
+.bt-custom-color-picker-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 0.6rem;
+}
+
+.bt-custom-color-picker-use-button {
+  padding: 0.7rem 0.6rem;
+  border: none;
+  border-radius: 2rem;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}

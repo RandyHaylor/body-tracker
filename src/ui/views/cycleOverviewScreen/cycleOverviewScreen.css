@@ -80,17 +80,18 @@
 }
 
 .bt-cycle-overview-strip-day[aria-current] { border-color: var(--color-text); }
-.bt-cycle-overview-strip-day[aria-pressed="true"] { background: var(--color-accent); }
+.bt-cycle-overview-strip-day[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); }
 .bt-cycle-overview-strip-day:disabled { opacity: 0.3; cursor: default; }
 
 .bt-cycle-overview-strip-weekday { font-size: 0.7rem; opacity: 0.75; }
+.bt-cycle-overview-strip-day[aria-pressed="true"] .bt-cycle-overview-strip-weekday { opacity: 1; }
 .bt-cycle-overview-strip-number { font-size: 1.05rem; font-weight: 700; }
 
 .bt-cycle-overview-strip-dot {
   width: 0.4rem;
   height: 0.4rem;
   border-radius: 50%;
-  background: #ff8a7a;
+  background: var(--color-logged-dot);
 }
 
 .bt-cycle-overview-note-row {
@@ -136,7 +137,7 @@
   align-items: center;
   width: 100%;
   padding: 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   background: var(--color-surface-raised);
   color: var(--color-text);
@@ -159,17 +160,17 @@
   border: none;
   border-radius: 999px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.bt-cycle-overview-phase--menstrual { --phase-color: #c0504d; }
-.bt-cycle-overview-phase--follicular { --phase-color: #3f8f80; }
-.bt-cycle-overview-phase--luteal { --phase-color: #5b6ea8; }
-.bt-cycle-overview-phase--unknown { --phase-color: #6b6b78; }
+.bt-cycle-overview-phase--menstrual { --phase-color: var(--color-phase-menstrual); }
+.bt-cycle-overview-phase--follicular { --phase-color: var(--color-phase-follicular); --phase-text-color: var(--color-on-phase-follicular); }
+.bt-cycle-overview-phase--luteal { --phase-color: var(--color-phase-luteal); }
+.bt-cycle-overview-phase--unknown { --phase-color: var(--color-phase-unknown); }
 
 .bt-cycle-overview-navigation-row {
   display: flex;
@@ -264,7 +265,7 @@
 }
 
 .bt-cycle-calendar-bar--estimated {
-  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0 4px, transparent 4px 8px), var(--phase-color);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-gloss) 25%, transparent) 0 4px, transparent 4px 8px), var(--phase-color);
 }
 
 .bt-cycle-calendar-bar--expected { opacity: 0.35; }
@@ -284,7 +285,7 @@
 .bt-cycle-calendar-ovulation {
   position: absolute;
   inset: 0.05rem 0;
-  border: 2px dashed #e3a440;
+  border: 2px dashed var(--color-ovulation);
   border-width: 2px 0;
 }
 
@@ -304,7 +305,7 @@
 
 .bt-cycle-calendar-legend-swatch--ovulation {
   height: 0.7rem;
-  border: 2px dashed #e3a440;
+  border: 2px dashed var(--color-ovulation);
   background: none;
 }
 
@@ -369,7 +370,7 @@
 
 .bt-cycle-reports-phase-button[aria-pressed="true"] {
   background: var(--phase-color);
-  color: #fff;
+  color: var(--phase-text-color, var(--color-on-phase));
 }
 
 .bt-cycle-reports-row {
@@ -390,4 +391,25 @@
   grid-column: 1 / -1;
   font-size: 0.8rem;
   color: var(--color-text-muted);
+}
+
+/* The day's title, with the choice of topics at its right */
+.bt-cycle-overview-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.bt-cycle-overview-topics-button {
+  flex: none;
+  padding: 0.45rem 0.8rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
 }

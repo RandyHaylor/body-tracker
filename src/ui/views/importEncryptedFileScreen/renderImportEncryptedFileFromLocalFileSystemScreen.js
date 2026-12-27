@@ -41,7 +41,7 @@ export function renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, 
   const fileNameElement = appendElement(contentElement, 'p', 'bt-import-encrypted-file-screen-file-name', 'No file chosen')
 
   const passcodeField = renderSecureMaskedPasswordField(
-    appendElement(contentElement, 'div', 'bt-import-encrypted-file-screen-field-host'), { placeholder: 'Passcode of this file' }
+    appendElement(contentElement, 'div', 'bt-import-encrypted-file-screen-field-host'), { placeholder: 'Passcode of this file', isPasscode: true }
   )
   const statusElement = appendElement(contentElement, 'p', 'bt-import-encrypted-file-screen-message')
   statusElement.setAttribute('role', 'status')

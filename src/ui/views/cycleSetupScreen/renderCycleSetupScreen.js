@@ -18,6 +18,7 @@ import { readAcceptedCycleLengths } from '../../../cycles/readAcceptedCycleLengt
 import { loadMenstrualCyclePolicyRuleValuesById } from '../../../policy/loadMenstrualCyclePolicyRuleValuesById.js'
 import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
 import { renderCalendarDayPicker } from '../../widgets/calendarDayPicker/renderCalendarDayPicker.js'
+import { prependSmallMoon } from '../../widgets/cycleWordmark/prependSmallMoon.js'
 
 const NOTHING_ANSWERED = {
   lastPeriodStartDate: null,
@@ -252,7 +253,9 @@ export function renderCycleSetupScreen(rootElement, applicationState, eventCallb
 
     const contentElement = createElementWithClass('div', 'bt-cycle-setup-content')
     rootElement.appendChild(contentElement)
-    contentElement.appendChild(createElementWithClass('h2', 'bt-cycle-setup-question-title', shownQuestion.title))
+    const titleElement = createElementWithClass('h2', 'bt-cycle-setup-question-title', shownQuestion.title)
+    prependSmallMoon(titleElement)
+    contentElement.appendChild(titleElement)
     contentElement.appendChild(createElementWithClass('p', 'bt-cycle-setup-help', shownQuestion.help.replace('{usualLength}', setupAnswers.usualCycleLengthDays)))
     const answerCard = createElementWithClass('div', 'bt-cycle-setup-answer-card')
     contentElement.appendChild(answerCard)

@@ -2,7 +2,7 @@
 // saved at once. "Enter cycle info" runs the setup wizard again.
 //
 // Signature: renderCycleSettingsScreen(rootElement, applicationState, eventCallbacks)
-//   applicationState: { cycle, todayDate, addableTopics?, scrollPosition? }
+//   applicationState: { cycle, todayDate, scrollPosition? }
 //   eventCallbacks:   { onCycleChangeRequested(changedCycleFields, scrollPosition),
 //                       onEnterCycleInfoRequested(), onBackRequested() }
 
@@ -12,10 +12,12 @@ import { detectUsualLengths } from '../../../cycles/detectUsualLengths.js'
 import { listFinishedCycles } from '../../../cycles/listFinishedCycles.js'
 import { markPeriodAsOutlier } from '../../../cycles/markPeriodAsOutlier.js'
 import { readAcceptedCycleLengths } from '../../../cycles/readAcceptedCycleLengths.js'
+import { readMinimumCyclesWithSymptom } from '../../../cycles/readMinimumCyclesWithSymptom.js'
 import { readPredictAheadDays } from '../../../cycles/readPredictAheadDays.js'
 import { loadMenstrualCyclePolicyRuleValuesById } from '../../../policy/loadMenstrualCyclePolicyRuleValuesById.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
 import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
+import { fillTextWithCycleWordmark } from '../../widgets/cycleWordmark/fillTextWithCycleWordmark.js'
 import { createSourceNumbers } from '../../widgets/sourceNumbers/createSourceNumbers.js'
 
 const TIMING_CHOICES = setupQuestionsJsonContents.questions.find((oneQuestion) => oneQuestion.kind === 'timingChoice').choices
@@ -73,7 +75,7 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
     return labelElement
   }
 
-  appendElement(rootElement, 'h2', 'bt-cycle-settings-title', 'Cycle settings')
+  fillTextWithCycleWordmark(appendElement(rootElement, 'h2', 'bt-cycle-settings-title'), '{cycle} settings')
   const contentElement = appendElement(rootElement, 'div', 'bt-cycle-settings-content')
   const appendSourceNumber = createSourceNumbers(rootElement)
 
@@ -179,6 +181,17 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
     'Days from one period to the next. Flow within these limits is added as a period; outside them the app asks. Cycles outside them do not count in averages.'),
   'cycleLimits')
 
+  const patternCard = appendCard('What goes with a phase')
+  const cycleCountRow = appendElement(patternCard, 'div', 'bt-cycle-settings-ahead-row')
+  for (const oneCycleCount of loadMenstrualCyclePolicyRuleValuesById('menstrual.phaseSummary.minimumCyclesWithSymptom').choices) {
+    const countButton = appendElement(cycleCountRow, 'button', 'bt-cycle-setup-choice-button', String(oneCycleCount))
+    countButton.setAttribute('aria-label', oneCycleCount + ' cycles')
+    countButton.setAttribute('aria-pressed', String(readMinimumCyclesWithSymptom(cycle) === oneCycleCount))
+    countButton.addEventListener('click', () => requestChange({ minimumCyclesWithSymptom: oneCycleCount }))
+  }
+  appendElement(patternCard, 'p', 'bt-cycle-settings-note',
+    'In how many cycles something must happen in a phase before it is shown for that phase. A higher number shows less, but what it shows repeats more often.')
+
   const cyclesLeftOut = listFinishedCycles(cycle.periods || [], cycle).filter((oneCycle) => oneCycle.isLeftOut)
   if (cyclesLeftOut.length > 0) {
     const leftOutCard = appendCard('Left out of averages')
@@ -194,7 +207,6 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
 
   const itemsCard = appendCard('Items on New symptoms')
   const savedItems = cycle.entryScreenItems || []
-  const addableTopics = applicationState.addableTopics || []
   // Every item the app knows, in the saved order, then the ones never saved.
   const itemSettings = savedItems.filter((oneSetting) => CYCLE_ITEM_DEFINITIONS[oneSetting.item]).concat(
     Object.keys(CYCLE_ITEM_DEFINITIONS)
@@ -211,32 +223,6 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
           : savedItems.concat([{ item: oneSetting.item, shown }])
       })
     })
-  }
-  const addedTopicSettings = savedItems.filter((oneSetting) => oneSetting.item === 'topic')
-  for (const oneSetting of addedTopicSettings) {
-    const addedTopic = addableTopics.find((oneTopic) => oneTopic.topicId === oneSetting.topicId)
-    if (!addedTopic) continue
-    const topicRow = appendElement(itemsCard, 'div', 'bt-cycle-settings-row')
-    appendElement(topicRow, 'span', '', addedTopic.topicName + ' · your topic')
-    const removeButton = appendElement(topicRow, 'button', 'bt-cycle-overview-text-button', '✕')
-    removeButton.setAttribute('aria-label', 'Remove ' + addedTopic.topicName)
-    removeButton.addEventListener('click', () => requestChange({ entryScreenItems: savedItems.filter((otherSetting) => otherSetting !== oneSetting) }))
-  }
-  const topicsToAdd = addableTopics.filter((oneTopic) => !addedTopicSettings.some((oneSetting) => oneSetting.topicId === oneTopic.topicId))
-  if (topicsToAdd.length > 0) {
-    const topicListElement = ownerDocument.createElement('div')
-    topicListElement.className = 'bt-cycle-settings-topic-list'
-    appendElement(itemsCard, 'button', 'bt-cycle-overview-text-button', '+ Add one of your topics').addEventListener('click', function toggleTopicList() {
-      if (topicListElement.childElementCount > 0) {
-        topicListElement.replaceChildren()
-        return
-      }
-      for (const oneTopic of topicsToAdd) {
-        appendElement(topicListElement, 'button', 'bt-cycle-symptom-entry-small-button', oneTopic.topicName)
-          .addEventListener('click', () => requestChange({ entryScreenItems: savedItems.concat([{ item: 'topic', topicId: oneTopic.topicId, shown: true }]) }))
-      }
-    })
-    itemsCard.appendChild(topicListElement)
   }
 
   const actionBar = appendElement(rootElement, 'div', 'bt-cycle-settings-action-bar bt-fixed-bottom-action-bar')

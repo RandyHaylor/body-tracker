@@ -61,7 +61,7 @@ export function renderDeleteLocalFilesScreen(rootElement, applicationState, even
   confirmationFieldHostElement.className = 'bt-delete-local-files-screen-field-host'
   deleteBlockElement.appendChild(confirmationFieldHostElement)
   const confirmationField = renderSecureVisibleTextField(confirmationFieldHostElement, {
-    placeholder: FIELD_PLACEHOLDER_TEXT
+    placeholder: FIELD_PLACEHOLDER_TEXT, onContentChanged: recomputeConfirmButtonEnabledState
   })
 
   const confirmButtonElement = ownerDocument.createElement('button')
@@ -90,24 +90,6 @@ export function renderDeleteLocalFilesScreen(rootElement, applicationState, even
     const typedTextValue = confirmationField.readBufferedContent()
     const isMatch = typedTextValue.toLowerCase() === REQUIRED_CONFIRMATION_KEYWORD_LOWER
     confirmButtonElement.disabled = !isMatch
-  }
-
-  // Wrap the field registration so we get notified on every typed character
-  // and can re-evaluate the button state. Same pattern as PasscodeCreationScreen.
-  const originalAppendCharacter = confirmationField.fieldRegistration.appendCharacter
-  const originalDeleteLastCharacter = confirmationField.fieldRegistration.deleteLastCharacter
-  const originalClearBuffer = confirmationField.fieldRegistration.clearBuffer
-  confirmationField.fieldRegistration.appendCharacter = function appendCharacterWithRevalidation(character) {
-    originalAppendCharacter.call(confirmationField.fieldRegistration, character)
-    recomputeConfirmButtonEnabledState()
-  }
-  confirmationField.fieldRegistration.deleteLastCharacter = function deleteLastCharacterWithRevalidation() {
-    originalDeleteLastCharacter.call(confirmationField.fieldRegistration)
-    recomputeConfirmButtonEnabledState()
-  }
-  confirmationField.fieldRegistration.clearBuffer = function clearBufferWithRevalidation() {
-    originalClearBuffer.call(confirmationField.fieldRegistration)
-    recomputeConfirmButtonEnabledState()
   }
 
   async function handleConfirmButtonClick() {

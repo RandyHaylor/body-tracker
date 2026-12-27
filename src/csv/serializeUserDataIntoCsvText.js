@@ -1,5 +1,6 @@
 // What the user data says, as one CSV table in local time, oldest first: one
-// row per detail of a topic entry, and under the name of its cycle one per
+// row for a topic entry with a time range, one per detail of an entry with its
+// own time, and under the name of its cycle one per
 // symptom, period, break, and likely ovulation. What the app predicts says
 // "Predicted" in Text; what is hidden in settings is not in it. Kept data of a
 // removed cycle is in it, without predictions.
@@ -8,6 +9,7 @@ import CYCLE_ITEM_DEFINITIONS from '../policy/cycleItems.json' with { type: 'jso
 import { convertIsoTimestampToLocalCalendarDateString } from '../cycles/convertIsoTimestampToLocalCalendarDateString.js'
 import { listCyclePhases } from '../cycles/listCyclePhases.js'
 import { listLikelyOvulationDays } from '../cycles/listLikelyOvulationDays.js'
+import { readTopicEntryTimes } from '../topics/readTopicEntryTimes.js'
 import { escapeCellValueForCsv } from './escapeCellValueForCsv.js'
 
 const HEADINGS = ['Date', 'Time', 'Until', 'Topic', 'Detail', 'Number', 'Text']
@@ -18,21 +20,19 @@ function splitIntoLocalDateAndTime(isoTimestamp) {
   return [convertIsoTimestampToLocalCalendarDateString(isoTimestamp), timeText]
 }
 
-function buildRowsOfTopicEntry(userEntry) {
-  const buildRow = (detailName, numberValue, textValue) => (
-    [
-      ...splitIntoLocalDateAndTime(userEntry.timestamp), userEntry.until ? splitIntoLocalDateAndTime(userEntry.until).join(' ') : '',
-      userEntry.topicName, detailName, numberValue, textValue
-    ]
+function buildRowsOfTopicEntry(userEntry, currentTime) {
+  const { startedAt, endedAt, isOpen, details } = readTopicEntryTimes(userEntry, currentTime)
+  const buildRow = (rowStart, rowEnd, detailName, numberValue, textValue) => (
+    [...splitIntoLocalDateAndTime(rowStart), rowEnd ? splitIntoLocalDateAndTime(rowEnd).join(' ') : '', userEntry.topicName, detailName, numberValue, textValue]
   )
-  const rows = (userEntry.details || []).map(({ detailName, numericValue, textValue, unit }) => (
-    // A text detail is stored with the number 0.
-    buildRow(detailName, numericValue === 0 && textValue ? '' : numericValue, unit ? '°' + unit : textValue)
+  // While the entry is open, what goes on with it has no end either.
+  const readEnd = (rowEnd) => (isOpen && rowEnd === endedAt ? null : rowEnd)
+  const rows = details.map((oneDetail) => buildRow(
+    oneDetail.startedAt, readEnd(oneDetail.endedAt), oneDetail.detailName, oneDetail.numericValue,
+    [oneDetail.unit && '°' + oneDetail.unit, oneDetail.textValue].filter(Boolean).join(' ')
   ))
-  if (userEntry.durationState === 'start' || userEntry.durationState === 'end') {
-    rows.unshift(buildRow('Start or end', '', userEntry.durationState))
-  }
-  return rows.length > 0 ? rows : [buildRow('', '', '')]
+  if (endedAt !== null || rows.length === 0) rows.unshift(buildRow(startedAt, readEnd(endedAt), '', '', isOpen ? 'No end yet' : ''))
+  return rows
 }
 
 function buildRowOfCycleEntry(cycleEntry, userCycles) {
@@ -64,9 +64,9 @@ function buildRowsOfCycle(cycle, cycleEntries, todayDate) {
   ]
 }
 
-export function serializeUserDataIntoCsvText({ userEntries = [], userCycles = [], removedCycles = [], cycleEntries = [] }, todayDate) {
+export function serializeUserDataIntoCsvText({ userEntries = [], userCycles = [], removedCycles = [], cycleEntries = [] }, todayDate, currentTime) {
   const cycles = userCycles.concat(removedCycles.map((oneCycle) => ({ ...oneCycle, predictionsAreShown: false })))
-  const rows = userEntries.flatMap(buildRowsOfTopicEntry)
+  const rows = userEntries.flatMap((oneEntry) => buildRowsOfTopicEntry(oneEntry, currentTime))
     .concat(cycleEntries.map((oneEntry) => buildRowOfCycleEntry(oneEntry, cycles)))
     .concat(cycles.flatMap((oneCycle) => buildRowsOfCycle(oneCycle, cycleEntries, todayDate)))
     // By date, then time; whole days come before the times of that day.

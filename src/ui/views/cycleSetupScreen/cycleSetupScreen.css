@@ -36,7 +36,7 @@
   padding: 0.9rem;
   border-radius: 16px;
   background: var(--color-surface);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-line);
 }
 
 .bt-cycle-setup-stepper-label { font-weight: 700; }
@@ -83,7 +83,7 @@
 .bt-cycle-setup-choice-button,
 .bt-cycle-setup-not-sure-button {
   padding: 0.8rem;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   border-radius: 999px;
   background: none;
   color: var(--color-text);
@@ -97,7 +97,7 @@
 
 .bt-cycle-setup-choice-button[aria-pressed="true"] {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .bt-cycle-setup-action-bar {
@@ -112,7 +112,7 @@
   border: none;
   border-radius: 999px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   font-weight: 700;
   cursor: pointer;
 }

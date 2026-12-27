@@ -2,6 +2,9 @@
   white-space: nowrap;
 }
 
+.bt-cycle-small-moon { margin-right: 0.35em; }
+
+.bt-cycle-small-moon svg,
 .bt-cycle-wordmark svg {
   width: 1.05em;
   height: 1.05em;

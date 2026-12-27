@@ -13,12 +13,17 @@ import { countCalendarDaysBetweenDateStrings } from '../cycles/countCalendarDays
 import { listFinishedCycles } from '../cycles/listFinishedCycles.js'
 import { summarizeCycleLengths } from '../cycles/summarizeCycleLengths.js'
 import { formatCalendarDateRange } from '../ui/formatting/formatCalendarDateRange.js'
+import { formatDateAndTime } from '../ui/formatting/formatDateAndTime.js'
 
 const formatRangeWithYear = (firstDate, lastDate) => formatCalendarDateRange(firstDate, lastDate) + ', ' + lastDate.slice(0, 4)
 const formatDateWithYear = (calendarDate) => formatRangeWithYear(calendarDate, calendarDate)
 const formatDayCount = (dayCount) => dayCount + (dayCount === 1 ? ' day' : ' days')
 
 function describeItem(listedItem) {
+  if (listedItem.sourceType === 'topic' && listedItem.endedAt) {
+    const startText = formatDateAndTime(listedItem.startedAt)
+    return listedItem.reportText + (listedItem.isOpen ? ', since ' + startText + ', no end yet' : ', from ' + startText + ' to ' + formatDateAndTime(listedItem.endedAt))
+  }
   if (listedItem.firstDate !== listedItem.lastDate) return listedItem.reportText
   const clockTime = new Date(listedItem.startedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
   return listedItem.reportText + ', at ' + clockTime

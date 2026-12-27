@@ -13,13 +13,13 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.7);
+  background: var(--color-backdrop);
 }
 
 .bt-refresh-app-overlay-dialog {
   position: relative;
   background: var(--color-background);
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   border-radius: 1rem;
   padding: 1.5rem;
   max-width: 320px;
@@ -51,17 +51,18 @@
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   transition: background 200ms, color 200ms;
 }
 
 .bt-refresh-app-overlay-refresh-button {
   background: var(--color-accent);
-  color: var(--color-text);
+  color: var(--color-on-accent);
 }
 
 .bt-refresh-app-overlay-refresh-button:hover {
   background: var(--color-accent-hover);
+  color: var(--color-on-accent);
 }
 
 .bt-refresh-app-overlay-cancel-button {
@@ -71,4 +72,5 @@
 
 .bt-refresh-app-overlay-cancel-button:hover {
   background: var(--color-accent-hover);
+  color: var(--color-on-accent);
 }

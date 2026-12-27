@@ -8,7 +8,9 @@ import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureV
 const IMPORT_HEADER_TEXT = 'Import Topic Template'
 const SUBMIT_IMPORT_BUTTON_LABEL_TEXT = 'Import Custom Topic'
 const BACK_BUTTON_LABEL_TEXT = 'Back'
-const IMPORT_FIELD_PLACEHOLDER_TEXT = 'Paste your topic JSON here'
+const IMPORT_FIELD_PLACEHOLDER_TEXT = 'Type your topic JSON here'
+// Pasting works only in a normal text field, with the secure keyboard off.
+const IMPORT_FIELD_PLACEHOLDER_FOR_PASTING_TEXT = 'Paste your topic JSON here'
 const CUSTOM_TOPIC_LABEL_TEXT = 'Custom Topic JSON'
 const EXAMPLE_DROPDOWN_LABEL_TEXT = 'Example Topics'
 const IMPORT_EXAMPLE_BUTTON_LABEL_TEXT = 'Import Example Topic'
@@ -61,7 +63,7 @@ export function buildImportStageContent(ownerDocument, stageEventHandlers, provi
   importFieldHostElement.className = 'bt-create-import-topic-screen-import-field-host'
   stageContainer.appendChild(importFieldHostElement)
   const importJsonField = renderSecureVisibleTextField(importFieldHostElement, {
-    placeholder: IMPORT_FIELD_PLACEHOLDER_TEXT
+    placeholder: IMPORT_FIELD_PLACEHOLDER_TEXT, placeholderForPasting: IMPORT_FIELD_PLACEHOLDER_FOR_PASTING_TEXT
   })
 
   const submitImportButton = ownerDocument.createElement('button')

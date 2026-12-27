@@ -20,7 +20,7 @@ import { createSourceNumbers } from '../../widgets/sourceNumbers/createSourceNum
 
 const WEEKDAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const LEGEND_PHASES = [['menstrual', 'Menstrual'], ['follicular', 'Follicular'], ['luteal', 'Luteal']]
-const OVULATION_NOTE_TEXT = 'Likely ovulation is only an estimate from your dates. Don’t rely on it to prevent or plan a pregnancy.'
+const OVULATION_NOTE_TEXT = 'Likely ovulation is only an estimate from your dates.'
 const DATE_SOURCE_TEXT_BY_TIMING_MODE = {
   fixed: 'Dates are based on your numbers.',
   adapt: 'Dates start from your numbers and adapt to your logs.',

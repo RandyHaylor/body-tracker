@@ -26,7 +26,7 @@
 .bt-export-topic-template-screen-topic-button {
   width: 100%;
   padding: 0.75rem 1.25rem;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   border-radius: 2rem;
   background: transparent;
   color: var(--color-text);
@@ -38,6 +38,7 @@
 
 .bt-export-topic-template-screen-topic-button:hover {
   background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .bt-export-topic-template-screen-empty-message {
@@ -48,8 +49,8 @@
 }
 
 .bt-export-topic-template-screen-json-output {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  border: 1px solid var(--color-outline);
   border-radius: 0.5rem;
   padding: 0.75rem;
   color: var(--color-text);
@@ -68,7 +69,7 @@
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   background: var(--color-background);
   color: var(--color-text);
 }
@@ -86,7 +87,7 @@
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   background: var(--color-background);
   color: var(--color-text);
 }

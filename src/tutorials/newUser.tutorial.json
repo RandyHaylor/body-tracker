@@ -16,9 +16,19 @@
     {
       "id": "ongoingTopics",
       "kind": "bubble",
-      "text": "TOPICS can be configured so ENTRIES indicate a start, update, or end to an ongoing situation."
+      "text": "For something that lasts, like a migraine, one ENTRY can have a start and an end. You can add the end later."
     },
     { "id": "details", "kind": "bubble", "text": "TOPICS have one or more DETAILS attached to provide information." },
+    {
+      "id": "notPartOfCycle",
+      "kind": "bubble",
+      "text": "Log symptoms that aren’t directly part of your cycle, like migraines, as their own TOPICS."
+    },
+    {
+      "id": "shownTogether",
+      "kind": "bubble",
+      "text": "Graphs and reports can show your TOPICS next to your cycle, so you can see what happens when."
+    },
     {
       "id": "trackCycle",
       "kind": "question",

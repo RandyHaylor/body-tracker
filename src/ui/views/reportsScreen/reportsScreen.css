@@ -37,7 +37,7 @@
 .bt-reports-heading { margin: 0.7rem 0.25rem 0; }
 
 .bt-reports-list {
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   background: var(--color-surface);
   overflow: hidden;
@@ -58,7 +58,7 @@
   touch-action: manipulation;
 }
 
-.bt-reports-list-button + .bt-reports-list-button { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.bt-reports-list-button + .bt-reports-list-button { border-top: 1px solid color-mix(in srgb, var(--color-ink) 7%, transparent); }
 .bt-reports-list-text { display: grid; gap: 0.15rem; }
 
 .bt-reports-list-description {
@@ -81,9 +81,9 @@
   gap: 0.8rem;
   min-width: 0;
   padding: 0.8rem 0.65rem;
-  border: 1px solid rgba(118, 75, 162, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
   border-radius: 12px;
-  background: rgba(118, 75, 162, 0.1);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
 
 .bt-graph-panel-section[hidden],
@@ -103,7 +103,6 @@
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
-  opacity: 0.8;
 }
 
 .bt-graph-panel-sources,
@@ -130,9 +129,9 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.4rem;
-  border: 1px solid rgba(118, 75, 162, 0.6);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
   border-radius: 999px;
-  background: rgba(118, 75, 162, 0.25);
+  background: color-mix(in srgb, var(--color-accent) 25%, transparent);
   color: var(--color-text);
   font-size: 0.88rem;
   font-weight: 600;
@@ -145,7 +144,7 @@
   min-height: 2.4rem;
   border: none;
   background: none;
-  color: var(--color-text-muted);
+  color: var(--color-text);
   font-size: 0.85rem;
   cursor: pointer;
 }
@@ -161,7 +160,7 @@
 .bt-graph-panel-choice {
   min-height: 2.2rem;
   padding: 0.3rem 0.65rem;
-  border: 1px solid rgba(118, 75, 162, 0.5);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
   border-radius: 999px;
   background: none;
   color: var(--color-text-muted);
@@ -173,8 +172,8 @@
 
 .bt-graph-panel-choice[aria-pressed="true"] {
   border-color: var(--color-accent-light);
-  background: rgba(118, 75, 162, 0.45);
-  color: var(--color-text);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .bt-graph-panel-choice:disabled {
@@ -182,7 +181,7 @@
   cursor: not-allowed;
 }
 
-.bt-graph-panel-divider { color: var(--color-accent-hover); }
+.bt-graph-panel-divider { color: var(--color-accent-text); }
 
 .bt-graph-panel-legend-title {
   color: var(--color-text-muted);
@@ -191,9 +190,9 @@
 }
 
 .bt-graph-panel-legend-item--hidden {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: color-mix(in srgb, var(--color-ink) 14%, transparent);
   background: none;
-  color: #7d8290;
+  color: var(--color-text-hidden);
 }
 
 .bt-graph-panel-legend-item--hidden .bt-graph-panel-swatch { opacity: 0.35; }
@@ -227,7 +226,7 @@
 
 .bt-graph-panel-swatch--phases::before {
   border-radius: 3px;
-  background: linear-gradient(90deg, #c0504d 33%, #3f8f80 33% 66%, #5b6ea8 66%);
+  background: linear-gradient(90deg, var(--color-phase-menstrual) 33%, var(--color-phase-follicular) 33% 66%, var(--color-phase-luteal) 66%);
 }
 
 .bt-graph-panel-legend-name {
@@ -275,7 +274,7 @@
   right: 0;
   height: 6px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--color-line);
 }
 
 .bt-graph-view-bar-thumb {

@@ -35,7 +35,7 @@
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(0, 0, 0, 0.7);
+  background: var(--color-backdrop);
 }
 
 .bt-source-panel-card {
@@ -113,7 +113,7 @@
   border: none;
   border-radius: 999px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;

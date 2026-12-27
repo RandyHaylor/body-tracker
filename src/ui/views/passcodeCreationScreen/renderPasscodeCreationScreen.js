@@ -11,9 +11,12 @@
 
 import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
-import { setActiveSecureFieldRegistration } from '../../../secureInput/secureInputActiveFieldRegistry.js'
+import {
+  getActiveSecureFieldRegistration, setActiveSecureFieldRegistration, subscribeToActiveSecureFieldChanges
+} from '../../../secureInput/secureInputActiveFieldRegistry.js'
 import { saveDecryptedUserDataToIndexedDbWithPasscode } from '../../../persistence/saveDecryptedUserDataToIndexedDbWithPasscode.js'
 import { setEncryptedUserDataSessionPasscode } from '../../../persistence/setEncryptedUserDataSessionPasscode.js'
+import { renderPasscodeStrengthMeter } from '../../widgets/passcodeStrengthMeter/renderPasscodeStrengthMeter.js'
 
 const SCREEN_TITLE_TEXT = 'Create your passcode'
 const PASSCODE_MISMATCH_MESSAGE_TEXT = 'Passcodes do not match'
@@ -22,7 +25,11 @@ const ACKNOWLEDGE_BUTTON_LABEL_TEXT = 'Create Passcode'
 const STAGE_TWO_GO_BACK_BUTTON_LABEL_TEXT = 'Go Back'
 const STAGE_ONE_BACK_BUTTON_LABEL_TEXT = 'Back'
 const MINIMUM_PASSCODE_LENGTH = 8
-const STAGE_ONE_WARNING_TEXT = 'You must remember your passcode. Your data is encrypted and cannot be accessed without it.'
+// The user's own text (2026-12-02): the first part of each paragraph is bold.
+const STAGE_ONE_WARNING_PARAGRAPHS = [
+  ['Your passcode is never stored.', " Not on this device, not in your backup, and not by us. It can't be recovered or reset. If you forget it, your data can't be opened by anyone."],
+  ['', "Don't share your passcode with anyone. If someone tells you that you're legally required to give it to them, you have the right to speak with a lawyer first."]
+]
 const STAGE_TWO_FIRST_SEVERE_WARNING_TEXT = 'Your data cannot be recovered if you forget your passcode. There is no reset option. Please store it somewhere safe.'
 const STAGE_TWO_SECOND_SEVERE_WARNING_TEXT = 'This is your final confirmation. By proceeding, you acknowledge that you are responsible for remembering your passcode.'
 const STAGE_TWO_FIELD_PLACEHOLDER_TEXT = 'Enter passcode again'
@@ -71,15 +78,22 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   stageOneContainer.className = 'bt-passcode-creation-screen-stage-one-container'
   screenContainer.appendChild(stageOneContainer)
 
-  const stageOneWarningElement = ownerDocument.createElement('p')
+  const stageOneWarningElement = ownerDocument.createElement('div')
   stageOneWarningElement.className = 'bt-passcode-creation-screen-stage-one-warning'
-  stageOneWarningElement.textContent = STAGE_ONE_WARNING_TEXT
+  for (const [boldText, otherText] of STAGE_ONE_WARNING_PARAGRAPHS) {
+    const paragraphElement = ownerDocument.createElement('p')
+    const boldElement = ownerDocument.createElement('strong')
+    boldElement.textContent = boldText
+    paragraphElement.append(...(boldText ? [boldElement] : []), otherText)
+    stageOneWarningElement.appendChild(paragraphElement)
+  }
   stageOneContainer.appendChild(stageOneWarningElement)
 
   appendFieldLabel(stageOneContainer, ownerDocument, STAGE_ONE_FIRST_PASSCODE_FIELD_LABEL_TEXT)
   const firstPasscodeFieldHost = ownerDocument.createElement('div')
   firstPasscodeFieldHost.className = 'bt-passcode-creation-screen-field-host'
   stageOneContainer.appendChild(firstPasscodeFieldHost)
+  const strengthMeter = renderPasscodeStrengthMeter(stageOneContainer, { shortestLength: MINIMUM_PASSCODE_LENGTH })
 
   appendFieldLabel(stageOneContainer, ownerDocument, STAGE_ONE_CONFIRM_PASSCODE_FIELD_LABEL_TEXT)
   const confirmPasscodeFieldHost = ownerDocument.createElement('div')
@@ -87,10 +101,11 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   stageOneContainer.appendChild(confirmPasscodeFieldHost)
 
   const firstPasscodeField = renderSecureMaskedPasswordField(firstPasscodeFieldHost, {
-    placeholder: 'Enter passcode'
+    placeholder: 'Enter passcode', isPasscode: true,
+    onContentChanged() { strengthMeter.showPasscode(firstPasscodeField.readBufferedContent()) }
   })
   const confirmPasscodeField = renderSecureMaskedPasswordField(confirmPasscodeFieldHost, {
-    placeholder: 'Confirm passcode'
+    placeholder: 'Confirm passcode', isPasscode: true
   })
 
   const mismatchMessageElement = ownerDocument.createElement('p')
@@ -125,6 +140,15 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   keyboardHostElement.className = 'bt-passcode-creation-screen-keyboard-host'
   rootElement.appendChild(keyboardHostElement)
   const keyboardInstance = renderSecureOnScreenKeyboard(keyboardHostElement)
+  // The open keyboard takes half of a small screen. Below the first field, the
+  // strength stays in view too.
+  const unsubscribeFromActiveField = subscribeToActiveSecureFieldChanges(function keepActiveFieldInView() {
+    const activeRegistration = getActiveSecureFieldRegistration()
+    const fieldAndLastPart = [
+      [firstPasscodeField, strengthMeter.rootElement], [confirmPasscodeField, confirmPasscodeField.rootElement]
+    ].find(([oneField]) => oneField.fieldRegistration === activeRegistration)
+    if (fieldAndLastPart && typeof fieldAndLastPart[1].scrollIntoView === 'function') fieldAndLastPart[1].scrollIntoView({ block: 'end' })
+  })
 
   // Stage two field is created lazily on transition so that initial DOM
   // contains exactly the two stage-one fields.
@@ -187,7 +211,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
     finalReentryFieldHost.className = 'bt-passcode-creation-screen-field-host'
     stageTwoContainer.appendChild(finalReentryFieldHost)
     finalReentryField = renderSecureMaskedPasswordField(finalReentryFieldHost, {
-      placeholder: STAGE_TWO_FIELD_PLACEHOLDER_TEXT
+      placeholder: STAGE_TWO_FIELD_PLACEHOLDER_TEXT, isPasscode: true
     })
     wrapFieldRegistrationWithChangeNotification(finalReentryField, recomputeStageTwoValidationState)
 
@@ -273,6 +297,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
       finalReentryField.destroy()
       finalReentryField = null
     }
+    unsubscribeFromActiveField()
     keyboardInstance.destroy()
     keyboardHostElement.remove()
     rootElement.classList.remove('bt-passcode-creation-screen-shell')

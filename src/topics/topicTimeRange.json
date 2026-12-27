@@ -1,0 +1,4 @@
+{
+  "about": "A topic entry with a time range and no end ends by itself after this many minutes. Every topic has this setting; it can not be turned off (user, 2026-12-27).",
+  "autoEndMinutes": { "standard": 1440, "lowest": 0, "highest": 43200 }
+}

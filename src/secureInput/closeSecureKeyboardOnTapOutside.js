@@ -7,7 +7,7 @@
 
 import { clearActiveSecureFieldRegistration } from './secureInputActiveFieldRegistry.js'
 
-const SELECTOR_OF_KEYBOARD_AND_SECURE_FIELD_ROOTS = '.secure-keyboard, .secure-password-field, .secure-text-field'
+const SELECTOR_OF_KEYBOARD_AND_SECURE_FIELD_ROOTS = '.secure-keyboard, .secure-keyboard-settings, .secure-password-field, .secure-text-field'
 // Closing the keyboard moves the page. If that happened while the finger goes
 // down on one of these, the tap would miss it; the click closes it instead.
 const SELECTOR_OF_ELEMENTS_CLOSING_WITH_THEIR_CLICK = 'button, select, label, input, a'

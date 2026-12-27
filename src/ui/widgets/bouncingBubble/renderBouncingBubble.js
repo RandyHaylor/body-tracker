@@ -11,14 +11,18 @@
 //     greetingText?: string,
 //     useCompactLayout?: boolean,
 //     bubbleSizePx?: number,
+//     fillsItsPlace?: boolean, as large as rootElement instead of bubbleSizePx
 //     lockVerticalDrag?: boolean,
-//     bubbleColorHex?: string
+//     bubbleColorHex?: string, a hex color or 'var(--color-accent)'
 //   }
 //   eventCallbacks: {
 //     onBubbleTapped?: () => void,
 //     onBubblePopped?: () => void
 //   }
 
+import { pickBubbleTextColor } from '../../../colors/pickBubbleTextColor.js'
+
+const ACCENT_COLOR = 'var(--color-accent)'
 const POP_ANIMATION_DURATION_MS = 300
 const TAP_VS_DRAG_THRESHOLD_PX = 5
 const SAME_TAP_DISTANCE_PX = 10
@@ -45,9 +49,18 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
 
   const bubbleWrapperElement = ownerDocument.createElement('div')
   bubbleWrapperElement.className = 'bt-bouncing-bubble-wrapper'
-  bubbleWrapperElement.style.setProperty('--bubble-size', `${bubbleSizePx}px`)
+  bubbleWrapperElement.style.setProperty('--bubble-size', applicationState?.fillsItsPlace ? '100%' : `${bubbleSizePx}px`)
   if (bubbleColorHex) {
     bubbleWrapperElement.style.setProperty('--bubble-color-hex', bubbleColorHex)
+    if (bubbleColorHex === ACCENT_COLOR) {
+      bubbleWrapperElement.classList.add('bt-bouncing-bubble-wrapper--accent')
+    } else {
+      const textColor = pickBubbleTextColor(bubbleColorHex)
+      const textIsWhite = textColor === '#ffffff'
+      bubbleWrapperElement.classList.toggle('bt-bouncing-bubble-wrapper--white-text', textIsWhite)
+      bubbleWrapperElement.style.setProperty('--bubble-text-color', textColor)
+      bubbleWrapperElement.style.setProperty('--bubble-text-shadow-color', textIsWhite ? '#000000' : '#ffffff')
+    }
   }
   rootElement.appendChild(bubbleWrapperElement)
 

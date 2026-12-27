@@ -23,7 +23,7 @@
     90deg,
     var(--color-text) 0%,
     var(--color-text) 35%,
-    var(--color-accent) 50%,
+    var(--color-accent-text) 50%,
     var(--color-text) 65%,
     var(--color-text) 100%
   );
@@ -61,7 +61,7 @@
   width: 160px;
   height: 160px;
   border-radius: 50%;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: 1.1rem;
@@ -72,6 +72,7 @@
 
 .bt-intro-screen-get-tracking-button:hover {
   background: var(--color-accent-hover);
+  color: var(--color-on-accent);
   transform: scale(1.05);
 }
 

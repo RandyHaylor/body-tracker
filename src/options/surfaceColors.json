@@ -1,0 +1,14 @@
+{
+  "light": {
+    "background": "#f4f4f8",
+    "surface": "#ffffff",
+    "surface-raised": "#ebebf1",
+    "surface-light": "#d9d9e3"
+  },
+  "dark": {
+    "background": "#0d0d11",
+    "surface": "#1f1f27",
+    "surface-raised": "#2a2a35",
+    "surface-light": "#3a3a48"
+  }
+}

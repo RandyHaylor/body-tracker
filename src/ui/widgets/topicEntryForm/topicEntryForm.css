@@ -1,0 +1,152 @@
+/* The form of a topic entry: times and symptoms scroll, the add buttons stay. */
+.bt-topic-entry-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.bt-topic-entry-form-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar) transparent;
+}
+
+.bt-topic-entry-form-times,
+.bt-topic-entry-form-symptom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: none;
+  padding: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.bt-topic-entry-form-symptom { border-color: var(--bt-entry-topic-color, var(--color-outline)); }
+
+.bt-topic-entry-form-message {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 0.85rem;
+}
+
+.bt-topic-entry-form-message:empty { display: none; }
+
+.bt-topic-entry-form-symptoms {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bt-topic-entry-form-symptoms:empty { display: none; }
+
+.bt-topic-entry-form-symptom-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bt-topic-entry-form-symptom-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.bt-topic-entry-form-timing-button {
+  flex: none;
+  padding: 0.45rem 0.6rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-topic-entry-form-timing-button[hidden] { display: none; }
+.bt-topic-entry-form-timing-button[aria-expanded="true"] { outline: 2px solid var(--color-accent-bright); }
+
+.bt-topic-entry-form-remove-button {
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin: -0.3rem -0.4rem -0.3rem 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-topic-entry-form-timing {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.bt-topic-entry-form-timing:empty { display: none; }
+
+.bt-topic-entry-form-timing-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--color-background);
+}
+
+.bt-topic-entry-form-timing-choice {
+  padding: 0.55rem 0;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-topic-entry-form-timing-choice[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.bt-topic-entry-form-add-block {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+}
+
+.bt-topic-entry-form-add-block[hidden] { display: none; }
+
+.bt-topic-entry-form-add-button {
+  max-width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid var(--color-outline);
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}

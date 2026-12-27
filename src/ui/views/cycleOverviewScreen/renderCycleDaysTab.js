@@ -1,14 +1,19 @@
 // Cycle tab of "My ☾ycle", organised the way other period apps do it (see
 // docs/cycle-planning/overview-research.md): pick a day to see that day's
 // symptoms; look back through a list of cycles. Phases are only a label about
-// today. Symptoms belong to the tracked cycle and have a date; they are never
-// listed by phase (user, 2026-12-24).
+// today. Symptoms have a date; the day and the cycles list them by date, never by
+// phase (user, 2026-12-24). What tends to happen in a phase is counted from those
+// dates, cycle symptoms and topics apart (user, 2026-12-27).
 //
 // Signature: renderCycleDaysTab(parentElement, applicationState, eventCallbacks)
 //   applicationState: { cycle, cycleEntries, cyclePhases, cycleStatus, listedItems (see
-//                       listOverviewItems), todayDate, shownDate,
+//                       listOverviewItems), hiddenItems (the same, of topics the user took
+//                       out), topicNames, hiddenTopicNames, temperatureReadings,
+//                       temperatureUnit, todayDate, shownDate,
+//                       pickedPhaseType|null (null: the phase of the shown day),
 //                       openedRoundStartDate? }
-//   eventCallbacks:   { onDayShown(calendarDate), onAddSymptomsRequested(calendarDate),
+//   eventCallbacks:   { onDayShown(calendarDate), onPhasePicked(phaseType),
+//                       onTopicSelectionRequested(shownPhaseType), onAddSymptomsRequested(calendarDate),
 //                       onCycleChangeRequested(changedCycleFields, shownDate,
 //                                              openedRoundStartDate|null) }
 
@@ -29,6 +34,7 @@ import { formatMonthAndYear } from '../../formatting/formatMonthAndYear.js'
 import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
 import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
 import { renderPeriodDatesEditor } from '../../widgets/periodDatesEditor/renderPeriodDatesEditor.js'
+import { renderPhaseStatistics } from '../../widgets/phaseStatistics/renderPhaseStatistics.js'
 import { createSourceNumbers } from '../../widgets/sourceNumbers/createSourceNumbers.js'
 
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -64,12 +70,12 @@ function listStatusParts(cycle, cycleStatus) {
 
 export function renderCycleDaysTab(parentElement, applicationState, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
-  const { cycle, cyclePhases, cycleStatus, listedItems, todayDate } = applicationState
+  const { cycle, cyclePhases, cycleStatus, listedItems, hiddenItems, topicNames, hiddenTopicNames, todayDate } = applicationState
   const periods = cycle.periods || []
   const notPeriods = cycle.notPeriods || []
   const removedPredictions = cycle.removedPredictions || []
   const cycleRounds = listCycleRoundsFromPhases(cyclePhases, periods)
-  let shownDate = applicationState.shownDate
+  let { shownDate, pickedPhaseType } = applicationState
   let weekFirstDate = addCalendarDaysToDateString(shownDate, -findWeekdayIndex(shownDate))
   // While one cycle's list is open: { titleText, firstDate|null, lastDate,
   // cycleRound (null: the time before the first period),
@@ -102,10 +108,31 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     })
   }
 
-  function listItemsBetween(firstDate, lastDate) {
-    return listedItems.filter(
+  function listItemsBetween(firstDate, lastDate, itemsToSearch = listedItems) {
+    return itemsToSearch.filter(
       (oneItem) => oneItem.lastDate >= (firstDate || '') && oneItem.firstDate <= lastDate
     )
+  }
+
+  // Never says that nothing was logged when it is only not shown.
+  function describeNothing(firstDate, lastDate, placeText) {
+    return 'Nothing logged ' + placeText + (listItemsBetween(firstDate, lastDate, hiddenItems).length > 0 ? ' from the topics shown.' : '.')
+  }
+
+  function readShownPhaseType() {
+    if (pickedPhaseType) return pickedPhaseType
+    const phaseOfDay = cyclePhases.find((onePhase) => onePhase.startDate <= shownDate && (!onePhase.endDate || onePhase.endDate >= shownDate))
+    return phaseOfDay && PHASE_DISPLAY_NAMES[phaseOfDay.type] ? phaseOfDay.type : 'menstrual'
+  }
+
+  function appendTopicsButton(containerElement) {
+    if (topicNames.length === 0) return
+    const shownCount = topicNames.filter((oneName) => !hiddenTopicNames.includes(oneName)).length
+    const topicsButton = appendElement(containerElement, 'button', 'bt-cycle-overview-topics-button',
+      (shownCount === topicNames.length ? 'All topics' : shownCount + ' of ' + topicNames.length + ' topics') + ' ▾')
+    topicsButton.setAttribute('data-choose-topics', '')
+    topicsButton.setAttribute('aria-haspopup', 'dialog')
+    topicsButton.addEventListener('click', () => eventCallbacks.onTopicSelectionRequested(readShownPhaseType()))
   }
 
   function appendItems(containerElement, itemsToShow, emptyText, findReturnDate) {
@@ -152,6 +179,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
       }
       dayButton.addEventListener('click', function showDay() {
         shownDate = calendarDate
+        pickedPhaseType = null
         eventCallbacks.onDayShown(calendarDate)
         rerenderTab()
       })
@@ -160,11 +188,27 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
 
   function appendShownDay() {
     const dayCard = appendElement(tabElement, 'div', 'bt-cycle-overview-card')
-    appendElement(dayCard, 'h3', 'bt-cycle-overview-day-title',
+    const titleRow = appendElement(dayCard, 'div', 'bt-cycle-overview-title-row')
+    appendElement(titleRow, 'h3', 'bt-cycle-overview-day-title',
       (shownDate === todayDate ? 'Today' : WEEKDAY_NAMES[findWeekdayIndex(shownDate)]) + ', ' + formatShortCalendarDate(shownDate))
-    appendItems(dayCard, listItemsBetween(shownDate, shownDate), 'Nothing logged on this day.', () => shownDate)
+    appendTopicsButton(titleRow)
+    appendItems(dayCard, listItemsBetween(shownDate, shownDate), describeNothing(shownDate, shownDate, 'on this day'), () => shownDate)
     appendElement(dayCard, 'button', 'bt-cycle-overview-add-button', '+ Add symptoms')
       .addEventListener('click', () => eventCallbacks.onAddSymptomsRequested(shownDate))
+  }
+
+  function appendPhaseStatistics() {
+    renderPhaseStatistics(tabElement, {
+      ...applicationState, titleText: 'By phase', shownPhaseType: readShownPhaseType(), showsTopics: topicNames.length > 0,
+      emptyTopicsText: topicNames.every((oneName) => hiddenTopicNames.includes(oneName)) ? 'No topics are chosen.' : undefined
+    }, {
+      onPhaseShown(phaseType) {
+        pickedPhaseType = phaseType
+        eventCallbacks.onPhasePicked(phaseType)
+      },
+      appendSourceNumber,
+      appendTopicsButton
+    })
   }
 
   function describeRound(cycleRound) {
@@ -384,7 +428,8 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
         'Period ' + formatCalendarDateRange(period.startDate, period.endDate) + (isPredicted ? ' · predicted' : ''))
       if (isPredicted) appendSourceNumber(periodElement, pickNextPeriodExplanationId(cycle))
     }
-    appendItems(roundCard, listItemsBetween(openedRound.firstDate, openedRound.lastDate), 'Nothing logged in these dates.',
+    appendItems(roundCard, listItemsBetween(openedRound.firstDate, openedRound.lastDate),
+      describeNothing(openedRound.firstDate, openedRound.lastDate, 'in these dates'),
       (oneItem) => oneItem.firstDate)
     if (openedRound.cycleRound) appendCorrections(roundCard, openedRound.cycleRound)
   }
@@ -403,6 +448,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     appendStatus()
     appendWeekStrip()
     appendShownDay()
+    appendPhaseStatistics()
     appendRounds()
   }
 

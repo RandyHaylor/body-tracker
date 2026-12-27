@@ -1,14 +1,20 @@
-// Renders the reviewingTopic parent screen: secure name field, "Event has
-// duration" checkbox, color button (opens picker), Cancel / Next. Mirrors v1.
+// Renders the reviewingTopic parent screen: secure name field, "Allow a time
+// range" checkbox with the auto-end time, color button (opens picker), Cancel / Next. Mirrors v1.
 // explainsTopics: also show how topics work, for people without entries.
 // onColorButtonClicked and onNextRequested get what was changed.
 
+import { pickReadableTextColor } from '../../../colors/pickReadableTextColor.js'
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
+import { clampAutoEndMinutes } from '../../../topics/clampAutoEndMinutes.js'
+import topicTimeRange from '../../../topics/topicTimeRange.json' with { type: 'json' }
+import { renderDurationStepper } from '../../widgets/durationStepper/renderDurationStepper.js'
 
 const PARENT_SCREEN_HEADER_TEXT = 'Set Up New Topic'
 const TOPIC_NAME_LABEL_TEXT = 'Topic Name'
-const DURATION_CHECKBOX_LABEL_TEXT = 'Event has duration'
-const DURATION_HINT_TEXT = "Entries for this topic can be designated as Start, Update, or End of the described situation's time span."
+const DURATION_CHECKBOX_LABEL_TEXT = 'Allow a time range'
+const DURATION_HINT_TEXT = 'For something that lasts a while, like a migraine. An entry then has a start and an end, and you can fill in the end later.'
+const AUTO_END_LABEL_TEXT = 'Ends by itself after'
+const AUTO_END_HINT_TEXT = 'If you never fill in the end, the entry ends after this time. You can always set another end.'
 const HOW_TOPICS_WORK_TEXTS = [
   'Add TOPICS to create ENTRIES',
   'You can import existing topics or create new',
@@ -59,12 +65,36 @@ export function buildReviewParentStageContent(ownerDocument, currentTemplate, st
   durationHintElement.textContent = DURATION_HINT_TEXT
   stageContainer.appendChild(durationHintElement)
 
+  let autoEndMinutes = clampAutoEndMinutes(currentTemplate.autoEndMinutes)
+  const autoEndElement = ownerDocument.createElement('div')
+  autoEndElement.className = 'bt-create-import-topic-screen-auto-end'
+  stageContainer.appendChild(autoEndElement)
+  function showAutoEnd() {
+    autoEndElement.replaceChildren()
+    autoEndElement.hidden = !durationCheckboxInput.checked
+    if (autoEndElement.hidden) return
+    const autoEndLabelElement = ownerDocument.createElement('p')
+    autoEndLabelElement.className = 'bt-create-import-topic-screen-field-label'
+    autoEndLabelElement.textContent = AUTO_END_LABEL_TEXT
+    autoEndElement.appendChild(autoEndLabelElement)
+    renderDurationStepper(autoEndElement, { ...topicTimeRange.autoEndMinutes, minuteCount: autoEndMinutes }, {
+      onMinuteCountChanged(changedMinuteCount) { autoEndMinutes = changedMinuteCount }
+    })
+    const autoEndHintElement = ownerDocument.createElement('p')
+    autoEndHintElement.className = 'bt-create-import-topic-screen-auto-end-hint'
+    autoEndHintElement.textContent = AUTO_END_HINT_TEXT
+    autoEndElement.appendChild(autoEndHintElement)
+  }
+  durationCheckboxInput.addEventListener('change', showAutoEnd)
+  showAutoEnd()
+
   const colorButton = ownerDocument.createElement('button')
   colorButton.type = 'button'
   colorButton.className = 'bt-create-import-topic-screen-color-button'
   colorButton.textContent = COLOR_BUTTON_LABEL_TEXT
   const initialColorHex = (currentTemplate.color && currentTemplate.color.hex) || '#9b59b6'
   colorButton.style.backgroundColor = initialColorHex
+  colorButton.style.setProperty('--topic-text-color', pickReadableTextColor(initialColorHex))
   colorButton.addEventListener('click', () => stageEventHandlers.onColorButtonClicked(readEditedTopic()))
   stageContainer.appendChild(colorButton)
 
@@ -100,7 +130,8 @@ export function buildReviewParentStageContent(ownerDocument, currentTemplate, st
   function readEditedTopic() {
     return {
       editedTopicName: topicNameField.readBufferedContent(),
-      editedEventWithDurationFlag: durationCheckboxInput.checked
+      editedEventWithDurationFlag: durationCheckboxInput.checked,
+      editedAutoEndMinutes: autoEndMinutes
     }
   }
 

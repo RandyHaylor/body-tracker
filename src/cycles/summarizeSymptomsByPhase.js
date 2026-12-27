@@ -6,20 +6,21 @@
 //   cycleRounds:  see listCycleRoundsFromPhases. Left out: unfinished cycles,
 //                 cycles the user left out, and those before a break. Cycles with a predicted period
 //                 count, and are reported separately.
-//   symptoms:     [{ symptomKey, symptomName, firstDate, lastDate,
-//                    numericValue|null, choiceLabel|null, isAbsent }]
-// Returns { countedCycleCount, predictedCycleCount, phases: [{ type, symptoms: [{ symptomKey,
-//   symptomName, cyclesWithSymptom, cycleCount, averageValue|null,
-//   usualChoice|null, firstDayOfPhase, lastDayOfPhase }] }] }
+//   minimumCyclesWithSymptom: see readMinimumCyclesWithSymptom
+//   symptoms:     [{ sourceType, symptomKey, symptomName, firstDate, lastDate,
+//                    choiceLabel|null, isAbsent,
+//                    measurements: [{ name, numericValue, firstDate, lastDate }] }]
+// Returns { countedCycleCount, predictedCycleCount, phases: [{ type, symptoms: [{ sourceType, symptomKey,
+//   symptomName, timesLogged, cyclesWithSymptom, cycleCount,
+//   averages: [{ name, averageValue }] (each kind of number apart, over the
+//   ones whose dates fall in that phase), usualChoice|null, firstDayOfPhase, lastDayOfPhase }] }] }
 
-import { loadMenstrualCyclePolicyRuleValuesById } from '../policy/loadMenstrualCyclePolicyRuleValuesById.js'
 import { countCalendarDaysBetweenDateStrings } from './countCalendarDaysBetweenDateStrings.js'
 import { listCountedCycleStartDates } from './listCountedCycleStartDates.js'
 
 const SUMMARIZED_PHASE_TYPES = ['menstrual', 'follicular', 'luteal']
 
 function calculateAverage(numberList) {
-  if (numberList.length === 0) return null
   const averageNumber = numberList.reduce((runningSum, oneNumber) => runningSum + oneNumber, 0) / numberList.length
   return Math.round(averageNumber * 10) / 10
 }
@@ -32,6 +33,15 @@ function findUsualChoice(choiceLabels) {
   if (sortedCounts.length === 0) return null
   if (sortedCounts.length > 1 && sortedCounts[0][1] === sortedCounts[1][1]) return null
   return sortedCounts[0][0]
+}
+
+function averageMeasurements(symptomRecords, phasesOfType) {
+  const valuesByName = new Map()
+  for (const { name, numericValue, firstDate, lastDate } of symptomRecords.flatMap((oneRecord) => oneRecord.measurements)) {
+    if (!phasesOfType.some((onePhase) => lastDate >= onePhase.startDate && firstDate <= onePhase.endDate)) continue
+    valuesByName.set(name, (valuesByName.get(name) || []).concat([numericValue]))
+  }
+  return [...valuesByName].map(([name, numericValues]) => ({ name, averageValue: calculateAverage(numericValues) }))
 }
 
 function summarizeOneSymptom(symptomRecords, phasesOfType) {
@@ -55,22 +65,20 @@ function summarizeOneSymptom(symptomRecords, phasesOfType) {
   }
   const countedRecords = [...recordsInPhase]
   return {
+    sourceType: symptomRecords[0].sourceType,
     symptomKey: symptomRecords[0].symptomKey,
     symptomName: symptomRecords[0].symptomName,
+    timesLogged: countedRecords.length,
     cyclesWithSymptom,
     cycleCount: phasesOfType.length,
-    averageValue: calculateAverage(
-      countedRecords.map((oneRecord) => oneRecord.numericValue).filter((oneValue) => oneValue !== null)
-    ),
+    averages: averageMeasurements(countedRecords, phasesOfType),
     usualChoice: findUsualChoice(countedRecords.map((oneRecord) => oneRecord.choiceLabel).filter(Boolean)),
     firstDayOfPhase: Math.min(...daysOfPhase),
     lastDayOfPhase: Math.max(...daysOfPhase)
   }
 }
 
-export function summarizeSymptomsByPhase(cyclePhases, cycleRounds, symptoms) {
-  const minimumCyclesWithSymptom =
-    loadMenstrualCyclePolicyRuleValuesById('menstrual.phaseSummary.minimumCyclesWithSymptom').count
+export function summarizeSymptomsByPhase(cyclePhases, cycleRounds, symptoms, minimumCyclesWithSymptom) {
   const countedStartDates = listCountedCycleStartDates(cycleRounds)
   const recordsBySymptomKey = new Map()
   for (const oneSymptom of symptoms) {

@@ -6,7 +6,7 @@
 }
 
 .bt-guided-tour--about-everything {
-  background: rgba(0, 0, 0, 0.55);
+  background: color-mix(in srgb, var(--color-shade) 55%, transparent);
 }
 
 .bt-guided-tour-highlight,
@@ -19,7 +19,7 @@
 
 .bt-guided-tour-highlight[hidden] { display: none; }
 
-.bt-guided-tour-shade { fill: rgba(0, 0, 0, 0.62); }
+.bt-guided-tour-shade { fill: color-mix(in srgb, var(--color-shade) 62%, transparent); }
 
 .bt-guided-tour-outline {
   fill: none;
@@ -105,5 +105,5 @@
 
 .bt-guided-tour-next-button {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }

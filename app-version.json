@@ -1,9 +1,9 @@
 {
- "version": "7ac924876817",
+ "version": "fc22d9a4e146",
  "files": [
   [
    "./",
-   "unItXvuj2tXIav6gZ8qP3hmMKgq+6bSs6ECpXU1s+FI="
+   "K9GfP9oHq67GnoobNcCLvvlUIYwpwfr8ak92tEo3xVM="
   ],
   [
    "./manifest.json",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "0Slefoy2HZ5NAmieqC+QAtf3lxS0BYWtSv1w8N+6VGg="
+   "5A4JIT7r03xLwAzXPZuMQxIZMYFmOqQv96rH+xjrDCA="
   ],
   [
    "./src/app/backUpUserDataToGoogleDriveInBackground.js",
@@ -39,7 +39,7 @@
   ],
   [
    "./src/app/bootApplication.js",
-   "GvbKbxczYN74pTSitGSrrBAM7MoVdWBnin0/GjB0R7c="
+   "BLWd4nNSmHyREaQrKVWY/DE39yej28fFcfhVym6V6EE="
   ],
   [
    "./src/app/endUserSession.js",
@@ -58,16 +58,36 @@
    "B3Dg2ekzasjfL9F1Ne6ZE8dy6iWEiudcY0g6EdJXRy0="
   ],
   [
+   "./src/auth/loadGoogleSignInScript.js",
+   "vIYtOG/iHL65VYssedkGQnRqD//hgggaVchJWq4LOPE="
+  ],
+  [
+   "./src/auth/readGoogleSignInProblem.js",
+   "ZkrefiHv0T0TdV1BFRXM2/fbC/cjpuXy6122DEQJrIg="
+  ],
+  [
    "./src/auth/signInWithGoogleForEnablingDriveSyncContext.js",
-   "w8ZwgVetnySOcjwW8l18HQYsm4ReRyzDccIqtznvNrQ="
+   "22hbH0m7VZ3fV7BkMXpX2eCJ7C0w/jbc99hTFAnDzbQ="
   ],
   [
    "./src/auth/signInWithGoogleForImportingNewUserContext.js",
-   "vRzVlBXsj86ey7NEJH9tfMtBPIcOwN4G1uPkzCooEAA="
+   "9JqzKBZHkeFsGTjYvDXqgO7H9mnbPmhj1Ryqfp3+/GY="
   ],
   [
    "./src/auth/signOutOfGoogleDriveSession.js",
    "XopavTs7XAQZUE4fLup7R1mhUIx1WhR6mtUuk/c0Efw="
+  ],
+  [
+   "./src/colors/calculateColorContrast.js",
+   "cEDqxQxoY/wcjAyEXI3k3Yfu+/P36CF0AuOHTjfXOhI="
+  ],
+  [
+   "./src/colors/convertHexColorToHsv.js",
+   "cyhNtBqvdz+GGa+Zu37j6n62X6AmQVQpFPMXf6fMFJQ="
+  ],
+  [
+   "./src/colors/convertHsvToHexColor.js",
+   "Nqml4kBOcgXsYSIwv1M1rQw62m+HWrhQIsA3l1Pa+OY="
   ],
   [
    "./src/colors/darkenHexColor.js",
@@ -76,6 +96,22 @@
   [
    "./src/colors/lightenHexColor.js",
    "TTRbtE+C9qAXB0T9a1sf4fq7k3HZNrmh0QyufBgAKTQ="
+  ],
+  [
+   "./src/colors/moveColorToContrast.js",
+   "rzjcwxagl5peVWkjMIk1oZAARe9+ogqltHO45cKp0Rc="
+  ],
+  [
+   "./src/colors/pickAreaShading.js",
+   "5hLvoe6TeSPEkTb9lY/I2Q83t2lKqJO/D3D81Nlto04="
+  ],
+  [
+   "./src/colors/pickBubbleTextColor.js",
+   "PDQivA3RA6e9puFZMROPx0oak3dciyctF9UaGytKS4A="
+  ],
+  [
+   "./src/colors/pickReadableTextColor.js",
+   "bsyyBTnLPIvYHeujkzsA7zFPgNdWPydwrgDDBh9XZ6c="
   ],
   [
    "./src/colors/topicColorPalette.js",
@@ -103,7 +139,7 @@
   ],
   [
    "./src/csv/serializeUserDataIntoCsvText.js",
-   "Xz8A4hQ9GN9Sqj2hGA8WXkOx6seoVUcGC+C21twv2tM="
+   "sdRgQSpRqGCPYUqnix9AZn14MPu70Oa5DaOly9fiOCM="
   ],
   [
    "./src/cycles/addCalendarDaysToDateString.js",
@@ -238,6 +274,10 @@
    "FpNgDdS9Hkv/jYVy1flAhQegpxQYpPI8BNIGfWT6DvY="
   ],
   [
+   "./src/cycles/readMinimumCyclesWithSymptom.js",
+   "/9GD1U52fr0Ome2Vx0nj0Zcn5MqmX4mfejrDHYJEjNw="
+  ],
+  [
    "./src/cycles/readPredictAheadDays.js",
    "ROgccvaVONvsFMYyyzeiM0PIhd/xcgVNFPHaQaOvjrE="
   ],
@@ -267,7 +307,7 @@
   ],
   [
    "./src/cycles/summarizeSymptomsByPhase.js",
-   "ZFViQn0qtgtV+FCVRzE8rERo47umehqr5//x/jF4kso="
+   "omz66UbQkO74G3zUmxpmv+qltuH1ujeKHfCUSgsXIqc="
   ],
   [
    "./src/encryption/decryptUserDataCiphertextWithDerivedAesGcmKey.js",
@@ -355,15 +395,11 @@
   ],
   [
    "./src/graphs/layOutGraph.js",
-   "qOOIxeRUVvyhyBk3tAwUTqgCr/cmLQAULURM0ClWcQI="
-  ],
-  [
-   "./src/graphs/listEventRanges.js",
-   "3jputw/j71nKHrRpUYBCzmEPofo1yOsmtnXFcEt5i6w="
+   "QzMuiCGt/ae8czQc1AkCnIUpdpIdE2/YtnORlPRnPDI="
   ],
   [
    "./src/graphs/listGraphSources.js",
-   "LUU8gzryqenfeIcvr7NblF9/YLASoIyurA8ZagGQQ5w="
+   "BiBUJeY8H+Ij/A470CyRpxRiYRYWOIu78Qf/45jY2Dw="
   ],
   [
    "./src/graphs/listShownSeries.js",
@@ -423,15 +459,35 @@
   ],
   [
    "./src/options/appOptions.json",
-   "4ILHXgVNoTGpkcPaijRaMCyeb8du3yD2gaR/1cfRxfo="
+   "piJBoBRw10DlIt3VmeVhDzJkduj2JxWOyM/vZi5G2EM="
   ],
   [
-   "./src/options/applyColorPalette.js",
-   "M7NONjpip9Raglh482kZ/5VwC1lhW1/+YGJ5mJ07qxQ="
+   "./src/options/applyAppearance.js",
+   "DluEr6BUQ3ECo/N6cJeSf8fsKtk1S9Yy8IiRN/O0lh8="
+  ],
+  [
+   "./src/options/buildAccentColors.js",
+   "eXLvCMg3TQGwJ02LBTBBKOqNsJO/0+eSD+rrV9cwbsU="
+  ],
+  [
+   "./src/options/buildReadableTopicColor.js",
+   "UeSzS7GEF015/DTFr4IZ/5iKeyDnYgXvrCdpcAspN3k="
+  ],
+  [
+   "./src/options/checkWhetherLightModeIsSupported.js",
+   "gHezk9znJ2Rji5Oz26yfCeW8gS1lTusxeFpt2nkuBjs="
   ],
   [
    "./src/options/readLockTimeoutMs.js",
    "mTUWouG66x+KPOGf9dYFwjLLvQBbwStloBT9VmkoZng="
+  ],
+  [
+   "./src/options/readShownColorMode.js",
+   "F/cVhHdAkSGWHxQ3y4lp328jxG041EXFztSUGaOeyks="
+  ],
+  [
+   "./src/options/surfaceColors.json",
+   "Ec23WihhSNTZlNCPy3HTkM54RXwARSOTgokcJjRJia0="
   ],
   [
    "./src/persistence/buildMergeReportFromUserDataMergeOperation.js",
@@ -463,7 +519,7 @@
   ],
   [
    "./src/persistence/createDefaultDeviceSpecificUserSettings.js",
-   "otYp9Vfc4Q5lJc15c2NwD1XG3Tlu2Gf5OepSUF/VnXE="
+   "OCzhZr1T12Kz2W6Y91pBVvelU0FGAPhMY2bX1tqqI9w="
   ],
   [
    "./src/persistence/createEncryptedUserDataFile.js",
@@ -475,7 +531,7 @@
   ],
   [
    "./src/persistence/deleteDeviceSpecificUserSettings.js",
-   "2ssrKkRW0IqP/20NKbTQU7Bcad+crxdY7TQ1vT9wixg="
+   "cVMhVdHH0dTRs5eHZSH3FHqu2xTK8ZV4UCLFgTP7BI0="
   ],
   [
    "./src/persistence/detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload.js",
@@ -575,7 +631,7 @@
   ],
   [
    "./src/policy/menstrualCycle.policy.json",
-   "+0mGU/pkZ1nawAxW/WBahWIsIc07XTMSV1pZYQ16Jjc="
+   "r1PfVVp8GwV4aWnDPL/rsLqWvM/NuSRsWQeSWYJzBdc="
   ],
   [
    "./src/policy/menstrualCycleSetup.questions.json",
@@ -615,7 +671,7 @@
   ],
   [
    "./src/report/buildDoctorReport.js",
-   "J+HjXw+SiCUeXpUSL8BSiOq1YM+NiiMe+bDXHtGPtQQ="
+   "C66pBDMrPJSHLxo8t57IoAKDDsmbbAHbCFllft4DiBk="
   ],
   [
    "./src/report/buildGraphReport.js",
@@ -671,11 +727,15 @@
   ],
   [
    "./src/schemas/eventConfigDefinition.schema.json",
-   "DKF3ITBPE8gagOEI6KJNg9xO+ReEvNFwkXQzMRDwjHI="
+   "cGlNLHY+BURfAjRY8N4r3T1G8auwiFkyMzOM/4gxHWg="
   ],
   [
    "./src/secureInput/appendCharacterToActiveSecureField.js",
    "nNlA+kaoHcQ2xyQxcBe61Zo9TVczCIQDWH5lHGNhGjw="
+  ],
+  [
+   "./src/secureInput/changeSecureKeyboardSetting.js",
+   "pSzw+qxhKt92xof5jLomGPrlX9RhgY+g2n0XbHbIn8c="
   ],
   [
    "./src/secureInput/clearAllCharactersInActiveSecureField.js",
@@ -683,43 +743,79 @@
   ],
   [
    "./src/secureInput/closeSecureKeyboardOnTapOutside.js",
-   "7CT0xGT1InYfnCyKpO+6EmTscsqOHuBUr/4fDtScLtE="
+   "cynjeJxImNPbPVwWD5KoFdAp/0MNTqD+1npyebVFecY="
+  ],
+  [
+   "./src/secureInput/createPictureKeys.js",
+   "vArrIJI7zUO3XAf/yEotukTEtEXKLhLZXtWgIQmh+0M="
   ],
   [
    "./src/secureInput/deleteLastCharacterFromActiveSecureField.js",
    "GO/KpnGEFOJqAzPGQIoHxZv95LWfGX/OVi00QICjJ4c="
   ],
   [
+   "./src/secureInput/keyLabels.json",
+   "osy5+IE4eD4kVp6aGg2RcL9n5LWm6t3XCm9+63A0d0M="
+  ],
+  [
    "./src/secureInput/readBufferedContentFromSecureField.js",
    "KVMGeeKYhEEqANtoD4gRBGJ5U/M7T1Hm9DmpR71+noE="
+  ],
+  [
+   "./src/secureInput/renderNativeTextField.js",
+   "OqROInrownUEnkhopSBJqZv4yTfQxHD3pJRvLt/+FZI="
   ],
   [
    "./src/secureInput/renderSecureKeyboardForFields.js",
    "3gObHejpIYNFAFX7L+qlQdm11o2vdArKccKZDib1frk="
   ],
   [
+   "./src/secureInput/renderSecureKeyboardSettings.js",
+   "hcgoPK264joARcqYY1A9ZiAdeBP880rUQg1aBdH07Hs="
+  ],
+  [
    "./src/secureInput/renderSecureMaskedPasswordField.js",
-   "+atfXe6mbnvcuJ+rqLTLm2GQUmvoBM9zKkKZOQYHsgU="
+   "pz+23q8haKcJ+HRDOfhGTraEj2l8p2lGNTqVauwhYlw="
   ],
   [
    "./src/secureInput/renderSecureOnScreenKeyboard.js",
-   "MH4FhCMuygxzJiDkC1jj45fLJUEgxXV/PfgMNZ5sVu8="
+   "hUpPXBXqrDZajcHT1V81F3+lII4ZVcq6I8URbkb8u6U="
   ],
   [
    "./src/secureInput/renderSecureVisibleTextField.js",
-   "kfFm+b6jKZdauyczwcKic52dYJRpkHidGE9zaQKgM4M="
+   "VBWKvd0uwSWFbYrazLdTHNsXEs2NQzxHNmDRebhu85o="
+  ],
+  [
+   "./src/secureInput/renderSwitchableField.js",
+   "ik+v2Fg6uFVDXW7+Ipt8Hqz3mzUk4iLsJaT+w3QRO1I="
+  ],
+  [
+   "./src/secureInput/repaintKeysWhenLooksChange.js",
+   "HjZ1oP87h8QGAmb0v5BbDRJgZRMx1suGiAV4BYCTGqQ="
   ],
   [
    "./src/secureInput/secureInputActiveFieldRegistry.js",
    "0gnsalk4jB9QrYvCICYWxYlwxJPgnW2ONHpfv1R+d5g="
   ],
   [
+   "./src/secureInput/secureKeyboardSettingsState.js",
+   "mWi6NxHFXJWj31tYlKSFSKdgwiocFrs/HzcQJCvskTg="
+  ],
+  [
    "./src/secureInput/styles/secureInput.css",
-   "tvMOaq2sM7wIeKYYhN7s1vH8eO5I9A5qpUDidR343rc="
+   "jgpVOPZIuj2mdw4btSnyfQiPkaLqT9/QVS+skrpcnpg="
+  ],
+  [
+   "./src/security/commonPasscodeParts.json",
+   "X43x1/zS5414gkJkKNjrI0GRg/CKi+VymQTuDl9FhC4="
   ],
   [
    "./src/security/computeUnlockResultByComparingProvidedPasscodeAgainstSessionPasscode.js",
    "0VVE7Dpcv3nDXD8hOOCCn2YlnsLfA7o+0ZSKuU+Nfms="
+  ],
+  [
+   "./src/security/estimatePasscodeStrength.js",
+   "q6DcA+VsQBn/FFr7tJ+cae/zm57hBVGCRuweLrT5PGY="
   ],
   [
    "./src/security/recordWrongPasscodeAttemptAndCheckForWipeThreshold.js",
@@ -731,7 +827,7 @@
   ],
   [
    "./src/styles/main.css",
-   "mezqP14SVCibXdXbPRnOvevWGG/mWfBeNP5XMZWcu8Q="
+   "cRzQkPWJZDTo4S4Ynb9k6XBLAjvzeRQFZd2cHtRm4kc="
   ],
   [
    "./src/temperature/convertTemperature.js",
@@ -751,7 +847,7 @@
   ],
   [
    "./src/temperature/listTemperatureReadings.js",
-   "FNnBdvuzI+HsE0BUok/8mc0UGRscPd9LFCTv7AN+sEk="
+   "gqBfoPBSB2TCfDYhZXr88HKiDeh/IbsFyHfU5yJzv8Q="
   ],
   [
    "./src/temperature/readTemperatureUnit.js",
@@ -762,28 +858,44 @@
    "IMEREQX1CcaEskskqo++32K6KkFZLAG2MOqSDF2umHI="
   ],
   [
-   "./src/topics/buildUserEntryFromQuickTopicReading.js",
-   "e8nhT4khwzt8n30MJxh5F0apPVxuahQWsMpeBGvMg7o="
+   "./src/topics/clampAutoEndMinutes.js",
+   "mrzEmf9vdEEQEdkn+aeePnxiTOejzRlvjv/Wr6RWJC8="
   ],
   [
    "./src/topics/filterRootTopicsFromUserTopicList.js",
    "R2D2aKIvrzYFaaPUHn2RKyLzLalJGIdqhasL8K3XG18="
   ],
   [
-   "./src/topics/findLastTopicDurationStateForTopicName.js",
-   "K4ghBJV95NvtGdk3mN7WS/nB1RTQqdA0bKxUvu66gJ8="
+   "./src/topics/fitDetailsIntoEntryTimes.js",
+   "f+P7q9qeud3XYPHl/ZTOtbp5QVdLAB+Ei+lR3wsBnPM="
   ],
   [
    "./src/topics/flattenNestedTopicTemplateIntoTrackedPropertyDefinitionList.js",
-   "r8o6r/oA9YkEu7//wU57qa5268rypfLi9ybGkRmdTA4="
+   "5jgumZcfJXhD5MCnNkAWXCuUGRh8d0ERIWSSA2haOq4="
   ],
   [
    "./src/topics/generateRandomPropertyIdentifierForTrackedProperty.js",
    "eNQRySJiNTiXPXpgzHFKglNxbqTM3IvvaYNuFGfCYPo="
   ],
   [
-   "./src/topics/listTopicsForQuickEntry.js",
-   "YWPFgF+MWTPPRXGqjI+G1pW/OcBG33AMgL6LP78TZlg="
+   "./src/topics/listOpenEntriesOfTopic.js",
+   "OLg+OkB6dqYQK+ao6tc55AbDeZZ9qNuOC9LEp0dPRzQ="
+  ],
+  [
+   "./src/topics/listTopicNamesWithEntries.js",
+   "FM79Z8znQwNvxzZchwXv6As4LfaZIMAakGq0Nb57thg="
+  ],
+  [
+   "./src/topics/readTopicEntryTimes.js",
+   "/i8JqesNjD30jQ56lrKKLuRpBDyMUzT9+qQe170B8UQ="
+  ],
+  [
+   "./src/topics/removeDetailTimes.js",
+   "hrU6UtgyRyj90t/zV0nhRhq6j3dxtZ20AT+voXW5uXE="
+  ],
+  [
+   "./src/topics/topicTimeRange.json",
+   "KO1L9lGus2dMMqcE11WLmK49s8zEvRtfa4aek4/ralU="
   ],
   [
    "./src/topics/transitionTopicFlow.js",
@@ -791,7 +903,7 @@
   ],
   [
    "./src/topics/unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate.js",
-   "XeREHsvk7gjp4SCL78gkC+lYFC0s7BhmFnY3xSgkOfk="
+   "uMPeVGqToUBH7ubMSBAbQ7O7s+2pzu/rokpvG1JaK4U="
   ],
   [
    "./src/topics/validateTopicTemplateAgainstEventConfigDefinitionSchema.js",
@@ -799,11 +911,11 @@
   ],
   [
    "./src/tutorials/cycleTour.tutorial.json",
-   "xakMWSnrtrKppGW9qd3DTEU+eYFOfp/7HSAvySDa9yM="
+   "PEai7BjT9givXsGQ8Fhf2VJQ+mgrYvt1FLCJ3Y0LqSQ="
   ],
   [
    "./src/tutorials/newUser.tutorial.json",
-   "GxoxX+QeNDhUPWcOeO1D1CzL1GyWuyHLeu1R5NdvbcU="
+   "APghGlQSgiAWzH6rNGQ90VLaOeoF9sKwplE44fFMI+g="
   ],
   [
    "./src/ui/applicationGlobalMenuBar/renderApplicationGlobalMenuBar.js",
@@ -812,6 +924,10 @@
   [
    "./src/ui/applicationShell/renderApplicationShellWithThreeRegions.js",
    "nc9Gai5FDpWgdfjWGf5s35Q4nMdcEUks+UWMQpQTco4="
+  ],
+  [
+   "./src/ui/formatting/describeNumbersOfDetails.js",
+   "N2ThByUy4t/CdYypepYSbJGeKCoQC+KEX6ppR4rXnK8="
   ],
   [
    "./src/ui/formatting/formatCalendarDateRange.js",
@@ -828,6 +944,10 @@
   [
    "./src/ui/formatting/formatMergeReport.js",
    "V39eIVxweQU3bCQM/SC7q+o1St6XKIVkcs0VBwXvf0M="
+  ],
+  [
+   "./src/ui/formatting/formatMinuteCount.js",
+   "vhu9tQHLH3skbmKTbHvCMP74GGCNaJQbjwk9BHiwsRE="
   ],
   [
    "./src/ui/formatting/formatMonthAndYear.js",
@@ -855,7 +975,7 @@
   ],
   [
    "./src/ui/views/appMenuScreen/appMenuScreen.css",
-   "pa75zO263k4a/CPrqvBeU3zNc7PEVIFsEmVOVh4W69w="
+   "v8wPxcqdq7wyzWJXpxrDbhnLhVqDFEuPn6UYfRou3qQ="
   ],
   [
    "./src/ui/views/appMenuScreen/renderAppMenuScreen.js",
@@ -863,19 +983,19 @@
   ],
   [
    "./src/ui/views/appOptionsScreen/appOptionsScreen.css",
-   "gtLVRdBkosRzXlonhWQuXMZMeLHup/e1FiUYaufwKHE="
+   "VryOQhEfKFY1uRtHox/S6K5+a3X1FQcSAtfYFWUY+zA="
   ],
   [
    "./src/ui/views/appOptionsScreen/renderAppOptionsScreen.js",
-   "yo8cSbI3aMsITGMnkISaMJ11pmJK4/GqC4ivA+u7vI4="
+   "q6mLa3B892W6/LTG8wMYePL30hzRxDX4Ds5NXqBNB9U="
   ],
   [
    "./src/ui/views/connectViaGoogleDriveScreen/connectViaGoogleDriveScreen.css",
-   "3sxObpTdKrILPFzHTbMXNWISBQjIgHHzMxC4g6F2x3k="
+   "l4R+ucjW9FwBjogqWegL2EeKVPdt2gWlAl9LW2fTLsE="
   ],
   [
    "./src/ui/views/connectViaGoogleDriveScreen/renderConnectViaGoogleDriveScreen.js",
-   "cQD8GwaWFPYuEo85TUpIt6f7x/Suci2SkC4KJbp0H+Q="
+   "hFZDyt9vj7BiwZgrleyvlDRh970Jp2KNrYyPi+AkSWQ="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildIdleStageContent.js",
@@ -883,7 +1003,7 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildImportStageContent.js",
-   "/+o30d3u+zaBRUkLo8ov0dCOjNV9XWoTCH2i9cIl6X8="
+   "fg5G8SlhS+aIhG/ueSvSUjL4eXNs3+Yg+XTXuKmg6vg="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewDetailStageContent.js",
@@ -891,7 +1011,7 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewParentStageContent.js",
-   "RozZyx8cN2ydq8m8VQXnXruMF33zG/Pyw/6RvOTbmFE="
+   "880QKjXQrTo6cDf5QH7CQUCV7M6iuQ3BTq9gbqSQ0CU="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildSummaryStageContent.js",
@@ -903,55 +1023,55 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/createImportTopicScreen.css",
-   "CNNc+DqppQBxNDbYLquTd6+IJH4NQpAr65HkfxYFrjA="
+   "QOaAb7ZoL+/D9ua/8TrbhuI6+9tgsrsRMkxq/T0pfdQ="
   ],
   [
    "./src/ui/views/createImportTopicScreen/renderCreateImportTopicScreen.js",
-   "chN+r5C+BlV7EOptjs21Oqdlnr0fYD3JtGsFUkFFhpE="
+   "WsJU1G0pvWSc/GJ2AuEmhYIvFu05eggEKGJnBqkHwIQ="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
-   "BpbZq0atJb+17OzkFiSQGO7VtkdCZVvY/P9+QieaPcQ="
+   "AluZ8Og/1/Nj/ibA13lpuCW4MNYcEBqWZgLYG+KdtWI="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/listOverviewItems.js",
-   "+IBiPncKntyaKqelkvV7/sgWvEQbfpvfJcMNxO16QMM="
+   "0YJfwfj0+FWrdNWSaKIqXcpXlMIVgxEUNAaF8L8Rl3c="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleCalendarTab.js",
-   "Nzh8eC7uYYv/N2vqhUyQSVKOUG8K5RBbw8wJtsMiSMc="
+   "ZbgDOrCgO3J7XTy+gFieji4H0IFEBMbMon1YMVXFOY8="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleDaysTab.js",
-   "suFYTB15nPrul+MvrU3kyNEyc2IDZ6FdN9FVRgVX4bs="
+   "ZGX/W9ZLZTuBpe7BAqOReA7OYImcCKu92GFySSH/tNw="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js",
-   "I7jKm1a4GCB5jUdZEUZQGGEUvL6aWgmYP8uAwnGKgBc="
+   "xhzzEqqP3wb9z+1fXGU+faPRo7ll+j400mapcsLKmFE="
   ],
   [
    "./src/ui/views/cycleSettingsScreen/cycleSettingsScreen.css",
-   "JdJEVO9JxStXKiYZoYdtMkE2StFbmVkFYWCMAJc8zcI="
+   "f39NDDQ7+nRD1A3J4E5zZfXormwSW9krz1cjx+hWvWs="
   ],
   [
    "./src/ui/views/cycleSettingsScreen/renderCycleSettingsScreen.js",
-   "rZ4FbNEiZET4JeR4OQfzcYCO0m9aPpa8bj3wcCwqgwY="
+   "X4eIl4vP0OnQugDNJTJSEOHMpSfiI82ApPmJriyIiiI="
   ],
   [
    "./src/ui/views/cycleSetupScreen/cycleSetupScreen.css",
-   "qH3cvM7CGB6fugArPaXOb8O9+KOg50P4RPdYno/3Hcc="
+   "CvNIu9vYDNKzJUOfVrwkb5e/9H8heM+koprAv2wm9/4="
   ],
   [
    "./src/ui/views/cycleSetupScreen/renderCycleSetupScreen.js",
-   "cpIG45VBkz+wFKWd7lBjoqHg6VTCvWb5m1pWjLx/O9I="
+   "liIRJ7E3XOVKYEHyWu/ZFL5ry6Ff8C6kwFyZ1RiF0d4="
   ],
   [
    "./src/ui/views/cycleSymptomEntryScreen/cycleSymptomEntryScreen.css",
-   "r39BH2SyLigrdamLKjHfLh7iV0fvI8w0WDv9F7Q72w4="
+   "ufmTU82MICgHpFSlWSunb4j7tXosiMM0ecRMEK5e3eM="
   ],
   [
    "./src/ui/views/cycleSymptomEntryScreen/renderCycleSymptomEntryScreen.js",
-   "vUS1VYGZB3tv6sMKhXntmF6Igh7u7T9oKceY/D9/YPA="
+   "HJDCAunjDs2T7J0jz32iwXQhvrQQlJly8vnOdz7qlLQ="
   ],
   [
    "./src/ui/views/cycleTourScreen/cycleTourScreen.css",
@@ -963,39 +1083,39 @@
   ],
   [
    "./src/ui/views/deleteLocalFilesScreen/deleteLocalFilesScreen.css",
-   "hidyHS0t2vIz6fr9Nmejd17mXO/eQxo18IB/1OC5cmk="
+   "LZ7O0AA2iltbKowFRDT/SRH3fU3A5ttgcDfT4ZWqRHY="
   ],
   [
    "./src/ui/views/deleteLocalFilesScreen/renderDeleteLocalFilesScreen.js",
-   "ABgoFtPq+BWy8SD1hD9A+JSQWDNMutl8lJFmBc+DDBM="
+   "Lku/k6g/ZQsbFVQQtDVzAyagMhL0sKcjT5Bv8AEq9Rs="
   ],
   [
    "./src/ui/views/enableGoogleDriveSyncScreen/enableGoogleDriveSyncScreen.css",
-   "gxfOgmfLw0JEVucX2HD4HCLIT9FaVxFY7InfOyNG5k0="
+   "DeGApT4OMDeyWrW/H+1fFlfDZxM9DVMiHiuqIbRIosc="
   ],
   [
    "./src/ui/views/enableGoogleDriveSyncScreen/renderEnableGoogleDriveSyncScreen.js",
-   "WgUw9OhD6mK1LSXOm2A0L9tcVtBUQ+KCp8xWfXSE9lY="
+   "gmUYvMaTS+daMXBVbp+BjEOHHICeMLjcNXwhDc95ong="
   ],
   [
    "./src/ui/views/entryCreationScreen/entryCreationScreen.css",
-   "u3uJJYA13OTcZ1ZnclM2WSAE4zRAiFWA/rkXj7+UB+I="
+   "f248hqfxGBK8egORnPMQrR72ZcB+IccJ7SO+5U0cPI0="
   ],
   [
    "./src/ui/views/entryCreationScreen/renderEntryCreationScreen.js",
-   "L1i1IBp1r7+p53BgQc+6cb5B5pWBPYpvJJEI4/TKFuw="
+   "y74ttA29RoIDCdly44NTotB5mufWQMorDHmVuUFWjqA="
   ],
   [
    "./src/ui/views/entryEditOverlay/entryEditOverlay.css",
-   "j1S+hIHndAgpse7f6W57wmGmwhHjKUeBzFtgjZKqA/Y="
+   "KRJLezOGSz20IynMDMR10OLzY+7X4avnT009cVN7kBg="
   ],
   [
    "./src/ui/views/entryEditOverlay/renderEntryEditOverlay.js",
-   "PpTnmWffIM4vezHX4XG9+6BzxZBms+9hdwIK4673xrI="
+   "25Y6a5C+roeCssr6G0TUZIEOkV1oevUoixXyxDdLTU4="
   ],
   [
    "./src/ui/views/exportDataHelpScreen/exportDataHelpScreen.css",
-   "9DxGi8hoJlOjY+7CA856AwZ0fBAhJ2PBn5cHiMpPSLM="
+   "VYZ8nK3oTmuu/yUsC27s21M3sNKomoaSQn9Ly68fhto="
   ],
   [
    "./src/ui/views/exportDataHelpScreen/renderExportDataHelpScreen.js",
@@ -1003,7 +1123,7 @@
   ],
   [
    "./src/ui/views/exportTopicTemplateScreen/exportTopicTemplateScreen.css",
-   "yzw2aCaTPTnH2PNlTzwECCQX+Y4vHv3Te0qzvfZJ1Fc="
+   "KAlJafk1PFkypmIdkKKfwWIvwibvdl0aJzfx445XrKU="
   ],
   [
    "./src/ui/views/exportTopicTemplateScreen/renderExportTopicTemplateScreen.js",
@@ -1011,23 +1131,23 @@
   ],
   [
    "./src/ui/views/homeScreen/homeScreen.css",
-   "vTviCoZwgkEPbYgdAmQ2YPV1VYg6n1ESGWwFnwLiEJA="
+   "/jjyOybipxIG5hnpGjzOTGQRFN35OSEfXAApvHXvGH0="
   ],
   [
    "./src/ui/views/homeScreen/renderHomeScreen.js",
-   "6IbfYhufC36bdTp7VOcJZZDQthHrZg7RY+zYU81LIOs="
+   "3O03pXHbFXB2EPVs1zmqlJEAroO+S4B8qz8qPkB2JVY="
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/importEncryptedFileScreen.css",
-   "bIYn3W3dv0818XxWddEQV/OKeb+HUnXXS9vZIwpHEGo="
+   "Lb2o3dRocOVcEUagUAgtbVnwgQybO0H0YHEdvTNtBug="
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/renderImportEncryptedFileFromLocalFileSystemScreen.js",
-   "Xht4RWJO9C3z59toO2yHEexcC4M1owHVgMmO2gDd7jM="
+   "LqdLeTFmLfBjM/D7EqL6+NpUPP4tv2uedoTJY8k0uYw="
   ],
   [
    "./src/ui/views/introScreen/introScreen.css",
-   "PjErQh1THiKinZekJ+H9e+zbTEdkcV8JW/0ZVy7JdhE="
+   "ttbUHJN3lUmXLN1kEbZwB8NZoFRZ/hZStcu/rApPo+c="
   ],
   [
    "./src/ui/views/introScreen/renderIntroScreen.js",
@@ -1035,35 +1155,35 @@
   ],
   [
    "./src/ui/views/lockScreen/lockScreen.css",
-   "oGgqeRox4swjDt4FLOilTI7yJOGPb7pRc0xB328AhL8="
+   "FPWnfKeIQ9tmTLxH+hcVv1WbEHF16gHNXyTIi5vFKlE="
   ],
   [
    "./src/ui/views/lockScreen/renderLockScreen.js",
-   "Z3ghpjs5i9iZE9+Pgv5wd25wYk56jq8ux+k3XsruH7s="
+   "d2Sl+A/dPlCnUCkrTl25U+XX+bjaKUkY3udTY2GGdUY="
   ],
   [
    "./src/ui/views/loginScreen/loginScreen.css",
-   "VT4VBOF1+LzygMLTNhFdBhn2tReDJTiWC3kSaJUq9To="
+   "Ttq+gmTEZ4kdspeEbZnjrCktM1wLJiAm0LBfAHEUAMk="
   ],
   [
    "./src/ui/views/loginScreen/renderLoginScreen.js",
-   "QR3PRjwjRglLZeWrxrjmUMFGHiIQqYFD8gQRJzJpa/Q="
+   "nMyE/x4+hktpp2GLEU7LhuEIBb06N04OKYv5hGcM5Os="
   ],
   [
    "./src/ui/views/myEntriesScreen/myEntriesScreen.css",
-   "OgqzHO2W1DDLG3zDPD5rHghpQcS+F62hgeUXiScicVY="
+   "+/eoA2RwroUH8P6lYOp2T+nPG3yxYQlohwM9IQMfQFs="
   ],
   [
    "./src/ui/views/myEntriesScreen/renderMyEntriesScreen.js",
-   "Wf4632JABz5alg7aw+a1F1MiomGE1UZOYvO0O/4eDN0="
+   "sy80wzK2P6mZ3FunY5bLMcmsB+biO28G0mfHbzUFFMI="
   ],
   [
    "./src/ui/views/passcodeCreationScreen/passcodeCreationScreen.css",
-   "3VkTCDZc5fe7PfxfiuC75VQikpN3N8wfqeq2fLtSup4="
+   "AoqWsO61D7QVH+IWnl3NiE0EbTWk1Jmi4AI4mQBMgbQ="
   ],
   [
    "./src/ui/views/passcodeCreationScreen/renderPasscodeCreationScreen.js",
-   "RuvrLnPmSLOZi4Uow0xpFkGnbrNP3wWZE+O4dwx/Mr4="
+   "V9J37QPTXcamaJ5MIh7WHxV49sgQ6C8wdnO++p6ZyYE="
   ],
   [
    "./src/ui/views/privacyPolicyScreen/privacyPolicyScreen.css",
@@ -1075,7 +1195,7 @@
   ],
   [
    "./src/ui/views/removeTopicsScreen/removeTopicsScreen.css",
-   "XrO25jDVMgcmJwg14EQAfN5BoFonIyCz379Ft+D2xC4="
+   "auHNcs13CB4Mb2sjQwAj8b4IXnfitH29qh/T2dX0v1o="
   ],
   [
    "./src/ui/views/removeTopicsScreen/renderRemoveTopicsScreen.js",
@@ -1095,19 +1215,19 @@
   ],
   [
    "./src/ui/views/reportsScreen/renderGraphPanel.js",
-   "JRRVDYdJm4AKiYImyt/PQe9rwa90KOHE3dqs8BcfeM0="
+   "mm7XLjKHjVvJY6tB5CcLrYUQaZtV07SwtZ+GqJRnlbY="
   ],
   [
    "./src/ui/views/reportsScreen/renderPhaseSymptomsReport.js",
-   "yLnJf80uRfLbE/YTcTKjYqWvcEwhlXZ8lMyKK33wq3A="
+   "xW7GX7pvgW32/RMbUpFWsNtfytCa40Us8HbXPg9/t3Q="
   ],
   [
    "./src/ui/views/reportsScreen/renderReportsScreen.js",
-   "AzzM23xC7THZYeBNyoLKKpgKN4vfow0Hz89Rorn2B+I="
+   "A5vk7evhzA8ZwsQFM+I9kdO5ebc2YNuSFcA8w+oHE0A="
   ],
   [
    "./src/ui/views/reportsScreen/reportsScreen.css",
-   "QxfA7+lsG188BcO/WlxTi2vxHm5fFDYbbC1zNBTrPX4="
+   "ZxroAIaqi3xovEPQ6Qo5oZpesDtQ7s0nzssRHQtnh9M="
   ],
   [
    "./src/ui/views/tutorialScreen/renderTutorialScreen.js",
@@ -1115,23 +1235,23 @@
   ],
   [
    "./src/ui/views/tutorialScreen/tutorialScreen.css",
-   "tNLyYf1khbcDIkN6Lok36zDKohn9qNds2veXJaietfM="
+   "/RXrzh4WILyrXgsDcJCiR69Um7K+Ey/6GEXj5JkuCkc="
   ],
   [
    "./src/ui/views/unlockMergeScreen/renderUnlockMergeScreen.js",
-   "jZmkIUQYccWOTCsh2x/wmSJNsfw4+DUpB79vUjk4J4k="
+   "q0zIBhiHjBkQEGhPvnCWdq9kGVaMicBLPjSG4/Vepjo="
   ],
   [
    "./src/ui/views/unlockMergeScreen/unlockMergeScreen.css",
-   "2YauQvazXn3YInst83nonNSiFANI1DrcAI8rfQKkSa4="
+   "8whpoAqDyyamP/dS4hOjbhb3qEGBTNW17W7wJYNok2M="
   ],
   [
    "./src/ui/views/welcomeBackScreen/renderWelcomeBackScreen.js",
-   "Fmp4I6xtzpBJUcGg0KZtjTEWg6GAZlA2W+tx1SJyDPg="
+   "U3vXPtRMKGFcYCYqS1Kim7R2u5FHH+GTl1R57km3UBs="
   ],
   [
    "./src/ui/views/welcomeBackScreen/welcomeBackScreen.css",
-   "OZXAaBzalLWq71y2xZVrOCjWTx+Z2TCE3uHaQmaCj80="
+   "+TGzwwsN+YAd/PZOb5uCfTnFJCTygFwETJqAkoDo+Ng="
   ],
   [
    "./src/ui/widgets/appUpdateQuestion/renderAppUpdateQuestion.js",
@@ -1139,23 +1259,23 @@
   ],
   [
    "./src/ui/widgets/applicationLogOverlay/applicationLogOverlay.css",
-   "fGpmPl+3+84+Y1SQ9k+fI8/0wUBlY2XUT/4aV0ByYCo="
+   "CxBT4TXDq67qMUsMe2PW7BLiJ2UNfUt6UdEvSokXIgg="
   ],
   [
    "./src/ui/widgets/applicationLogOverlay/renderApplicationLogOverlay.js",
-   "J1mTpgpno6b3VPJZOiha5g/TS84dvGb/v4K/0U70nbQ="
+   "My4l3zlWOd1DnUjjKHVRn9n9h6ypnE5zsAAtEf/TCQw="
   ],
   [
    "./src/ui/widgets/bouncingBubble/bouncingBubble.css",
-   "7fOY+pmYEayj/PubkwjicqZ9Hlt/isu55s0ZQGA0JIU="
+   "ECC+2qTl0S2gdwLoFsohUxjrJnCowJ2uVv90nhVQPBM="
   ],
   [
    "./src/ui/widgets/bouncingBubble/renderBouncingBubble.js",
-   "D9FSost/HqrWimCzRmGvm+V6B2ddJKpxV0F+SUO56nE="
+   "X4U9Z8nRm8i20hk08gb57c07Cv1o/5XkaUdeXYYPNrE="
   ],
   [
    "./src/ui/widgets/calendarDayPicker/calendarDayPicker.css",
-   "RDiE3847hrQjw4F/tnZqHIrjs5Y3qXiQ6RmaFoIBdFI="
+   "YcyBcKTIwd/VxgYYqTRkeM3Q2tZb4Lr92gt9v7+cyIo="
   ],
   [
    "./src/ui/widgets/calendarDayPicker/renderCalendarDayPicker.js",
@@ -1163,15 +1283,15 @@
   ],
   [
    "./src/ui/widgets/clockTimePad/clockTimePad.css",
-   "S/0uWJoqCjGPHMwz/nvdT3xzAXpBe55fY7vjMYQB/Wk="
+   "dA2M7PrRzLMbKJjKyjOgHs7YGfWAMHoxGD3EKC6ir48="
   ],
   [
    "./src/ui/widgets/clockTimePad/renderClockTimePad.js",
-   "DJOnuOmYlYa9rdGlndb9XyDvI2saJeoqiw7/koJlyd8="
+   "4qhNFgLe74DnJK97xOqTTMd5RWXfx7FmIxpzswMLfsc="
   ],
   [
    "./src/ui/widgets/colorPickerOverlay/colorPickerOverlay.css",
-   "sA0+ba87b2uW1imPP/U5LejHEm6jMVOX/CZCymP2/0o="
+   "un4upHlOzQGzxaEvzZyWUPOQUx430SgnXIw711nBL+E="
   ],
   [
    "./src/ui/widgets/colorPickerOverlay/renderColorPickerOverlay.js",
@@ -1179,15 +1299,23 @@
   ],
   [
    "./src/ui/widgets/confirmationOverlay/confirmationOverlay.css",
-   "Is1Et1lNmXl10WTSNBly8YHGZzV/Qv2DyFiVFQjxFBE="
+   "rcQlHlVu1gqyM+20UGBPrwum1GfxGV6pqypNucdkv74="
   ],
   [
    "./src/ui/widgets/confirmationOverlay/renderConfirmationOverlay.js",
    "MtRgV5qFk6Xg86NIlA9bXmEsctGS41FsRD+uX2cU94g="
   ],
   [
+   "./src/ui/widgets/customColorPicker/customColorPicker.css",
+   "NBK2lstdW9b2+Y687UgHGmxZmXcufWVFjAKXXTVnmEg="
+  ],
+  [
+   "./src/ui/widgets/customColorPicker/renderCustomColorPicker.js",
+   "JNUjd6CwcT+A6q42FgXMdWyg+QUbrW9njFr7UmPOlFw="
+  ],
+  [
    "./src/ui/widgets/cycleHomeWidget/cycleHomeWidget.css",
-   "brfxyABQJvWqOfIyUr1SLuZyvsa49jKq5Q1q3mo1Bi0="
+   "aNoZgt5QpVbvX63mgpS2OUKle4+rMhvteJWbhxbCax4="
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/renderCycleHomeWidget.js",
@@ -1199,15 +1327,39 @@
   ],
   [
    "./src/ui/widgets/cycleWordmark/cycleWordmark.css",
-   "G2PtP22C6zrqAIJ+FDNNbnAbKxFvMvVn9wu6iInKA2E="
+   "XNISBEIjlmw57N63YbrG9GXLZ+cgKowFUzSYTxobUYk="
   ],
   [
    "./src/ui/widgets/cycleWordmark/fillTextWithCycleWordmark.js",
    "qcCHEBEf1WEw6WhWJv3QtxgpBCVtjfO8xMVbtPfC2tI="
   ],
   [
+   "./src/ui/widgets/cycleWordmark/prependSmallMoon.js",
+   "XFJYvY/w4Ye0dFpUVhf9cI7YrEB6QzQdaSNKdGBjoW0="
+  ],
+  [
+   "./src/ui/widgets/dateAndTimeRows/dateAndTimeRows.css",
+   "LMVD0qunyaUxe8E0y4nSxJ+d8N2Np8ENAFYpJ2dL17M="
+  ],
+  [
+   "./src/ui/widgets/dateAndTimeRows/readCurrentMinute.js",
+   "urrypPnCYwmkmI/j4c8yU3VI+A8rT/DOH3CDnafICPk="
+  ],
+  [
+   "./src/ui/widgets/dateAndTimeRows/renderDateAndTimeRows.js",
+   "h34bruxpozhRMqH9QPxHPfLLECUyL5Csj0Mp9HwoN+4="
+  ],
+  [
+   "./src/ui/widgets/durationStepper/durationStepper.css",
+   "WWQTp18V9HT5hi10YbnZ//wx4yNxbBhdA7IKKrJ3aPo="
+  ],
+  [
+   "./src/ui/widgets/durationStepper/renderDurationStepper.js",
+   "6K18JWSTBSDJn4DnMMtKx5pTorH/IneZnkSxTym9M4M="
+  ],
+  [
    "./src/ui/widgets/errorBubbleOverlay/errorBubbleOverlay.css",
-   "zhMDvaE62J1GtWevpwGw60JII9NqGmgu2k6f42M7lk0="
+   "I0ZuXjFex6TwH1XfSDDgUaPt/7+6zaHS8vM04hHjhto="
   ],
   [
    "./src/ui/widgets/errorBubbleOverlay/renderErrorBubbleOverlay.js",
@@ -1215,11 +1367,19 @@
   ],
   [
    "./src/ui/widgets/floatingMenuButton/floatingMenuButton.css",
-   "PkSTb01uWAKvP1uulAxxhSoc/vgqjPNJYLE+Q2lD+z0="
+   "1YmLcIPM4q1wbWOYeT/kOPd7NABYdnJ0yTXmJfo8bxI="
   ],
   [
    "./src/ui/widgets/floatingMenuButton/renderFloatingMenuButton.js",
    "iuBwRbZp/LGjTUh/QwBRtMann62BDIsY85VBV+l0qnQ="
+  ],
+  [
+   "./src/ui/widgets/googleSignInStep/googleSignInStep.css",
+   "jf4wAQfpjUKgZ7uwYarFWZsGu3Z/BNO7UMBuKO00TBA="
+  ],
+  [
+   "./src/ui/widgets/googleSignInStep/renderGoogleSignInStep.js",
+   "Z4E5py5flRAfUzVEitrubbczIsrzGY487wnAbzONUnQ="
   ],
   [
    "./src/ui/widgets/graphView/renderGraphView.js",
@@ -1227,7 +1387,7 @@
   ],
   [
    "./src/ui/widgets/guidedTour/guidedTour.css",
-   "x63k1QUgNhA/DWYeVKX4JViCpnnJH7j6+Ux8wYOqAO0="
+   "QnqGwe1VBcZchwWePXFQ19M38whEvakN4i9IvCkW+54="
   ],
   [
    "./src/ui/widgets/guidedTour/renderGuidedTour.js",
@@ -1235,7 +1395,7 @@
   ],
   [
    "./src/ui/widgets/infoMessageOverlay/infoMessageOverlay.css",
-   "NArouzKNmhmWAdC6ePzl21maKJQHUg3bWgXpqG1Uz3o="
+   "wWhHBwblAUrwHEgULK+5G+EnU1Sf7WEog0WRc3+1WTg="
   ],
   [
    "./src/ui/widgets/infoMessageOverlay/renderInfoMessageOverlay.js",
@@ -1243,7 +1403,7 @@
   ],
   [
    "./src/ui/widgets/installPromptButton/installPromptButton.css",
-   "cyQCdoSPDTWgokdJ7aOsBJonP01Xvpx+/Wz1fnGLaiw="
+   "DMewzf/OKgMmtITV4ZGCRdOuGSkPvfov9sAakkpxLKs="
   ],
   [
    "./src/ui/widgets/installPromptButton/renderInstallPromptButton.js",
@@ -1251,15 +1411,31 @@
   ],
   [
    "./src/ui/widgets/numericDial/numericDial.css",
-   "ZsboATJORIPxEaJ4CeZpoLkbTP7gAcljG7e/KWRjT28="
+   "ZzdLhY7jjNKh6EBP5ylLDTprQoqRr3Xv6tFHFRGJ/5U="
   ],
   [
    "./src/ui/widgets/numericDial/renderNumericDial.js",
    "snjqwjeSALLtpjKRK1VPulFbCULRxA7POB1GLQvk9K4="
   ],
   [
+   "./src/ui/widgets/openEntriesPopOver/openEntriesPopOver.css",
+   "aZUNb+pM9pnKf6G/eujzxUmoavmoWCeP8sAa+4C5Gz0="
+  ],
+  [
+   "./src/ui/widgets/openEntriesPopOver/renderOpenEntriesPopOver.js",
+   "oMD87muN3u0+bMRQx/KkJ2F9KhZq3KZBBO7oqsvQ+LE="
+  ],
+  [
    "./src/ui/widgets/overwriteWarningOverlay/renderOverwriteExistingLocalUserDataWarningOverlay.js",
    "vKgByruXRMvp4Drjy/8XK2jc7f5FVu8uLcJABMkLBo0="
+  ],
+  [
+   "./src/ui/widgets/passcodeStrengthMeter/passcodeStrengthMeter.css",
+   "lPkVOxmqE6n9lXAyTONTV4cLYejywJDREW70uCxv49w="
+  ],
+  [
+   "./src/ui/widgets/passcodeStrengthMeter/renderPasscodeStrengthMeter.js",
+   "ujqpMwbwxoZmWhct+W2Ujq42E4QWixiGq09n0nnZBTA="
   ],
   [
    "./src/ui/widgets/periodDatesEditor/periodDatesEditor.css",
@@ -1271,11 +1447,19 @@
   ],
   [
    "./src/ui/widgets/periodQuestionWizard/periodQuestionWizard.css",
-   "X/xILl6KI5aYEMvPDZxMa05AS3RXQLxbS5II6DwBqPU="
+   "LC9VcEaq5Mf2dBDvzj6fSUonPpvgD8aKcwFckZUVB7g="
   ],
   [
    "./src/ui/widgets/periodQuestionWizard/renderPeriodQuestionWizard.js",
    "wPRYEeePnVfnnXIzx/MbkTlVyj00hCf1AMVghjDfxxE="
+  ],
+  [
+   "./src/ui/widgets/phaseStatistics/phaseStatistics.css",
+   "/X2PveYDFaNwvw/fTSaClWeKs9O3ekBwnO3ywiOotB0="
+  ],
+  [
+   "./src/ui/widgets/phaseStatistics/renderPhaseStatistics.js",
+   "mH7ntBIvuesBmc6fTJGO4Pg86j3Pa0+lvk8izsjy2Ck="
   ],
   [
    "./src/ui/widgets/protectedFileForm/renderProtectedFileForm.js",
@@ -1283,7 +1467,7 @@
   ],
   [
    "./src/ui/widgets/refreshAppOverlay/refreshAppOverlay.css",
-   "+XAmM8yvJ8LO/xjPj4wesS4cYJmJRCItA9RvnifiU2U="
+   "elxOGQJIEerF+WHV2kUJf4X9V2QnFXYfslosLi1k/co="
   ],
   [
    "./src/ui/widgets/refreshAppOverlay/renderRefreshAppOverlay.js",
@@ -1291,7 +1475,7 @@
   ],
   [
    "./src/ui/widgets/removeCycleQuestion/removeCycleQuestion.css",
-   "bOoCBeNUN2hcDErO6dDys6EjuzJEoIfT/mdIxNWLig0="
+   "DI3SNnxdaeIZhLuyudbpM6H4dPo3xmhA5gIx/EKV3dU="
   ],
   [
    "./src/ui/widgets/removeCycleQuestion/renderRemoveCycleQuestion.js",
@@ -1307,15 +1491,43 @@
   ],
   [
    "./src/ui/widgets/sourceNumbers/sourceNumbers.css",
-   "rtLftqD+RA5hn3fWlivDWGMu49Ilt6u/0oA3ERCEtoo="
+   "87IhQs7d+qrdqeoRUqo+EjuQB+fZAA+hl3VOAC7Vrxo="
   ],
   [
    "./src/ui/widgets/temperaturePad/renderTemperaturePad.js",
-   "5xpipd2GE+zIPeVnEYbg/oRbKpq6aU02qyNzrFxF/jI="
+   "Ou/EnPjMcrt/LuWXK5VdweRhc4i43P197cJ3T7Fy6ms="
   ],
   [
    "./src/ui/widgets/temperaturePad/temperaturePad.css",
-   "Cs+yCzmw6vrx4lF6a0PXh/ymWOTge9iVznxOMaFg3PY="
+   "HOw7+qSc7os0x6cuthCdTN98BibmKskDupWFp4P5JEc="
+  ],
+  [
+   "./src/ui/widgets/topicEntryForm/describeTimeChanges.js",
+   "71kj1bCPOfApNMgWUu7pjHzT3wDQou5Fx31ZxO1pQ0k="
+  ],
+  [
+   "./src/ui/widgets/topicEntryForm/renderTopicEntryForm.js",
+   "+6C3vp0Jpj90nz6jtpbptgH+A90Hy/YojoRMDUplpeM="
+  ],
+  [
+   "./src/ui/widgets/topicEntryForm/renderTopicEntrySymptom.js",
+   "dQTKcjlKla8oaTNcMox+pjZ6ZvsZxldA3xK22sS2llU="
+  ],
+  [
+   "./src/ui/widgets/topicEntryForm/topicEntryForm.css",
+   "xD/8ZmX0FKrnY5G+2OXFjOi/5sqVJ4ikI058iUoeTQ4="
+  ],
+  [
+   "./src/ui/widgets/topicSelection/renderTopicSelection.js",
+   "CkcXx2nholV9lYzN90KIW1Dzaw7uNCHx1Hzvi8B7Dk4="
+  ],
+  [
+   "./src/ui/widgets/topicSelection/topicSelection.css",
+   "pwOUJVC6fcD2e99dD/xn6189mosmtWjmK+N3pL4e4Pk="
+  ],
+  [
+   "./src/ui/widgets/trackingChoice/renderTrackingChoice.js",
+   "RlSKlCffVVQKfaziQsoUFZ0RFqKcTgHs5eQYI9qKCoU="
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/renderUnsavedDataWarningBar.js",
@@ -1323,7 +1535,7 @@
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/unsavedDataWarningBar.css",
-   "eOvKqamRQxkUDz7W6fDUL/BRCrt1VqVhUgK9tjeEC84="
+   "bM8gcwKkOB9MU/tJ4TkgeZcMjR/AeU05qfKWPDXU8/U="
   ],
   [
    "./src/ui/widgets/unusualCycleQuestion/renderUnusualCycleQuestion.js",

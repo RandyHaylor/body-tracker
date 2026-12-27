@@ -1,19 +1,30 @@
-// Everything the cycle overview can list, in time order: the cycle's own
-// symptoms, and general entries from the user's topics. Each item knows the
+// Everything the cycle overview and the reports can list, in time order: the
+// cycle's own symptoms, and entries from the user's topics. Each item knows the
 // dates it covers and how to open itself.
-//   { firstDate, lastDate, titleText, timeText, openItem(shownDate),
-//     reportText (the value alone, with every detail),
-//     symptomKey, symptomName, numericValue|null, choiceLabel|null, isAbsent }
-// The last line is for summarizeSymptomsByPhase. isAbsent: logged as not there
-// ("None", "No" or 0), or a temperature: a measurement, not something that
-// happened, so never counted as a symptom.
+//   { sourceType 'cycle' | 'topic', startedAt, endedAt|null, isOpen (still going on),
+//     firstDate, lastDate, titleText, timeText, openItem(shownDate),
+//     reportText (the value alone, with every detail and its own time),
+//     symptomKey, symptomName, numericValue|null, choiceLabel|null, isAbsent,
+//     measurements: [{ name, numericValue, firstDate, lastDate }] }
+// From symptomKey on it is for counting by phase. isAbsent: logged as not there
+// ("None", "No", or a moment where everything is 0), or only a temperature: a
+// measurement, not something that happened, so never counted as a symptom.
+// measurements: every number with its own dates, but no temperatures; those are
+// in listTemperatureReadings.
 
 import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
 import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
 import { formatTemperature } from '../../../temperature/formatTemperature.js'
+import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
+import { describeNumbersOfDetails } from '../../formatting/describeNumbersOfDetails.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
 import { formatClockTime } from '../../formatting/formatClockTime.js'
 import { formatDateAndTime } from '../../formatting/formatDateAndTime.js'
+
+function readDates({ startedAt, endedAt }) {
+  const firstDate = convertIsoTimestampToLocalCalendarDateString(startedAt)
+  return { firstDate, lastDate: endedAt ? convertIsoTimestampToLocalCalendarDateString(endedAt) : firstDate }
+}
 
 function describeReading(cycleEntry) {
   const itemDefinition = CYCLE_ITEM_DEFINITIONS[cycleEntry.item] || { label: cycleEntry.item, choices: [] }
@@ -21,74 +32,108 @@ function describeReading(cycleEntry) {
   const valueText = matchingChoice ? matchingChoice[1] : cycleEntry.value
   // Yes/No says nothing beyond "it happened".
   const hasSeveralChoices = itemDefinition.choices.length > 2
+  const numericValue = itemDefinition.isNumeric ? Number(cycleEntry.value) : null
+  const readingTimes = { startedAt: cycleEntry.when, endedAt: cycleEntry.until || null }
   return {
+    sourceType: 'cycle',
+    ...readingTimes,
+    isOpen: false,
     titleText: itemDefinition.label + ' · ' + valueText,
     reportText: valueText,
     symptomKey: 'cycle ' + cycleEntry.item,
     symptomName: itemDefinition.label,
-    numericValue: itemDefinition.isNumeric ? Number(cycleEntry.value) : null,
-    choiceLabel: !itemDefinition.isNumeric && hasSeveralChoices ? valueText : null,
-    isAbsent: cycleEntry.value === itemDefinition.absentValue
-  }
-}
-
-function describeEveryDetail(userEntry) {
-  const detailTexts = (userEntry.details || []).filter((oneDetail) => !oneDetail.unit).flatMap(({ detailName, numericValue, textValue }) => [
-    ...(typeof numericValue === 'number' && !(numericValue === 0 && textValue) ? [detailName + ' ' + numericValue] : []),
-    ...(textValue ? [detailName + ': ' + textValue] : [])
-  ])
-  return detailTexts.join(' · ') || 'Yes'
-}
-
-function describeGeneralEntry(userEntry, temperatureUnit) {
-  const temperatureDetail = (userEntry.details || []).find((oneDetail) => oneDetail.unit)
-  if (temperatureDetail) {
-    const temperatureText = formatTemperature(temperatureDetail.numericValue, temperatureDetail.unit, temperatureUnit)
-    const otherDetailsText = userEntry.details.length > 1 ? ' · ' + describeEveryDetail(userEntry) : ''
-    return {
-      titleText: userEntry.topicName + ' · ' + temperatureText, reportText: temperatureText + otherDetailsText,
-      symptomKey: 'topic ' + userEntry.topicName, symptomName: userEntry.topicName, numericValue: null, choiceLabel: null, isAbsent: true
-    }
-  }
-  const firstNumericDetail = (userEntry.details || []).find((oneDetail) => typeof oneDetail.numericValue === 'number')
-  const numericValue = firstNumericDetail ? firstNumericDetail.numericValue : null
-  return {
-    titleText: userEntry.topicName + (numericValue === null ? '' : ' · ' + numericValue),
-    reportText: describeEveryDetail(userEntry),
-    symptomKey: 'topic ' + userEntry.topicName,
-    symptomName: userEntry.topicName,
     numericValue,
-    choiceLabel: null,
-    isAbsent: numericValue === 0
+    choiceLabel: !itemDefinition.isNumeric && hasSeveralChoices ? valueText : null,
+    isAbsent: cycleEntry.value === itemDefinition.absentValue,
+    measurements: numericValue === null ? [] : [{ name: itemDefinition.label, numericValue, ...readDates(readingTimes) }]
   }
 }
 
-function describeTime(startedAt, endedAt, firstDate, lastDate) {
+const checkWhetherHasNumber = ({ numericValue }) => typeof numericValue === 'number'
+
+// The name is left out if it only repeats the topic's.
+const addDetailName = (detailName, topicName, separator, valueText) => (detailName === topicName ? valueText : detailName + separator + valueText)
+
+function describeNumber({ numericValue, unit }, temperatureUnit) {
+  return unit ? formatTemperature(numericValue, unit, temperatureUnit) : String(numericValue)
+}
+
+function describeDetailTime({ timing, startedAt, endedAt, until }, entryTimes) {
+  if (timing !== 'time' && timing !== 'range') return ''
+  const entryDates = readDates(entryTimes)
+  const formatStart = entryDates.firstDate === entryDates.lastDate ? formatClockTime : formatDateAndTime
+  if (timing === 'time') return ' (' + formatStart(startedAt) + ')'
+  const detailDates = readDates({ startedAt, endedAt })
+  const formatEnd = detailDates.firstDate === detailDates.lastDate ? formatClockTime : formatDateAndTime
+  return ' (' + formatStart(startedAt) + ' – ' + (entryTimes.isOpen && until === null ? '?' : formatEnd(endedAt)) + ')'
+}
+
+function describeEveryDetail(topicName, entryTimes, temperatureUnit) {
+  return entryTimes.details.map(function describeOneDetail(oneDetail) {
+    const { detailName, textValue } = oneDetail
+    const valueText = checkWhetherHasNumber(oneDetail)
+      ? addDetailName(detailName, topicName, ' ', describeNumber(oneDetail, temperatureUnit)) + (textValue ? ', ' + textValue : '')
+      : addDetailName(detailName, topicName, ': ', textValue || '')
+    return valueText + describeDetailTime(oneDetail, entryTimes)
+  }).join(' · ') || 'Yes'
+}
+
+function calculateAverageOfFirstName(measurements) {
+  if (measurements.length === 0) return null
+  const sameNamed = measurements.filter((oneMeasurement) => oneMeasurement.name === measurements[0].name)
+  return sameNamed.reduce((runningSum, { numericValue }) => runningSum + numericValue, 0) / sameNamed.length
+}
+
+function describeTopicEntry(userEntry, temperatureUnit, currentTime) {
+  const { topicName } = userEntry
+  const readTimes = readTopicEntryTimes(userEntry, currentTime)
+  const details = [...readTimes.details].sort((leftDetail, rightDetail) => new Date(leftDetail.startedAt) - new Date(rightDetail.startedAt))
+  const entryTimes = { ...readTimes, details }
+  const { startedAt, endedAt, isOpen } = entryTimes
+  const temperatures = details.filter((oneDetail) => oneDetail.unit)
+  const measurements = details
+    .filter((oneDetail) => checkWhetherHasNumber(oneDetail) && !oneDetail.unit)
+    .map((oneDetail) => ({ name: oneDetail.detailName, numericValue: oneDetail.numericValue, ...readDates(oneDetail) }))
+  const isOnlyTemperature = temperatures.length > 0 && temperatures.length === details.length
+  const isOnlyZero = endedAt === null && measurements.length > 0 && measurements.every((oneMeasurement) => oneMeasurement.numericValue === 0)
+    && temperatures.length === 0 && !details.some((oneDetail) => oneDetail.textValue)
+  return {
+    sourceType: 'topic',
+    startedAt, endedAt, isOpen,
+    titleText: [topicName, describeNumbersOfDetails(topicName, details, temperatureUnit)].filter(Boolean).join(' · '),
+    reportText: describeEveryDetail(topicName, entryTimes, temperatureUnit),
+    symptomKey: 'topic ' + topicName,
+    symptomName: topicName,
+    numericValue: calculateAverageOfFirstName(measurements),
+    choiceLabel: null,
+    isAbsent: isOnlyTemperature || isOnlyZero,
+    measurements
+  }
+}
+
+function describeTime({ startedAt, endedAt, isOpen }, { firstDate, lastDate }) {
+  if (isOpen) return formatDateAndTime(startedAt) + ' – ?'
   if (!endedAt) return formatDateAndTime(startedAt)
   return firstDate === lastDate
     ? formatDateAndTime(startedAt) + ' – ' + formatClockTime(endedAt)
     : formatCalendarDateRange(firstDate, lastDate)
 }
 
-function buildItem(startedAt, endedAt, describedSymptom, openItem) {
-  const firstDate = convertIsoTimestampToLocalCalendarDateString(startedAt)
-  const lastDate = endedAt ? convertIsoTimestampToLocalCalendarDateString(endedAt) : firstDate
-  return {
-    ...describedSymptom, startedAt, firstDate, lastDate, openItem,
-    timeText: describeTime(startedAt, endedAt, firstDate, lastDate)
-  }
+function buildItem(describedEntry, openItem) {
+  const coveredDates = readDates(describedEntry)
+  return { ...describedEntry, ...coveredDates, timeText: describeTime(describedEntry, coveredDates), openItem }
 }
 
 // cycle: null for someone who does not track one.
-export function listOverviewItems(cycle, cycleEntries, userEntries, temperatureUnit, eventCallbacks) {
+export function listOverviewItems(cycle, cycleEntries, userEntries, temperatureUnit, eventCallbacks, currentTime = new Date().toISOString()) {
   const cycleItems = cycleEntries
     .filter((oneEntry) => cycle && oneEntry.cycleId === cycle.id)
-    .map((oneEntry) => buildItem(oneEntry.when, oneEntry.until, describeReading(oneEntry),
+    .map((oneEntry) => buildItem(describeReading(oneEntry),
       (shownDate) => eventCallbacks.onReadingRequested(oneEntry, shownDate)))
-  const generalItems = userEntries
+  const topicItems = userEntries
     .filter((oneEntry) => oneEntry.timestamp)
-    .map((oneEntry) => buildItem(oneEntry.timestamp, oneEntry.until, describeGeneralEntry(oneEntry, temperatureUnit),
+    .map((oneEntry) => buildItem(describeTopicEntry(oneEntry, temperatureUnit, currentTime),
       (shownDate) => eventCallbacks.onGeneralEntryRequested(oneEntry, shownDate)))
-  return cycleItems.concat(generalItems)
+  return cycleItems.concat(topicItems)
     .sort((leftItem, rightItem) => new Date(leftItem.startedAt) - new Date(rightItem.startedAt))
 }

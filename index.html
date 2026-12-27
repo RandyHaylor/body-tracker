@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0d11" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Body Tracker" />
@@ -18,9 +19,11 @@
     <link rel="stylesheet" href="./src/ui/widgets/refreshAppOverlay/refreshAppOverlay.css" />
     <link rel="stylesheet" href="./src/ui/widgets/unsavedDataWarningBar/unsavedDataWarningBar.css" />
     <link rel="stylesheet" href="./src/ui/widgets/colorPickerOverlay/colorPickerOverlay.css" />
+    <link rel="stylesheet" href="./src/ui/widgets/customColorPicker/customColorPicker.css" />
     <link rel="stylesheet" href="./src/ui/widgets/errorBubbleOverlay/errorBubbleOverlay.css" />
     <link rel="stylesheet" href="./src/ui/widgets/applicationLogOverlay/applicationLogOverlay.css" />
     <link rel="stylesheet" href="./src/ui/widgets/confirmationOverlay/confirmationOverlay.css" />
+    <link rel="stylesheet" href="./src/ui/widgets/googleSignInStep/googleSignInStep.css" />
     <link rel="stylesheet" href="./src/ui/widgets/infoMessageOverlay/infoMessageOverlay.css" />
     <link rel="stylesheet" href="./src/ui/views/introScreen/introScreen.css" />
     <link rel="stylesheet" href="./src/ui/views/passcodeCreationScreen/passcodeCreationScreen.css" />
@@ -51,18 +54,24 @@
     <link rel="stylesheet" href="./src/ui/widgets/floatingMenuButton/floatingMenuButton.css" />
     <link rel="stylesheet" href="./src/ui/widgets/guidedTour/guidedTour.css" />
     <link rel="stylesheet" href="./src/ui/widgets/sourceNumbers/sourceNumbers.css" />
+    <link rel="stylesheet" href="./src/ui/widgets/phaseStatistics/phaseStatistics.css" />
+    <link rel="stylesheet" href="./src/ui/widgets/topicSelection/topicSelection.css" />
     <link rel="stylesheet" href="./src/ui/views/cycleTourScreen/cycleTourScreen.css" />
     <link rel="stylesheet" href="./src/ui/views/cycleSetupScreen/cycleSetupScreen.css" />
     <link rel="stylesheet" href="./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css" />
     <link rel="stylesheet" href="./src/ui/views/reportsScreen/reportsScreen.css" />
     <link rel="stylesheet" href="./src/ui/widgets/temperaturePad/temperaturePad.css" />
     <link rel="stylesheet" href="./src/ui/widgets/clockTimePad/clockTimePad.css" />
+    <link rel="stylesheet" href="./src/ui/widgets/passcodeStrengthMeter/passcodeStrengthMeter.css" />
     <link rel="stylesheet" href="./src/ui/views/cycleSettingsScreen/cycleSettingsScreen.css" />
     <link rel="stylesheet" href="./src/ui/widgets/periodQuestionWizard/periodQuestionWizard.css" />
     <link rel="stylesheet" href="./src/ui/widgets/periodDatesEditor/periodDatesEditor.css" />
     <link rel="stylesheet" href="./src/ui/widgets/calendarDayPicker/calendarDayPicker.css" />
+    <link rel="stylesheet" href="./src/ui/widgets/dateAndTimeRows/dateAndTimeRows.css" />
+    <link rel="stylesheet" href="./src/ui/widgets/durationStepper/durationStepper.css" />
+    <link rel="stylesheet" href="./src/ui/widgets/topicEntryForm/topicEntryForm.css" />
+    <link rel="stylesheet" href="./src/ui/widgets/openEntriesPopOver/openEntriesPopOver.css" />
     <title>BodyTracker</title>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script type="module" src="./src/app/bootApplication.js"></script>
   </head>
   <body></body>

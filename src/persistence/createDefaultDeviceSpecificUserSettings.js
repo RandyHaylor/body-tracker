@@ -10,8 +10,12 @@ export function createDefaultDeviceSpecificUserSettings() {
     lastCsvExportTimestamp: null,
     lastGoogleDriveExportTimestamp: null,
     newUserVisitedHome: false,
+    randomizeKeyNames: true,
+    secureKeyboardEnabled: true,
     lockAfterMinutes: appOptions.lockAfterMinutes.standard,
     temperatureUnit: appOptions.temperatureUnit.standard,
-    colorPaletteId: appOptions.colorPalettes[0].id
+    colorMode: appOptions.colorMode.standard,
+    colorPaletteId: appOptions.colorPalettes[0].id,
+    customColors: null
   };
 }

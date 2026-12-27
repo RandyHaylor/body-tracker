@@ -2,7 +2,9 @@
 // TrackedPropertyDefinition records. Each node receives a fresh ID from
 // the injected `generateId` callback. Root sits at depth 0; immediate
 // children sit at depth 1. Color is preserved on the root only (schema
-// disallows it on detail children).
+// disallows it on detail children). Every topic gets an auto-end time.
+
+import { clampAutoEndMinutes } from './clampAutoEndMinutes.js'
 
 export function flattenNestedTopicTemplateIntoTrackedPropertyDefinitionList(
   template,
@@ -17,6 +19,7 @@ export function flattenNestedTopicTemplateIntoTrackedPropertyDefinitionList(
     name: template.name,
     childPropertyIds: [],
     eventWithDuration: template.eventWithDuration,
+    autoEndMinutes: clampAutoEndMinutes(template.autoEndMinutes),
     enabledFields: template.enabledFields,
     ...(template.color ? { color: template.color } : {})
   }

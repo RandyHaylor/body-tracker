@@ -46,7 +46,7 @@ export function renderWelcomeBackScreen(rootElement, applicationState, eventCall
   passcodeFieldHost.className = 'bt-welcome-back-screen-field-host'
   localLoginBlock.appendChild(passcodeFieldHost)
   const passcodeField = renderSecureMaskedPasswordField(passcodeFieldHost, {
-    placeholder: PASSCODE_FIELD_PLACEHOLDER_TEXT
+    placeholder: PASSCODE_FIELD_PLACEHOLDER_TEXT, isPasscode: true
   })
 
   const validationErrorElement = ownerDocument.createElement('p')

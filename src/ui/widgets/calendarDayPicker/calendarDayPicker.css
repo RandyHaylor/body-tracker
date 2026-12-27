@@ -45,7 +45,7 @@
 
 .bt-calendar-day-picker-day[aria-pressed="true"] {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   font-weight: 700;
 }
 

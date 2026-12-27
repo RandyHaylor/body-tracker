@@ -46,13 +46,14 @@
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   background: var(--color-background);
   color: var(--color-text);
 }
 
 .bt-export-data-help-screen-close-button:hover {
   background: var(--color-accent-hover);
+  color: var(--color-on-accent);
 }
 
 .bt-export-data-help-screen-action-button {
@@ -62,7 +63,7 @@
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   background: var(--color-background);
   color: var(--color-text);
 }

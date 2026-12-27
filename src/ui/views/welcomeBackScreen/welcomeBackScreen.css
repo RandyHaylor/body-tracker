@@ -22,7 +22,7 @@
     90deg,
     var(--color-text) 0%,
     var(--color-text) 35%,
-    var(--color-accent) 50%,
+    var(--color-accent-text) 50%,
     var(--color-text) 65%,
     var(--color-text) 100%
   );
@@ -44,7 +44,7 @@
   gap: 1rem;
   padding: 1.5rem;
   background: var(--color-background);
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   border-radius: 0.75rem;
   width: 100%;
 }
@@ -75,12 +75,12 @@
   cursor: pointer;
   border: 0;
   background: var(--color-accent);
-  color: var(--color-text);
+  color: var(--color-on-accent);
   transition: filter var(--hover-fade-duration) ease;
 }
 
 .bt-welcome-back-screen-login-button:hover {
-  filter: brightness(1.18);
+  background: var(--color-accent-hover);
 }
 
 .bt-welcome-back-screen-action-buttons {
@@ -98,7 +98,7 @@
   font-size: 1.05rem;
   font-weight: 600;
   cursor: pointer;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   background: var(--color-background);
   color: var(--color-text);
   transition: background var(--hover-fade-duration) ease;
@@ -106,6 +106,7 @@
 
 .bt-welcome-back-screen-other-ways-button:hover {
   background: var(--color-accent-hover);
+  color: var(--color-on-accent);
 }
 
 .bt-welcome-back-screen-keyboard-host {

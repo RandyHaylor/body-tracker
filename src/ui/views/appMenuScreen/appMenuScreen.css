@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 15;
-  background: rgba(0, 0, 0, 0.35);
+  background: color-mix(in srgb, var(--color-shade) 35%, transparent);
 }
 
 /* Right above the floating menu button, lined up with its right edge. */
@@ -17,10 +17,10 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   padding: 0.4rem;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
   border-radius: 20px;
   background: var(--color-surface);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--color-shade) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-gloss) 5%, transparent);
   transform-origin: bottom right;
 }
 
@@ -39,7 +39,7 @@
 .bt-app-menu-screen-group + .bt-app-menu-screen-group {
   margin-top: 0.35rem;
   padding-top: 0.35rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 7%, transparent);
 }
 
 .bt-app-menu-screen-install:not(:empty) {
@@ -97,7 +97,7 @@
 }
 
 /* Lighter than --color-danger, to be readable as small text on the panel. */
-.bt-app-menu-screen-item--danger { color: #ff8a7d; }
+.bt-app-menu-screen-item--danger { color: var(--color-danger-light); }
 .bt-app-menu-screen-item--danger .bt-app-menu-screen-item-icon { stroke: currentColor; }
 
 .bt-app-menu-screen-item--danger:hover,

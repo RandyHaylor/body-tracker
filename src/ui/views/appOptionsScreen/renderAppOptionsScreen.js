@@ -8,11 +8,19 @@
 // Returns a cleanup function.
 
 import appOptions from '../../../options/appOptions.json' with { type: 'json' }
+import { checkWhetherLightModeIsSupported } from '../../../options/checkWhetherLightModeIsSupported.js'
 import { createDefaultDeviceSpecificUserSettings } from '../../../persistence/createDefaultDeviceSpecificUserSettings.js'
+import { renderCustomColorPicker } from '../../widgets/customColorPicker/renderCustomColorPicker.js'
+
+const OWN_COLOR_ROLES = [
+  ['primary', 'Primary', 'Main buttons, what is selected, and the keyboard.'],
+  ['secondary', 'Secondary', 'Outlines, switches and links.']
+]
 
 export function renderAppOptionsScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
-  const { lockAfterMinutes, temperatureUnit, colorPaletteId } = { ...createDefaultDeviceSpecificUserSettings(), ...applicationState.deviceSpecificSettings }
+  const { lockAfterMinutes, temperatureUnit, colorMode, colorPaletteId, customColors } = { ...createDefaultDeviceSpecificUserSettings(), ...applicationState.deviceSpecificSettings }
+  let removeColorPicker = () => {}
   rootElement.replaceChildren()
   rootElement.classList.add('bt-app-options-shell')
 
@@ -52,12 +60,44 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
     appendChoice(unitChoices, '°' + oneUnit, oneUnit === temperatureUnit, { temperatureUnit: oneUnit })
   }
 
+  // Older browsers can only show the dark mode.
+  if (checkWhetherLightModeIsSupported()) {
+    const modeChoices = appendCard('Appearance', 'System looks the way your phone or computer is set.')
+    for (const { id, name } of appOptions.colorMode.choices) appendChoice(modeChoices, name, id === colorMode, { colorMode: id })
+  }
+
   const paletteChoices = appendCard('Colors', 'Used on this device. Topics and cycle phases keep their own colors.')
-  for (const { id, name, colors } of appOptions.colorPalettes) {
-    const paletteButton = appendChoice(paletteChoices, name, id === colorPaletteId, { colorPaletteId: id })
+  function appendPalette(paletteId, paletteName, { primary, secondary }, changedSettings) {
+    const paletteButton = appendChoice(paletteChoices, paletteName, paletteId === colorPaletteId, changedSettings)
     paletteButton.classList.add('bt-app-options-palette')
-    paletteButton.style.setProperty('--palette-accent', colors['--color-accent'])
-    paletteButton.style.setProperty('--palette-bright', colors['--color-accent-bright'])
+    paletteButton.style.setProperty('--palette-primary', primary)
+    paletteButton.style.setProperty('--palette-secondary', secondary)
+  }
+  for (const onePalette of appOptions.colorPalettes) appendPalette(onePalette.id, onePalette.name, onePalette, { colorPaletteId: onePalette.id })
+  // The user's own colors start as the ones in use.
+  const { primary: usedPrimary, secondary: usedSecondary } = appOptions.colorPalettes.find(({ id }) => id === colorPaletteId) || appOptions.colorPalettes[0]
+  const ownColors = customColors || { primary: usedPrimary, secondary: usedSecondary }
+  appendPalette('custom', 'Custom', ownColors, { colorPaletteId: 'custom', customColors: ownColors })
+  if (colorPaletteId === 'custom') appendOwnColors()
+
+  function appendOwnColors() {
+    const ownColorsElement = appendElement(paletteChoices.parentElement, 'div', 'bt-app-options-own-colors')
+    for (const [colorRole, roleName, roleNote] of OWN_COLOR_ROLES) {
+      const colorButton = appendElement(ownColorsElement, 'button', 'bt-app-options-own-color', roleName)
+      colorButton.style.setProperty('--own-color', ownColors[colorRole])
+      colorButton.addEventListener('click', () => openColorPicker(colorRole, roleName))
+      appendElement(ownColorsElement, 'p', 'bt-app-options-note', roleNote)
+    }
+  }
+
+  function openColorPicker(colorRole, roleName) {
+    removeColorPicker()
+    removeColorPicker = renderCustomColorPicker(rootElement, { titleText: roleName + ' color', startColor: ownColors[colorRole] }, {
+      onColorChosen(pickedColor) {
+        eventCallbacks.onOptionChangeRequested({ colorPaletteId: 'custom', customColors: { ...ownColors, [colorRole]: pickedColor } })
+      },
+      onCancelled() { removeColorPicker() }
+    })
   }
 
   const actionBarElement = appendElement(rootElement, 'div', 'bt-fixed-bottom-action-bar')

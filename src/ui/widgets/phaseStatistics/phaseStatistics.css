@@ -1,0 +1,22 @@
+.bt-phase-statistics-group {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+.bt-phase-statistics-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.bt-phase-statistics-heading {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--color-text-muted);
+}
+
+/* No number alone on the last line. */
+.bt-phase-statistics .bt-cycle-reports-days { text-wrap: pretty; }

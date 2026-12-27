@@ -47,11 +47,13 @@ import { createApplicationRoutingState } from './applicationStateAndRouting/crea
 import { decideInitialScreenBasedOnLocalDataPresence } from './applicationStateAndRouting/decideInitialScreenBasedOnLocalDataPresence.js'
 import { endUserSession } from './endUserSession.js'
 import { routeToNamedScreen } from './applicationStateAndRouting/routeToNamedScreen.js'
-import { applyColorPalette } from '../options/applyColorPalette.js'
+import { loadGoogleSignInScript } from '../auth/loadGoogleSignInScript.js'
+import { applyAppearance } from '../options/applyAppearance.js'
 import { readLockTimeoutMs } from '../options/readLockTimeoutMs.js'
 import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js'
 import { offerAppUpdateWhenAvailable } from '../pwa/offerAppUpdateWhenAvailable.js'
 import { registerServiceWorkerOnWindowLoad } from '../pwa/registerServiceWorkerOnWindowLoad.js'
+import { applySecureKeyboardSettings } from '../secureInput/secureKeyboardSettingsState.js'
 import { closeSecureKeyboardOnTapOutsideKeyboardAndSecureFields } from '../secureInput/closeSecureKeyboardOnTapOutside.js'
 import { startTrackingUserActivityForInactivityLock } from '../security/startTrackingUserActivityForInactivityLock.js'
 
@@ -92,6 +94,7 @@ const SCREEN_RENDER_FUNCTIONS = {
 export async function bootApplication() {
   const rootElement = document.body
   const deviceSpecificSettings = await getDeviceSpecificUserSettings()
+  applySecureKeyboardSettings(deviceSpecificSettings)
 
   const applicationState = {
     deviceSpecificSettings: deviceSpecificSettings
@@ -152,7 +155,7 @@ export async function bootApplication() {
         : { screenName, transitionParameters }
     }
     ensureInactivityLockTrackingMatchesScreen(screenName)
-    applyColorPalette(document.documentElement, applicationState.deviceSpecificSettings)
+    applyAppearance(document, applicationState.deviceSpecificSettings)
     routeToNamedScreen({
       screenName: screenName,
       transitionParameters: transitionParameters,
@@ -167,6 +170,10 @@ export async function bootApplication() {
   routingState.transitionToScreen(initialScreenName, { reason: 'boot' })
 
   closeSecureKeyboardOnTapOutsideKeyboardAndSecureFields(document)
+
+  // Only with sync on, so signing in again is quick. If it can't load now, the
+  // Drive screens load it.
+  if (deviceSpecificSettings && deviceSpecificSettings.googleDriveSyncEnabled) loadGoogleSignInScript().catch(() => {})
 
   registerServiceWorkerOnWindowLoad()
   offerAppUpdateWhenAvailable(rootElement, () => location.reload())

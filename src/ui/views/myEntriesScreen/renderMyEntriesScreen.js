@@ -12,8 +12,10 @@
 //     onCancelled?: () => void
 //   }
 
-import { formatTemperature } from '../../../temperature/formatTemperature.js'
+import { buildReadableTopicColor } from '../../../options/buildReadableTopicColor.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
+import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
+import { describeNumbersOfDetails } from '../../formatting/describeNumbersOfDetails.js'
 import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
 
 const HEADING_PRIMARY_TEXT = 'MY ENTRIES'
@@ -102,17 +104,14 @@ export function renderMyEntriesScreen(rootElement, applicationState, eventCallba
     })
   }
 
-  function formatNumericLevelsForEntry(userEntry) {
-    const detailRecords = userEntry.details || []
-    const nonZeroNumericValues = detailRecords
-      .filter((detailRecord) => !detailRecord.unit)
-      .map((detailRecord) => detailRecord.numericValue)
-      .filter((numericValue) => numericValue !== 0)
-    return detailRecords
-      .filter((detailRecord) => detailRecord.unit)
-      .map((detailRecord) => formatTemperature(detailRecord.numericValue, detailRecord.unit, readTemperatureUnit(applicationState.deviceSpecificSettings)))
-      .concat(nonZeroNumericValues.length > 0 ? ['Levels: ' + nonZeroNumericValues.join(', ')] : [])
-      .join(', ')
+  function describeNumbersOfEntry(entryTimes, topicName) {
+    const details = [...entryTimes.details].sort((leftDetail, rightDetail) => new Date(leftDetail.startedAt) - new Date(rightDetail.startedAt))
+    return describeNumbersOfDetails(topicName, details, readTemperatureUnit(applicationState.deviceSpecificSettings))
+  }
+
+  function describeEnd({ endedAt, isOpen }) {
+    if (isOpen) return ' – ?'
+    return endedAt ? ' – ' + formatEntryDateTime(endedAt) : ''
   }
 
   function rerenderEntryList() {
@@ -131,6 +130,7 @@ export function renderMyEntriesScreen(rootElement, applicationState, eventCallba
       return
     }
     for (const userEntry of sortedEntryList) {
+      const entryTimes = readTopicEntryTimes(userEntry)
       const rowButtonElement = ownerDocument.createElement('button')
       rowButtonElement.type = 'button'
       rowButtonElement.className = 'bt-my-entries-screen-entry-row'
@@ -140,14 +140,17 @@ export function renderMyEntriesScreen(rootElement, applicationState, eventCallba
       }
       const dateSpan = ownerDocument.createElement('span')
       dateSpan.className = 'bt-my-entries-screen-entry-row-date'
-      dateSpan.textContent = formatEntryDateTime(userEntry.timestamp) + (userEntry.until ? ' – ' + formatEntryDateTime(userEntry.until) : '')
+      dateSpan.textContent = formatEntryDateTime(userEntry.timestamp) + describeEnd(entryTimes)
       rowButtonElement.appendChild(dateSpan)
       const topicSpan = ownerDocument.createElement('span')
       topicSpan.className = 'bt-my-entries-screen-entry-row-topic'
       topicSpan.textContent = userEntry.topicName
-      if (userEntry.topicColor) topicSpan.style.color = userEntry.topicColor
+      if (userEntry.topicColor) {
+        topicSpan.classList.add('bt-topic-colored-text')
+        topicSpan.style.setProperty('--topic-color', buildReadableTopicColor(userEntry.topicColor))
+      }
       rowButtonElement.appendChild(topicSpan)
-      const levelsText = formatNumericLevelsForEntry(userEntry)
+      const levelsText = describeNumbersOfEntry(entryTimes, userEntry.topicName)
       if (levelsText) {
         const levelsSpan = ownerDocument.createElement('span')
         levelsSpan.className = 'bt-my-entries-screen-entry-row-levels'

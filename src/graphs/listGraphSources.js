@@ -2,7 +2,7 @@
 // then the cycle.
 //   [{ sourceId, sourceName,
 //      series: [{ seriesId, seriesName, kind, points: [{ time, endTime|null, value, valueText }] }],
-//      eventRanges (see listEventRanges), phases: [{ type, startTime, endTime }] }]
+//      eventRanges: [{ startTime, endTime }] of entries with a time range, phases: [{ type, startTime, endTime }] }]
 // Times are in milliseconds. kind:
 //   'level':       0 to 10, a line
 //   'temperature': a line with a scale of its own
@@ -13,7 +13,7 @@
 import CYCLE_ITEM_DEFINITIONS from '../policy/cycleItems.json' with { type: 'json' }
 import { convertTemperature } from '../temperature/convertTemperature.js'
 import { formatTemperature } from '../temperature/formatTemperature.js'
-import { listEventRanges } from './listEventRanges.js'
+import { readTopicEntryTimes } from '../topics/readTopicEntryTimes.js'
 
 const readTime = (isoTimestamp) => new Date(isoTimestamp).getTime()
 const sortByTime = (points) => points.sort((leftPoint, rightPoint) => leftPoint.time - rightPoint.time)
@@ -24,33 +24,31 @@ function readStartOfDay(calendarDate, dayCount) {
   return new Date(yearNumber, monthNumber - 1, dayNumber + dayCount).getTime()
 }
 
-function buildTopicSource(topicName, topicEntries, temperatureUnit) {
+function buildTopicSource(topicName, topicEntries, temperatureUnit, currentTime) {
   const sourceId = 'topic ' + topicName
-  const detailNames = [...new Set(topicEntries.flatMap((oneEntry) => (oneEntry.details || [])
-    .filter((oneDetail) => typeof oneDetail.numericValue === 'number' && oneDetail.numericValue !== 0)
-    .map((oneDetail) => oneDetail.detailName)))].sort()
+  const allEntryTimes = topicEntries.map((oneEntry) => readTopicEntryTimes(oneEntry, currentTime))
+  const recordedDetails = allEntryTimes.flatMap((oneEntry) => oneEntry.details).filter((oneDetail) => typeof oneDetail.numericValue === 'number')
+  const detailNames = [...new Set(recordedDetails.map((oneDetail) => oneDetail.detailName))].sort()
   return {
     sourceId,
     sourceName: topicName,
     series: detailNames.map((detailName) => {
-      const recordedDetails = topicEntries.flatMap((oneEntry) => (oneEntry.details || [])
-        .filter((oneDetail) => oneDetail.detailName === detailName)
-        .map((oneDetail) => ({
-          ...oneDetail, time: readTime(oneEntry.timestamp), endTime: oneEntry.until ? readTime(oneEntry.until) : null
-        })))
-      const isTemperature = recordedDetails.some((oneDetail) => oneDetail.unit)
+      const sameNamedDetails = recordedDetails.filter((oneDetail) => oneDetail.detailName === detailName)
+      const isTemperature = sameNamedDetails.some((oneDetail) => oneDetail.unit)
       return {
         seriesId: sourceId + ' ' + detailName,
         seriesName: detailName,
         kind: isTemperature ? 'temperature' : 'level',
-        points: sortByTime(recordedDetails.map(({ time, endTime, numericValue, unit }) => ({
-          time, endTime,
+        points: sortByTime(sameNamedDetails.map(({ startedAt, endedAt, numericValue, unit }) => ({
+          time: readTime(startedAt),
+          endTime: endedAt ? readTime(endedAt) : null,
           value: unit ? convertTemperature(numericValue, unit, temperatureUnit) : numericValue,
           valueText: unit ? formatTemperature(numericValue, unit, temperatureUnit) : String(numericValue)
         })))
       }
     }),
-    eventRanges: listEventRanges(topicEntries),
+    eventRanges: allEntryTimes.filter((oneEntry) => oneEntry.endedAt !== null)
+      .map((oneEntry) => ({ startTime: readTime(oneEntry.startedAt), endTime: readTime(oneEntry.endedAt) })),
     phases: []
   }
 }
@@ -90,13 +88,13 @@ function buildCycleSource(cycle, cyclePhases, cycleEntries, todayDate) {
   }
 }
 
-export function listGraphSources({ userEntries, cycle, cyclePhases, cycleEntries, temperatureUnit, todayDate }) {
+export function listGraphSources({ userEntries, cycle, cyclePhases, cycleEntries, temperatureUnit, todayDate, currentTime }) {
   const entriesByTopic = new Map()
   for (const oneEntry of userEntries) {
     entriesByTopic.set(oneEntry.topicName, (entriesByTopic.get(oneEntry.topicName) || []).concat([oneEntry]))
   }
   return [...entriesByTopic.keys()].sort()
-    .map((topicName) => buildTopicSource(topicName, entriesByTopic.get(topicName), temperatureUnit))
+    .map((topicName) => buildTopicSource(topicName, entriesByTopic.get(topicName), temperatureUnit, currentTime))
     .concat(cycle ? [buildCycleSource(cycle, cyclePhases, cycleEntries, todayDate)] : [])
     .filter((oneSource) => oneSource.series.length > 0 || oneSource.phases.length > 0)
 }

@@ -1,0 +1,44 @@
+// Asks what to start tracking: a new topic or the cycle. A tap next to the
+// card closes it, like Cancel.
+//
+// Signature: renderTrackingChoice(rootElement, eventCallbacks)
+//   eventCallbacks: { onNewTopicChosen(), onCycleChosen(), onCancelled() }
+// Returns a function that removes it.
+
+const TITLE_TEXT = 'What do you want to track?'
+
+export function renderTrackingChoice(rootElement, eventCallbacks) {
+  const ownerDocument = rootElement.ownerDocument
+
+  function appendElement(parentElement, tagName, className, textContent) {
+    const createdElement = ownerDocument.createElement(tagName)
+    createdElement.className = className
+    if (textContent !== undefined) createdElement.textContent = textContent
+    if (tagName === 'button') createdElement.type = 'button'
+    parentElement.appendChild(createdElement)
+    return createdElement
+  }
+
+  const choiceElement = appendElement(rootElement, 'div', 'bt-period-question-wizard')
+  choiceElement.setAttribute('role', 'dialog')
+  choiceElement.setAttribute('aria-modal', 'true')
+  choiceElement.setAttribute('aria-label', TITLE_TEXT)
+  choiceElement.addEventListener('click', function closeOnTapOutside(tapEvent) {
+    if (tapEvent.target === choiceElement) eventCallbacks.onCancelled()
+  })
+
+  const cardElement = appendElement(choiceElement, 'div', 'bt-period-question-wizard-card')
+  appendElement(cardElement, 'h2', 'bt-cycle-setup-question-title', TITLE_TEXT)
+  appendElement(cardElement, 'p', 'bt-cycle-setup-help', 'A topic is anything you want to log, like headaches, sleep or mood.')
+  appendElement(cardElement, 'button', 'bt-cycle-setup-forward-button', 'New topic')
+    .addEventListener('click', () => eventCallbacks.onNewTopicChosen())
+  appendElement(cardElement, 'p', 'bt-cycle-setup-help', 'Your cycle is your periods and the symptoms that belong to them.')
+  appendElement(cardElement, 'button', 'bt-cycle-setup-forward-button', 'Your cycle')
+    .addEventListener('click', () => eventCallbacks.onCycleChosen())
+  appendElement(cardElement, 'button', 'bt-cycle-setup-not-sure-button', 'Cancel')
+    .addEventListener('click', () => eventCallbacks.onCancelled())
+
+  return function removeTrackingChoice() {
+    choiceElement.remove()
+  }
+}

@@ -6,37 +6,20 @@
 //   - Nothing is on the screen until it is added: a button for each symptom
 //     shown in settings, and a menu (•••) with everything else. An added symptom
 //     has no value yet; Save needs a value for each. ✕ removes it again.
-//   - The user's own topics can be added too. They are saved to the topic, never
-//     to the cycle. One with a start and an end asks which it is; in a time
-//     range it is saved as both.
+//   - Only what belongs to the cycle. Everything else is a topic, logged from its
+//     own bubble on home (user, 2026-12-27).
 //   - Editing shows only the edited reading, with Delete.
 // No native inputs: everything is buttons, per the secure-input rules.
 //
 // Signature: renderCycleSymptomEntryScreen(rootElement, applicationState, eventCallbacks)
-//   applicationState: { cycle, startOnDate?, editedEntry?,
-//                       addableTopics? (see listTopicsForQuickEntry),
-//                       deviceSpecificSettings?: for the temperature unit }
-//   eventCallbacks:   { onSaveRequested(readings[{item, value, timing, when, until?}],
-//                         topicReadings?[{topicId, numericValues, temperatureUnit?, when, until?, durationState?}]),
+//   applicationState: { cycle, startOnDate?, editedEntry? }
+//   eventCallbacks:   { onSaveRequested(readings[{item, value, timing, when, until?}]),
 //                       onDeleteRequested(), onCancelled() }
 
 import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
-import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
-import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
-import { describeTemperatureProblem } from '../../../temperature/describeTemperatureProblem.js'
-import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
-import { formatClockTime } from '../../formatting/formatClockTime.js'
-import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
-import { renderCalendarDayPicker } from '../../widgets/calendarDayPicker/renderCalendarDayPicker.js'
-import { renderClockTimePad } from '../../widgets/clockTimePad/renderClockTimePad.js'
-import { renderTemperaturePad } from '../../widgets/temperaturePad/renderTemperaturePad.js'
+import { prependSmallMoon } from '../../widgets/cycleWordmark/prependSmallMoon.js'
 import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
-
-const NUMERIC_DETAIL_CHOICES = Array.from({ length: 11 }, (unusedValue, choiceIndex) => [String(choiceIndex), String(choiceIndex)])
-const DURATION_STATE_CHOICES = [['start', 'Start'], ['update', 'Update'], ['end', 'End']]
-const TOPIC_NAME_PREFIX = 'topic '
-// Only keeps the month arrows from going back forever.
-const EARLIEST_DATE_DAYS_AGO = 3650
+import { renderDateAndTimeRows } from '../../widgets/dateAndTimeRows/renderDateAndTimeRows.js'
 
 // The same clock time on another local calendar date, as an ISO timestamp.
 function moveToCalendarDate(clockTime, calendarDateString) {
@@ -46,35 +29,23 @@ function moveToCalendarDate(clockTime, calendarDateString) {
 
 export function renderCycleSymptomEntryScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
-  const { cycle, startOnDate, editedEntry, addableTopics = [], deviceSpecificSettings } = applicationState
-  const temperatureUnit = readTemperatureUnit(deviceSpecificSettings)
+  const { cycle, startOnDate, editedEntry } = applicationState
   rootElement.replaceChildren()
   rootElement.classList.add('bt-cycle-symptom-entry-shell')
 
-  // Everything that can be added, by name: the cycle's items, then topics.
-  const symptomsByName = new Map()
-  for (const [itemName, { label, choices }] of Object.entries(CYCLE_ITEM_DEFINITIONS)) symptomsByName.set(itemName, { label, choices })
-  for (const oneTopic of addableTopics) symptomsByName.set(TOPIC_NAME_PREFIX + oneTopic.topicId, { label: oneTopic.topicName, topic: oneTopic })
   const usualNames = ((cycle && cycle.entryScreenItems) || [])
     .filter((oneSetting) => oneSetting.shown)
-    .map((oneSetting) => (oneSetting.item === 'topic' ? TOPIC_NAME_PREFIX + oneSetting.topicId : oneSetting.item))
-    .filter((oneName) => symptomsByName.has(oneName))
+    .map((oneSetting) => oneSetting.item)
+    .filter((oneName) => CYCLE_ITEM_DEFINITIONS[oneName])
 
-  // What is on the screen, in the order it was added:
-  //   { symptomName, value (of a cycle's item), numbers: { [detailId]: number },
-  //     temperatureTexts: { [detailId]: what was typed }, isConfirmed (for a
-  //     topic without numbers), durationState }
+  // What is on the screen, in the order it was added: { symptomName, value }.
   let addedSymptoms = []
-  const buildAddedSymptom = (symptomName) => ({ symptomName, numbers: {}, temperatureTexts: {} })
-  if (editedEntry) addedSymptoms = [{ ...buildAddedSymptom(editedEntry.item), value: editedEntry.value }]
+  if (editedEntry) addedSymptoms = [{ symptomName: editedEntry.item, value: editedEntry.value }]
 
-  // One time, or two for a range. null means now, read at the moment of saving.
-  let chosenTimes = [null]
-  if (editedEntry) chosenTimes = editedEntry.until ? [editedEntry.when, editedEntry.until] : [editedEntry.when]
-  else if (startOnDate) chosenTimes = [moveToCalendarDate(new Date(), startOnDate)]
-  // { timeIndex, partName: 'date' or 'time' } whose calendar or number pad is open.
-  let openedPart = null
-  let typedTimeIsWrong = false
+  // One time, or two for a range (see renderDateAndTimeRows).
+  let chosenTimes = { startedAt: null, endedAt: undefined }
+  if (editedEntry) chosenTimes = { startedAt: editedEntry.when, endedAt: editedEntry.until }
+  else if (startOnDate) chosenTimes.startedAt = moveToCalendarDate(new Date(), startOnDate)
   let moreMenuIsOpen = false
 
   function appendElement(parentElement, tagName, className, textContent) {
@@ -108,86 +79,9 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
   messageElement.className = 'bt-cycle-symptom-entry-message'
   messageElement.setAttribute('role', 'status')
 
-  const isRange = () => chosenTimes.length === 2
-  const readTime = (timeIndex) => chosenTimes[timeIndex] || new Date().toISOString()
-  const readDate = (timeIndex) => convertIsoTimestampToLocalCalendarDateString(readTime(timeIndex))
-
-  // --- The date and time
-
-  function appendTimeRow(timeCard, timeIndex) {
-    const timeRow = appendElement(timeCard, 'div', 'bt-cycle-symptom-entry-time-row')
-    const describePart = { date: () => formatShortCalendarDate(readDate(timeIndex)), time: () => formatClockTime(readTime(timeIndex)) }
-    const partButtons = {}
-    for (const partName of ['date', 'time']) {
-      const isOpen = Boolean(openedPart) && openedPart.timeIndex === timeIndex && openedPart.partName === partName
-      const partButton = appendElement(timeRow, 'button', 'bt-cycle-symptom-entry-time-button', describePart[partName]() + ' ▾')
-      partButton.setAttribute('data-time-part', partName)
-      partButton.setAttribute('aria-expanded', String(isOpen))
-      partButton.addEventListener('click', function togglePart() {
-        openedPart = isOpen ? null : { timeIndex, partName }
-        rerenderTimes()
-      })
-      partButtons[partName] = partButton
-    }
-    if (timeIndex === 0) appendRangeSwitch(timeRow)
-    if (!openedPart || openedPart.timeIndex !== timeIndex) return
-    if (openedPart.partName === 'date') {
-      const todayDate = convertIsoTimestampToLocalCalendarDateString(new Date().toISOString())
-      renderCalendarDayPicker(timeCard, {
-        selectedDate: readDate(timeIndex), minimumDate: addCalendarDaysToDateString(todayDate, -EARLIEST_DATE_DAYS_AGO), maximumDate: todayDate
-      }, {
-        onDaySelected(calendarDate) { changeTime(timeIndex, moveToCalendarDate(new Date(readTime(timeIndex)), calendarDate)) }
-      })
-      return
-    }
-    const shownTime = new Date(readTime(timeIndex))
-    renderClockTimePad(timeCard, { hourNumber: shownTime.getHours(), minuteNumber: shownTime.getMinutes() }, {
-      // Only the button's text changes, so the number pad stays as it is.
-      onTimeTyped(typedTime) {
-        typedTimeIsWrong = typedTime === null
-        messageElement.textContent = ''
-        if (typedTimeIsWrong) return
-        const changedTime = new Date(readTime(timeIndex))
-        changedTime.setHours(typedTime.hourNumber, typedTime.minuteNumber, 0, 0)
-        chosenTimes[timeIndex] = changedTime.toISOString()
-        partButtons.time.textContent = describePart.time() + ' ▾'
-      },
-      onNowChosen() { changeTime(timeIndex, null) },
-      onDone() {
-        openedPart = null
-        rerenderTimes()
-      }
-    })
-  }
-
-  function changeTime(timeIndex, changedTime) {
-    chosenTimes[timeIndex] = changedTime
-    openedPart = null
-    rerenderTimes()
-  }
-
-  function appendRangeSwitch(timeRow) {
-    const rangeSwitch = appendElement(timeRow, 'button', 'bt-cycle-symptom-entry-range-switch', 'Time range')
-    rangeSwitch.setAttribute('role', 'switch')
-    rangeSwitch.setAttribute('aria-checked', String(isRange()))
-    rangeSwitch.addEventListener('click', function toggleRange() {
-      chosenTimes = isRange() ? [chosenTimes[0]] : [chosenTimes[0], chosenTimes[0]]
-      openedPart = null
-      rerenderTimes()
-      // A topic with a start and an end shows other choices in a range.
-      rerenderSymptoms()
-    })
-  }
+  const readStartTime = () => chosenTimes.startedAt || new Date().toISOString()
 
   // --- The symptoms
-
-  const symptomHasItsValue = ({ symptomName, value, numbers, isConfirmed, durationState }) => {
-    const { topic } = symptomsByName.get(symptomName) || {}
-    if (!topic) return value !== undefined
-    if (topic.hasDuration && !isRange() && !durationState) return false
-    if (topic.numericDetails.length === 0) return Boolean(isConfirmed || topic.hasDuration)
-    return topic.numericDetails.every(({ detailId }) => numbers[detailId] !== undefined)
-  }
 
   function appendChoiceRow(symptomCard, choices, pickedValue, handleChoice) {
     const choiceRow = appendElement(symptomCard, 'div', 'bt-cycle-symptom-entry-choice-row')
@@ -203,35 +97,8 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
     }
   }
 
-  function appendTopicChoices(symptomCard, addedSymptom, { topicName, numericDetails, hasDuration }) {
-    if (hasDuration && !isRange()) {
-      appendChoiceRow(symptomCard, DURATION_STATE_CHOICES, addedSymptom.durationState, (pickedState) => { addedSymptom.durationState = pickedState })
-    }
-    if (numericDetails.length === 0 && !hasDuration) {
-      appendChoiceRow(symptomCard, [['yes', 'Yes']], addedSymptom.isConfirmed ? 'yes' : undefined, (pickedValue) => { addedSymptom.isConfirmed = Boolean(pickedValue) })
-    }
-    for (const { detailId, detailName, isTemperature } of numericDetails) {
-      if (detailName !== topicName) appendElement(symptomCard, 'p', 'bt-cycle-symptom-entry-hint', detailName)
-      if (isTemperature) {
-        renderTemperaturePad(symptomCard, { enteredText: addedSymptom.temperatureTexts[detailId] || '', unit: temperatureUnit }, {
-          onTextChanged(enteredText) {
-            addedSymptom.temperatureTexts[detailId] = enteredText
-            addedSymptom.numbers[detailId] = enteredText ? Number(enteredText) : undefined
-            refreshSaveButton()
-          }
-        })
-        continue
-      }
-      const pickedNumber = addedSymptom.numbers[detailId]
-      appendChoiceRow(symptomCard, NUMERIC_DETAIL_CHOICES, pickedNumber === undefined ? undefined : String(pickedNumber), function pickNumber(pickedValue) {
-        addedSymptom.numbers[detailId] = pickedValue === undefined ? undefined : Number(pickedValue)
-      })
-    }
-    appendElement(symptomCard, 'p', 'bt-cycle-symptom-entry-hint', 'Saves to your ' + topicName + ' topic, not to the cycle.')
-  }
-
   function appendSymptomCard(addedSymptom) {
-    const { label, choices, topic } = symptomsByName.get(addedSymptom.symptomName)
+    const { label, choices } = CYCLE_ITEM_DEFINITIONS[addedSymptom.symptomName]
     const symptomCard = appendElement(symptomsElement, 'div', 'bt-cycle-symptom-entry-card bt-cycle-symptom-entry-item-card')
     symptomCard.setAttribute('data-cycle-item', addedSymptom.symptomName)
     const headerRow = appendElement(symptomCard, 'div', 'bt-cycle-symptom-entry-item-header')
@@ -244,8 +111,7 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
         rerenderSymptoms()
       })
     }
-    if (topic) appendTopicChoices(symptomCard, addedSymptom, topic)
-    else appendChoiceRow(symptomCard, choices, addedSymptom.value, (pickedValue) => { addedSymptom.value = pickedValue })
+    appendChoiceRow(symptomCard, choices, addedSymptom.value, (pickedValue) => { addedSymptom.value = pickedValue })
   }
 
   // --- What can be added
@@ -254,19 +120,19 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
     addBlock.replaceChildren()
     const isNotAdded = (symptomName) => !addedSymptoms.some((oneSymptom) => oneSymptom.symptomName === symptomName)
     const usualNamesToAdd = usualNames.filter(isNotAdded)
-    const otherNamesToAdd = [...symptomsByName.keys()].filter((oneName) => !usualNames.includes(oneName) && isNotAdded(oneName))
+    const otherNamesToAdd = Object.keys(CYCLE_ITEM_DEFINITIONS).filter((oneName) => !usualNames.includes(oneName) && isNotAdded(oneName))
     addBlock.hidden = Boolean(editedEntry) || usualNamesToAdd.length + otherNamesToAdd.length === 0
     if (addBlock.hidden) return
 
     function addSymptom(symptomName) {
-      addedSymptoms.push(buildAddedSymptom(symptomName))
+      addedSymptoms.push({ symptomName })
       moreMenuIsOpen = false
       rerenderSymptoms()
       const addedCard = symptomsElement.lastElementChild
       if (typeof addedCard.scrollIntoView === 'function') addedCard.scrollIntoView({ block: 'nearest' })
     }
     for (const oneName of usualNamesToAdd) {
-      appendElement(addBlock, 'button', 'bt-cycle-symptom-entry-add-button', '+ ' + symptomsByName.get(oneName).label)
+      appendElement(addBlock, 'button', 'bt-cycle-symptom-entry-add-button', '+ ' + CYCLE_ITEM_DEFINITIONS[oneName].label)
         .addEventListener('click', () => addSymptom(oneName))
     }
     if (otherNamesToAdd.length === 0) return
@@ -285,7 +151,7 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
     const moreMenu = appendElement(addBlock, 'div', 'bt-cycle-symptom-entry-more-menu')
     moreMenu.setAttribute('role', 'menu')
     for (const oneName of otherNamesToAdd) {
-      const menuItem = appendElement(moreMenu, 'button', 'bt-cycle-symptom-entry-more-item', symptomsByName.get(oneName).label)
+      const menuItem = appendElement(moreMenu, 'button', 'bt-cycle-symptom-entry-more-item', CYCLE_ITEM_DEFINITIONS[oneName].label)
       menuItem.setAttribute('role', 'menuitem')
       menuItem.addEventListener('click', () => addSymptom(oneName))
     }
@@ -293,14 +159,7 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
 
   function refreshSaveButton() {
     messageElement.textContent = ''
-    saveButton.disabled = addedSymptoms.length === 0 || !addedSymptoms.every(symptomHasItsValue)
-  }
-
-  function rerenderTimes() {
-    typedTimeIsWrong = false
-    messageElement.textContent = ''
-    timeCard.replaceChildren()
-    chosenTimes.forEach((unusedTime, timeIndex) => appendTimeRow(timeCard, timeIndex))
+    saveButton.disabled = addedSymptoms.length === 0 || addedSymptoms.some(({ value }) => value === undefined)
   }
 
   function rerenderSymptoms() {
@@ -314,20 +173,10 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
 
   function findProblem() {
     const currentTime = new Date()
-    if (typedTimeIsWrong) return 'Check the time.'
-    if (chosenTimes.some((oneTime) => oneTime && new Date(oneTime) > currentTime)) return 'This time has not come yet.'
-    if (isRange() && new Date(readTime(1)) <= new Date(readTime(0))) return 'The second time must be later than the first.'
-    return addedSymptoms.flatMap((oneSymptom) => Object.values(oneSymptom.temperatureTexts))
-      .map((enteredText) => describeTemperatureProblem(enteredText, temperatureUnit)).find(Boolean)
-  }
-
-  function buildTopicReadings({ numbers, temperatureTexts, durationState }, { topicId, hasDuration }, startTime, endTime) {
-    const topicReading = {
-      topicId, numericValues: numbers, when: startTime, ...(Object.keys(temperatureTexts).length > 0 ? { temperatureUnit } : {})
-    }
-    if (!hasDuration) return [{ ...topicReading, ...(endTime ? { until: endTime } : {}) }]
-    if (!endTime) return [{ ...topicReading, durationState }]
-    return [{ ...topicReading, durationState: 'start' }, { ...topicReading, when: endTime, durationState: 'end' }]
+    if (!timeRows.confirmTypedTime()) return 'Check the time.'
+    if ([chosenTimes.startedAt, chosenTimes.endedAt].some((oneTime) => oneTime && new Date(oneTime) > currentTime)) return 'This time has not come yet.'
+    if (chosenTimes.endedAt && new Date(chosenTimes.endedAt) <= new Date(readStartTime())) return 'The second time must be later than the first.'
+    return null
   }
 
   saveButton.addEventListener('click', function saveUnlessThereIsProblem() {
@@ -337,27 +186,23 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
       if (typeof messageElement.scrollIntoView === 'function') messageElement.scrollIntoView({ block: 'nearest' })
       return
     }
-    const startTime = readTime(0)
-    const endTime = isRange() ? readTime(1) : null
-    const cycleReadings = []
-    const topicReadings = []
-    for (const oneSymptom of addedSymptoms) {
-      const { topic } = symptomsByName.get(oneSymptom.symptomName)
-      if (topic) topicReadings.push(...buildTopicReadings(oneSymptom, topic, startTime, endTime))
-      else {
-        cycleReadings.push({
-          item: oneSymptom.symptomName, value: oneSymptom.value, timing: endTime ? 'range' : 'specific', when: startTime, ...(endTime ? { until: endTime } : {})
-        })
-      }
-    }
-    eventCallbacks.onSaveRequested(cycleReadings, ...(topicReadings.length > 0 ? [topicReadings] : []))
+    const startTime = readStartTime()
+    const endTime = chosenTimes.endedAt || null
+    eventCallbacks.onSaveRequested(addedSymptoms.map(({ symptomName, value }) => ({
+      item: symptomName, value, timing: endTime ? 'range' : 'specific', when: startTime, ...(endTime ? { until: endTime } : {})
+    })))
   })
 
-  appendElement(screenContainer, 'h2', 'bt-cycle-symptom-entry-heading', editedEntry ? 'Edit symptoms' : 'New symptoms')
+  prependSmallMoon(appendElement(screenContainer, 'h2', 'bt-cycle-symptom-entry-heading', editedEntry ? 'Edit symptoms' : 'New symptoms'))
   const timeCard = appendElement(screenContainer, 'div', 'bt-cycle-symptom-entry-card')
   screenContainer.appendChild(messageElement)
   const symptomsElement = appendElement(screenContainer, 'div', 'bt-cycle-symptom-entry-symptoms')
-  rerenderTimes()
+  const timeRows = renderDateAndTimeRows(timeCard, { times: chosenTimes, canHaveRange: true, endCanBeEmpty: false }, {
+    onTimesChanged(changedTimes) {
+      chosenTimes = changedTimes
+      messageElement.textContent = ''
+    }
+  })
   rerenderSymptoms()
 
   return function cleanupCycleSymptomEntryScreen() {

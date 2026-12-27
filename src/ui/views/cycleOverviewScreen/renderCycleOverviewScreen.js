@@ -5,27 +5,47 @@
 //
 // Signature: renderCycleOverviewScreen(rootElement, applicationState, eventCallbacks)
 //   applicationState: { cycle, cyclePhases (see listCyclePhases), cycleStatus,
-//                       cycleEntries, userEntries, todayDate, shownDate?,
+//                       cycleEntries, userEntries, userTopics?, todayDate, shownDate?,
+//                       shownPhaseType?, scrollPosition?,
 //                       openedRoundStartDate?, deviceSpecificSettings? }
+//   The user chooses which topics are included. The cycle keeps the ones taken
+//   out (hiddenOverviewTopicNames), so a new topic shows by itself.
 //   eventCallbacks:   { onAddSymptomsRequested(calendarDate),
 //                       onReadingRequested(cycleEntry, calendarDate),
 //                       onGeneralEntryRequested(userEntry, calendarDate),
 //                       onCycleChangeRequested(changedCycleFields, shownDate,
 //                                              openedRoundStartDate|null),
+//                       onHiddenTopicsChangeRequested(hiddenTopicNames,
+//                         { shownDate, shownPhaseType, scrollPosition }),
 //                       onSettingsRequested(), onReportsRequested(),
 //                       onBackRequested() }
 
+import { listTopicNamesWithEntries } from '../../../topics/listTopicNamesWithEntries.js'
+import { listTemperatureReadings } from '../../../temperature/listTemperatureReadings.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { buildMoonAsLetterCSvgMarkup } from '../../widgets/cycleWordmark/buildMoonAsLetterCSvgMarkup.js'
+import { renderTopicSelection } from '../../widgets/topicSelection/renderTopicSelection.js'
 import { listOverviewItems } from './listOverviewItems.js'
 import { renderCycleCalendarTab } from './renderCycleCalendarTab.js'
 import { renderCycleDaysTab } from './renderCycleDaysTab.js'
 
 export function renderCycleOverviewScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
-  const { cycle, cycleEntries, userEntries, todayDate } = applicationState
-  const listedItems = listOverviewItems(cycle, cycleEntries, userEntries, readTemperatureUnit(applicationState.deviceSpecificSettings), eventCallbacks)
+  const { cycle, cycleEntries, userEntries, userTopics = [], todayDate } = applicationState
+  const temperatureUnit = readTemperatureUnit(applicationState.deviceSpecificSettings)
+  const topicNames = listTopicNamesWithEntries(userTopics, userEntries)
+  const hiddenTopicNames = cycle.hiddenOverviewTopicNames || []
+  const checkWhetherIsHidden = (userEntry) => hiddenTopicNames.includes(userEntry.topicName)
+  const shownEntries = userEntries.filter((oneEntry) => !checkWhetherIsHidden(oneEntry))
+  const daysTabState = {
+    ...applicationState, topicNames, hiddenTopicNames, temperatureUnit,
+    listedItems: listOverviewItems(cycle, cycleEntries, shownEntries, temperatureUnit, eventCallbacks),
+    hiddenItems: listOverviewItems(null, [], userEntries.filter(checkWhetherIsHidden), temperatureUnit, eventCallbacks),
+    temperatureReadings: listTemperatureReadings(shownEntries, temperatureUnit)
+  }
   let shownDate = applicationState.shownDate || todayDate
+  // null: the phase of the shown day.
+  let pickedPhaseType = applicationState.shownPhaseType || null
   let shownTabName = 'Cycle'
 
   rootElement.classList.add('bt-cycle-overview-shell')
@@ -56,6 +76,16 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     }
   }
 
+  function openTopicSelection(shownPhaseType, contentElement) {
+    const scrollPosition = contentElement.scrollTop
+    renderTopicSelection(rootElement, { topicNames, hiddenTopicNames }, {
+      onDone(changedNames) {
+        if (JSON.stringify(changedNames) === JSON.stringify([...hiddenTopicNames].sort())) return
+        eventCallbacks.onHiddenTopicsChangeRequested(changedNames, { shownDate, shownPhaseType, scrollPosition })
+      }
+    })
+  }
+
   function showTab(tabName) {
     shownTabName = tabName
     rerenderScreen()
@@ -71,12 +101,18 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
       renderCycleCalendarTab(contentElement, applicationState, {
         onDayRequested(calendarDate) {
           shownDate = calendarDate
+          pickedPhaseType = null
           showTab('Cycle')
         }
       })
     } else {
-      renderCycleDaysTab(contentElement, { ...applicationState, listedItems, shownDate }, {
-        onDayShown(calendarDate) { shownDate = calendarDate },
+      renderCycleDaysTab(contentElement, { ...daysTabState, shownDate, pickedPhaseType }, {
+        onDayShown(calendarDate) {
+          shownDate = calendarDate
+          pickedPhaseType = null
+        },
+        onPhasePicked(phaseType) { pickedPhaseType = phaseType },
+        onTopicSelectionRequested(shownPhaseType) { openTopicSelection(shownPhaseType, contentElement) },
         onAddSymptomsRequested: eventCallbacks.onAddSymptomsRequested,
         onCycleChangeRequested: eventCallbacks.onCycleChangeRequested
       })
@@ -85,6 +121,7 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     appendNavigationRow(footerElement)
   }
   rerenderScreen()
+  rootElement.querySelector('.bt-cycle-overview-content').scrollTop = applicationState.scrollPosition || 0
 
   return function cleanupCycleOverviewScreen() {
     rootElement.classList.remove('bt-cycle-overview-shell')

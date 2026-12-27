@@ -12,7 +12,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #888;
+  color: var(--color-text-status-label);
   user-select: none;
 }
 
@@ -25,20 +25,20 @@
 }
 
 .bt-unsaved-data-warning-bar-google-drive-sync-state--enabled {
-  color: #27ae60;
+  color: var(--color-success);
 }
 
 .bt-unsaved-data-warning-bar-google-drive-sync-state--disabled {
-  color: #e74c3c;
+  color: var(--color-danger);
 }
 
 .bt-unsaved-data-warning-bar-google-drive-sync-state--problem {
   max-width: 7rem;
   padding: 0.2rem 0.5rem;
-  border: 1px solid #e74c3c;
+  border: 1px solid var(--color-danger);
   border-radius: 2rem;
   background: none;
-  color: #ff8a7a;
+  color: var(--color-danger-light);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -55,13 +55,13 @@
 }
 
 .bt-unsaved-data-warning-bar-status--warning {
-  border: 2px solid #f39c12;
-  background: linear-gradient(135deg, #fdd870 0%, #f39c12 50%, #a86c0a 100%);
-  color: #000;
+  border: 2px solid var(--color-status-unsaved);
+  background: linear-gradient(135deg, var(--color-status-unsaved-light) 0%, var(--color-status-unsaved) 50%, var(--color-status-unsaved-dark) 100%);
+  color: var(--color-on-status-unsaved);
 }
 
 .bt-unsaved-data-warning-bar-status--success {
-  border: 2px solid #27ae60;
-  background: linear-gradient(135deg, #48e68e 0%, #27ae60 50%, #145a32 100%);
-  color: #fff;
+  border: 2px solid var(--color-status-saved);
+  background: linear-gradient(135deg, var(--color-status-saved-light) 0%, var(--color-status-saved) 50%, var(--color-status-saved-dark) 100%);
+  color: var(--color-on-status-saved);
 }

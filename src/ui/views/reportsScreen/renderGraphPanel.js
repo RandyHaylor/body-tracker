@@ -2,11 +2,14 @@
 // controls, for one or more topics and the cycle at a time. Choices here are not
 // saved, as in version 1.
 //
-// Signature: renderGraphPanel(rootElement, graphSources, eventCallbacks)
+// Dark or Light starts as the app looks at that moment (user, 2026-12-27).
+//
+// Signature: renderGraphPanel(rootElement, graphSources, eventCallbacks, deviceSpecificSettings)
 //   graphSources:   see listGraphSources
 //   eventCallbacks: { onExportRequested(graphState (see buildGraphReport)) }
 // Returns a cleanup function.
 
+import { readShownColorMode } from '../../../options/readShownColorMode.js'
 import { assignSeriesColors } from '../../../graphs/assignSeriesColors.js'
 import { renderColorPickerOverlay } from '../../widgets/colorPickerOverlay/renderColorPickerOverlay.js'
 import { renderGraphView } from '../../widgets/graphView/renderGraphView.js'
@@ -16,9 +19,9 @@ const GRAPH_MODES = [['line', 'Line'], ['scatter', 'Scatter']]
 const GRAPH_THEMES = [['dark', 'Dark'], ['light', 'Light']]
 const LINE_CURVATURES = [['high', 'High'], ['med', 'Med'], ['low', 'Low'], ['none', 'None']]
 
-export function renderGraphPanel(rootElement, graphSources, eventCallbacks) {
+export function renderGraphPanel(rootElement, graphSources, eventCallbacks, deviceSpecificSettings) {
   const ownerDocument = rootElement.ownerDocument
-  const graphChoices = { graphMode: 'line', graphTheme: 'dark', lineCurvature: 'med' }
+  const graphChoices = { graphMode: 'line', graphTheme: readShownColorMode(deviceSpecificSettings), lineCurvature: 'med' }
   let shownSourceIds = graphSources.slice(0, 1).map((oneSource) => oneSource.sourceId)
   let colorBySeriesId = {}
   const hiddenSeriesIds = new Set()

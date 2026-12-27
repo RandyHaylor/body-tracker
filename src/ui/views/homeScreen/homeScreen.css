@@ -22,33 +22,74 @@
   min-width: 0;
 }
 
-/* Locked home design (2026-12-03): topic bubbles in two columns; each
-   ☾ycle widget spans both columns. */
+/* Topic bubbles in two columns. Only they scroll: the cycle stays below them. */
 .bt-home-screen-topic-bubble-list {
+  /* 160px, or on a narrow phone what is left for each column after the page's
+     padding (2 x 1rem), the list's (2 x 0.4rem) and the gap (1.25rem). */
+  --topic-bubble-size: min(160px, calc((100vw - 4.05rem) / 2));
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(2, 160px);
+  grid-template-columns: repeat(2, var(--topic-bubble-size));
   justify-content: center;
   align-content: start;
   justify-items: center;
   gap: 1rem 1.25rem;
   /* Room below the last bubble for the floating menu button. */
-  padding: 1rem 0.75rem 5.5rem;
+  padding: 1rem 0.4rem 5.5rem;
 }
 
-.bt-home-screen-cycle-widget-host,
-.bt-home-screen-empty-state {
+.bt-home-screen-empty-state,
+.bt-home-screen-add-button {
   grid-column: 1 / -1;
   width: 100%;
   box-sizing: border-box;
 }
 
+/* The cycle, then the menu button at its right. The button is as wide as in
+   floatingMenuButton.css and does not move, so the menu opens from it. */
+.bt-home-screen-cycle-widget-host {
+  flex: none;
+  box-sizing: border-box;
+  padding: 0.6rem calc(58px + 0.7rem) 0 0;
+}
+
+.bt-home-screen-topic-bubble-list:has(+ .bt-home-screen-cycle-widget-host) { padding-bottom: 1rem; }
+
+.bt-home-screen-add-button {
+  padding: 0.9rem 1rem;
+  border: 2px dashed var(--color-outline);
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-home-screen-add-button:active { background: var(--color-surface-raised); }
+
+/* On an empty home it is the main thing to see. */
+.bt-home-screen-empty-state .bt-home-screen-add-button {
+  padding: 1.2rem 1rem;
+  border: none;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 1.1rem;
+}
+
 .bt-home-screen-topic-bubble-item {
-  width: 160px;
-  height: 160px;
+  width: var(--topic-bubble-size);
+  height: var(--topic-bubble-size);
   flex-shrink: 0;
+}
+
+/* The name shrinks with the bubble, so it breaks into the same lines. */
+.bt-home-screen-topic-bubble-item .bt-bouncing-bubble-greeting-text {
+  padding: calc(var(--topic-bubble-size) * 0.2);
+  font-size: calc(var(--topic-bubble-size) * 0.11);
 }
 
 .bt-home-screen-empty-state {
@@ -60,7 +101,7 @@
   max-width: 380px;
   text-align: center;
   color: var(--color-text-muted);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
   border-radius: 0.75rem;
   background: color-mix(in srgb, var(--color-accent) 5%, transparent);
 }

@@ -36,7 +36,7 @@
       "id": "ovulation",
       "element": ".bt-cycle-calendar-ovulation",
       "title": "Likely ovulation",
-      "text": "The days an egg is most likely released. It is only an estimate from your dates, so don’t rely on it to prevent or plan a pregnancy.{source:likelyOvulation}"
+      "text": "The days an egg is most likely released. It is only an estimate from your dates.{source:likelyOvulation}"
     },
     {
       "id": "luteal",
@@ -49,6 +49,11 @@
       "element": ".bt-cycle-calendar-bar--expected.bt-cycle-overview-phase--menstrual",
       "title": "Your next period",
       "text": "When the app expects your next period. Faint days are still to come, striped days are estimated, and solid days are the ones you logged."
+    },
+    {
+      "id": "whatGoesInCycle",
+      "title": "What goes in your cycle",
+      "text": "Flow, spotting, menstrual cramps, ovulation tests and cervical mucus. Log anything else, like migraines or mood, as its own topic. Graphs and reports can show them side by side."
     },
     {
       "id": "yourTurn",

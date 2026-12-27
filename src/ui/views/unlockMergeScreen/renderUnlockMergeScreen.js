@@ -40,7 +40,7 @@ export function renderUnlockMergeScreen(rootElement, applicationState, eventCall
   screenContainer.appendChild(passcodeFieldHostElement)
 
   const passcodeFieldInterface = renderSecureMaskedPasswordField(passcodeFieldHostElement, {
-    placeholder: PASSCODE_FIELD_PLACEHOLDER_TEXT
+    placeholder: PASSCODE_FIELD_PLACEHOLDER_TEXT, isPasscode: true
   })
 
   const errorMessageElement = ownerDocument.createElement('p')

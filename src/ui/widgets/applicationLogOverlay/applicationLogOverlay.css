@@ -4,8 +4,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(10, 10, 14, 0.92);
-  color: #f5f5f7;
+  background: var(--color-log-background);
+  color: var(--color-text);
   z-index: 9999;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   display: flex;
@@ -26,12 +26,12 @@
   cursor: pointer;
   /* Inline style sets color: #e74c3c — duplicated here as the source of truth
      for non-jsdom rendering. */
-  color: #e74c3c;
+  color: var(--color-danger);
   z-index: 1;
 }
 
 .bt-application-log-overlay-close-button:hover {
-  background: rgba(231, 76, 60, 0.15);
+  background: color-mix(in srgb, var(--color-danger) 15%, transparent);
   border-radius: 0.25rem;
 }
 
@@ -47,7 +47,7 @@
   display: flex;
   gap: 0.6rem;
   padding: 0.25rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 5%, transparent);
   font-size: 0.85rem;
   line-height: 1.35;
   white-space: pre-wrap;

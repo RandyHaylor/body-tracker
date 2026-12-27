@@ -10,7 +10,7 @@
 .bt-color-picker-overlay-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.85);
+  background: color-mix(in srgb, var(--color-shade) 85%, transparent);
 }
 
 .bt-color-picker-overlay-panel {
@@ -29,13 +29,13 @@
 
 .bt-color-picker-overlay-panel:hover {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 30%, transparent) transparent;
 }
 
 .bt-color-picker-overlay-swatch {
   width: 100%;
   height: 3rem;
-  border: 2px solid rgba(255, 255, 255, 0.2);
+  border: 2px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
   border-radius: 0.5rem;
   cursor: pointer;
   transition: transform 150ms, border-color 150ms;
@@ -43,5 +43,5 @@
 
 .bt-color-picker-overlay-swatch:hover {
   transform: scale(1.02);
-  border-color: rgba(255, 255, 255, 0.5);
+  border-color: color-mix(in srgb, var(--color-ink) 50%, transparent);
 }

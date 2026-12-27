@@ -1,13 +1,15 @@
-// Renders the post-login Home screen. Mirrors v1 HomeScreen.vue: a vertical
-// scrollable list of bouncing-bubble buttons, one per root topic. Tapping a
-// bubble emits onTopicBubbleTapped(topic). Empty state shows the v1
-// instructional text verbatim.
+// Renders the post-login Home screen: a scrollable list of bouncing-bubble
+// buttons, one per root topic (v1 HomeScreen.vue), then a button to add
+// something to track, and the cycle in a fixed place below the list. Tapping a
+// bubble emits onTopicBubbleTapped(topic).
 //
 // Signature: renderHomeScreen(rootElement, applicationState, eventCallbacks).
 //   applicationState: { rootTopics: TrackedPropertyDefinition[],
 //                       menuWasJustClosed?: boolean }
 //   eventCallbacks:   {
 //     onTopicBubbleTapped?: (topic) => void,
+//     onNewTopicRequested?: () => void,
+//     onTrackCycleRequested?: () => void, asked for when there is no cycle yet
 //     onAppMenuOpenRequested?: () => void,
 //     onDataStatusTapped?: () => void
 //   }
@@ -21,11 +23,11 @@ import { renderUnsavedDataWarningBar } from '../../widgets/unsavedDataWarningBar
 import { getGoogleDriveBackupStatus, subscribeToGoogleDriveBackupStatus } from '../../../googleDrive/googleDriveBackupStatusState.js'
 import { renderFloatingMenuButton } from '../../widgets/floatingMenuButton/renderFloatingMenuButton.js'
 import { renderCycleHomeWidget } from '../../widgets/cycleHomeWidget/renderCycleHomeWidget.js'
+import { renderTrackingChoice } from '../../widgets/trackingChoice/renderTrackingChoice.js'
 
-const EMPTY_STATE_LINE_ONE_TEXT = 'To add ENTRIES, first create TOPICS.'
+const ADD_BUTTON_LABEL_TEXT = '+ Add something to track'
+const EMPTY_STATE_LINE_ONE_TEXT = 'Log TOPICS like headaches, sleep or mood, or track your cycle.'
 const EMPTY_STATE_LINE_TWO_TEXT = 'You can export and import TOPIC configuration strings!'
-const EMPTY_STATE_LINE_THREE_TEXT = 'Open the menu with the button at the bottom right to access features.'
-const TOPIC_BUBBLE_SIZE_PX = 160
 
 // v1 App.vue:1207 verbatim message for the first-visit Drive backup prompt.
 export const FIRST_VISIT_GOOGLE_DRIVE_BACKUP_PROMPT_MESSAGE_TEXT = "Would you like to configure automatic backup of your encrypted data to Google Drive? It's the suggested method of using this app, and data remains completely secure and encrypted with your passcode - Google can never read your data."
@@ -84,15 +86,74 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
 
   const perBubbleCleanupCallbacks = []
 
-  // ☾ycle widgets (locked home design): one per cycle, spanning both
-  // bubble columns, placed before the topic bubbles.
   const cycleWidgetList = Array.isArray(applicationState?.cycleWidgets)
     ? applicationState.cycleWidgets
     : []
+
+  // With a cycle already there, only a topic can be added.
+  function appendAddButton(parentElement) {
+    const addButton = ownerDocument.createElement('button')
+    addButton.type = 'button'
+    addButton.className = 'bt-home-screen-add-button'
+    addButton.textContent = ADD_BUTTON_LABEL_TEXT
+    addButton.addEventListener('click', function addSomethingToTrack() {
+      if (cycleWidgetList.length > 0) {
+        eventCallbacks?.onNewTopicRequested?.()
+        return
+      }
+      const removeTrackingChoice = renderTrackingChoice(rootElement, {
+        onNewTopicChosen() { eventCallbacks?.onNewTopicRequested?.() },
+        onCycleChosen() { eventCallbacks?.onTrackCycleRequested?.() },
+        onCancelled() { removeTrackingChoice() }
+      })
+    })
+    parentElement.appendChild(addButton)
+  }
+
+  if (rootTopicList.length === 0 && cycleWidgetList.length === 0) {
+    const emptyStateBox = ownerDocument.createElement('div')
+    emptyStateBox.className = 'bt-home-screen-empty-state'
+    appendAddButton(emptyStateBox)
+    for (const lineText of [EMPTY_STATE_LINE_ONE_TEXT, EMPTY_STATE_LINE_TWO_TEXT]) {
+      const lineParagraph = ownerDocument.createElement('p')
+      lineParagraph.className = 'bt-home-screen-empty-state-line'
+      lineParagraph.textContent = lineText
+      emptyStateBox.appendChild(lineParagraph)
+    }
+    bubbleListContainer.appendChild(emptyStateBox)
+  } else {
+    for (const rootTopic of rootTopicList) {
+      const bubbleHostElement = ownerDocument.createElement('div')
+      bubbleHostElement.className = 'bt-home-screen-topic-bubble-item'
+      bubbleListContainer.appendChild(bubbleHostElement)
+      const cleanupBubble = renderBouncingBubble(
+        bubbleHostElement,
+        {
+          greetingText: rootTopic.name,
+          useCompactLayout: true,
+          fillsItsPlace: true,
+          lockVerticalDrag: true,
+          bubbleColorHex: rootTopic.color?.hex
+        },
+        {
+          onBubbleTapped: () => {
+            if (eventCallbacks && typeof eventCallbacks.onTopicBubbleTapped === 'function') {
+              eventCallbacks.onTopicBubbleTapped(rootTopic)
+            }
+          }
+        }
+      )
+      perBubbleCleanupCallbacks.push(cleanupBubble)
+    }
+    appendAddButton(bubbleListContainer)
+  }
+
+  // The cycle stays at the bottom of the screen while the bubbles scroll, with
+  // room at its right for the menu button (user, 2026-12-27).
   for (const oneCycleWidget of cycleWidgetList) {
     const cycleWidgetHostElement = ownerDocument.createElement('div')
     cycleWidgetHostElement.className = 'bt-home-screen-cycle-widget-host'
-    bubbleListContainer.appendChild(cycleWidgetHostElement)
+    rootElement.appendChild(cycleWidgetHostElement)
     perBubbleCleanupCallbacks.push(renderCycleHomeWidget(cycleWidgetHostElement, oneCycleWidget, {
       onSettingsRequested(requestedCycle) {
         if (eventCallbacks && typeof eventCallbacks.onCycleSettingsRequested === 'function') {
@@ -115,46 +176,6 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
         }
       }
     }))
-  }
-
-  if (rootTopicList.length === 0 && cycleWidgetList.length === 0) {
-    const emptyStateBox = ownerDocument.createElement('div')
-    emptyStateBox.className = 'bt-home-screen-empty-state'
-    for (const lineText of [
-      EMPTY_STATE_LINE_ONE_TEXT,
-      EMPTY_STATE_LINE_TWO_TEXT,
-      EMPTY_STATE_LINE_THREE_TEXT
-    ]) {
-      const lineParagraph = ownerDocument.createElement('p')
-      lineParagraph.className = 'bt-home-screen-empty-state-line'
-      lineParagraph.textContent = lineText
-      emptyStateBox.appendChild(lineParagraph)
-    }
-    bubbleListContainer.appendChild(emptyStateBox)
-  } else {
-    for (const rootTopic of rootTopicList) {
-      const bubbleHostElement = ownerDocument.createElement('div')
-      bubbleHostElement.className = 'bt-home-screen-topic-bubble-item'
-      bubbleListContainer.appendChild(bubbleHostElement)
-      const cleanupBubble = renderBouncingBubble(
-        bubbleHostElement,
-        {
-          greetingText: rootTopic.name,
-          useCompactLayout: true,
-          bubbleSizePx: TOPIC_BUBBLE_SIZE_PX,
-          lockVerticalDrag: true,
-          bubbleColorHex: rootTopic.color?.hex
-        },
-        {
-          onBubbleTapped: () => {
-            if (eventCallbacks && typeof eventCallbacks.onTopicBubbleTapped === 'function') {
-              eventCallbacks.onTopicBubbleTapped(rootTopic)
-            }
-          }
-        }
-      )
-      perBubbleCleanupCallbacks.push(cleanupBubble)
-    }
   }
 
   const removeMenuButton = renderFloatingMenuButton(rootElement, {

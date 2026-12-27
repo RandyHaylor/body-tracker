@@ -16,6 +16,9 @@
         "eventWithDuration": {
           "type": "boolean"
         },
+        "autoEndMinutes": {
+          "type": "number"
+        },
         "enabledFields": {
           "$ref": "#/definitions/EnabledFields"
         },

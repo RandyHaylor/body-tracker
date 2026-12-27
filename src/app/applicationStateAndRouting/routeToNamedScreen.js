@@ -26,6 +26,7 @@ import { disableGoogleDriveSync } from '../../persistence/disableGoogleDriveSync
 import { runUserDataStorageTaskExclusively } from '../../persistence/runUserDataStorageTaskExclusively.js'
 import { backUpUserDataToGoogleDriveInBackground } from '../backUpUserDataToGoogleDriveInBackground.js'
 import { formatMergeReport } from '../../ui/formatting/formatMergeReport.js'
+import { renderOpenEntriesPopOver } from '../../ui/widgets/openEntriesPopOver/renderOpenEntriesPopOver.js'
 import { renderInfoMessageOverlay } from '../../ui/widgets/infoMessageOverlay/renderInfoMessageOverlay.js'
 import { renderErrorBubbleOverlay } from '../../ui/widgets/errorBubbleOverlay/renderErrorBubbleOverlay.js'
 import { createMenstrualCycleFromPreset } from '../../cycles/createMenstrualCycleFromPreset.js'
@@ -34,8 +35,8 @@ import { estimateMenstrualCycleStatusForDate } from '../../cycles/estimateMenstr
 import { addEarlierPeriodStartsFromSetup } from '../../cycles/addEarlierPeriodStartsFromSetup.js'
 import { applyLoggedFlowToPeriods } from '../../cycles/applyLoggedFlowToPeriods.js'
 import { confirmBleedingAsPeriod } from '../../cycles/confirmBleedingAsPeriod.js'
-import { buildUserEntryFromQuickTopicReading } from '../../topics/buildUserEntryFromQuickTopicReading.js'
-import { listTopicsForQuickEntry } from '../../topics/listTopicsForQuickEntry.js'
+import { listOpenEntriesOfTopic } from '../../topics/listOpenEntriesOfTopic.js'
+import { readTemperatureUnit } from '../../temperature/readTemperatureUnit.js'
 import { offerFileForDownload } from '../../report/offerFileForDownload.js'
 import { markPeriodAsOutlier } from '../../cycles/markPeriodAsOutlier.js'
 import { removeCycleFromUserData } from '../../cycles/removeCycleFromUserData.js'
@@ -98,7 +99,7 @@ function saveCycleChangeThenContinue(context, cycleIdentifier, changedCycleField
 // Flow that may be a period but does not fit the pattern is saved first; then
 // the user is asked about it. After a period was added, the user may be asked
 // whether the cycle leading up to it was unusual.
-function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEntries, savedFlowEntry, topicReadings }, continueAfterSave) {
+function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEntries, savedFlowEntry }, continueAfterSave) {
   let bleedingToAskAbout = null
   let cycleToAskAbout = null
   let periodsAfterSave = []
@@ -112,16 +113,7 @@ function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEnt
       periodsAfterSave = flowResult.periods
       return { ...oneUserCycle, periods: flowResult.periods, breaks: flowResult.breaks }
     })
-    // Topics reported on the same screen are general entries, not the cycle's.
-    const topicEntries = readArrayOrEmpty(topicReadings)
-      .map((oneReading) => buildUserEntryFromQuickTopicReading(
-        oneReading, readArrayOrEmpty(latestUserData.userTopics), () => globalThis.crypto.randomUUID()
-      ))
-      .filter(Boolean)
-    return {
-      cycleEntries, userCycles,
-      ...(topicEntries.length > 0 ? { userEntries: readArrayOrEmpty(latestUserData.userEntries).concat(topicEntries) } : {})
-    }
+    return { cycleEntries, userCycles }
   }, function askOrContinue() {
     if (!bleedingToAskAbout) {
       askAboutUnusualCycleOrContinue()
@@ -213,6 +205,14 @@ function addMenstrualCycleThenContinue(context, continueAfterAdding) {
   }), () => continueAfterAdding(createdCycle.id, { wasRestored: false }))
 }
 
+// A cycle that comes back with its kept data is already set up.
+function trackCycleThenSetUp(context) {
+  addMenstrualCycleThenContinue(context, function setUpUnlessRestored(cycleId, { wasRestored }) {
+    if (wasRestored) context.transitionToScreen('home', {})
+    else context.transitionToScreen('cycleTour', { cycleId })
+  })
+}
+
 function showWhatMergeDid(mountElement, mergeReport) {
   renderInfoMessageOverlay(mountElement, { title: 'Data Merged', message: formatMergeReport(mergeReport) })
 }
@@ -288,6 +288,30 @@ function filterOutTopicAndItsDetails(userTopics, rootTopicIdentifierToRemove) {
     readArrayOrEmpty(rootTopicToRemove && rootTopicToRemove.childPropertyIds)
   ))
   return userTopics.filter((oneTopic) => !(oneTopic && identifiersToRemove.has(oneTopic.id)))
+}
+
+// The entries of a topic without an end, over home; false if there are none.
+// After one is hidden or deleted, home opens again with what is left.
+function showOpenEntriesOfTopic(context, topic) {
+  const { userData, deviceSpecificSettings } = context.applicationState
+  const openEntries = listOpenEntriesOfTopic(readArrayOrEmpty(userData && userData.userEntries), topic.name)
+  if (openEntries.length === 0) return false
+  function changeEntriesThenShowRest(changeEntries) {
+    saveUserDataChangeThenContinue(
+      context, (latestUserData) => ({ userEntries: changeEntries(readArrayOrEmpty(latestUserData.userEntries)) }),
+      () => context.transitionToScreen('home', { topicWithOpenEntries: topic })
+    )
+  }
+  renderOpenEntriesPopOver(context.mountElement, { topic, openEntries, temperatureUnit: readTemperatureUnit(deviceSpecificSettings) }, {
+    onNewRequested() { context.transitionToScreen('entryCreation', { topic }) },
+    onEntryRequested(entry) { context.transitionToScreen('entryEditOverlay', { entry, returnTo: { screenName: 'home', transitionParameters: {} } }) },
+    onHideRequested(entry) {
+      changeEntriesThenShowRest((latestEntries) => latestEntries
+        .map((oneEntry) => (oneEntry.id === entry.id ? { ...oneEntry, isHiddenFromOpenList: true } : oneEntry)))
+    },
+    onDeleteRequested(entry) { changeEntriesThenShowRest((latestEntries) => latestEntries.filter((oneEntry) => oneEntry.id !== entry.id)) }
+  })
+  return true
 }
 
 function buildEntryCreationApplicationStateForTopic(applicationState, selectedTopicForEntry) {
@@ -527,12 +551,7 @@ const SCREEN_DISPATCH_TABLE = {
       onUserChoseImportTopic() { context.transitionToScreen('createImportTopic', { startsWithImport: true }) },
       onUserChoseExportTopicTemplate() { context.transitionToScreen('exportTopicTemplate', {}) },
       onUserChoseRemoveTopics() { context.transitionToScreen('removeTopics', {}) },
-      onUserChoseTrackCycle() {
-        addMenstrualCycleThenContinue(context, function setUpUnlessRestored(cycleId, { wasRestored }) {
-          if (wasRestored) context.transitionToScreen('home', {})
-          else context.transitionToScreen('cycleTour', { cycleId })
-        })
-      },
+      onUserChoseTrackCycle() { trackCycleThenSetUp(context) },
       onUserChoseRemoveCycle() {
         const trackedCycle = findMenstrualCycle(context.applicationState.userData.userCycles)
         const removeQuestion = context.renderFunctions.renderRemoveCycleQuestion(context.mountElement, {
@@ -667,14 +686,12 @@ const SCREEN_DISPATCH_TABLE = {
     context.renderFunctions.renderCycleSymptomEntryScreen(context.mountElement, {
       cycle: requestedCycle,
       startOnDate,
-      deviceSpecificSettings: context.applicationState.deviceSpecificSettings,
-      addableTopics: listTopicsForQuickEntry(readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)),
       editedEntry: editedEntryIdentifier
         ? allCycleEntries.find((oneCycleEntry) => oneCycleEntry.id === editedEntryIdentifier)
         : null
     }, {
       // One cycleEntries record per picked reading; each names its cycle.
-      onSaveRequested(pickedReadings, topicReadings) {
+      onSaveRequested(pickedReadings) {
         const savedAtIsoTimestamp = new Date().toISOString()
         const builtCycleEntries = pickedReadings.map((onePickedReading) => buildCycleEntryFromPickedReading({
           generateIdentifier: () => editedEntryIdentifier || globalThis.crypto.randomUUID(),
@@ -687,7 +704,6 @@ const SCREEN_DISPATCH_TABLE = {
           recordedAtIsoTimestamp: savedAtIsoTimestamp
         }))
         saveCycleEntriesThenContinue(context, requestedCycleIdentifier, {
-          topicReadings,
           savedFlowEntry: builtCycleEntries.find((oneCycleEntry) => oneCycleEntry.item === 'flow') || null,
           changeCycleEntries: (latestCycleEntries) => (editedEntryIdentifier
             ? latestCycleEntries.map((oneCycleEntry) => (oneCycleEntry.id === editedEntryIdentifier
@@ -711,7 +727,7 @@ const SCREEN_DISPATCH_TABLE = {
     })
   },
   cycleOverview: function dispatchCycleOverview(context) {
-    const { cycleId: requestedCycleIdentifier, shownDate, openedRoundStartDate } = context.transitionParameters
+    const { cycleId: requestedCycleIdentifier, shownDate, openedRoundStartDate, shownPhaseType, scrollPosition } = context.transitionParameters
     const requestedCycle = readUserCyclesFromApplicationState(context.applicationState)
       .find((oneUserCycle) => oneUserCycle.id === requestedCycleIdentifier)
     const allCycleEntries = readCycleEntriesFromApplicationState(context.applicationState)
@@ -723,10 +739,20 @@ const SCREEN_DISPATCH_TABLE = {
       cycleEntries: allCycleEntries,
       userEntries: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userEntries),
       deviceSpecificSettings: context.applicationState.deviceSpecificSettings,
+      userTopics: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics),
       todayDate,
       shownDate,
-      openedRoundStartDate
+      openedRoundStartDate,
+      shownPhaseType,
+      scrollPosition
     }, {
+      // Which topics someone has says something about their health, so the choice
+      // is kept with the cycle, encrypted, and not in the device settings.
+      onHiddenTopicsChangeRequested(hiddenOverviewTopicNames, shownPlace) {
+        saveCycleChangeThenContinue(context, requestedCycleIdentifier, { hiddenOverviewTopicNames }, function reshowOverviewAtSamePlace() {
+          context.transitionToScreen('cycleOverview', { cycleId: requestedCycleIdentifier, ...shownPlace })
+        })
+      },
       onCycleChangeRequested(changedCycleFields, dateToShow, roundStartDateToOpen) {
         saveCycleChangeThenContinue(context, requestedCycleIdentifier, changedCycleFields, function reshowOverview() {
           context.transitionToScreen('cycleOverview', {
@@ -831,7 +857,6 @@ const SCREEN_DISPATCH_TABLE = {
       cycle: readUserCyclesFromApplicationState(context.applicationState)
         .find((oneUserCycle) => oneUserCycle.id === requestedCycleIdentifier),
       todayDate: readTodayLocalCalendarDate(),
-      addableTopics: listTopicsForQuickEntry(readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)),
       scrollPosition: settingsParameters.scrollPosition
     }, {
       onCycleChangeRequested(changedCycleFields, scrollPosition) {
@@ -899,14 +924,19 @@ const SCREEN_DISPATCH_TABLE = {
       onNewSymptomsRequested(requestedCycle) {
         context.transitionToScreen('cycleSymptomEntry', { cycleId: requestedCycle && requestedCycle.id })
       },
-      onTopicBubbleTapped(topic) { context.transitionToScreen('entryCreation', { topic }) },
+      onTopicBubbleTapped(topic) {
+        if (!showOpenEntriesOfTopic(context, topic)) context.transitionToScreen('entryCreation', { topic })
+      },
+      onNewTopicRequested() { context.transitionToScreen('createImportTopic', {}) },
+      onTrackCycleRequested() { trackCycleThenSetUp(context) },
       onAppMenuOpenRequested() { context.transitionToScreen('appMenu', { menuWasJustOpened: true }) },
       onUserChoseToConfigureGoogleDriveBackup() { context.transitionToScreen('enableGoogleDriveSync', {}) },
       onDataStatusTapped() {
         context.transitionToScreen('exportDataHelp', { returnTo: { screenName: 'home', transitionParameters: {} } })
       }
     })
-    const { mergeReport } = context.transitionParameters
+    const { mergeReport, topicWithOpenEntries } = context.transitionParameters
+    if (topicWithOpenEntries) showOpenEntriesOfTopic(context, topicWithOpenEntries)
     if (mergeReport) {
       // Shown once, not again when home comes back after unlocking.
       delete context.transitionParameters.mergeReport

@@ -14,4 +14,4 @@
 
 .bt-clock-time-pad-last-row .bt-temperature-pad-key { font-size: 0.95rem; }
 
-.bt-clock-time-pad-last-row .bt-temperature-pad-key[aria-pressed="true"] { background: var(--color-accent); }
+.bt-clock-time-pad-last-row .bt-temperature-pad-key[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); }

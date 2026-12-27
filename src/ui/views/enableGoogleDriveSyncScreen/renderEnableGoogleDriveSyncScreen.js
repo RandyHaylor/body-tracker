@@ -3,6 +3,7 @@
 //   1. signOutOfGoogleDriveSession() to clear any cached account.
 //   2. signInWithGoogleForEnablingDriveSyncContext() — forces select_account
 //      (the prompt is set inside the auth module itself; not duplicated here).
+//      Loading Google's script and trying again: renderGoogleSignInStep.js.
 //   3. Persist googleDriveSyncEnabled = true in device settings.
 //   4. Read the encrypted user-data record from IndexedDB, serialize, upload
 //      it to the user's Drive folder via uploadEncryptedUserDataBlobToGoogleDriveFolder.
@@ -26,10 +27,10 @@ import { listAllBodyTrackerDataFilesInGoogleDriveFolder } from '../../../googleD
 import { uploadEncryptedUserDataIfCriteriaMet } from '../../../persistence/uploadEncryptedUserDataIfCriteriaMet.js'
 import { setGoogleDriveBackupStatus } from '../../../googleDrive/googleDriveBackupStatusState.js'
 import { downloadGoogleDriveFileContentByFileId } from '../../../googleDrive/downloadGoogleDriveFileContentByFileId.js'
+import { renderGoogleSignInStep } from '../../widgets/googleSignInStep/renderGoogleSignInStep.js'
 import { stashIncomingEncryptedUserDataBlobForLaterPasscodeUnlock } from '../../../persistence/stashIncomingEncryptedUserDataBlobForLaterPasscodeUnlock.js'
 
 const STATUS_MESSAGE_AUTHENTICATING_TEXT = 'Authenticating with Google Drive...'
-const STATUS_MESSAGE_AUTH_FAILED_TEXT = 'Authentication failed'
 const STATUS_MESSAGE_FAILED_TO_ENABLE_SYNC_TEXT = 'Failed to enable sync'
 const STATUS_MESSAGE_FAILED_TO_UPLOAD_TEXT = 'Failed to upload file, sync not enabled'
 const STATUS_MESSAGE_SUCCESS_ONLY_FILE_TEXT = 'CONGRATS! Your encrypted data is automatically being backed up to your personal google drive.'
@@ -73,6 +74,9 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
   statusWindowElement.textContent = STATUS_MESSAGE_AUTHENTICATING_TEXT
   scrollableContentRegionElement.appendChild(statusWindowElement)
 
+  const signInStepHostElement = ownerDocument.createElement('div')
+  scrollableContentRegionElement.appendChild(signInStepHostElement)
+
   const filesLabelElement = ownerDocument.createElement('p')
   filesLabelElement.className = 'bt-enable-google-drive-sync-screen-files-label'
   filesLabelElement.textContent = ENCRYPTED_FILES_LABEL_TEXT
@@ -98,6 +102,7 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
   let viewIsCancelled = false
   let justUploadedFileName = null
   let newerBackupWasMerged = false
+  let removeSignInStep = null
 
   function dismissOlderFileWarningOverlay() {
     if (olderFileOverlayElement) {
@@ -232,14 +237,13 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
   ;(async () => {
     await signOutOfGoogleDriveSession()
     if (viewIsCancelled) return
+    removeSignInStep = renderGoogleSignInStep(signInStepHostElement, { requestSignIn: signInWithGoogleForEnablingDriveSyncContext }, {
+      onStatusChanged(statusText) { statusWindowElement.textContent = statusText },
+      onSignedIn: turnOnSync
+    })
+  })()
 
-    const authSuccess = await signInWithGoogleForEnablingDriveSyncContext()
-    if (viewIsCancelled) return
-    if (!authSuccess) {
-      statusWindowElement.textContent = STATUS_MESSAGE_AUTH_FAILED_TEXT
-      return
-    }
-
+  async function turnOnSync() {
     // Mark sync enabled in device settings.
     let settings
     try {
@@ -322,10 +326,11 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
       if (viewIsCancelled) return
       statusWindowElement.textContent = STATUS_MESSAGE_FAILED_TO_FETCH_FILES_TEXT
     }
-  })()
+  }
 
   return function cleanupEnableGoogleDriveSyncScreen() {
     viewIsCancelled = true
+    if (removeSignInStep) removeSignInStep()
     backButtonElement.removeEventListener('click', handleBackButtonClick)
     dismissOlderFileWarningOverlay()
     rootElement.classList.remove('bt-enable-google-drive-sync-screen-shell')

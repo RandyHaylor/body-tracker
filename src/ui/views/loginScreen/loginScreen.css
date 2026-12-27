@@ -28,7 +28,7 @@
   flex-direction: column;
   gap: 0.25rem;
   padding: 1rem 1.25rem;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   border-radius: 0.75rem;
   background: transparent;
   cursor: pointer;
@@ -39,6 +39,7 @@
 
 .bt-login-screen-option-button:hover {
   background: var(--color-accent-hover);
+  color: var(--color-on-accent);
 }
 
 .bt-login-screen-option-button--danger {
@@ -74,7 +75,7 @@
   gap: 1rem;
   padding: 1.5rem;
   background: var(--color-background);
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   border-radius: 0.75rem;
 }
 
@@ -108,12 +109,12 @@
   cursor: pointer;
   border: 0;
   background: var(--color-accent);
-  color: var(--color-text);
+  color: var(--color-on-accent);
   transition: filter var(--hover-fade-duration) ease;
 }
 
 .bt-login-screen-local-login-button:hover {
-  filter: brightness(1.18);
+  background: var(--color-accent-hover);
 }
 
 .bt-login-screen-local-login-button:disabled {
@@ -134,7 +135,7 @@
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-outline);
   background: var(--color-background);
   color: var(--color-text);
   transition: background var(--hover-fade-duration) ease;
@@ -142,6 +143,7 @@
 
 .bt-login-screen-back-button:hover {
   background: var(--color-accent-hover);
+  color: var(--color-on-accent);
 }
 
 .bt-login-screen-keyboard-host {

@@ -9,7 +9,7 @@
   justify-content: center;
   gap: 1rem;
   padding: 2rem;
-  background: rgba(0, 0, 0, 0.92);
+  background: var(--color-overlay);
 }
 
 .bt-info-message-overlay-content {

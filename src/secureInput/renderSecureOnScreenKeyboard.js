@@ -4,7 +4,9 @@ import {
   subscribeToActiveSecureFieldChanges
 } from './secureInputActiveFieldRegistry.js'
 import { appendCharacterToActiveSecureField } from './appendCharacterToActiveSecureField.js'
+import { createPictureKeys } from './createPictureKeys.js'
 import { deleteLastCharacterFromActiveSecureField } from './deleteLastCharacterFromActiveSecureField.js'
+import { renderSecureKeyboardSettings } from './renderSecureKeyboardSettings.js'
 
 // Layouts ported byte-for-byte from v1 SecureKeyboard.vue lines 7-23.
 const KEYBOARDS = {
@@ -33,12 +35,15 @@ export function renderSecureOnScreenKeyboard(hostElement) {
   const ownerDocument = hostElement.ownerDocument || globalThis.document
   let activeCharacterSetName = 'letters'
   let isShiftActive = false
+  let removeSettings = null
 
   const keyboardRoot = ownerDocument.createElement('div')
   keyboardRoot.className = 'secure-keyboard'
   keyboardRoot.setAttribute('data-testid', 'secure-keyboard')
   keyboardRoot.style.display = 'none'
   hostElement.appendChild(keyboardRoot)
+
+  const pictureKeys = createPictureKeys(keyboardRoot, handlePressKey)
 
   // A flash of the border instead of a vibration. The same for every key, so it
   // never shows which one was pressed.
@@ -108,88 +113,76 @@ export function renderSecureOnScreenKeyboard(hostElement) {
     clearActiveSecureFieldRegistration()
   }
 
-  function buildKeyButton(character) {
-    const keyButton = ownerDocument.createElement('button')
-    keyButton.type = 'button'
-    keyButton.className = 'secure-keyboard-key'
-    keyButton.textContent = character
-    keyButton.addEventListener('click', () => handlePressKey(character))
-    return keyButton
-  }
-
-  function buildRow3ActionButton(label, onClick, extraClass) {
+  function buildActionButton(className, labelText, spokenName, handlePress) {
     const actionButton = ownerDocument.createElement('button')
     actionButton.type = 'button'
-    actionButton.className = 'secure-keyboard-row3-action'
-    if (extraClass) actionButton.classList.add(extraClass)
-    actionButton.textContent = label
-    actionButton.addEventListener('click', onClick)
+    actionButton.className = className
+    actionButton.textContent = labelText
+    actionButton.setAttribute('aria-label', spokenName)
+    actionButton.addEventListener('click', handlePress)
     return actionButton
   }
 
-  function buildBottomActionButton(label, onClick) {
-    const bottomButton = ownerDocument.createElement('button')
-    bottomButton.type = 'button'
-    bottomButton.className = 'secure-keyboard-action'
-    bottomButton.textContent = label
-    bottomButton.addEventListener('click', onClick)
-    return bottomButton
+  function closeSettings() {
+    if (removeSettings) removeSettings()
+    removeSettings = null
   }
 
-  function rerenderKeyboard() {
-    keyboardRoot.replaceChildren()
+  function handleOpenSettings() {
+    closeSettings()
+    removeSettings = renderSecureKeyboardSettings(
+      ownerDocument, { isForPasscode: Boolean(getActiveSecureFieldRegistration()?.isPasscode) }, { onCloseRequested: closeSettings }
+    )
+  }
 
+  function buildFirstKeyOfThirdRow() {
+    if (activeCharacterSetName !== 'letters') {
+      return buildActionButton('secure-keyboard-row3-action', computeSymbolSubsetToggleLabel(), 'More symbols', handleToggleSymbolSubset)
+    }
+    const shiftButton = buildActionButton('secure-keyboard-row3-action secure-keyboard-shift', '⬆', 'Shift', handleToggleShift)
+    shiftButton.setAttribute('aria-pressed', String(isShiftActive))
+    if (isShiftActive) shiftButton.classList.add('secure-keyboard-action--shift-active')
+    return shiftButton
+  }
+
+  // Keys get new names every time.
+  function rerenderKeyboard() {
+    pictureKeys.forgetKeys()
     const rowsContainer = ownerDocument.createElement('div')
     rowsContainer.className = 'secure-keyboard-rows'
-
-    const activeRows = computeActiveRows()
-    activeRows.forEach((row, rowIndex) => {
+    computeActiveRows().forEach((row, rowIndex) => {
       const rowElement = ownerDocument.createElement('div')
       rowElement.className = 'secure-keyboard-row'
-
-      if (rowIndex === 2) {
-        if (activeCharacterSetName === 'letters') {
-          const shiftButton = buildRow3ActionButton('⬆', handleToggleShift, 'secure-keyboard-shift')
-          if (isShiftActive) shiftButton.classList.add('secure-keyboard-action--shift-active')
-          rowElement.appendChild(shiftButton)
-        } else {
-          rowElement.appendChild(buildRow3ActionButton(computeSymbolSubsetToggleLabel(), handleToggleSymbolSubset))
-        }
-      }
-
-      for (const character of row) {
-        rowElement.appendChild(buildKeyButton(character))
-      }
-
-      if (rowIndex === 2) {
-        rowElement.appendChild(buildRow3ActionButton('⌫', handlePressBackspace))
-      }
-
+      if (rowIndex === 2) rowElement.appendChild(buildFirstKeyOfThirdRow())
+      for (const character of row) rowElement.appendChild(pictureKeys.buildKey(character, 'secure-keyboard-key'))
+      if (rowIndex === 2) rowElement.appendChild(buildActionButton('secure-keyboard-row3-action', '⌫', 'Delete', handlePressBackspace))
       rowsContainer.appendChild(rowElement)
     })
 
-    keyboardRoot.appendChild(rowsContainer)
-
     const bottomRow = ownerDocument.createElement('div')
     bottomRow.className = 'secure-keyboard-bottom-row'
-    bottomRow.appendChild(buildBottomActionButton(computeLetterSymbolModeLabel(), handleToggleLetterSymbolMode))
-
-    const spaceButton = ownerDocument.createElement('button')
-    spaceButton.type = 'button'
-    spaceButton.className = 'secure-keyboard-space'
-    spaceButton.textContent = 'space'
-    spaceButton.addEventListener('click', handlePressSpace)
-    bottomRow.appendChild(spaceButton)
-
-    bottomRow.appendChild(buildBottomActionButton('▼', handleHideKeyboard))
-
-    keyboardRoot.appendChild(bottomRow)
+    bottomRow.append(
+      buildActionButton(
+        'secure-keyboard-action secure-keyboard-mode', computeLetterSymbolModeLabel(),
+        activeCharacterSetName === 'letters' ? 'Numbers and symbols' : 'Letters', handleToggleLetterSymbolMode
+      ),
+      buildActionButton('secure-keyboard-space', 'space', 'Space', handlePressSpace),
+      buildActionButton('secure-keyboard-action secure-keyboard-gear', '⚙\uFE0E', 'Keyboard settings', handleOpenSettings),
+      buildActionButton('secure-keyboard-action', '▼', 'Hide keyboard', handleHideKeyboard)
+    )
+    keyboardRoot.replaceChildren(rowsContainer, bottomRow)
+    pictureKeys.paintKeys()
   }
 
   function applyVisibilityFromActiveField() {
     const isVisible = getActiveSecureFieldRegistration() !== null
     keyboardRoot.style.display = isVisible ? '' : 'none'
     if (isVisible) rerenderKeyboard()
+    else {
+      closeSettings()
+      pictureKeys.forgetKeys()
+      keyboardRoot.replaceChildren()
+    }
   }
 
   const unsubscribe = subscribeToActiveSecureFieldChanges(applyVisibilityFromActiveField)
@@ -199,6 +192,8 @@ export function renderSecureOnScreenKeyboard(hostElement) {
     rootElement: keyboardRoot,
     destroy() {
       unsubscribe()
+      closeSettings()
+      pictureKeys.destroy()
       keyboardRoot.remove()
     }
   }

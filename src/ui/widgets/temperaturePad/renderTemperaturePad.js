@@ -1,10 +1,13 @@
 // A typed temperature with the app's own number pad below it. No native input,
-// so the phone's keyboard never sees it.
+// so the phone's keyboard never sees it. The keys are pictures with random names,
+// like those of the secure keyboard.
 //
 // Signature: renderTemperaturePad(rootElement, { enteredText, unit }, { onTextChanged(enteredText) })
 // Returns a function that removes it.
 
-const KEYPAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫']
+import { createPictureKeys } from '../../../secureInput/createPictureKeys.js'
+
+const CHARACTERS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0']
 const LONGEST_TEXT = 6
 
 export function renderTemperaturePad(rootElement, { enteredText, unit }, eventCallbacks) {
@@ -24,24 +27,28 @@ export function renderTemperaturePad(rootElement, { enteredText, unit }, eventCa
 
   function showText() { valueElement.textContent = (shownText || '–') + ' °' + unit }
 
-  for (const oneKey of KEYPAD_KEYS) {
-    const keyButton = ownerDocument.createElement('button')
-    keyButton.type = 'button'
-    keyButton.className = 'bt-temperature-pad-key'
-    keyButton.textContent = oneKey
-    keyButton.setAttribute('data-keypad-key', oneKey)
-    if (oneKey === '⌫') keyButton.setAttribute('aria-label', 'Delete')
-    keyButton.addEventListener('click', function pressKey() {
-      if (oneKey === '⌫') shownText = shownText.slice(0, -1)
-      else if (shownText.length < LONGEST_TEXT && !(oneKey === '.' && shownText.includes('.'))) shownText += oneKey
-      showText()
-      eventCallbacks.onTextChanged(shownText)
-    })
-    keysElement.appendChild(keyButton)
+  function changeText(changedText) {
+    shownText = changedText
+    showText()
+    eventCallbacks.onTextChanged(shownText)
   }
+  const pictureKeys = createPictureKeys(keysElement, function typeCharacter(character) {
+    const isAllowed = shownText.length < LONGEST_TEXT && !(character === '.' && shownText.includes('.'))
+    changeText(isAllowed ? shownText + character : shownText)
+  })
+  for (const oneCharacter of CHARACTERS) keysElement.appendChild(pictureKeys.buildKey(oneCharacter, 'bt-temperature-pad-key'))
+  const deleteButton = ownerDocument.createElement('button')
+  deleteButton.type = 'button'
+  deleteButton.className = 'bt-temperature-pad-key'
+  deleteButton.textContent = '⌫'
+  deleteButton.setAttribute('aria-label', 'Delete')
+  deleteButton.addEventListener('click', () => changeText(shownText.slice(0, -1)))
+  keysElement.appendChild(deleteButton)
+  pictureKeys.paintKeys()
   showText()
 
   return function removeTemperaturePad() {
+    pictureKeys.destroy()
     padElement.remove()
   }
 }

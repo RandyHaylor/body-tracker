@@ -1,7 +1,26 @@
 .bt-bouncing-bubble-wrapper {
+  --bubble-shading:
+    radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--color-gloss) 60%, transparent) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, color-mix(in srgb, var(--color-shade) 15%, transparent) 0%, transparent 70%);
   width: var(--bubble-size, 200px);
   height: var(--bubble-size, 200px);
   position: relative;
+}
+
+/* White text: the shine stays above it, and the middle is darker. */
+.bt-bouncing-bubble-wrapper--white-text {
+  --bubble-shading:
+    radial-gradient(circle at 34% 18%, color-mix(in srgb, var(--color-gloss) 55%, transparent) 0%, transparent 32%),
+    radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--color-shade) 24%, transparent) 0% 45%, transparent 85%);
+}
+
+/* A bubble in the user's primary color. */
+.bt-bouncing-bubble-wrapper--accent {
+  --bubble-shading:
+    radial-gradient(circle at 35% 30%, var(--color-accent-shine) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, var(--color-accent-shade) 0%, transparent 70%);
+  --bubble-text-color: var(--color-on-accent);
+  --bubble-text-shadow-color: var(--color-accent);
 }
 
 .bt-bouncing-bubble-surface {
@@ -9,8 +28,7 @@
   height: var(--bubble-size, 200px);
   border-radius: 50%;
   background:
-    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 80%, rgba(0, 0, 0, 0.3) 0%, transparent 70%),
+    var(--bubble-shading),
     var(--bubble-color-hex, linear-gradient(135deg, var(--color-surface-light) 0%, var(--color-surface) 100%));
   cursor: pointer;
   user-select: none;
@@ -20,7 +38,7 @@
     bt-bouncing-bubble-heartbeat 3.5s cubic-bezier(0.455, 0.03, 0.515, 0.955) 0.3s infinite;
   position: relative;
   z-index: 1;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  box-shadow: 0 6px 18px var(--color-shadow), 0 0 0 1px color-mix(in srgb, var(--color-gloss) 5%, transparent) inset;
 }
 
 .bt-bouncing-bubble-surface:hover { filter: brightness(1.18); }
@@ -40,12 +58,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-text);
+  color: var(--bubble-text-color, var(--color-text));
   font-weight: bold;
   text-align: center;
   padding: 2rem;
   pointer-events: none;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 2px 6px color-mix(in srgb, var(--bubble-text-shadow-color, var(--color-background)) 80%, transparent);
   font-size: 1.4rem;
 }
 

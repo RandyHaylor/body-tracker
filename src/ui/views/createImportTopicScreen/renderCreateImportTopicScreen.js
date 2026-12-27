@@ -140,6 +140,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
   function applyEditedTopic(topicEditPayload) {
     currentTemplateBeingReviewed.name = topicEditPayload.editedTopicName
     currentTemplateBeingReviewed.eventWithDuration = topicEditPayload.editedEventWithDurationFlag
+    currentTemplateBeingReviewed.autoEndMinutes = topicEditPayload.editedAutoEndMinutes
   }
 
   function dispatchFlowEvent(flowEvent) {

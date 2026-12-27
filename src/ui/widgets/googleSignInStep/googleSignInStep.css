@@ -1,0 +1,14 @@
+.bt-google-sign-in-step:empty { display: none; }
+
+.bt-google-sign-in-step-button {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}

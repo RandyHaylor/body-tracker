@@ -1,0 +1,40 @@
+.bt-passcode-strength-meter {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.bt-passcode-strength-meter-level {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 1.2rem;
+}
+
+.bt-passcode-strength-meter-steps {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.25rem;
+}
+
+.bt-passcode-strength-meter-step {
+  height: 0.35rem;
+  border-radius: 0.2rem;
+  background: var(--color-surface-light);
+}
+
+.bt-passcode-strength-meter-step--reached { background: var(--color-accent-bright); }
+
+.bt-passcode-strength-meter-name {
+  min-width: 3.2rem;
+  text-align: right;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.bt-passcode-strength-meter-tip {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}

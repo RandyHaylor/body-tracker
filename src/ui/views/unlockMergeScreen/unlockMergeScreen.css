@@ -25,7 +25,7 @@
 }
 
 .bt-unlock-merge-screen-error-message {
-  color: #c0392b;
+  color: var(--color-danger);
   font-size: 0.9rem;
   margin: 0;
   text-align: center;

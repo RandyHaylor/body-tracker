@@ -1,6 +1,7 @@
 // Renders the Connect Via Google Drive screen — first-time-user OAuth import
 // flow. Mirrors v1 src/components/ConnectViaGoogleDrive.vue:
-//   1. Sign in with Google (ImportingNewUser context).
+//   1. Sign in with Google (ImportingNewUser context). Loading Google's
+//      script and trying again: renderGoogleSignInStep.js.
 //   2. List body-tracker backup files in the user's Drive folder.
 //   3. Let the user pick a file (with an "older file" warning if not newest).
 //   4. Download + persist the chosen encrypted blob into local IndexedDB.
@@ -17,10 +18,10 @@ import { getDeviceSpecificUserSettings } from '../../../persistence/getDeviceSpe
 import { listAllBodyTrackerDataFilesInGoogleDriveFolder } from '../../../googleDrive/listAllBodyTrackerDataFilesInGoogleDriveFolder.js'
 import { downloadGoogleDriveFileContentByFileId } from '../../../googleDrive/downloadGoogleDriveFileContentByFileId.js'
 import { saveImportedEncryptedUserDataToIndexedDb } from '../../../persistence/saveImportedEncryptedUserDataToIndexedDb.js'
+import { renderGoogleSignInStep } from '../../widgets/googleSignInStep/renderGoogleSignInStep.js'
 import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
 
 const STATUS_MESSAGE_AUTHENTICATING_TEXT = 'Authenticating with Google Drive...'
-const STATUS_MESSAGE_REQUESTING_LOGIN_TEXT = 'Requesting Google login from user...'
 const STATUS_MESSAGE_RETRIEVING_FILES_TEXT = 'Retrieving files...'
 const STATUS_MESSAGE_NO_FILES_TEXT = 'No data files found. You need existing data to connect via Google Drive. Hit back to create a new user instead.'
 const STATUS_MESSAGE_CONNECTED_TEXT = 'Connected! Select a file to import your data.'
@@ -67,6 +68,9 @@ export function renderConnectViaGoogleDriveScreen(rootElement, applicationState,
   statusWindowElement.className = 'bt-connect-via-google-drive-screen-status-window'
   statusWindowElement.textContent = STATUS_MESSAGE_AUTHENTICATING_TEXT
   scrollableContentRegionElement.appendChild(statusWindowElement)
+
+  const signInStepHostElement = ownerDocument.createElement('div')
+  scrollableContentRegionElement.appendChild(signInStepHostElement)
 
   const autoBackupOptionContainer = ownerDocument.createElement('div')
   autoBackupOptionContainer.className = 'bt-connect-via-google-drive-screen-auto-backup-option'
@@ -260,16 +264,12 @@ export function renderConnectViaGoogleDriveScreen(rootElement, applicationState,
   backButtonElement.addEventListener('click', handleBackButtonClick)
 
   // Kick off the OAuth + list flow.
-  ;(async () => {
-    statusWindowElement.textContent = STATUS_MESSAGE_REQUESTING_LOGIN_TEXT
-    try {
-      await signInWithGoogleForImportingNewUserContext()
-    } catch (signInError) {
-      if (viewIsCancelled) return
-      statusWindowElement.textContent = String(signInError)
-      return
-    }
-    if (viewIsCancelled) return
+  const removeSignInStep = renderGoogleSignInStep(signInStepHostElement, { requestSignIn: signInWithGoogleForImportingNewUserContext }, {
+    onStatusChanged(statusText) { statusWindowElement.textContent = statusText },
+    onSignedIn: listDriveFiles
+  })
+
+  async function listDriveFiles() {
     statusWindowElement.textContent = STATUS_MESSAGE_RETRIEVING_FILES_TEXT
     try {
       const settings = await getDeviceSpecificUserSettings()
@@ -284,10 +284,11 @@ export function renderConnectViaGoogleDriveScreen(rootElement, applicationState,
       if (viewIsCancelled) return
       statusWindowElement.textContent = String(listError)
     }
-  })()
+  }
 
   return function cleanupConnectViaGoogleDriveScreen() {
     viewIsCancelled = true
+    removeSignInStep()
     backButtonElement.removeEventListener('click', handleBackButtonClick)
     dismissOlderFileWarningOverlay()
     if (typeof uninstallAutoHidingScrollbarOnContentRegion === 'function') {

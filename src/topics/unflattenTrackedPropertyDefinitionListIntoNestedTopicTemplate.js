@@ -4,6 +4,8 @@
 // Note: round-tripping flatten -> unflatten -> flatten regenerates IDs each
 // time; the nested template form is structurally identical apart from IDs.
 
+import { clampAutoEndMinutes } from './clampAutoEndMinutes.js'
+
 export function unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate(
   rootPropertyId,
   allDefinitions
@@ -31,6 +33,7 @@ export function unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate(
   return {
     name: rootDefinition.name,
     eventWithDuration: rootDefinition.eventWithDuration,
+    autoEndMinutes: clampAutoEndMinutes(rootDefinition.autoEndMinutes),
     enabledFields: {
       numeric: { ...rootDefinition.enabledFields.numeric },
       text: { ...rootDefinition.enabledFields.text }

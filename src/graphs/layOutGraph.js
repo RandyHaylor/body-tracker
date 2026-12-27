@@ -51,6 +51,13 @@ function blendColors(frontColor, backColor, frontShare) {
     .join('')
 }
 
+// A value that lasted while another one was logged, like nausea 3 all along and 7
+// at noon. It is a line of its own, or the curve would go back in time.
+function checkWhetherOverlapsOther(points, checkedPoint) {
+  return checkedPoint.endTime !== null && points.some((onePoint) => onePoint !== checkedPoint
+    && onePoint.time <= checkedPoint.endTime && (onePoint.endTime || onePoint.time) >= checkedPoint.time)
+}
+
 export function layOutGraph({ sources, hiddenSeriesIds, colorBySeriesId, view, width, graphMode, graphTheme, lineCurvature }) {
   const theme = THEMES[graphTheme]
   const shownSeries = sources.flatMap((oneSource) => oneSource.series).filter((oneSeries) => !hiddenSeriesIds.has(oneSeries.seriesId))
@@ -134,13 +141,23 @@ export function layOutGraph({ sources, hiddenSeriesIds, colorBySeriesId, view, w
   for (const oneSeries of levelSeries.concat(temperatureSeries).reverse()) {
     const color = colorBySeriesId[oneSeries.seriesId]
     const scale = oneSeries.kind === 'temperature' ? temperatureScale : levelScale
-    const seriesPoints = oneSeries.points.flatMap(({ time, endTime, value, valueText }) => [time, ...(endTime ? [endTime] : [])].map((oneTime) => ({
+    const listEnds = ({ time, endTime, value, valueText }) => [time, ...(endTime ? [endTime] : [])].map((oneTime) => ({
       pointX: findPositionX(oneTime), pointY: findPositionY(value, scale), seriesName: oneSeries.seriesName, valueText, time: oneTime, color
-    })))
-    if (graphMode === 'line' && seriesPoints.length > 1) {
+    }))
+    const seriesPoints = oneSeries.points.flatMap(listEnds)
+    const pointsBesideCurve = oneSeries.points.filter((onePoint) => (
+      graphMode === 'line' ? checkWhetherOverlapsOther(oneSeries.points, onePoint) : onePoint.endTime
+    ))
+    for (const [firstEnd, lastEnd] of pointsBesideCurve.map(listEnds)) {
       shapes.push({
-        kind: 'curve', startX: seriesPoints[0].pointX, startY: seriesPoints[0].pointY,
-        segments: calculateCurveSegments(seriesPoints, CURVE_STRENGTHS[lineCurvature], plotArea), color, lineWidth: LINE_WIDTH, isInPlot: true
+        kind: 'line', fromX: firstEnd.pointX, fromY: firstEnd.pointY, toX: lastEnd.pointX, toY: lastEnd.pointY, color, lineWidth: LINE_WIDTH, isInPlot: true
+      })
+    }
+    const curvePoints = oneSeries.points.filter((onePoint) => !pointsBesideCurve.includes(onePoint)).flatMap(listEnds)
+    if (graphMode === 'line' && curvePoints.length > 1) {
+      shapes.push({
+        kind: 'curve', startX: curvePoints[0].pointX, startY: curvePoints[0].pointY,
+        segments: calculateCurveSegments(curvePoints, CURVE_STRENGTHS[lineCurvature], plotArea), color, lineWidth: LINE_WIDTH, isInPlot: true
       })
     }
     for (const onePoint of seriesPoints) {

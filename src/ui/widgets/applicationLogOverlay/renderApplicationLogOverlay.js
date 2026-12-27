@@ -4,10 +4,10 @@ import {
 } from '../../../logging/applicationLogEntryStoreState.js'
 
 const levelToCssColorMap = {
-  error: '#ff6b6b',
-  warn: '#f5a623',
-  info: '#5aa9e6',
-  log: '#cccccc'
+  error: 'var(--color-log-error)',
+  warn: 'var(--color-log-warning)',
+  info: 'var(--color-log-information)',
+  log: 'var(--color-log-other)'
 }
 
 function formatTimestampAsHoursMinutesSeconds(timestampInMilliseconds) {
@@ -31,7 +31,6 @@ export function renderApplicationLogOverlay(overlayOptions) {
   closeButtonElement.className = 'bt-application-log-overlay-close-button'
   closeButtonElement.setAttribute('aria-label', 'Close application log overlay')
   closeButtonElement.textContent = '×'
-  closeButtonElement.style.color = '#e74c3c'
   rootOverlayElement.appendChild(closeButtonElement)
 
   const entriesContainerElement = document.createElement('div')

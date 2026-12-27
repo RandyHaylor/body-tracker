@@ -6,7 +6,7 @@
   place-items: center;
   padding: 1rem;
   overflow-y: auto;
-  background: rgba(0, 0, 0, 0.75);
+  background: color-mix(in srgb, var(--color-shade) 75%, transparent);
 }
 
 .bt-period-question-wizard-card {
