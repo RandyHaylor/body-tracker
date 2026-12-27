@@ -1,10 +1,15 @@
-// Asked before the cycle is removed: whether to clear its data as well.
+// Asked before the cycle is removed: whether to clear its data as well. Either
+// answer is followed by a warning about what is lost; No goes back to the question.
 //
 // Signature: renderRemoveCycleQuestion(rootElement, eventCallbacks)
 //   eventCallbacks: { onRemovalConfirmed({ clearsData }), onCancelled() }
 // Returns a function that removes the question.
 
+import { renderConfirmationOverlay } from '../confirmationOverlay/renderConfirmationOverlay.js'
+
 const TITLE_TEXT = 'Remove your cycle?'
+const KEEPING_WARNING_TEXT = 'Your periods and symptoms stay stored, but you can no longer easily see them or create reports with them, unless you track your cycle again. Remove your cycle?'
+const CLEARING_WARNING_TEXT = 'This permanently deletes all your periods, symptoms and cycle settings. You can no longer see them or create reports with them, and they cannot be brought back. Delete them forever?'
 
 export function renderRemoveCycleQuestion(rootElement, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
@@ -18,6 +23,16 @@ export function renderRemoveCycleQuestion(rootElement, eventCallbacks) {
     return createdElement
   }
 
+  function warnThenRemove(warningText, clearsData) {
+    const removeWarning = renderConfirmationOverlay(questionElement, { message: warningText }, {
+      onConfirmed() {
+        removeWarning()
+        eventCallbacks.onRemovalConfirmed({ clearsData })
+      },
+      onCancelled() { removeWarning() }
+    })
+  }
+
   const questionElement = appendElement(rootElement, 'div', 'bt-period-question-wizard')
   questionElement.setAttribute('role', 'dialog')
   questionElement.setAttribute('aria-modal', 'true')
@@ -29,9 +44,9 @@ export function renderRemoveCycleQuestion(rootElement, eventCallbacks) {
   appendElement(cardElement, 'p', 'bt-cycle-setup-help',
     'Data you keep is there again if you track your cycle later. Cleared data cannot be brought back.')
   appendElement(cardElement, 'button', 'bt-cycle-setup-forward-button', 'Remove, keep the data')
-    .addEventListener('click', () => eventCallbacks.onRemovalConfirmed({ clearsData: false }))
+    .addEventListener('click', () => warnThenRemove(KEEPING_WARNING_TEXT, false))
   appendElement(cardElement, 'button', 'bt-cycle-setup-forward-button bt-remove-cycle-question-clear-button', 'Remove and clear all data')
-    .addEventListener('click', () => eventCallbacks.onRemovalConfirmed({ clearsData: true }))
+    .addEventListener('click', () => warnThenRemove(CLEARING_WARNING_TEXT, true))
   appendElement(cardElement, 'button', 'bt-cycle-setup-not-sure-button', 'Cancel')
     .addEventListener('click', () => eventCallbacks.onCancelled())
 

@@ -1,7 +1,5 @@
-// Renders the waitingForImportFile stage: header + example-template dropdown with
-// "Import Example Topic" + secure visible-text JSON field with "Import Custom
-// Topic" + "Back".
-// Mirrors v1.
+// Renders the waitingForImportFile stage: header + secure visible-text JSON
+// field with "Import Custom Topic" + "Back".
 
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
 
@@ -12,10 +10,8 @@ const IMPORT_FIELD_PLACEHOLDER_TEXT = 'Type your topic JSON here'
 // Pasting works only in a normal text field, with the secure keyboard off.
 const IMPORT_FIELD_PLACEHOLDER_FOR_PASTING_TEXT = 'Paste your topic JSON here'
 const CUSTOM_TOPIC_LABEL_TEXT = 'Custom Topic JSON'
-const EXAMPLE_DROPDOWN_LABEL_TEXT = 'Example Topics'
-const IMPORT_EXAMPLE_BUTTON_LABEL_TEXT = 'Import Example Topic'
 
-export function buildImportStageContent(ownerDocument, stageEventHandlers, providedAvailableExampleTemplates) {
+export function buildImportStageContent(ownerDocument, stageEventHandlers) {
   const stageContainer = ownerDocument.createElement('div')
   stageContainer.className = 'bt-create-import-topic-screen-import-container'
 
@@ -23,36 +19,6 @@ export function buildImportStageContent(ownerDocument, stageEventHandlers, provi
   stageHeading.className = 'bt-create-import-topic-screen-import-header'
   stageHeading.textContent = IMPORT_HEADER_TEXT
   stageContainer.appendChild(stageHeading)
-
-  const availableExampleTemplates = providedAvailableExampleTemplates || []
-  if (availableExampleTemplates.length > 0) {
-    const exampleDropdownLabelElement = ownerDocument.createElement('p')
-    exampleDropdownLabelElement.className = 'bt-create-import-topic-screen-example-template-label'
-    exampleDropdownLabelElement.textContent = EXAMPLE_DROPDOWN_LABEL_TEXT
-    stageContainer.appendChild(exampleDropdownLabelElement)
-
-    const exampleTemplateDropdown = ownerDocument.createElement('select')
-    exampleTemplateDropdown.className = 'bt-create-import-topic-screen-example-template-dropdown'
-    for (const oneAvailableExample of availableExampleTemplates) {
-      const oneExampleOption = ownerDocument.createElement('option')
-      oneExampleOption.value = oneAvailableExample.exampleTopicTemplateName
-      oneExampleOption.textContent = oneAvailableExample.exampleTopicTemplateName
-      exampleTemplateDropdown.appendChild(oneExampleOption)
-    }
-    stageContainer.appendChild(exampleTemplateDropdown)
-
-    const importExampleButton = ownerDocument.createElement('button')
-    importExampleButton.type = 'button'
-    importExampleButton.className = 'bt-create-import-topic-screen-submit-import-button'
-    importExampleButton.textContent = IMPORT_EXAMPLE_BUTTON_LABEL_TEXT
-    importExampleButton.addEventListener('click', function importChosenExample() {
-      const chosenExample = availableExampleTemplates.find(
-        (oneAvailableExample) => oneAvailableExample.exampleTopicTemplateName === exampleTemplateDropdown.value
-      )
-      stageEventHandlers.onSubmitImportRequested(JSON.stringify(chosenExample.exampleTopicTemplate))
-    })
-    stageContainer.appendChild(importExampleButton)
-  }
 
   const customTopicLabelElement = ownerDocument.createElement('p')
   customTopicLabelElement.className = 'bt-create-import-topic-screen-import-field-label'

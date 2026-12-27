@@ -1,7 +1,8 @@
-// Renders the idle stage of CreateImportTopicScreen: two large buttons for
-// "Create New Topic" and "Import Topic". Mirrors v1.
+// Renders the idle stage of CreateImportTopicScreen: large buttons for
+// "Create New Topic", "Add from a Default Template" and "Import Topic".
 
 const CREATE_NEW_TOPIC_BUTTON_LABEL_TEXT = 'Create New Topic'
+const DEFAULT_TEMPLATE_BUTTON_LABEL_TEXT = 'Add from a Default Template'
 const IMPORT_TOPIC_BUTTON_LABEL_TEXT = 'Import Topic'
 const BACK_BUTTON_LABEL_TEXT = 'Back'
 const TRACK_CYCLE_BUTTON_LABEL_TEXT = 'Track a Cycle'
@@ -17,6 +18,13 @@ export function buildIdleStageContent(ownerDocument, stageEventHandlers, { cycle
   createNewTopicButton.textContent = CREATE_NEW_TOPIC_BUTTON_LABEL_TEXT
   createNewTopicButton.addEventListener('click', stageEventHandlers.onCreateNewTopicButtonClicked)
   stageContainer.appendChild(createNewTopicButton)
+
+  const defaultTemplateButton = ownerDocument.createElement('button')
+  defaultTemplateButton.type = 'button'
+  defaultTemplateButton.className = 'bt-create-import-topic-screen-default-template-button'
+  defaultTemplateButton.textContent = DEFAULT_TEMPLATE_BUTTON_LABEL_TEXT
+  defaultTemplateButton.addEventListener('click', stageEventHandlers.onDefaultTemplateButtonClicked)
+  stageContainer.appendChild(defaultTemplateButton)
 
   const importTopicButton = ownerDocument.createElement('button')
   importTopicButton.type = 'button'

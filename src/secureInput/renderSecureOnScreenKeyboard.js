@@ -130,9 +130,7 @@ export function renderSecureOnScreenKeyboard(hostElement) {
 
   function handleOpenSettings() {
     closeSettings()
-    removeSettings = renderSecureKeyboardSettings(
-      ownerDocument, { isForPasscode: Boolean(getActiveSecureFieldRegistration()?.isPasscode) }, { onCloseRequested: closeSettings }
-    )
+    removeSettings = renderSecureKeyboardSettings(ownerDocument, { onCloseRequested: closeSettings })
   }
 
   function buildFirstKeyOfThirdRow() {

@@ -9,6 +9,7 @@
 //   eventCallbacks:   {
 //     onTopicBubbleTapped?: (topic) => void,
 //     onNewTopicRequested?: () => void,
+//     onDefaultTemplatesRequested?: () => void,
 //     onTrackCycleRequested?: () => void, asked for when there is no cycle yet
 //     onAppMenuOpenRequested?: () => void,
 //     onDataStatusTapped?: () => void
@@ -103,6 +104,7 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
       }
       const removeTrackingChoice = renderTrackingChoice(rootElement, {
         onNewTopicChosen() { eventCallbacks?.onNewTopicRequested?.() },
+        onDefaultTemplateChosen() { eventCallbacks?.onDefaultTemplatesRequested?.() },
         onCycleChosen() { eventCallbacks?.onTrackCycleRequested?.() },
         onCancelled() { removeTrackingChoice() }
       })

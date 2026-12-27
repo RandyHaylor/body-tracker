@@ -106,7 +106,7 @@ export function renderSwitchableField(hostElement, fieldOptions) {
     gearButton.setAttribute('aria-label', 'Keyboard settings')
     gearButton.addEventListener('click', function openSettings() {
       closeSettings()
-      removeSettings = renderSecureKeyboardSettings(ownerDocument, { isForPasscode: false }, { onCloseRequested: closeSettings })
+      removeSettings = renderSecureKeyboardSettings(ownerDocument, { onCloseRequested: closeSettings })
     })
   }
 

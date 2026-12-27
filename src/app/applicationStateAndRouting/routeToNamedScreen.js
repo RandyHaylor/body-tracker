@@ -386,7 +386,7 @@ const SCREEN_DISPATCH_TABLE = {
       },
       setUpFirstTopic() {
         context.transitionToScreen('createImportTopic', {
-          preImportedExampleTemplateName: 'Migraine',
+          preselectedDefaultTemplateName: 'Migraine',
           postCompletionTransitionTarget: 'tutorial',
           postCompletionTransitionParameters: { stepId: 'driveSync' }
         })
@@ -625,7 +625,7 @@ const SCREEN_DISPATCH_TABLE = {
   },
   createImportTopic: function dispatchCreateImportTopic(context) {
     // Merge transitionParameters into the applicationState handed to the
-    // screen so it can read preImportedExampleTemplateName /
+    // screen so it can read preselectedDefaultTemplateName /
     // postCompletionTransitionTarget without us breaking the existing
     // (rootElement, applicationState, eventCallbacks) render-function shape.
     const transitionParametersForCreateImportTopic = context.transitionParameters || {}
@@ -637,7 +637,8 @@ const SCREEN_DISPATCH_TABLE = {
         userEntries: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userEntries),
         cancelLeadsHome: !transitionParametersForCreateImportTopic.postCompletionTransitionTarget,
         startsWithImport: Boolean(transitionParametersForCreateImportTopic.startsWithImport),
-        preImportedExampleTemplateName: transitionParametersForCreateImportTopic.preImportedExampleTemplateName || null,
+        startsWithDefaultTemplates: Boolean(transitionParametersForCreateImportTopic.startsWithDefaultTemplates),
+        preselectedDefaultTemplateName: transitionParametersForCreateImportTopic.preselectedDefaultTemplateName || null,
         // A person has one menstrual cycle, the only type for now.
         cycleCanBeAdded: readUserCyclesFromApplicationState(context.applicationState).length === 0,
         temperatureCanBeAdded: !readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)
@@ -932,6 +933,7 @@ const SCREEN_DISPATCH_TABLE = {
         if (!showOpenEntriesOfTopic(context, topic)) context.transitionToScreen('entryCreation', { topic })
       },
       onNewTopicRequested() { context.transitionToScreen('createImportTopic', {}) },
+      onDefaultTemplatesRequested() { context.transitionToScreen('createImportTopic', { startsWithDefaultTemplates: true }) },
       onTrackCycleRequested() { trackCycleThenSetUp(context) },
       onAppMenuOpenRequested() { context.transitionToScreen('appMenu', { menuWasJustOpened: true }) },
       onUserChoseToConfigureGoogleDriveBackup() { context.transitionToScreen('enableGoogleDriveSync', {}) },

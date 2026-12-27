@@ -1,8 +1,8 @@
-// Asks what to start tracking: a new topic or the cycle. A tap next to the
-// card closes it, like Cancel.
+// Asks what to start tracking: a new topic, a default template or the cycle. A
+// tap next to the card closes it, like Cancel.
 //
 // Signature: renderTrackingChoice(rootElement, eventCallbacks)
-//   eventCallbacks: { onNewTopicChosen(), onCycleChosen(), onCancelled() }
+//   eventCallbacks: { onNewTopicChosen(), onDefaultTemplateChosen(), onCycleChosen(), onCancelled() }
 // Returns a function that removes it.
 
 const TITLE_TEXT = 'What do you want to track?'
@@ -32,6 +32,8 @@ export function renderTrackingChoice(rootElement, eventCallbacks) {
   appendElement(cardElement, 'p', 'bt-cycle-setup-help', 'A topic is anything you want to log, like headaches, sleep or mood.')
   appendElement(cardElement, 'button', 'bt-cycle-setup-forward-button', 'New topic')
     .addEventListener('click', () => eventCallbacks.onNewTopicChosen())
+  appendElement(cardElement, 'button', 'bt-cycle-setup-forward-button', 'Add from a default template')
+    .addEventListener('click', () => eventCallbacks.onDefaultTemplateChosen())
   appendElement(cardElement, 'p', 'bt-cycle-setup-help', 'Your cycle is your periods and the symptoms that belong to them.')
   appendElement(cardElement, 'button', 'bt-cycle-setup-forward-button', 'Your cycle')
     .addEventListener('click', () => eventCallbacks.onCycleChosen())

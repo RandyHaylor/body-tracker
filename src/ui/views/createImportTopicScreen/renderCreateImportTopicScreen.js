@@ -8,6 +8,8 @@
 //                     cycleCanBeAdded, temperatureCanBeAdded: boolean, whether to
 //                     offer "Track a Cycle" and "Track Temperature",
 //                     startsWithImport?: opens the import page directly,
+//                     startsWithDefaultTemplates?: opens the default templates directly,
+//                     preselectedDefaultTemplateName?: opens the review of that one,
 //                     cancelLeadsHome?: false during the tutorial }
 // eventCallbacks: {
 //   onTopicSaveCompleted(flattenedTopicDefinitionList),
@@ -25,13 +27,14 @@ import { validateTopicTemplateAgainstEventConfigDefinitionSchema } from '../../.
 import { flattenNestedTopicTemplateIntoTrackedPropertyDefinitionList } from '../../../topics/flattenNestedTopicTemplateIntoTrackedPropertyDefinitionList.js'
 import { generateRandomPropertyIdentifierForTrackedProperty } from '../../../topics/generateRandomPropertyIdentifierForTrackedProperty.js'
 import { createTemperatureTopicTemplate } from '../../../temperature/createTemperatureTopicTemplate.js'
+import { buildDefaultTemplatesStageContent } from './buildDefaultTemplatesStageContent.js'
 import { buildIdleStageContent } from './buildIdleStageContent.js'
 import { buildImportStageContent } from './buildImportStageContent.js'
 import { buildValidationFailedStageContent } from './buildValidationFailedStageContent.js'
 import { buildReviewParentStageContent } from './buildReviewParentStageContent.js'
 import { buildReviewDetailStageContent } from './buildReviewDetailStageContent.js'
 import { buildSummaryStageContent } from './buildSummaryStageContent.js'
-import { loadAllAvailableExampleTopicTemplates } from '../../../constants/topicTemplateAccessor/loadAllAvailableExampleTopicTemplates.js'
+import { loadAllDefaultTopicTemplates } from '../../../constants/topicTemplateAccessor/loadAllDefaultTopicTemplates.js'
 import { loadDefaultEmptyTopicTemplate } from '../../../constants/topicTemplateAccessor/loadDefaultEmptyTopicTemplate.js'
 import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
 import { renderErrorBubbleOverlay } from '../../widgets/errorBubbleOverlay/renderErrorBubbleOverlay.js'
@@ -72,43 +75,27 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
   let currentReviewingChildIndex = null
   let isShowingFinalSummaryStage = false
 
-  // v1 App.vue:390-407 newFlow.importKnownTemplate(JSON.parse(migraineJson))
-  // for the post-tutorial path. v2 router passes the example template name
-  // through applicationState.preImportedExampleTemplateName; if present we
-  // auto-advance directly into the review-stage with that template loaded
-  // so the user lands on the per-detail-review screen instead of the
-  // idle/import-paste step.
-  const exampleTopicTemplateNameToPreImport =
-    applicationState && applicationState.preImportedExampleTemplateName
-      ? applicationState.preImportedExampleTemplateName
-      : null
-  if (exampleTopicTemplateNameToPreImport) {
-    const allAvailableExampleTemplatesForPreImport = loadAllAvailableExampleTopicTemplates()
-    const matchingPreImportEntry = allAvailableExampleTemplatesForPreImport.find(
-      function findMatchByName(oneAvailableExample) {
-        return oneAvailableExample.exampleTopicTemplateName === exampleTopicTemplateNameToPreImport
-      }
-    )
-    if (matchingPreImportEntry) {
-      const preImportedTemplateObject = matchingPreImportEntry.exampleTopicTemplate
-      const preImportedTemplateValidationResult = validateTopicTemplateAgainstEventConfigDefinitionSchema(preImportedTemplateObject)
-      if (preImportedTemplateValidationResult.valid) {
-        currentTemplateBeingReviewed = preImportedTemplateObject
-        currentReviewingChildIndex = null
-        isShowingFinalSummaryStage = false
-        // Walk the flow state machine through the same transitions a manual
-        // import would: IMPORT_TOPIC -> IMPORT_FILE_SELECTED -> VALIDATION_SUCCEEDED.
-        currentFlowState = transitionTopicFlow(currentFlowState, { type: 'IMPORT_TOPIC' })
-        currentFlowState = transitionTopicFlow(currentFlowState, {
-          type: 'IMPORT_FILE_SELECTED',
-          json: JSON.stringify(preImportedTemplateObject)
-        })
-        currentFlowState = transitionTopicFlow(currentFlowState, {
-          type: 'VALIDATION_SUCCEEDED',
-          template: preImportedTemplateObject
-        })
-      }
-    }
+  // Shown over the idle step until one is chosen.
+  let isChoosingDefaultTemplate = Boolean(applicationState && applicationState.startsWithDefaultTemplates)
+
+  // The same transitions as an import, straight to the review.
+  function startWithTemplate(template) {
+    currentTemplateBeingReviewed = template
+    currentReviewingChildIndex = null
+    isShowingFinalSummaryStage = false
+    for (const flowEvent of [
+      { type: 'IMPORT_TOPIC' },
+      { type: 'IMPORT_FILE_SELECTED', json: JSON.stringify(template) },
+      { type: 'VALIDATION_SUCCEEDED', template }
+    ]) currentFlowState = transitionTopicFlow(currentFlowState, flowEvent)
+  }
+
+  // v1 App.vue:390-407 newFlow.importKnownTemplate(JSON.parse(migraineJson)):
+  // the tutorial goes straight to the review of a default template.
+  if (applicationState && applicationState.preselectedDefaultTemplateName) {
+    const preselectedTemplate = loadAllDefaultTopicTemplates()
+      .find((oneTemplate) => oneTemplate.templateName === applicationState.preselectedDefaultTemplateName)
+    if (preselectedTemplate) startWithTemplate(preselectedTemplate.template)
   }
 
   if (applicationState && applicationState.startsWithImport) {
@@ -169,7 +156,23 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
     const screenContainer = ownerDocument.createElement('div')
     screenContainer.className = 'bt-create-import-topic-screen-container'
 
-    if (currentFlowState.step === 'idle') {
+    if (isChoosingDefaultTemplate) {
+      screenContainer.appendChild(buildDefaultTemplatesStageContent(ownerDocument, loadAllDefaultTopicTemplates(), {
+        onTemplateChosen(template) {
+          isChoosingDefaultTemplate = false
+          startWithTemplate(template)
+          rerenderForCurrentState()
+        },
+        onBackRequested() {
+          if (applicationState && applicationState.startsWithDefaultTemplates) {
+            eventCallbacks.onCancelled()
+            return
+          }
+          isChoosingDefaultTemplate = false
+          rerenderForCurrentState()
+        }
+      }))
+    } else if (currentFlowState.step === 'idle') {
       const idleStageElement = buildIdleStageContent(ownerDocument, {
         onBackRequested() {
           if (eventCallbacks && typeof eventCallbacks.onCancelled === 'function') {
@@ -202,6 +205,10 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
             dispatchFlowEvent({ type: 'VALIDATION_FAILED', errors: defaultValidationResult.errors })
           }
         },
+        onDefaultTemplateButtonClicked() {
+          isChoosingDefaultTemplate = true
+          rerenderForCurrentState()
+        },
         onImportTopicButtonClicked() {
           dispatchFlowEvent({ type: 'IMPORT_TOPIC' })
         }
@@ -211,7 +218,6 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
       })
       screenContainer.appendChild(idleStageElement)
     } else if (currentFlowState.step === 'waitingForImportFile') {
-      const availableExampleTemplates = loadAllAvailableExampleTopicTemplates()
       const importStageBundle = buildImportStageContent(ownerDocument, {
         onSubmitImportRequested(effectiveJsonString) {
           dispatchFlowEvent({ type: 'IMPORT_FILE_SELECTED', json: effectiveJsonString })
@@ -234,7 +240,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
           currentFlowState = createIdleState()
           rerenderForCurrentState()
         }
-      }, availableExampleTemplates)
+      })
       screenContainer.appendChild(importStageBundle.stageContainer)
     } else if (currentFlowState.step === 'validationFailed') {
       const validationFailedElement = buildValidationFailedStageContent(

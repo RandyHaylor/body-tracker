@@ -1,5 +1,5 @@
 {
- "version": "b2272a1c4a53",
+ "version": "d25a466c2164",
  "files": [
   [
    "./",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "YbIry1mTtdzPsx8gdkMXW3LvJD0EGyEDTI1i0iZE8FU="
+   "Xht6kIB2nBbVuEgk3RuXAYrDwquP1zGtphFJNAaISoc="
   ],
   [
    "./src/app/backUpUserDataToGoogleDriveInBackground.js",
@@ -118,8 +118,8 @@
    "MIZGVAlJMZzqUt8GbC39Ir+Hz2MDk5ITALoQcWVG4JQ="
   ],
   [
-   "./src/constants/topicTemplateAccessor/loadAllAvailableExampleTopicTemplates.js",
-   "S4cW+Z8y9bIKbPUP2arb7RIQaK4xEz+/yt7Jk/N3Brk="
+   "./src/constants/topicTemplateAccessor/loadAllDefaultTopicTemplates.js",
+   "L9pCgrS+aZkdDwa+DXK3rlA6rvJRn3BOhIvmc6UElUo="
   ],
   [
    "./src/constants/topicTemplateAccessor/loadDefaultEmptyTopicTemplate.js",
@@ -775,7 +775,7 @@
   ],
   [
    "./src/secureInput/renderSecureKeyboardSettings.js",
-   "hcgoPK264joARcqYY1A9ZiAdeBP880rUQg1aBdH07Hs="
+   "JL0PelvgSRs0uHprbVwnb2qU5JnPM1/Cd5ImaCj2U4Y="
   ],
   [
    "./src/secureInput/renderSecureMaskedPasswordField.js",
@@ -783,7 +783,7 @@
   ],
   [
    "./src/secureInput/renderSecureOnScreenKeyboard.js",
-   "hUpPXBXqrDZajcHT1V81F3+lII4ZVcq6I8URbkb8u6U="
+   "Ojw87FST0Slfn8l5tf91NyLN9PPdY9cx6M1XMevSduI="
   ],
   [
    "./src/secureInput/renderSecureVisibleTextField.js",
@@ -791,7 +791,7 @@
   ],
   [
    "./src/secureInput/renderSwitchableField.js",
-   "ik+v2Fg6uFVDXW7+Ipt8Hqz3mzUk4iLsJaT+w3QRO1I="
+   "66mkZl6EfVT0eghXuCKzE31+yWYDy/yy37c0ufe3D5s="
   ],
   [
    "./src/secureInput/repaintKeysWhenLooksChange.js",
@@ -807,7 +807,7 @@
   ],
   [
    "./src/secureInput/styles/secureInput.css",
-   "jgpVOPZIuj2mdw4btSnyfQiPkaLqT9/QVS+skrpcnpg="
+   "AcqIU+AEIlod66ydBFyQWA8XPXctPaTh+3ea0Zkncj0="
   ],
   [
    "./src/security/commonPasscodeParts.json",
@@ -831,7 +831,7 @@
   ],
   [
    "./src/styles/main.css",
-   "51ld4l7CqWrggfgI8cFaqdfmhG2ypelqtyfy10hAEnE="
+   "rDRoZu8Zxynk2a19IPV6u5iX2FXe/De5jAReqrfVqiU="
   ],
   [
    "./src/temperature/convertTemperature.js",
@@ -919,7 +919,7 @@
   ],
   [
    "./src/tutorials/newUser.tutorial.json",
-   "49MDUAPrSnRi4HIEEKnSrgFeDVckm3ZuuBg3d4U4mpI="
+   "AD+TCF61WRgRlVBqoYqThTbvhZjeY1oC3rn0zEI8Mjw="
   ],
   [
    "./src/ui/applicationGlobalMenuBar/renderApplicationGlobalMenuBar.js",
@@ -1002,12 +1002,16 @@
    "hFZDyt9vj7BiwZgrleyvlDRh970Jp2KNrYyPi+AkSWQ="
   ],
   [
+   "./src/ui/views/createImportTopicScreen/buildDefaultTemplatesStageContent.js",
+   "mpU8mA5wW5vl8umTGtnDt2bdOYCT8bv7l+PBHcv/sFw="
+  ],
+  [
    "./src/ui/views/createImportTopicScreen/buildIdleStageContent.js",
-   "iWyCrIWyCBXdaiK/Q4flAfa72RD7FCIydYirPgQLRzY="
+   "8wv3wgovvMkhDlpAaiv2sLrbh/PxwfeP3xX8QOT5lLg="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildImportStageContent.js",
-   "fg5G8SlhS+aIhG/ueSvSUjL4eXNs3+Yg+XTXuKmg6vg="
+   "AqqtaVBIWz3fX9tEmjBIZDyh2IrzFyXka3Ily4i9l/c="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewDetailStageContent.js",
@@ -1027,11 +1031,11 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/createImportTopicScreen.css",
-   "QOaAb7ZoL+/D9ua/8TrbhuI6+9tgsrsRMkxq/T0pfdQ="
+   "NmTS8Q5+CJeB8NDeVtupe/ALcU0Phd1B638phsERX+o="
   ],
   [
    "./src/ui/views/createImportTopicScreen/renderCreateImportTopicScreen.js",
-   "WsJU1G0pvWSc/GJ2AuEmhYIvFu05eggEKGJnBqkHwIQ="
+   "GIrkkJlS+/1fzvk+E8C8SkMPd0AHW0m6OF/TUE7qDfA="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
@@ -1139,7 +1143,7 @@
   ],
   [
    "./src/ui/views/homeScreen/renderHomeScreen.js",
-   "YHSGkfkpG6cgcxFcqTQ5oAxDVok84kz8yNy2wFwCwXM="
+   "w6Y9kxrtMh6avY/5B8TSijlj2IW5srwCZFHzL7LadcI="
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/importEncryptedFileScreen.css",
@@ -1303,7 +1307,7 @@
   ],
   [
    "./src/ui/widgets/confirmationOverlay/confirmationOverlay.css",
-   "rcQlHlVu1gqyM+20UGBPrwum1GfxGV6pqypNucdkv74="
+   "IYZlvqHhwSDMO2aPaDs2UzAHUQxBlKhdzf/D+ClUP9A="
   ],
   [
    "./src/ui/widgets/confirmationOverlay/renderConfirmationOverlay.js",
@@ -1367,7 +1371,7 @@
   ],
   [
    "./src/ui/widgets/errorBubbleOverlay/errorBubbleOverlay.css",
-   "I0ZuXjFex6TwH1XfSDDgUaPt/7+6zaHS8vM04hHjhto="
+   "BFdT5l1EZXQOdrXQVk/jRkuU5eucr2Tukzzyj9qtNn0="
   ],
   [
    "./src/ui/widgets/errorBubbleOverlay/renderErrorBubbleOverlay.js",
@@ -1399,7 +1403,7 @@
   ],
   [
    "./src/ui/widgets/guidedTour/renderGuidedTour.js",
-   "e6DXQnH17+bMipvfNvdBYtqs7+eMIwCE7rIi/+IEDxI="
+   "cLd64DSfs0mk25A7AnxfDF9PxwCXx8NZKMRkqIFgZgo="
   ],
   [
    "./src/ui/widgets/infoMessageOverlay/infoMessageOverlay.css",
@@ -1487,7 +1491,7 @@
   ],
   [
    "./src/ui/widgets/removeCycleQuestion/renderRemoveCycleQuestion.js",
-   "vj0fwsYbxuxbmLEbCeU2vCIMetcTMKBPZnhqTFUos8c="
+   "2Z0OH8YYUIt4Y5aDU4bZp2EdCDnjC6e8FMj+bx1UbqM="
   ],
   [
    "./src/ui/widgets/sourceNumbers/createSourceNumbers.js",
@@ -1535,7 +1539,7 @@
   ],
   [
    "./src/ui/widgets/trackingChoice/renderTrackingChoice.js",
-   "RlSKlCffVVQKfaziQsoUFZ0RFqKcTgHs5eQYI9qKCoU="
+   "mI5TrOHsb4yIE+YtO5aNaAyOxeDR/tI4s8AOfOrkeTs="
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/renderUnsavedDataWarningBar.js",

@@ -43,7 +43,7 @@
       "id": "firstTopic",
       "kind": "question",
       "title": "Would you like to set up your first topic?",
-      "text": "A topic is anything you want to log, like headaches, sleep or mood. You start with an example and change what you like.",
+      "text": "A topic is anything you want to log, like headaches, sleep or mood. You start with a default template and change what you like.",
       "choices": [
         { "label": "Yes", "action": "setUpFirstTopic" },
         { "label": "Set up later", "goTo": "driveSync" }

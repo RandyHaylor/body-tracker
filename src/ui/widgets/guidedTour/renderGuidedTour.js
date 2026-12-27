@@ -19,10 +19,15 @@ const SPACE_TO_SCREEN_EDGE_PX = 12
 const limitTo = (wantedNumber, lowestNumber, highestNumber) => Math.max(lowestNumber, Math.min(wantedNumber, highestNumber))
 
 // One rectangle per row of elements, so that days of a phase that go over
-// several weeks do not highlight the other days of those weeks.
-function measureRows(targetElements) {
+// several weeks do not highlight the other days of those weeks. Measured from
+// the left edge of the tour: on a wide screen the app is in the middle.
+function measureRows(targetElements, tourLeft) {
   const rowsByTop = new Map()
-  for (const { top, left, bottom, right } of targetElements.map((oneElement) => oneElement.getBoundingClientRect())) {
+  for (const targetElement of targetElements) {
+    const targetPlace = targetElement.getBoundingClientRect()
+    const { top, bottom } = targetPlace
+    const left = targetPlace.left - tourLeft
+    const right = targetPlace.right - tourLeft
     const rowKey = Math.round(top)
     const knownRow = rowsByTop.get(rowKey) || { top, left, bottom, right }
     rowsByTop.set(rowKey, { top, left: Math.min(knownRow.left, left), bottom: Math.max(knownRow.bottom, bottom), right: Math.max(knownRow.right, right) })
@@ -65,15 +70,14 @@ export function renderGuidedTour(rootElement, { steps, finishButtonText }, event
   const arrowElement = appendElement(tourElement, 'div', 'bt-guided-tour-arrow')
 
   function placeTip() {
-    const screenWidth = ownerDocument.documentElement.clientWidth
-    const screenHeight = ownerDocument.documentElement.clientHeight
+    const { left: tourLeft, width: screenWidth, height: screenHeight } = tourElement.getBoundingClientRect()
     const { width: tipWidth, height: tipHeight } = tipElement.getBoundingClientRect()
     if (targetElements.length === 0) {
       tipElement.style.top = (screenHeight - tipHeight) / 2 + 'px'
       tipElement.style.left = (screenWidth - tipWidth) / 2 + 'px'
       return
     }
-    const rows = measureRows(targetElements)
+    const rows = measureRows(targetElements, tourLeft)
     const rowsOutline = rows.map(drawRoundedRectangle).join('')
     outlinePath.setAttribute('d', rowsOutline)
     shadePath.setAttribute('d', 'M0 0H' + screenWidth + 'V' + screenHeight + 'H0Z' + rowsOutline)

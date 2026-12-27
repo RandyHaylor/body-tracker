@@ -1,10 +1,10 @@
 // The pop-up behind the gear on the keyboard, and on a normal text field: random
-// key names, and the secure keyboard itself. Turning protection off asks first.
+// key names, and whether to use the secure keyboard or the device's own keyboard
+// and normal text fields. A passcode always keeps the secure keyboard. Turning
+// protection off asks first.
 // On the page's body, so nothing cuts it off; who opens it also closes it.
 //
-// Signature: renderSecureKeyboardSettings(ownerDocument, { isForPasscode }, { onCloseRequested() })
-//   isForPasscode: a passcode always uses the secure keyboard, so only the
-//                  names can be changed there
+// Signature: renderSecureKeyboardSettings(ownerDocument, { onCloseRequested() })
 // Returns a function that removes it.
 
 import { renderConfirmationOverlay } from '../ui/widgets/confirmationOverlay/renderConfirmationOverlay.js'
@@ -21,12 +21,12 @@ const SETTINGS = [
   {
     settingName: 'secureKeyboardEnabled',
     labelText: 'Secure keyboard',
-    noteText: 'Turn it off to type with a computer’s keyboard. Your passcode always uses the secure keyboard.',
+    noteText: 'Turn it off to use your device’s own keyboard and normal text fields. Your passcode always uses the secure keyboard.',
     warningText: 'Meant for use on a computer. Less secure: your browser or keyboard may keep what you type, and keyloggers can read it. This includes notes and report passwords. Others, including law enforcement, could use what was kept. Your passcode always stays on the secure keyboard. Turn it off for everything else?'
   }
 ]
 
-export function renderSecureKeyboardSettings(ownerDocument, { isForPasscode }, eventCallbacks) {
+export function renderSecureKeyboardSettings(ownerDocument, eventCallbacks) {
   function appendElement(parentElement, tagName, className, textContent) {
     const createdElement = ownerDocument.createElement(tagName)
     createdElement.className = className
@@ -53,7 +53,7 @@ export function renderSecureKeyboardSettings(ownerDocument, { isForPasscode }, e
   }
 
   const showStates = []
-  for (const oneSetting of isForPasscode ? SETTINGS.slice(0, 1) : SETTINGS) {
+  for (const oneSetting of SETTINGS) {
     const switchButton = appendElement(panelElement, 'button', 'secure-keyboard-settings-switch')
     switchButton.setAttribute('role', 'switch')
     const textElement = appendElement(switchButton, 'span', 'secure-keyboard-settings-text')
