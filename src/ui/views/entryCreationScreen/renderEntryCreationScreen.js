@@ -22,6 +22,7 @@
 import { describeTemperatureProblem } from '../../../temperature/describeTemperatureProblem.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { renderTemperaturePad } from '../../widgets/temperaturePad/renderTemperaturePad.js'
+import { renderInfoMessageOverlay } from '../../widgets/infoMessageOverlay/renderInfoMessageOverlay.js'
 import { renderNumericDial } from '../../widgets/numericDial/renderNumericDial.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
@@ -71,11 +72,6 @@ export function renderEntryCreationScreen(rootElement, applicationState, eventCa
   topicNameHeading.textContent = String(selectedTopic.name).toUpperCase()
   headerContainer.appendChild(topicNameHeading)
 
-  const warningMessageElement = ownerDocument.createElement('p')
-  warningMessageElement.className = 'bt-entry-creation-screen-duration-warning'
-  warningMessageElement.style.display = 'none'
-  screenContainer.appendChild(warningMessageElement)
-
   let selectedDurationStateValue = null
   const durationButtonRegistryByState = {}
   if (selectedTopic.eventWithDuration) {
@@ -123,13 +119,7 @@ export function renderEntryCreationScreen(rootElement, applicationState, eventCa
     } else if (lastDurationState === 'start' && newDurationStateValue === 'start') {
       warningText = DURATION_WARNING_LAST_WAS_START_TEXT
     }
-    if (warningText) {
-      warningMessageElement.textContent = warningText
-      warningMessageElement.style.display = ''
-    } else {
-      warningMessageElement.textContent = ''
-      warningMessageElement.style.display = 'none'
-    }
+    if (warningText) renderInfoMessageOverlay(rootElement, { title: 'Duration Warning', message: warningText })
   }
 
   const detailsListContainer = ownerDocument.createElement('div')
@@ -203,6 +193,7 @@ export function renderEntryCreationScreen(rootElement, applicationState, eventCa
       textFieldGroup.appendChild(textFieldHostElement)
       const secureTextFieldInstance = renderSecureVisibleTextField(textFieldHostElement, {})
       secureTextFields.push(secureTextFieldInstance)
+      for (const oneCharacter of initialTextValue) secureTextFieldInstance.fieldRegistration.appendCharacter(oneCharacter)
       perDetailEntryValueState[detailDefinition.id].readBufferedTextValue =
         () => secureTextFieldInstance.readBufferedContent()
       perDetailCleanupCallbacks.push(() => secureTextFieldInstance.destroy())

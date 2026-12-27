@@ -2,7 +2,7 @@
 // topicTemplates.json except the reserved "default" entry). Each entry is
 // returned as { exampleTopicTemplateName, exampleTopicTemplate }. Mirrors v1
 // src/constants/topicTemplateAccessor.ts (`getTopicTemplateNames` filtered
-// the same way).
+// the same way). Each template is a copy, so editing it leaves the example alone.
 
 import topicTemplatesJsonContents from '../topicTemplates.json' with { type: 'json' }
 
@@ -14,7 +14,7 @@ export function loadAllAvailableExampleTopicTemplates() {
     if (oneTemplateKey === RESERVED_DEFAULT_TEMPLATE_KEY) continue
     collectedExampleTopicTemplates.push({
       exampleTopicTemplateName: oneTemplateKey,
-      exampleTopicTemplate: topicTemplatesJsonContents[oneTemplateKey]
+      exampleTopicTemplate: structuredClone(topicTemplatesJsonContents[oneTemplateKey])
     })
   }
   return collectedExampleTopicTemplates

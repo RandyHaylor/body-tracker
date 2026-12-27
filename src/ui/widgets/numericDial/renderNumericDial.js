@@ -80,6 +80,8 @@ export function renderNumericDial(rootElement, applicationState, eventCallbacks)
   dialTrackElement.addEventListener('pointerup', handleTrackPointerUp)
 
   scrollDialToValue(currentSelectedValue)
+  // Off the page nothing has a size to scroll by, so do it once it is there.
+  if (!rootElement.isConnected) globalThis.requestAnimationFrame(() => scrollDialToValue(currentSelectedValue))
 
   function clampDialValue(candidateValue) {
     if (candidateValue < MINIMUM_DIAL_VALUE) return MINIMUM_DIAL_VALUE

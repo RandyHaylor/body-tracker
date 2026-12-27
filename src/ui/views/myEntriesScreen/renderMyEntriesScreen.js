@@ -140,7 +140,7 @@ export function renderMyEntriesScreen(rootElement, applicationState, eventCallba
       }
       const dateSpan = ownerDocument.createElement('span')
       dateSpan.className = 'bt-my-entries-screen-entry-row-date'
-      dateSpan.textContent = formatEntryDateTime(userEntry.timestamp)
+      dateSpan.textContent = formatEntryDateTime(userEntry.timestamp) + (userEntry.until ? ' – ' + formatEntryDateTime(userEntry.until) : '')
       rowButtonElement.appendChild(dateSpan)
       const topicSpan = ownerDocument.createElement('span')
       topicSpan.className = 'bt-my-entries-screen-entry-row-topic'

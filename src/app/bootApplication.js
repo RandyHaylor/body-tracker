@@ -119,6 +119,9 @@ export async function bootApplication() {
     'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'cycleTour', 'cycleSetup',
     'cycleOverview', 'cycleSettings', 'appOptions', 'reports'
   ])
+  // They sign in to Google as soon as they open, so unlocking does not reopen them.
+  const SCREEN_NAMES_NOT_REOPENED_AFTER_UNLOCKING = new Set(['enableGoogleDriveSync', 'connectViaGoogleDrive'])
+  let screenToReturnToAfterUnlocking = null
   let stopInactivityLockTrackingFunction = null
   let trackedLockTimeoutMs = null
   function ensureInactivityLockTrackingMatchesScreen(currentScreenName) {
@@ -132,7 +135,7 @@ export async function bootApplication() {
       trackedLockTimeoutMs = lockTimeoutMs
       stopInactivityLockTrackingFunction = startTrackingUserActivityForInactivityLock(
         function onInactivityTimeoutExpiredLockApp() {
-          routingState.transitionToScreen('lock', { reason: 'inactivity' })
+          routingState.transitionToScreen('lock', { reason: 'inactivity', returnTo: screenToReturnToAfterUnlocking })
         },
         { timeoutDurationMs: lockTimeoutMs }
       )
@@ -143,6 +146,11 @@ export async function bootApplication() {
   }
 
   routingState.subscribeToScreenTransitions(function onScreenTransition(screenName, transitionParameters) {
+    if (screenName !== 'lock') {
+      screenToReturnToAfterUnlocking = SCREEN_NAMES_NOT_REOPENED_AFTER_UNLOCKING.has(screenName)
+        ? { screenName: 'home', transitionParameters: {} }
+        : { screenName, transitionParameters }
+    }
     ensureInactivityLockTrackingMatchesScreen(screenName)
     applyColorPalette(document.documentElement, applicationState.deviceSpecificSettings)
     routeToNamedScreen({

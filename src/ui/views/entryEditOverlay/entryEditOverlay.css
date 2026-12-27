@@ -1,0 +1,146 @@
+/* Values from v1 EntryEditOverlay.vue. In v2 it is a screen of its own, so
+   there is nothing to cover behind it. */
+.bt-entry-edit-overlay-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.bt-entry-edit-overlay-backdrop {
+  display: none;
+}
+
+.bt-entry-edit-overlay-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.bt-entry-edit-overlay-header {
+  width: 100%;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.bt-entry-edit-overlay-section-label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.bt-entry-edit-overlay-topic-name {
+  margin: 0.25rem 0 0;
+  font-size: 1.5rem;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.bt-entry-edit-overlay-date {
+  margin: 0.25rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.bt-entry-edit-overlay-duration-state {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 1.5rem;
+  font-size: 0.85rem;
+}
+
+.bt-entry-edit-overlay-duration-state-label {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.bt-entry-edit-overlay-duration-state-value {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.bt-entry-edit-overlay-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+.bt-entry-edit-overlay-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  padding: 0.75rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.5rem;
+}
+
+.bt-entry-edit-overlay-detail-name {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.bt-entry-edit-overlay-text-field-label {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.bt-entry-edit-overlay-action-buttons {
+  flex-direction: column;
+  width: 100%;
+}
+
+.bt-entry-edit-overlay-action-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.bt-entry-edit-overlay-update-button,
+.bt-entry-edit-overlay-delete-button {
+  flex: 1;
+  padding: 0.7rem 1.2rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 2rem;
+  background: var(--color-accent);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bt-entry-edit-overlay-update-button:hover {
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
+}
+
+.bt-entry-edit-overlay-delete-button {
+  border-color: #c0392b;
+  background: #c0392b;
+}
+
+.bt-entry-edit-overlay-delete-button:hover {
+  border-color: #e74c3c;
+  background: #e74c3c;
+}

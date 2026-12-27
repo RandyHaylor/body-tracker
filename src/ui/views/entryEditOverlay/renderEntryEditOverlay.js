@@ -17,6 +17,7 @@ import { convertTemperature } from '../../../temperature/convertTemperature.js'
 import { describeTemperatureProblem } from '../../../temperature/describeTemperatureProblem.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { renderTemperaturePad } from '../../widgets/temperaturePad/renderTemperaturePad.js'
+import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
 import { renderNumericDial } from '../../widgets/numericDial/renderNumericDial.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
@@ -82,7 +83,7 @@ export function renderEntryEditOverlay(rootElement, applicationState, eventCallb
 
   const formattedTimestampElement = ownerDocument.createElement('p')
   formattedTimestampElement.className = 'bt-entry-edit-overlay-date'
-  formattedTimestampElement.textContent = formatEntryDateTime(editingEntry.timestamp)
+  formattedTimestampElement.textContent = formatEntryDateTime(editingEntry.timestamp) + (editingEntry.until ? ' – ' + formatEntryDateTime(editingEntry.until) : '')
   headerElement.appendChild(formattedTimestampElement)
 
   if (editingEntry.durationState) {
@@ -207,10 +208,19 @@ export function renderEntryEditOverlay(rootElement, applicationState, eventCallb
 
   if (secureTextFields.length > 0) perDetailCleanupCallbacks.push(renderSecureKeyboardForFields(rootElement, secureTextFields))
 
+  function askThenContinue(confirmationOptions, continueAfterYes) {
+    const removeQuestion = renderConfirmationOverlay(rootElement, confirmationOptions, {
+      onConfirmed() {
+        removeQuestion()
+        continueAfterYes()
+      },
+      onCancelled() { removeQuestion() }
+    })
+  }
   function handleDeleteButtonClick() {
-    if (eventCallbacks && typeof eventCallbacks.onEntryDeleted === 'function') {
-      eventCallbacks.onEntryDeleted(editingEntry)
-    }
+    askThenContinue({ message: 'Are you sure you want to delete this entry permanently?' }, function deleteEntry() {
+      if (eventCallbacks && typeof eventCallbacks.onEntryDeleted === 'function') eventCallbacks.onEntryDeleted(editingEntry)
+    })
   }
   function handleUpdateButtonClick() {
     const problemText = editedDetailValueState
@@ -229,9 +239,11 @@ export function renderEntryEditOverlay(rootElement, applicationState, eventCallb
         textValue: stateForDetail.readBufferedTextValue()
       }))
     }
-    if (eventCallbacks && typeof eventCallbacks.onEntryEditCompleted === 'function') {
-      eventCallbacks.onEntryEditCompleted(updatedEntry)
-    }
+    askThenContinue({
+      message: 'Are you sure you want to change this entry dated ' + formatEntryDateTime(editingEntry.timestamp) + '?', positive: true
+    }, function changeEntry() {
+      if (eventCallbacks && typeof eventCallbacks.onEntryEditCompleted === 'function') eventCallbacks.onEntryEditCompleted(updatedEntry)
+    })
   }
   function handleBackButtonClick() {
     if (eventCallbacks && typeof eventCallbacks.onCancelled === 'function') {

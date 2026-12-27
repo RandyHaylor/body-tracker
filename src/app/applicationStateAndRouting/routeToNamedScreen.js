@@ -25,6 +25,8 @@ import { endUserSession } from '../endUserSession.js'
 import { disableGoogleDriveSync } from '../../persistence/disableGoogleDriveSync.js'
 import { runUserDataStorageTaskExclusively } from '../../persistence/runUserDataStorageTaskExclusively.js'
 import { backUpUserDataToGoogleDriveInBackground } from '../backUpUserDataToGoogleDriveInBackground.js'
+import { formatMergeReport } from '../../ui/formatting/formatMergeReport.js'
+import { renderInfoMessageOverlay } from '../../ui/widgets/infoMessageOverlay/renderInfoMessageOverlay.js'
 import { renderErrorBubbleOverlay } from '../../ui/widgets/errorBubbleOverlay/renderErrorBubbleOverlay.js'
 import { createMenstrualCycleFromPreset } from '../../cycles/createMenstrualCycleFromPreset.js'
 import { buildCycleEntryFromPickedReading } from '../../cycles/buildCycleEntryFromPickedReading.js'
@@ -211,12 +213,18 @@ function addMenstrualCycleThenContinue(context, continueAfterAdding) {
   }), () => continueAfterAdding(createdCycle.id, { wasRestored: false }))
 }
 
+function showWhatMergeDid(mountElement, mergeReport) {
+  renderInfoMessageOverlay(mountElement, { title: 'Data Merged', message: formatMergeReport(mergeReport) })
+}
+
 function startGoogleDriveBackupInBackground(context) {
   backUpUserDataToGoogleDriveInBackground(context.applicationState, {
-    async onNewerBackupMerged() {
+    async onNewerBackupMerged(mergeReport) {
       await reloadApplicationStateFromIndexedDbAfterMerge(context.applicationState)
       // Home would otherwise keep showing the data from before the merge.
-      if (context.applicationState.userData && context.applicationState.currentScreenName === 'home') context.transitionToScreen('home', {})
+      if (!context.applicationState.userData) return
+      if (context.applicationState.currentScreenName === 'home') context.transitionToScreen('home', { mergeReport })
+      else showWhatMergeDid(context.mountElement, mergeReport)
     }
   })
 }
@@ -411,7 +419,10 @@ const SCREEN_DISPATCH_TABLE = {
   },
   lock: function dispatchLock(context) {
     context.renderFunctions.renderLockScreen(context.mountElement, context.applicationState, {
-      onUnlockSucceeded() { context.transitionToScreen('home', {}) },
+      onUnlockSucceeded() {
+        const { returnTo = { screenName: 'home', transitionParameters: {} } } = context.transitionParameters
+        context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters)
+      },
       onAllAttemptsExhaustedAndDataWiped() {
         endUserSession(context.applicationState, { storedDataWasWiped: true })
         context.transitionToScreen('intro', {})
@@ -513,7 +524,7 @@ const SCREEN_DISPATCH_TABLE = {
       cycleIsTracked: readUserCyclesFromApplicationState(context.applicationState).length > 0
     }, {
       onUserChoseNewTopic() { context.transitionToScreen('createImportTopic', {}) },
-      onUserChoseImportTopic() { context.transitionToScreen('createImportTopic', {}) },
+      onUserChoseImportTopic() { context.transitionToScreen('createImportTopic', { startsWithImport: true }) },
       onUserChoseExportTopicTemplate() { context.transitionToScreen('exportTopicTemplate', {}) },
       onUserChoseRemoveTopics() { context.transitionToScreen('removeTopics', {}) },
       onUserChoseTrackCycle() {
@@ -603,6 +614,10 @@ const SCREEN_DISPATCH_TABLE = {
       {},
       context.applicationState,
       {
+        userTopics: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics),
+        userEntries: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userEntries),
+        cancelLeadsHome: !transitionParametersForCreateImportTopic.postCompletionTransitionTarget,
+        startsWithImport: Boolean(transitionParametersForCreateImportTopic.startsWithImport),
         preImportedExampleTemplateName: transitionParametersForCreateImportTopic.preImportedExampleTemplateName || null,
         // A person has one menstrual cycle, the only type for now.
         cycleCanBeAdded: readUserCyclesFromApplicationState(context.applicationState).length === 0,
@@ -640,7 +655,7 @@ const SCREEN_DISPATCH_TABLE = {
   cycleSymptomEntry: function dispatchCycleSymptomEntry(context) {
     // entryId: edit that reading. startOnDate: a past day to add for.
     // overviewDate: opened from the cycle overview, so return to that day
-    // there; otherwise return home.
+    // there, also if symptoms were saved for another day; otherwise return home.
     const { cycleId: requestedCycleIdentifier, entryId: editedEntryIdentifier, startOnDate, overviewDate } = context.transitionParameters
     const requestedCycle = readUserCyclesFromApplicationState(context.applicationState)
       .find((oneUserCycle) => oneUserCycle.id === requestedCycleIdentifier)
@@ -651,7 +666,6 @@ const SCREEN_DISPATCH_TABLE = {
     }
     context.renderFunctions.renderCycleSymptomEntryScreen(context.mountElement, {
       cycle: requestedCycle,
-      cyclePhases: listCyclePhases(allCycleEntries, requestedCycle, readTodayLocalCalendarDate()),
       startOnDate,
       deviceSpecificSettings: context.applicationState.deviceSpecificSettings,
       addableTopics: listTopicsForQuickEntry(readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)),
@@ -681,7 +695,7 @@ const SCREEN_DISPATCH_TABLE = {
               : oneCycleEntry))
             : latestCycleEntries.concat(builtCycleEntries))
         }, function leaveAfterCycleEntriesSaved() {
-          leaveScreen(convertIsoTimestampToLocalCalendarDateString(builtCycleEntries.concat(readArrayOrEmpty(topicReadings))[0].when))
+          leaveScreen(overviewDate)
         })
       },
       onDeleteRequested() {
@@ -835,11 +849,17 @@ const SCREEN_DISPATCH_TABLE = {
     })
   },
   exportTopicTemplate: function dispatchExportTopicTemplate(context) {
-    context.renderFunctions.renderExportTopicTemplateScreen(context.mountElement, context.applicationState, {
-      onDone() { context.transitionToScreen('removeTopics', {}) }
+    // The screen reads applicationState.userTopics; topics live under userData.
+    context.renderFunctions.renderExportTopicTemplateScreen(context.mountElement, {
+      userTopics: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)
+    }, {
+      onCancelled() { context.transitionToScreen('home', {}) }
     })
   },
+  // returnTo: { screenName, transitionParameters } of the screen it was opened
+  // from; else the menu.
   exportDataHelp: function dispatchExportDataHelp(context) {
+    const { returnTo = { screenName: 'appMenu', transitionParameters: {} } } = context.transitionParameters
     // exportTimestampName: tells the unsaved data warning what is saved.
     async function offerExportedFile(createdFile, exportTimestampName) {
       if (!createdFile) throw new Error('there is no stored data to export')
@@ -858,7 +878,7 @@ const SCREEN_DISPATCH_TABLE = {
         await offerExportedFile(await createCsvArchiveFile(context.applicationState.userData, password, readTodayLocalCalendarDate()), 'lastCsvExportTimestamp')
       },
       checkWhetherIsAppPasscode: (password) => password === getEncryptedUserDataSessionPasscode(),
-      onDone() { context.transitionToScreen('appMenu', {}) }
+      onDone() { context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters) }
     })
   },
   home: function dispatchHome(context) {
@@ -881,8 +901,17 @@ const SCREEN_DISPATCH_TABLE = {
       },
       onTopicBubbleTapped(topic) { context.transitionToScreen('entryCreation', { topic }) },
       onAppMenuOpenRequested() { context.transitionToScreen('appMenu', { menuWasJustOpened: true }) },
-      onUserChoseToConfigureGoogleDriveBackup() { context.transitionToScreen('enableGoogleDriveSync', {}) }
+      onUserChoseToConfigureGoogleDriveBackup() { context.transitionToScreen('enableGoogleDriveSync', {}) },
+      onDataStatusTapped() {
+        context.transitionToScreen('exportDataHelp', { returnTo: { screenName: 'home', transitionParameters: {} } })
+      }
     })
+    const { mergeReport } = context.transitionParameters
+    if (mergeReport) {
+      // Shown once, not again when home comes back after unlocking.
+      delete context.transitionParameters.mergeReport
+      showWhatMergeDid(context.mountElement, mergeReport)
+    }
   },
   entryCreation: function dispatchEntryCreation(context) {
     // Enrich applicationState with the topic + derived details + allTopics + userEntries

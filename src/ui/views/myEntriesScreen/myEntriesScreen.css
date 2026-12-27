@@ -1,0 +1,119 @@
+/* Values from v1 MyEntriesScreen.vue. */
+.bt-my-entries-screen-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.bt-my-entries-screen-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.bt-my-entries-screen-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.bt-my-entries-screen-heading {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.bt-my-entries-screen-heading-subtitle {
+  color: #ccc;
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.bt-my-entries-screen-topic-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.bt-my-entries-screen-topic-filter-label {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.bt-my-entries-screen-topic-filter-select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.5rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.bt-my-entries-screen-empty-message {
+  padding: 2rem 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.bt-my-entries-screen-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bt-my-entries-screen-entry-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 0.75rem;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bt-my-entries-screen-entry-row:hover {
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+
+.bt-my-entries-screen-entry-row-date {
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.bt-my-entries-screen-entry-row-topic {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bt-my-entries-screen-entry-row-levels {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

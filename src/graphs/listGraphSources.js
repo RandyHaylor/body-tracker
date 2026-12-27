@@ -35,14 +35,16 @@ function buildTopicSource(topicName, topicEntries, temperatureUnit) {
     series: detailNames.map((detailName) => {
       const recordedDetails = topicEntries.flatMap((oneEntry) => (oneEntry.details || [])
         .filter((oneDetail) => oneDetail.detailName === detailName)
-        .map((oneDetail) => ({ ...oneDetail, time: readTime(oneEntry.timestamp) })))
+        .map((oneDetail) => ({
+          ...oneDetail, time: readTime(oneEntry.timestamp), endTime: oneEntry.until ? readTime(oneEntry.until) : null
+        })))
       const isTemperature = recordedDetails.some((oneDetail) => oneDetail.unit)
       return {
         seriesId: sourceId + ' ' + detailName,
         seriesName: detailName,
         kind: isTemperature ? 'temperature' : 'level',
-        points: sortByTime(recordedDetails.map(({ time, numericValue, unit }) => ({
-          time, endTime: null,
+        points: sortByTime(recordedDetails.map(({ time, endTime, numericValue, unit }) => ({
+          time, endTime,
           value: unit ? convertTemperature(numericValue, unit, temperatureUnit) : numericValue,
           valueText: unit ? formatTemperature(numericValue, unit, temperatureUnit) : String(numericValue)
         })))

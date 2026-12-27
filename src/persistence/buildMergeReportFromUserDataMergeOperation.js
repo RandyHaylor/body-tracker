@@ -9,6 +9,7 @@
 //   {
 //     mergedData,
 //     report: {
+//       ...the counts and topic names of mergeIncomingUserDataIntoExistingUserData,
 //       successfullyMergedTopicCount,
 //       successfullyMergedEntryCount,
 //       skippedEntriesDueToTimestampCollisionWithDifferingContent: [
@@ -72,6 +73,7 @@ export function buildMergeReportFromUserDataMergeOperation(existing, incoming) {
   )
 
   const report = {
+    ...innerReport,
     successfullyMergedTopicCount: innerReport.topicsAdded,
     successfullyMergedEntryCount: innerReport.entriesAdded,
     skippedEntriesDueToTimestampCollisionWithDifferingContent,

@@ -8,7 +8,8 @@
 //                       menuWasJustClosed?: boolean }
 //   eventCallbacks:   {
 //     onTopicBubbleTapped?: (topic) => void,
-//     onAppMenuOpenRequested?: () => void
+//     onAppMenuOpenRequested?: () => void,
+//     onDataStatusTapped?: () => void
 //   }
 
 import { renderBouncingBubble } from '../../widgets/bouncingBubble/renderBouncingBubble.js'
@@ -66,6 +67,9 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
         if (eventCallbacks && typeof eventCallbacks.onUserChoseToConfigureGoogleDriveBackup === 'function') {
           eventCallbacks.onUserChoseToConfigureGoogleDriveBackup()
         }
+      },
+      onDataStatusTapped() {
+        if (eventCallbacks && typeof eventCallbacks.onDataStatusTapped === 'function') eventCallbacks.onDataStatusTapped()
       }
     })
     if (thisRenderNumber !== latestStatusBarRenderNumber) return

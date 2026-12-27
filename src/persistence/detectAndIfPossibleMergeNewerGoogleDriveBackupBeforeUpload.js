@@ -20,7 +20,7 @@
 //      via buildMergeReportFromUserDataMergeOperation, save merged data
 //      back under the session passcode, and update
 //      googleDriveSyncCurrentFileName to point at the newer file.
-//      Returns { status: 'merged', fileName }. options.onNewerBackupMerged
+//      Returns { status: 'merged', fileName }. options.onNewerBackupMerged(report)
 //      is awaited before any other save can run, so the caller can refresh
 //      its in-memory copy.
 //   6. If decryption fails: leave local data untouched and return
@@ -126,9 +126,9 @@ export async function detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload
     const existingLocalUserData = await loadDecryptedUserDataFromIndexedDbWithPasscode(sessionPasscode)
     // Local data was deleted while downloading: do not bring any back.
     if (!existingLocalUserData) return false
-    const { mergedData } = buildMergeReportFromUserDataMergeOperation(existingLocalUserData, incomingUserData)
+    const { mergedData, report } = buildMergeReportFromUserDataMergeOperation(existingLocalUserData, incomingUserData)
     await saveDecryptedUserDataToIndexedDbWithPasscode(mergedData, sessionPasscode)
-    if (options.onNewerBackupMerged) await options.onNewerBackupMerged()
+    if (options.onNewerBackupMerged) await options.onNewerBackupMerged(report)
     return true
   })
   if (!mergeWasSaved) return { status: 'no_newer_file' }

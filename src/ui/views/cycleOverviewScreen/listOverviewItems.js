@@ -12,6 +12,7 @@ import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type
 import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
 import { formatTemperature } from '../../../temperature/formatTemperature.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
+import { formatClockTime } from '../../formatting/formatClockTime.js'
 import { formatDateAndTime } from '../../formatting/formatDateAndTime.js'
 
 function describeReading(cycleEntry) {
@@ -62,12 +63,19 @@ function describeGeneralEntry(userEntry, temperatureUnit) {
   }
 }
 
+function describeTime(startedAt, endedAt, firstDate, lastDate) {
+  if (!endedAt) return formatDateAndTime(startedAt)
+  return firstDate === lastDate
+    ? formatDateAndTime(startedAt) + ' – ' + formatClockTime(endedAt)
+    : formatCalendarDateRange(firstDate, lastDate)
+}
+
 function buildItem(startedAt, endedAt, describedSymptom, openItem) {
   const firstDate = convertIsoTimestampToLocalCalendarDateString(startedAt)
   const lastDate = endedAt ? convertIsoTimestampToLocalCalendarDateString(endedAt) : firstDate
   return {
     ...describedSymptom, startedAt, firstDate, lastDate, openItem,
-    timeText: endedAt ? formatCalendarDateRange(firstDate, lastDate) : formatDateAndTime(startedAt)
+    timeText: describeTime(startedAt, endedAt, firstDate, lastDate)
   }
 }
 
@@ -79,7 +87,7 @@ export function listOverviewItems(cycle, cycleEntries, userEntries, temperatureU
       (shownDate) => eventCallbacks.onReadingRequested(oneEntry, shownDate)))
   const generalItems = userEntries
     .filter((oneEntry) => oneEntry.timestamp)
-    .map((oneEntry) => buildItem(oneEntry.timestamp, null, describeGeneralEntry(oneEntry, temperatureUnit),
+    .map((oneEntry) => buildItem(oneEntry.timestamp, oneEntry.until, describeGeneralEntry(oneEntry, temperatureUnit),
       (shownDate) => eventCallbacks.onGeneralEntryRequested(oneEntry, shownDate)))
   return cycleItems.concat(generalItems)
     .sort((leftItem, rightItem) => new Date(leftItem.startedAt) - new Date(rightItem.startedAt))

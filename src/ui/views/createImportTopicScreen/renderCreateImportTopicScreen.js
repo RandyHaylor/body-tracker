@@ -6,7 +6,9 @@
 // Signature: renderCreateImportTopicScreen(rootElement, applicationState, eventCallbacks)
 // applicationState: { userTopics: TrackedPropertyDefinition[], userEntries: UserEntry[],
 //                     cycleCanBeAdded, temperatureCanBeAdded: boolean, whether to
-//                     offer "Track a Cycle" and "Track Temperature" }
+//                     offer "Track a Cycle" and "Track Temperature",
+//                     startsWithImport?: opens the import page directly,
+//                     cancelLeadsHome?: false during the tutorial }
 // eventCallbacks: {
 //   onTopicSaveCompleted(flattenedTopicDefinitionList),
 //   onCancelled()
@@ -31,6 +33,8 @@ import { buildReviewDetailStageContent } from './buildReviewDetailStageContent.j
 import { buildSummaryStageContent } from './buildSummaryStageContent.js'
 import { loadAllAvailableExampleTopicTemplates } from '../../../constants/topicTemplateAccessor/loadAllAvailableExampleTopicTemplates.js'
 import { loadDefaultEmptyTopicTemplate } from '../../../constants/topicTemplateAccessor/loadDefaultEmptyTopicTemplate.js'
+import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
+import { renderErrorBubbleOverlay } from '../../widgets/errorBubbleOverlay/renderErrorBubbleOverlay.js'
 import { renderColorPickerOverlay } from '../../widgets/colorPickerOverlay/renderColorPickerOverlay.js'
 import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
 
@@ -67,7 +71,6 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
   let currentTemplateBeingReviewed = null
   let currentReviewingChildIndex = null
   let isShowingFinalSummaryStage = false
-  let preloadedJsonForImportField = null
 
   // v1 App.vue:390-407 newFlow.importKnownTemplate(JSON.parse(migraineJson))
   // for the post-tutorial path. v2 router passes the example template name
@@ -106,6 +109,37 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
         })
       }
     }
+  }
+
+  if (applicationState && applicationState.startsWithImport) {
+    currentFlowState = transitionTopicFlow(currentFlowState, { type: 'IMPORT_TOPIC' })
+  }
+
+  function askThenContinue(confirmationOptions, continueAfterYes) {
+    const removeQuestion = renderConfirmationOverlay(rootElement, confirmationOptions, {
+      onConfirmed() {
+        removeQuestion()
+        continueAfterYes()
+      },
+      onCancelled() { removeQuestion() }
+    })
+  }
+
+  function showError(errorMessage) {
+    const removeError = renderErrorBubbleOverlay(rootElement, { errorMessage }, { onDismissed() { removeError() } })
+  }
+
+  function applyEditedDetail(childTemplate, detailEditPayload) {
+    childTemplate.name = detailEditPayload.editedDetailName
+    childTemplate.enabledFields.numeric.enabled = detailEditPayload.editedNumericEnabled
+    childTemplate.enabledFields.text.enabled = detailEditPayload.editedTextEnabled
+    childTemplate.enabledFields.numeric.defaultValue = detailEditPayload.editedNumericDefaultValue
+    childTemplate.enabledFields.text.defaultValue = detailEditPayload.editedTextDefaultValue
+  }
+
+  function applyEditedTopic(topicEditPayload) {
+    currentTemplateBeingReviewed.name = topicEditPayload.editedTopicName
+    currentTemplateBeingReviewed.eventWithDuration = topicEditPayload.editedEventWithDurationFlag
   }
 
   function dispatchFlowEvent(flowEvent) {
@@ -178,8 +212,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
     } else if (currentFlowState.step === 'waitingForImportFile') {
       const availableExampleTemplates = loadAllAvailableExampleTopicTemplates()
       const importStageBundle = buildImportStageContent(ownerDocument, {
-        onSubmitImportRequested(pastedJsonString) {
-          const effectiveJsonString = pastedJsonString || preloadedJsonForImportField || ''
+        onSubmitImportRequested(effectiveJsonString) {
           dispatchFlowEvent({ type: 'IMPORT_FILE_SELECTED', json: effectiveJsonString })
           const validationResultForPastedJson = attemptToParseJsonStringAndValidate(effectiveJsonString)
           if (validationResultForPastedJson.valid) {
@@ -187,22 +220,18 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
             currentTemplateBeingReviewed = parsedTemplate
             currentReviewingChildIndex = null
             isShowingFinalSummaryStage = false
-            preloadedJsonForImportField = null
             dispatchFlowEvent({ type: 'VALIDATION_SUCCEEDED', template: parsedTemplate })
           } else {
             dispatchFlowEvent({ type: 'VALIDATION_FAILED', errors: validationResultForPastedJson.errors })
           }
         },
         onBackRequested() {
-          currentFlowState = createIdleState()
-          preloadedJsonForImportField = null
-          rerenderForCurrentState()
-        },
-        onExampleTemplateSelected(serializedExampleJsonText) {
-          preloadedJsonForImportField = serializedExampleJsonText
-          for (const oneCharacter of serializedExampleJsonText) {
-            importStageBundle.importJsonField.fieldRegistration.appendCharacter(oneCharacter)
+          if (applicationState && applicationState.startsWithImport) {
+            if (eventCallbacks && typeof eventCallbacks.onCancelled === 'function') eventCallbacks.onCancelled()
+            return
           }
+          currentFlowState = createIdleState()
+          rerenderForCurrentState()
         }
       }, availableExampleTemplates)
       screenContainer.appendChild(importStageBundle.stageContainer)
@@ -233,13 +262,33 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
             rerenderForCurrentState()
           },
           onSaveRequested() {
-            performFlatteningAndCompleteSave()
+            const topicName = currentTemplateBeingReviewed.name
+            const existingTopics = (applicationState && applicationState.userTopics) || []
+            if (existingTopics.some((oneTopic) => oneTopic.depth === 0 && oneTopic.name === topicName)) {
+              showError(`Cannot create Topic with duplicate name "${topicName}"`)
+              return
+            }
+            askThenContinue(
+              { message: 'Are you sure you want to save this topic with the current settings?', positive: true },
+              performFlatteningAndCompleteSave
+            )
+          },
+          onAddDetailRequested() {
+            currentTemplateBeingReviewed.children = (currentTemplateBeingReviewed.children || []).concat([{
+              name: 'New Detail',
+              enabledFields: { numeric: { enabled: false, defaultValue: 5 }, text: { enabled: false, defaultValue: '' } }
+            }])
+            currentReviewingChildIndex = currentTemplateBeingReviewed.children.length - 1
+            isShowingFinalSummaryStage = false
+            rerenderForCurrentState()
           },
           onCancelRequested() {
-            dispatchFlowEvent({ type: 'CANCEL' })
-            if (eventCallbacks && typeof eventCallbacks.onCancelled === 'function') {
-              eventCallbacks.onCancelled()
-            }
+            askThenContinue({ message: 'Are you sure you want to cancel adding this topic? All progress will be lost.' }, function cancelTopic() {
+              dispatchFlowEvent({ type: 'CANCEL' })
+              if (eventCallbacks && typeof eventCallbacks.onCancelled === 'function') {
+                eventCallbacks.onCancelled()
+              }
+            })
           }
         })
         screenContainer.appendChild(summaryBundle.stageContainer)
@@ -254,7 +303,8 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
                 eventCallbacks.onCancelled()
               }
             },
-            onColorButtonClicked() {
+            onColorButtonClicked(reviewEditPayload) {
+              applyEditedTopic(reviewEditPayload)
               const colorPickerHostElement = ownerDocument.createElement('div')
               colorPickerHostElement.className = 'bt-create-import-topic-screen-color-picker-host'
               rootElement.appendChild(colorPickerHostElement)
@@ -280,8 +330,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
               )
             },
             onNextRequested(reviewEditPayload) {
-              currentTemplateBeingReviewed.name = reviewEditPayload.editedTopicName
-              currentTemplateBeingReviewed.eventWithDuration = reviewEditPayload.editedEventWithDurationFlag
+              applyEditedTopic(reviewEditPayload)
               const childCount = (currentTemplateBeingReviewed.children || []).length
               if (childCount > 0) {
                 currentReviewingChildIndex = 0
@@ -290,6 +339,10 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
               }
               rerenderForCurrentState()
             }
+          },
+          {
+            explainsTopics: !applicationState || (applicationState.userEntries || []).length === 0,
+            cancelLeadsHome: Boolean(applicationState && applicationState.cancelLeadsHome)
           }
         )
         screenContainer.appendChild(reviewParentBundle.stageContainer)
@@ -303,7 +356,8 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
           detailDisplayIndex: currentReviewingChildIndex + 1,
           totalDetailCount: childTemplateList.length
         }, {
-          onBackRequested() {
+          onBackRequested(detailEditPayload) {
+            applyEditedDetail(currentChildTemplate, detailEditPayload)
             if (currentReviewingChildIndex === 0) {
               currentReviewingChildIndex = null
             } else {
@@ -312,11 +366,11 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
             rerenderForCurrentState()
           },
           onNextRequested(detailEditPayload) {
-            currentChildTemplate.name = detailEditPayload.editedDetailName
-            currentChildTemplate.enabledFields.numeric.enabled = detailEditPayload.editedNumericEnabled
-            currentChildTemplate.enabledFields.text.enabled = detailEditPayload.editedTextEnabled
-            currentChildTemplate.enabledFields.numeric.defaultValue = detailEditPayload.editedNumericDefaultValue
-            currentChildTemplate.enabledFields.text.defaultValue = detailEditPayload.editedTextDefaultValue
+            if (!detailEditPayload.editedNumericEnabled && !detailEditPayload.editedTextEnabled) {
+              showError('Enable at least one data type: numeric or text')
+              return
+            }
+            applyEditedDetail(currentChildTemplate, detailEditPayload)
             const nextChildIndex = currentReviewingChildIndex + 1
             if (nextChildIndex < childTemplateList.length) {
               currentReviewingChildIndex = nextChildIndex
@@ -328,11 +382,14 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
           },
           onRemoveDetailRequested() {
             if (childTemplateList.length <= 1) return
-            childTemplateList.splice(currentReviewingChildIndex, 1)
-            if (currentReviewingChildIndex >= childTemplateList.length) {
-              currentReviewingChildIndex = childTemplateList.length - 1
-            }
-            rerenderForCurrentState()
+            askThenContinue({ message: "Are you sure you want to remove this detail from the topic you're creating?" }, function removeDetail() {
+              childTemplateList.splice(currentReviewingChildIndex, 1)
+              if (currentReviewingChildIndex >= childTemplateList.length) {
+                currentReviewingChildIndex = null
+                isShowingFinalSummaryStage = true
+              }
+              rerenderForCurrentState()
+            })
           }
         })
         screenContainer.appendChild(reviewDetailBundle.stageContainer)

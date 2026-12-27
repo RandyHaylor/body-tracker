@@ -1,7 +1,8 @@
 // Persistent top-right status pill summarising Google Drive sync state and the
 // most-recent export status. Mirrors v1 UnsavedDataWarningBar.vue, plus (v2)
 // a tappable notice when the latest automatic Drive backup did not work
-// (applicationState.googleDriveBackupStatus). The render is async because it reads
+// (applicationState.googleDriveBackupStatus). A tap on the export status calls
+// eventCallbacks.onDataStatusTapped. The render is async because it reads
 // `checkWhetherUserDataHasUnsavedChangesSinceLastExport` and the device
 // settings store. Display logic mirrors v1 lines 32-40 verbatim.
 
@@ -96,7 +97,11 @@ export async function renderUnsavedDataWarningBar(rootElement, applicationState,
   }
   gridContainer.appendChild(syncStateElement)
 
-  const statusElement = ownerDocument.createElement('div')
+  const statusElement = ownerDocument.createElement('button')
+  statusElement.type = 'button'
+  statusElement.addEventListener('click', function handleDataStatusTapped() {
+    if (eventCallbacks && typeof eventCallbacks.onDataStatusTapped === 'function') eventCallbacks.onDataStatusTapped()
+  })
   statusElement.className = 'bt-unsaved-data-warning-bar-status ' + statusModifierClass
   statusElement.textContent = displayLabelText
   gridContainer.appendChild(statusElement)

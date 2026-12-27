@@ -3,12 +3,13 @@
 // Mirrors v1 CreateImportTopic.vue's "topic-summary" screen.
 //
 // Signature: buildSummaryStageContent(ownerDocument, assembledTopicTemplate, stageEventHandlers)
-//   stageEventHandlers: { onBackRequested, onSaveRequested, onCancelRequested }
+//   stageEventHandlers: { onBackRequested, onSaveRequested, onCancelRequested, onAddDetailRequested }
 
 const NEW_TOPIC_HEADER_TEXT = 'NEW TOPIC'
 const DETAILS_SECTION_LABEL_TEXT = 'DETAILS'
 const BACK_BUTTON_LABEL_TEXT = 'Back'
-const SAVE_BUTTON_LABEL_TEXT = 'Save'
+const SAVE_BUTTON_LABEL_TEXT = 'Finish'
+const ADD_DETAIL_BUTTON_LABEL_TEXT = 'Add Another Detail'
 const CANCEL_BUTTON_LABEL_TEXT = 'Cancel Adding Topic'
 
 export function buildSummaryStageContent(ownerDocument, assembledTopicTemplate, stageEventHandlers) {
@@ -46,6 +47,13 @@ export function buildSummaryStageContent(ownerDocument, assembledTopicTemplate, 
   cancelAddingButton.textContent = CANCEL_BUTTON_LABEL_TEXT
   cancelAddingButton.addEventListener('click', stageEventHandlers.onCancelRequested)
   stageContainer.appendChild(cancelAddingButton)
+
+  const addDetailButton = ownerDocument.createElement('button')
+  addDetailButton.type = 'button'
+  addDetailButton.className = 'bt-create-import-topic-screen-summary-add-detail-button bt-themed-back-button'
+  addDetailButton.textContent = ADD_DETAIL_BUTTON_LABEL_TEXT
+  addDetailButton.addEventListener('click', stageEventHandlers.onAddDetailRequested)
+  stageContainer.appendChild(addDetailButton)
 
   const actionButtonsContainer = ownerDocument.createElement('div')
   actionButtonsContainer.className = 'bt-create-import-topic-screen-summary-action-buttons'

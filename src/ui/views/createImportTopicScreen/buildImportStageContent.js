@@ -1,5 +1,6 @@
-// Renders the waitingForImportFile stage: header + example-template dropdown +
-// secure visible-text JSON paste field + "Import Custom Topic" submit + "Back".
+// Renders the waitingForImportFile stage: header + example-template dropdown with
+// "Import Example Topic" + secure visible-text JSON field with "Import Custom
+// Topic" + "Back".
 // Mirrors v1.
 
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
@@ -9,8 +10,8 @@ const SUBMIT_IMPORT_BUTTON_LABEL_TEXT = 'Import Custom Topic'
 const BACK_BUTTON_LABEL_TEXT = 'Back'
 const IMPORT_FIELD_PLACEHOLDER_TEXT = 'Paste your topic JSON here'
 const CUSTOM_TOPIC_LABEL_TEXT = 'Custom Topic JSON'
-const EXAMPLE_DROPDOWN_LABEL_TEXT = 'Or load an example topic'
-const EXAMPLE_DROPDOWN_PLACEHOLDER_TEXT = '-- Choose an example --'
+const EXAMPLE_DROPDOWN_LABEL_TEXT = 'Example Topics'
+const IMPORT_EXAMPLE_BUTTON_LABEL_TEXT = 'Import Example Topic'
 
 export function buildImportStageContent(ownerDocument, stageEventHandlers, providedAvailableExampleTemplates) {
   const stageContainer = ownerDocument.createElement('div')
@@ -30,27 +31,25 @@ export function buildImportStageContent(ownerDocument, stageEventHandlers, provi
 
     const exampleTemplateDropdown = ownerDocument.createElement('select')
     exampleTemplateDropdown.className = 'bt-create-import-topic-screen-example-template-dropdown'
-    const placeholderOption = ownerDocument.createElement('option')
-    placeholderOption.value = ''
-    placeholderOption.textContent = EXAMPLE_DROPDOWN_PLACEHOLDER_TEXT
-    exampleTemplateDropdown.appendChild(placeholderOption)
     for (const oneAvailableExample of availableExampleTemplates) {
       const oneExampleOption = ownerDocument.createElement('option')
       oneExampleOption.value = oneAvailableExample.exampleTopicTemplateName
       oneExampleOption.textContent = oneAvailableExample.exampleTopicTemplateName
       exampleTemplateDropdown.appendChild(oneExampleOption)
     }
-    exampleTemplateDropdown.addEventListener('change', function handleExampleDropdownChange() {
-      const chosenExampleName = exampleTemplateDropdown.value
-      if (!chosenExampleName) return
-      const matchingExampleEntry = availableExampleTemplates.find(
-        (oneAvailableExample) => oneAvailableExample.exampleTopicTemplateName === chosenExampleName
-      )
-      if (!matchingExampleEntry) return
-      const serializedExampleJsonText = JSON.stringify(matchingExampleEntry.exampleTopicTemplate, null, 2)
-      stageEventHandlers.onExampleTemplateSelected(serializedExampleJsonText)
-    })
     stageContainer.appendChild(exampleTemplateDropdown)
+
+    const importExampleButton = ownerDocument.createElement('button')
+    importExampleButton.type = 'button'
+    importExampleButton.className = 'bt-create-import-topic-screen-submit-import-button'
+    importExampleButton.textContent = IMPORT_EXAMPLE_BUTTON_LABEL_TEXT
+    importExampleButton.addEventListener('click', function importChosenExample() {
+      const chosenExample = availableExampleTemplates.find(
+        (oneAvailableExample) => oneAvailableExample.exampleTopicTemplateName === exampleTemplateDropdown.value
+      )
+      stageEventHandlers.onSubmitImportRequested(JSON.stringify(chosenExample.exampleTopicTemplate))
+    })
+    stageContainer.appendChild(importExampleButton)
   }
 
   const customTopicLabelElement = ownerDocument.createElement('p')

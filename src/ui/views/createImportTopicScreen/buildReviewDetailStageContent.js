@@ -5,7 +5,7 @@
 //
 // Signature: buildReviewDetailStageContent(ownerDocument, stageData, stageEventHandlers)
 //   stageData: { parentTopicName, currentDetail, isOnlyDetail, detailDisplayIndex, totalDetailCount }
-//   stageEventHandlers: { onBackRequested, onNextRequested(payload), onRemoveDetailRequested }
+//   stageEventHandlers: { onBackRequested(payload), onNextRequested(payload), onRemoveDetailRequested }
 
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
 import { renderNumericDial } from '../../widgets/numericDial/renderNumericDial.js'
@@ -13,6 +13,7 @@ import { renderNumericDial } from '../../widgets/numericDial/renderNumericDial.j
 const DETAIL_NAME_LABEL_TEXT = 'Detail Name'
 const NUMERIC_ENABLED_LABEL_TEXT = 'Enable numeric value'
 const TEXT_ENABLED_LABEL_TEXT = 'Enable text value'
+const NUMERIC_HINT_TEXT = 'Enabling numeric values for this detail unlocks the built-in graph view.'
 const NUMERIC_DEFAULT_LABEL_TEXT = 'Numeric default value'
 const TEXT_DEFAULT_LABEL_TEXT = 'Default text (optional)'
 const BACK_BUTTON_LABEL_TEXT = 'Back'
@@ -55,6 +56,11 @@ export function buildReviewDetailStageContent(ownerDocument, stageData, stageEve
   numericEnabledLabel.appendChild(numericEnabledText)
   stageContainer.appendChild(numericEnabledLabel)
 
+  const numericHintElement = ownerDocument.createElement('p')
+  numericHintElement.className = 'bt-create-import-topic-screen-field-hint'
+  numericHintElement.textContent = NUMERIC_HINT_TEXT
+  stageContainer.appendChild(numericHintElement)
+
   const numericDefaultLabel = ownerDocument.createElement('p')
   numericDefaultLabel.className = 'bt-create-import-topic-screen-review-detail-numeric-default-label'
   numericDefaultLabel.textContent = NUMERIC_DEFAULT_LABEL_TEXT
@@ -66,7 +72,7 @@ export function buildReviewDetailStageContent(ownerDocument, stageData, stageEve
   let currentNumericDefaultValue = stageData.currentDetail.enabledFields.numeric.defaultValue
   // An imported temperature detail is typed on every entry: no default to pick.
   if (stageData.currentDetail.enabledFields.numeric.isTemperature) {
-    for (const oneElement of [numericEnabledLabel, numericDefaultLabel, numericDialHostElement]) oneElement.hidden = true
+    for (const oneElement of [numericEnabledLabel, numericHintElement, numericDefaultLabel, numericDialHostElement]) oneElement.hidden = true
   }
   renderNumericDial(numericDialHostElement, {
     selectedNumericValue: currentNumericDefaultValue,
@@ -118,23 +124,25 @@ export function buildReviewDetailStageContent(ownerDocument, stageData, stageEve
   backButton.type = 'button'
   backButton.className = 'bt-create-import-topic-screen-review-detail-back-button'
   backButton.textContent = BACK_BUTTON_LABEL_TEXT
-  backButton.addEventListener('click', stageEventHandlers.onBackRequested)
+  backButton.addEventListener('click', () => stageEventHandlers.onBackRequested(readEditedDetail()))
   actionButtonsContainer.appendChild(backButton)
 
   const nextButton = ownerDocument.createElement('button')
   nextButton.type = 'button'
   nextButton.className = 'bt-create-import-topic-screen-review-detail-next-button'
   nextButton.textContent = NEXT_BUTTON_LABEL_TEXT
-  nextButton.addEventListener('click', function handleNextButtonClick() {
-    stageEventHandlers.onNextRequested({
+  nextButton.addEventListener('click', () => stageEventHandlers.onNextRequested(readEditedDetail()))
+  actionButtonsContainer.appendChild(nextButton)
+
+  function readEditedDetail() {
+    return {
       editedDetailName: detailNameField.readBufferedContent(),
       editedNumericEnabled: detailNumericEnabledCheckbox.checked,
       editedTextEnabled: detailTextEnabledCheckbox.checked,
       editedNumericDefaultValue: currentNumericDefaultValue,
       editedTextDefaultValue: textDefaultField.readBufferedContent()
-    })
-  })
-  actionButtonsContainer.appendChild(nextButton)
+    }
+  }
 
   return {
     stageContainer,

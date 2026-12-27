@@ -20,7 +20,10 @@ function splitIntoLocalDateAndTime(isoTimestamp) {
 
 function buildRowsOfTopicEntry(userEntry) {
   const buildRow = (detailName, numberValue, textValue) => (
-    [...splitIntoLocalDateAndTime(userEntry.timestamp), '', userEntry.topicName, detailName, numberValue, textValue]
+    [
+      ...splitIntoLocalDateAndTime(userEntry.timestamp), userEntry.until ? splitIntoLocalDateAndTime(userEntry.until).join(' ') : '',
+      userEntry.topicName, detailName, numberValue, textValue
+    ]
   )
   const rows = (userEntry.details || []).map(({ detailName, numericValue, textValue, unit }) => (
     // A text detail is stored with the number 0.

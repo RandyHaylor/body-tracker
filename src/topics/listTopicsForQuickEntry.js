@@ -1,13 +1,12 @@
 // The user's topics that can be reported on the cycle's New symptoms screen:
-//   [{ topicId, topicName, numericDetails: [{ detailId, detailName, isTemperature? }] }]
-// Topics with a start and an end need their own screen and are left out. Text
-// details can only be filled in there too.
+//   [{ topicId, topicName, numericDetails: [{ detailId, detailName, isTemperature? }],
+//      hasDuration?: it has a start and an end }]
+// Text details can only be filled in on the topic's own screen.
 
 import { filterRootTopicsFromUserTopicList } from './filterRootTopicsFromUserTopicList.js'
 
 export function listTopicsForQuickEntry(userTopics) {
   return filterRootTopicsFromUserTopicList(userTopics)
-    .filter((oneTopic) => !oneTopic.eventWithDuration)
     .map((oneTopic) => ({
       topicId: oneTopic.id,
       topicName: oneTopic.name,
@@ -16,6 +15,7 @@ export function listTopicsForQuickEntry(userTopics) {
         .filter((oneDetail) => oneDetail && oneDetail.enabledFields?.numeric?.enabled)
         .map((oneDetail) => ({
           detailId: oneDetail.id, detailName: oneDetail.name, ...(oneDetail.enabledFields.numeric.isTemperature ? { isTemperature: true } : {})
-        }))
+        })),
+      ...(oneTopic.eventWithDuration ? { hasDuration: true } : {})
     }))
 }
