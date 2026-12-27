@@ -1,5 +1,5 @@
 {
- "version": "da7191090842",
+ "version": "559f81b3c3f0",
  "files": [
   [
    "./",
@@ -355,7 +355,7 @@
   ],
   [
    "./src/graphs/layOutGraph.js",
-   "qOOIxeRUVvyhyBk3tAwUTqgCr/cmLQAULURM0ClWcQI="
+   "IrPL2uAfJVX+LizRY2qZ28LETGpwJLFvi4agr7zdO5A="
   ],
   [
    "./src/graphs/listEventRanges.js",
@@ -376,6 +376,10 @@
   [
    "./src/graphs/renderGraphLayoutAsSvg.js",
    "11+G6AoEPnEeMTGBPlPiN/f19/3gLCfU4YmTIfQbukg="
+  ],
+  [
+   "./src/graphs/splitPointsByEvent.js",
+   "5O8AnwqNyO/0RYtJi5O7AGC8jl0ZiKFvDx6NJqxh1o4="
   ],
   [
    "./src/graphs/zoomTimeView.js",

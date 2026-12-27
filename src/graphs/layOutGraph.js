@@ -16,6 +16,7 @@
 import { calculateCurveSegments } from './calculateCurveSegments.js'
 import { calculateTemperatureScale } from './calculateTemperatureScale.js'
 import { calculateTimeTicks } from './calculateTimeTicks.js'
+import { splitPointsByEvent } from './splitPointsByEvent.js'
 
 const THEMES = {
   dark: { background: '#171323', text: '#a0a0a0', grid: '#454250', band: 0.24 },
@@ -53,7 +54,9 @@ function blendColors(frontColor, backColor, frontShare) {
 
 export function layOutGraph({ sources, hiddenSeriesIds, colorBySeriesId, view, width, graphMode, graphTheme, lineCurvature }) {
   const theme = THEMES[graphTheme]
-  const shownSeries = sources.flatMap((oneSource) => oneSource.series).filter((oneSeries) => !hiddenSeriesIds.has(oneSeries.seriesId))
+  const shownSeries = sources
+    .flatMap(({ series, eventRanges }) => series.map((oneSeries) => ({ ...oneSeries, eventRanges })))
+    .filter((oneSeries) => !hiddenSeriesIds.has(oneSeries.seriesId))
   const levelSeries = shownSeries.filter((oneSeries) => oneSeries.kind === 'level')
   const temperatureSeries = shownSeries.filter((oneSeries) => oneSeries.kind === 'temperature')
   const markSeries = shownSeries.filter((oneSeries) => oneSeries.kind === 'marks')
@@ -137,10 +140,11 @@ export function layOutGraph({ sources, hiddenSeriesIds, colorBySeriesId, view, w
     const seriesPoints = oneSeries.points.flatMap(({ time, endTime, value, valueText }) => [time, ...(endTime ? [endTime] : [])].map((oneTime) => ({
       pointX: findPositionX(oneTime), pointY: findPositionY(value, scale), seriesName: oneSeries.seriesName, valueText, time: oneTime, color
     })))
-    if (graphMode === 'line' && seriesPoints.length > 1) {
+    for (const joinedPoints of graphMode === 'line' ? splitPointsByEvent(seriesPoints, oneSeries.eventRanges) : []) {
+      if (joinedPoints.length < 2) continue
       shapes.push({
-        kind: 'curve', startX: seriesPoints[0].pointX, startY: seriesPoints[0].pointY,
-        segments: calculateCurveSegments(seriesPoints, CURVE_STRENGTHS[lineCurvature], plotArea), color, lineWidth: LINE_WIDTH, isInPlot: true
+        kind: 'curve', startX: joinedPoints[0].pointX, startY: joinedPoints[0].pointY,
+        segments: calculateCurveSegments(joinedPoints, CURVE_STRENGTHS[lineCurvature], plotArea), color, lineWidth: LINE_WIDTH, isInPlot: true
       })
     }
     for (const onePoint of seriesPoints) {
