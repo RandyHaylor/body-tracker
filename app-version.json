@@ -1,5 +1,5 @@
 {
- "version": "d25a466c2164",
+ "version": "8682992b9287",
  "files": [
   [
    "./",
@@ -115,7 +115,7 @@
   ],
   [
    "./src/colors/topicColorPalette.js",
-   "MIZGVAlJMZzqUt8GbC39Ir+Hz2MDk5ITALoQcWVG4JQ="
+   "JOBRUQfrp92+8saDu4MOZP2HydpkdZIcOXnu9Zkiq6s="
   ],
   [
    "./src/constants/topicTemplateAccessor/loadAllDefaultTopicTemplates.js",
@@ -127,7 +127,7 @@
   ],
   [
    "./src/constants/topicTemplates.json",
-   "5gU5/mjeFcQRcgJJDfQTLZrDA4hJSUjSgUT5sggS6tk="
+   "cUM5TRsue1bVjSExXgHikAPBsMaCEwu07tE/bqe8jMA="
   ],
   [
    "./src/csv/createCsvArchiveFile.js",
@@ -775,7 +775,7 @@
   ],
   [
    "./src/secureInput/renderSecureKeyboardSettings.js",
-   "JL0PelvgSRs0uHprbVwnb2qU5JnPM1/Cd5ImaCj2U4Y="
+   "gTHG5oCDq+hrsIOAxk4NYE7sPi6RkrWotIPSj9Tj9l8="
   ],
   [
    "./src/secureInput/renderSecureMaskedPasswordField.js",
@@ -859,7 +859,7 @@
   ],
   [
    "./src/temperature/temperature.json",
-   "IMEREQX1CcaEskskqo++32K6KkFZLAG2MOqSDF2umHI="
+   "FS+BBAg/2MtzU+7sY5Y1Bvs6einGWEcYoK8JwkxysHI="
   ],
   [
    "./src/topics/clampAutoEndMinutes.js",
@@ -1019,7 +1019,7 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewParentStageContent.js",
-   "880QKjXQrTo6cDf5QH7CQUCV7M6iuQ3BTq9gbqSQ0CU="
+   "xfObC6ppJC6OnBxeSFPUIda4LLWGoJh3pnBZd+mlkBI="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildSummaryStageContent.js",
@@ -1139,11 +1139,11 @@
   ],
   [
    "./src/ui/views/homeScreen/homeScreen.css",
-   "/jjyOybipxIG5hnpGjzOTGQRFN35OSEfXAApvHXvGH0="
+   "d5KJWKeme7PXrm9oEuFPNMNEOUwg946AAbaX5ROmnt0="
   ],
   [
    "./src/ui/views/homeScreen/renderHomeScreen.js",
-   "w6Y9kxrtMh6avY/5B8TSijlj2IW5srwCZFHzL7LadcI="
+   "oHgHGi+MQon64xAo7ku6n5Yubx0+KW/a0iD0mIMu73U="
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/importEncryptedFileScreen.css",
@@ -1275,7 +1275,7 @@
   ],
   [
    "./src/ui/widgets/bouncingBubble/bouncingBubble.css",
-   "ECC+2qTl0S2gdwLoFsohUxjrJnCowJ2uVv90nhVQPBM="
+   "70xlzYdeUFdMK1mDQ1nTd0DXWpnsdR4hy5d25swX+hw="
   ],
   [
    "./src/ui/widgets/bouncingBubble/renderBouncingBubble.js",

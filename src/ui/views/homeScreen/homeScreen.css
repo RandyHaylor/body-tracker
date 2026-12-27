@@ -22,26 +22,35 @@
   min-width: 0;
 }
 
-/* Topic bubbles in two columns. Only they scroll: the cycle stays below them. */
+/* Topic bubbles in two columns, at the bottom, near the thumb. Only they scroll:
+   the cycle stays below them. */
 .bt-home-screen-topic-bubble-list {
-  /* 160px, or on a narrow phone what is left for each column after the page's
-     padding (2 x 1rem), the list's (2 x 0.4rem) and the gap (1.25rem). */
-  --topic-bubble-size: min(160px, calc((100vw - 4.05rem) / 2));
+  /* 136px, or less on a narrow phone. */
+  --topic-bubble-size: min(136px, calc((100vw - 6.5rem) / 2));
+  --add-button-size: calc(var(--topic-bubble-size) * 0.82);
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(2, var(--topic-bubble-size));
   justify-content: center;
+  /* The first row is empty and takes the free space above the bubbles. Aligning
+     them to the end instead would put the top ones out of reach when they scroll. */
+  grid-template-rows: 1fr;
   align-content: start;
+  align-items: end;
   justify-items: center;
   gap: 1rem 1.25rem;
   /* Room below the last bubble for the floating menu button. */
   padding: 1rem 0.4rem 5.5rem;
 }
 
-.bt-home-screen-empty-state,
-.bt-home-screen-add-button {
+.bt-home-screen-topic-bubble-list::before {
+  content: '';
+  grid-column: 1 / -1;
+}
+
+.bt-home-screen-empty-state {
   grid-column: 1 / -1;
   width: 100%;
   box-sizing: border-box;
@@ -57,27 +66,40 @@
 
 .bt-home-screen-topic-bubble-list:has(+ .bt-home-screen-cycle-widget-host) { padding-bottom: 1rem; }
 
+/* A circle, a little smaller than a bubble. */
 .bt-home-screen-add-button {
-  padding: 0.9rem 1rem;
+  box-sizing: border-box;
+  width: var(--add-button-size);
+  height: var(--add-button-size);
+  padding: 0 0.4rem 0.35rem;
   border: 2px dashed var(--color-outline);
-  border-radius: 999px;
+  border-radius: 50%;
   background: none;
   color: var(--color-text);
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: calc(var(--add-button-size) * 0.115);
+  font-weight: 600;
+  line-height: 1.25;
   cursor: pointer;
   touch-action: manipulation;
 }
 
 .bt-home-screen-add-button:active { background: var(--color-surface-raised); }
 
+.bt-home-screen-add-button-plus {
+  display: block;
+  font-size: 2em;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* Alone in its row, it is in the middle. */
+.bt-home-screen-add-button:first-child,
+.bt-home-screen-topic-bubble-item:nth-child(even) + .bt-home-screen-add-button { grid-column: 1 / -1; }
+
 /* On an empty home it is the main thing to see. */
 .bt-home-screen-empty-state .bt-home-screen-add-button {
-  padding: 1.2rem 1rem;
-  border: none;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-size: 1.1rem;
+  --add-button-size: var(--topic-bubble-size);
+  align-self: center;
 }
 
 .bt-home-screen-topic-bubble-item {

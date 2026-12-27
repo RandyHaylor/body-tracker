@@ -8,7 +8,7 @@
       "numeric": { "enabled": false, "defaultValue": 0 },
       "text": { "enabled": false, "defaultValue": "" }
     },
-    "color": { "name": "Orange", "hex": "#e67e22" },
+    "color": { "name": "Orange", "hex": "#b97058" },
     "children": [
       {
         "name": "Temperature",

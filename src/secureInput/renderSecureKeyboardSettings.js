@@ -15,7 +15,7 @@ const SETTINGS = [
   {
     settingName: 'randomizeKeyNames',
     labelText: 'Randomize key names',
-    noteText: 'Keys get new random names each time the keyboard opens. Turn it off if a screen reader has to say the keys.',
+    noteText: 'Only applies to the secure keyboard and its number pads. Keys get new random names each time it opens. Turn it off if a screen reader has to say the keys.',
     warningText: 'This is slightly less secure and intended for screen reading software, for accessibility. Turn random key names off?'
   },
   {

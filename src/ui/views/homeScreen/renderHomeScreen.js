@@ -26,7 +26,7 @@ import { renderFloatingMenuButton } from '../../widgets/floatingMenuButton/rende
 import { renderCycleHomeWidget } from '../../widgets/cycleHomeWidget/renderCycleHomeWidget.js'
 import { renderTrackingChoice } from '../../widgets/trackingChoice/renderTrackingChoice.js'
 
-const ADD_BUTTON_LABEL_TEXT = '+ Add something to track'
+const ADD_BUTTON_LABEL_TEXT = 'Add something to track'
 const EMPTY_STATE_LINE_ONE_TEXT = 'Log TOPICS like headaches, sleep or mood, or track your cycle.'
 const EMPTY_STATE_LINE_TWO_TEXT = 'You can export and import TOPIC configuration strings!'
 
@@ -96,7 +96,10 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
     const addButton = ownerDocument.createElement('button')
     addButton.type = 'button'
     addButton.className = 'bt-home-screen-add-button'
-    addButton.textContent = ADD_BUTTON_LABEL_TEXT
+    const plusElement = ownerDocument.createElement('span')
+    plusElement.className = 'bt-home-screen-add-button-plus'
+    plusElement.textContent = '+ '
+    addButton.append(plusElement, ADD_BUTTON_LABEL_TEXT)
     addButton.addEventListener('click', function addSomethingToTrack() {
       if (cycleWidgetList.length > 0) {
         eventCallbacks?.onNewTopicRequested?.()

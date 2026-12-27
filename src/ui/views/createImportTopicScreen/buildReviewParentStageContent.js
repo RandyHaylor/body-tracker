@@ -92,7 +92,7 @@ export function buildReviewParentStageContent(ownerDocument, currentTemplate, st
   colorButton.type = 'button'
   colorButton.className = 'bt-create-import-topic-screen-color-button'
   colorButton.textContent = COLOR_BUTTON_LABEL_TEXT
-  const initialColorHex = (currentTemplate.color && currentTemplate.color.hex) || '#9b59b6'
+  const initialColorHex = (currentTemplate.color && currentTemplate.color.hex) || '#8f7cb5'
   colorButton.style.backgroundColor = initialColorHex
   colorButton.style.setProperty('--topic-text-color', pickReadableTextColor(initialColorHex))
   colorButton.addEventListener('click', () => stageEventHandlers.onColorButtonClicked(readEditedTopic()))

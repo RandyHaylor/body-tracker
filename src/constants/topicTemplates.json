@@ -8,7 +8,7 @@
     },
     "color": {
       "name": "Purple",
-      "hex": "#9b59b6"
+      "hex": "#8f7cb5"
     },
     "children": [
       {
@@ -29,7 +29,7 @@
     },
     "color": {
       "name": "Purple",
-      "hex": "#9b59b6"
+      "hex": "#8f7cb5"
     },
     "children": [
       {
@@ -64,7 +64,7 @@
     },
     "color": {
       "name": "Green",
-      "hex": "#27ae60"
+      "hex": "#5c8c78"
     },
     "children": [
       {
@@ -99,7 +99,7 @@
     },
     "color": {
       "name": "Orange",
-      "hex": "#e67e22"
+      "hex": "#b97058"
     },
     "children": [
       {
@@ -134,7 +134,7 @@
     },
     "color": {
       "name": "Red",
-      "hex": "#e74c3c"
+      "hex": "#b5677a"
     },
     "children": [
       {
@@ -169,7 +169,7 @@
     },
     "color": {
       "name": "Teal",
-      "hex": "#1abc9c"
+      "hex": "#4a8b94"
     },
     "children": [
       {
@@ -204,7 +204,7 @@
     },
     "color": {
       "name": "Blue",
-      "hex": "#2980b9"
+      "hex": "#6485ad"
     },
     "children": [
       {
@@ -239,7 +239,7 @@
     },
     "color": {
       "name": "Yellow",
-      "hex": "#f1c40f"
+      "hex": "#a5854f"
     },
     "children": [
       {
