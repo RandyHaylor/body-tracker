@@ -10,7 +10,7 @@
     {
       "id": "cycle",
       "kind": "bubble",
-      "text": "For your CYCLE, you log periods and symptoms. Your app shows you when to expect your next period, lets you export secure doctor reports, and more."
+      "text": "For your CYCLE, you log periods and symptoms. Your app estimates when your next period starts, lets you export secure doctor reports, and more."
     },
     { "id": "topics", "kind": "bubble", "text": "For TOPICS, you make an ENTRY whenever something happens." },
     {
@@ -33,7 +33,7 @@
       "id": "trackCycle",
       "kind": "question",
       "title": "Would you like to track your {cycle}?",
-      "text": "See where you are in your cycle and when to expect your next period. First we show you how it works, then we ask a few questions.",
+      "text": "See where you are in your cycle and when your next period is estimated. First we show you how it works, then we ask a few questions.",
       "choices": [
         { "label": "Yes", "action": "trackCycle" },
         { "label": "Set up later", "goTo": "firstTopic" }

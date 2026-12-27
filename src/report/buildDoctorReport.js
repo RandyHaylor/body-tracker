@@ -31,7 +31,7 @@ function describeItem(listedItem) {
 
 function describeCycle(finishedCycle) {
   const remarks = []
-  if (finishedCycle.hasPrediction) remarks.push('starts or ends with a predicted period')
+  if (finishedCycle.hasPrediction) remarks.push('starts or ends with an estimated period')
   if (finishedCycle.isInterrupted) remarks.push('not counted as one cycle')
   if (finishedCycle.isLeftOut) remarks.push('marked as unusual')
   return formatDayCount(finishedCycle.lengthDays) + remarks.map((oneRemark) => ', ' + oneRemark).join('')
@@ -67,7 +67,7 @@ export function buildDoctorReport({ cycle, cyclePhases, listedItems, includedKey
           right: (onePeriod.isPredicted || checkWhetherPeriodLengthIsKnown(onePeriod, todayDate)
             ? formatDayCount(countCalendarDaysBetweenDateStrings(onePeriod.startDate, onePeriod.endDate) + 1)
             : 'first day, length not known')
-            + (onePeriod.isPredicted ? ' (predicted, nothing was logged)' : '')
+            + (onePeriod.isPredicted ? ' (estimated, nothing was logged)' : '')
         }))
       })
     }
@@ -86,8 +86,8 @@ export function buildDoctorReport({ cycle, cyclePhases, listedItems, includedKey
       })
     }
     for (const onePeriod of includedKeys.has('periods') ? periodsInRange : []) {
-      tableRows.push([onePeriod.startDate, onePeriod.isPredicted ? 'Predicted period' : 'Period', 'First day', onePeriod.startDate])
-      tableRows.push([onePeriod.endDate, onePeriod.isPredicted ? 'Predicted period' : 'Period', 'Last day', onePeriod.endDate])
+      tableRows.push([onePeriod.startDate, onePeriod.isPredicted ? 'Estimated period' : 'Period', 'First day', onePeriod.startDate])
+      tableRows.push([onePeriod.endDate, onePeriod.isPredicted ? 'Estimated period' : 'Period', 'Last day', onePeriod.endDate])
     }
   }
 

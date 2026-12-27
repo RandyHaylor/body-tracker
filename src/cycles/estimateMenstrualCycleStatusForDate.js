@@ -1,5 +1,5 @@
 // A cycle's status today, for the home widget: day number, phase and the next
-// predicted period. The phase comes from listCyclePhases, the same source as
+// predicted period: its range, and the days until the day itself. The phase comes from listCyclePhases, the same source as
 // the Cycle tab. When a predicted day passes with nothing logged, the day is
 // counted from that prediction and marked estimated (user, 2026-12-24).
 
@@ -17,7 +17,8 @@ export function estimateMenstrualCycleStatusForDate(cycleEntries, cycle, todayDa
     phaseType: null,
     phaseIsEstimated: false,
     nextPeriodEarliestDate: null,
-    nextPeriodLatestDate: null
+    nextPeriodLatestDate: null,
+    daysUntilNextPeriod: null
   }
   const currentPhase = listCyclePhases(cycleEntries, cycle, todayDate).find((onePhase) => onePhase.state === 'current')
   if (!currentPhase || !currentPhase.cycleStartDate) return cycleStatus
@@ -36,6 +37,7 @@ export function estimateMenstrualCycleStatusForDate(cycleEntries, cycle, todayDa
   if (nextPeriod) {
     cycleStatus.nextPeriodEarliestDate = nextPeriod.earliestDate
     cycleStatus.nextPeriodLatestDate = nextPeriod.latestDate
+    cycleStatus.daysUntilNextPeriod = countCalendarDaysBetweenDateStrings(todayDate, nextPeriod.startDate)
   }
   return cycleStatus
 }

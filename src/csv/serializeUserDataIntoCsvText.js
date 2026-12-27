@@ -1,8 +1,8 @@
 // What the user data says, as one CSV table in local time, oldest first: one
 // row for a topic entry with a time range, one per detail of an entry with its
 // own time, and under the name of its cycle one per
-// symptom, period, break, and likely ovulation. What the app predicts says
-// "Predicted" in Text; what is hidden in settings is not in it. Kept data of a
+// symptom, period, break, and ovulation. What the app predicts says
+// "Estimated" in Text; what is hidden in settings is not in it. Kept data of a
 // removed cycle is in it, without predictions.
 
 import CYCLE_ITEM_DEFINITIONS from '../policy/cycleItems.json' with { type: 'json' }
@@ -54,13 +54,13 @@ function buildRowsOfCycle(cycle, cycleEntries, todayDate) {
   const cyclePhases = listCyclePhases(cycleEntries, cycle, todayDate)
   const buildRow = ({ startDate, endDate }, detailName, textValue) => [startDate, '', endDate, cycle.name, detailName, '', textValue]
   const describePeriod = ({ cycleStartIsPredicted, endIsEstimated }) => {
-    if (cycleStartIsPredicted) return 'Predicted'
+    if (cycleStartIsPredicted) return 'Estimated'
     return endIsEstimated ? 'Last day is an estimate' : ''
   }
   return [
     ...cyclePhases.filter((onePhase) => onePhase.type === 'menstrual').map((onePhase) => buildRow(onePhase, 'Period', describePeriod(onePhase))),
     ...(cycle.breaks || []).map((oneBreak) => buildRow(oneBreak, 'Not having periods', '')),
-    ...listLikelyOvulationDays(cyclePhases, cycle).map((oneSpan) => buildRow(oneSpan, 'Likely ovulation', 'Predicted'))
+    ...listLikelyOvulationDays(cyclePhases, cycle).map((oneSpan) => buildRow(oneSpan, 'Ovulation', 'Estimated'))
   ]
 }
 

@@ -727,7 +727,7 @@ const SCREEN_DISPATCH_TABLE = {
     })
   },
   cycleOverview: function dispatchCycleOverview(context) {
-    const { cycleId: requestedCycleIdentifier, shownDate, openedRoundStartDate, shownPhaseType, scrollPosition } = context.transitionParameters
+    const { cycleId: requestedCycleIdentifier, shownTabName, shownDate, openedRoundStartDate, shownPhaseType, scrollPosition } = context.transitionParameters
     const requestedCycle = readUserCyclesFromApplicationState(context.applicationState)
       .find((oneUserCycle) => oneUserCycle.id === requestedCycleIdentifier)
     const allCycleEntries = readCycleEntriesFromApplicationState(context.applicationState)
@@ -741,6 +741,7 @@ const SCREEN_DISPATCH_TABLE = {
       deviceSpecificSettings: context.applicationState.deviceSpecificSettings,
       userTopics: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics),
       todayDate,
+      shownTabName,
       shownDate,
       openedRoundStartDate,
       shownPhaseType,
@@ -917,6 +918,9 @@ const SCREEN_DISPATCH_TABLE = {
       },
       onCycleOverviewRequested(requestedCycle) {
         context.transitionToScreen('cycleOverview', { cycleId: requestedCycle.id })
+      },
+      onCycleCalendarRequested(requestedCycle) {
+        context.transitionToScreen('cycleOverview', { cycleId: requestedCycle.id, shownTabName: 'Calendar' })
       },
       onCycleSetupRequested(requestedCycle) {
         context.transitionToScreen('cycleTour', { cycleId: requestedCycle && requestedCycle.id })

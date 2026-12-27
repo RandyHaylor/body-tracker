@@ -53,5 +53,5 @@ export function renderCycleLengthsReport(parentElement, applicationState) {
       '*estimated · the usual length, not measured from your data'), 'phases')
   }
   appendElement(statsCard, 'p', 'bt-cycle-overview-note',
-    'Counts cycles within your limits, from one known period to the next. Predicted periods, outliers and breaks are left out.')
+    'Counts cycles within your limits, from one known period to the next. Estimated periods, outliers and breaks are left out.')
 }

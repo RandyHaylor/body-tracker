@@ -1,5 +1,5 @@
 {
- "version": "fc22d9a4e146",
+ "version": "b2272a1c4a53",
  "files": [
   [
    "./",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "5A4JIT7r03xLwAzXPZuMQxIZMYFmOqQv96rH+xjrDCA="
+   "YbIry1mTtdzPsx8gdkMXW3LvJD0EGyEDTI1i0iZE8FU="
   ],
   [
    "./src/app/backUpUserDataToGoogleDriveInBackground.js",
@@ -139,7 +139,7 @@
   ],
   [
    "./src/csv/serializeUserDataIntoCsvText.js",
-   "sdRgQSpRqGCPYUqnix9AZn14MPu70Oa5DaOly9fiOCM="
+   "2qJ0LKf4TtM6K301xqPM+TUrUly9BN2ozlB7AFQDhaA="
   ],
   [
    "./src/cycles/addCalendarDaysToDateString.js",
@@ -207,7 +207,7 @@
   ],
   [
    "./src/cycles/estimateMenstrualCycleStatusForDate.js",
-   "X16QgbjBHpDKONxpdB7WxrSwoullsnxvNaT2NKQeHSk="
+   "/Bo20gAmN/B5BlT0OqDVrszxw5szsEH6NlfhljouuqQ="
   ],
   [
    "./src/cycles/findOpenBreak.js",
@@ -232,6 +232,10 @@
   [
    "./src/cycles/listCycleRoundsFromPhases.js",
    "9VKm4tgmgl1od7G6h7hrmrCog8qDEGpzi5N8KvkTMMw="
+  ],
+  [
+   "./src/cycles/listEstimatedPeriodStarts.js",
+   "U5/k9EatCiMA+tIjFt/mwhxHkhvO53cFtPeAxqReN74="
   ],
   [
    "./src/cycles/listFinishedCycles.js",
@@ -631,11 +635,11 @@
   ],
   [
    "./src/policy/menstrualCycle.policy.json",
-   "r1PfVVp8GwV4aWnDPL/rsLqWvM/NuSRsWQeSWYJzBdc="
+   "TLqiYvT1fGiQrsFA+bfhZzLHQhQzfoR/Paga77ZIf5E="
   ],
   [
    "./src/policy/menstrualCycleSetup.questions.json",
-   "AXcQ5QOrLlocTc7Er9mpxWjhyCeL9lAc2Uv4RWSvWYM="
+   "xPUGfad32DlluJjbl7eofiRSZrOVkLODvnHwzvr46I4="
   ],
   [
    "./src/policy/readPolicyExplanationById.js",
@@ -643,7 +647,7 @@
   ],
   [
    "./src/policy/references.json",
-   "2nlJ4YY8oQnavSPW5EHKvmjIF5FCR3LtC6hbYG3bg7U="
+   "As5yfsINZpw1aTsYdtEOuZUKe45xziJVYwfabXvyrIE="
   ],
   [
    "./src/pwa/captureBeforeInstallPromptEvent.js",
@@ -671,7 +675,7 @@
   ],
   [
    "./src/report/buildDoctorReport.js",
-   "C66pBDMrPJSHLxo8t57IoAKDDsmbbAHbCFllft4DiBk="
+   "BYcrAzHclmBujJNgOPs9ynluwJ+tlO8G3Sub71olinU="
   ],
   [
    "./src/report/buildGraphReport.js",
@@ -827,7 +831,7 @@
   ],
   [
    "./src/styles/main.css",
-   "cRzQkPWJZDTo4S4Ynb9k6XBLAjvzeRQFZd2cHtRm4kc="
+   "51ld4l7CqWrggfgI8cFaqdfmhG2ypelqtyfy10hAEnE="
   ],
   [
    "./src/temperature/convertTemperature.js",
@@ -911,11 +915,11 @@
   ],
   [
    "./src/tutorials/cycleTour.tutorial.json",
-   "PEai7BjT9givXsGQ8Fhf2VJQ+mgrYvt1FLCJ3Y0LqSQ="
+   "dcDk34VGgAKY/R4cUMy63ujITkoQbXNdu+MdWn+6Sxc="
   ],
   [
    "./src/tutorials/newUser.tutorial.json",
-   "APghGlQSgiAWzH6rNGQ90VLaOeoF9sKwplE44fFMI+g="
+   "49MDUAPrSnRi4HIEEKnSrgFeDVckm3ZuuBg3d4U4mpI="
   ],
   [
    "./src/ui/applicationGlobalMenuBar/renderApplicationGlobalMenuBar.js",
@@ -1031,7 +1035,7 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
-   "AluZ8Og/1/Nj/ibA13lpuCW4MNYcEBqWZgLYG+KdtWI="
+   "dujpxsW5qJuuKBdihCV1BAiFmPoqKf932G0QsQYtLKM="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/listOverviewItems.js",
@@ -1039,15 +1043,15 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleCalendarTab.js",
-   "ZbgDOrCgO3J7XTy+gFieji4H0IFEBMbMon1YMVXFOY8="
+   "A4MDJpk+8rddEQs0ZXQzJE/nRmkhbLaMebz/wzoxxRI="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleDaysTab.js",
-   "ZGX/W9ZLZTuBpe7BAqOReA7OYImcCKu92GFySSH/tNw="
+   "hf8DH+yljgAER46lUe6n7tMBTw/RBAsSM3EGTv5AV8k="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js",
-   "xhzzEqqP3wb9z+1fXGU+faPRo7ll+j400mapcsLKmFE="
+   "oCW5E2NEDV7c4uTVtWPfUGqZBNptZATG4nGwY2cqAA4="
   ],
   [
    "./src/ui/views/cycleSettingsScreen/cycleSettingsScreen.css",
@@ -1055,7 +1059,7 @@
   ],
   [
    "./src/ui/views/cycleSettingsScreen/renderCycleSettingsScreen.js",
-   "X4eIl4vP0OnQugDNJTJSEOHMpSfiI82ApPmJriyIiiI="
+   "96+gcPMjxsZEwhkEXwBk3T3YxqCJ2q1xCxKvIRyeouo="
   ],
   [
    "./src/ui/views/cycleSetupScreen/cycleSetupScreen.css",
@@ -1119,7 +1123,7 @@
   ],
   [
    "./src/ui/views/exportDataHelpScreen/renderExportDataHelpScreen.js",
-   "EP++JOv93CGC+6mVYugTza0DDPqZ3Er2tQSQUJl9yZ4="
+   "f/EcHnmL/s1xtmvXZ90Ww1Y8h9SH5tJi4WG3IEjPwNA="
   ],
   [
    "./src/ui/views/exportTopicTemplateScreen/exportTopicTemplateScreen.css",
@@ -1135,7 +1139,7 @@
   ],
   [
    "./src/ui/views/homeScreen/renderHomeScreen.js",
-   "3O03pXHbFXB2EPVs1zmqlJEAroO+S4B8qz8qPkB2JVY="
+   "YHSGkfkpG6cgcxFcqTQ5oAxDVok84kz8yNy2wFwCwXM="
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/importEncryptedFileScreen.css",
@@ -1203,7 +1207,7 @@
   ],
   [
    "./src/ui/views/reportsScreen/renderCycleLengthsReport.js",
-   "ghuPI9MPxrG89ua3z0++hXrrkXbo5D4hVOCLi7f5SAA="
+   "E6rNma0WqApFtXLEBxM0MNdTaGcRgUi/CgIuAPJW0dU="
   ],
   [
    "./src/ui/views/reportsScreen/renderDoctorReportForm.js",
@@ -1315,11 +1319,11 @@
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/cycleHomeWidget.css",
-   "aNoZgt5QpVbvX63mgpS2OUKle4+rMhvteJWbhxbCax4="
+   "JhWOp78Fvn7mTTKhH4ui2MK00ooHLyjXS4Xs57DdILg="
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/renderCycleHomeWidget.js",
-   "dZACpO/kM1IDbVtJz0iyIvknFm7B66k7tfLLvd8CZ/s="
+   "qaOCwjBu2MKNFpCCR2XPG6P0BS5SmWemPEeoqMPVVa4="
   ],
   [
    "./src/ui/widgets/cycleWordmark/buildMoonAsLetterCSvgMarkup.js",
@@ -1336,6 +1340,10 @@
   [
    "./src/ui/widgets/cycleWordmark/prependSmallMoon.js",
    "XFJYvY/w4Ye0dFpUVhf9cI7YrEB6QzQdaSNKdGBjoW0="
+  ],
+  [
+   "./src/ui/widgets/dashedCircle/buildDashedCircleSvgMarkup.js",
+   "He7ptmk06pGDJSKXwkP4mFvYyRjHO+0Ijbuf4cY5KQY="
   ],
   [
    "./src/ui/widgets/dateAndTimeRows/dateAndTimeRows.css",
@@ -1443,7 +1451,7 @@
   ],
   [
    "./src/ui/widgets/periodDatesEditor/renderPeriodDatesEditor.js",
-   "QjwCdloUSabo+e4xUjwO0jkuho9qdtF3PWC9+AKSywo="
+   "UTOD+mcfSgEl0e51HuO7TH1VBp5Oxq4L66fRRbdm6ho="
   ],
   [
    "./src/ui/widgets/periodQuestionWizard/periodQuestionWizard.css",
@@ -1459,7 +1467,7 @@
   ],
   [
    "./src/ui/widgets/phaseStatistics/renderPhaseStatistics.js",
-   "mH7ntBIvuesBmc6fTJGO4Pg86j3Pa0+lvk8izsjy2Ck="
+   "HF7q+8cuBbLs3ft3hQQv2pbc49gMxZtMqalPmF2bPYo="
   ],
   [
    "./src/ui/widgets/protectedFileForm/renderProtectedFileForm.js",
@@ -1539,7 +1547,7 @@
   ],
   [
    "./src/ui/widgets/unusualCycleQuestion/renderUnusualCycleQuestion.js",
-   "ttxWpX2EmAbGZXhE/Weo0ZKohqU/ES9nfiYXwIZpZNI="
+   "HrkaRbG9z2mQe/BpXoc+CVStEYTLDm3iiSxy7UChB50="
   ]
  ]
 }

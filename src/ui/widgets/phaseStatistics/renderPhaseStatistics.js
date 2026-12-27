@@ -116,7 +116,7 @@ export function renderPhaseStatistics(parentElement, applicationState, eventCall
     eventCallbacks.appendSourceNumber(countNote, 'phases')
     if (phaseSummary.predictedCycleCount > 0) {
       appendElement(statisticsCard, 'p', 'bt-cycle-overview-note',
-        phaseSummary.predictedCycleCount + ' of them start or end with a predicted period.')
+        phaseSummary.predictedCycleCount + ' of them start or end with an estimated period.')
     }
   }
   rerenderStatistics()

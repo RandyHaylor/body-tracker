@@ -167,9 +167,9 @@
   touch-action: manipulation;
 }
 
-.bt-cycle-overview-phase--menstrual { --phase-color: var(--color-phase-menstrual); }
-.bt-cycle-overview-phase--follicular { --phase-color: var(--color-phase-follicular); --phase-text-color: var(--color-on-phase-follicular); }
-.bt-cycle-overview-phase--luteal { --phase-color: var(--color-phase-luteal); }
+.bt-cycle-overview-phase--menstrual { --phase-color: var(--color-phase-menstrual); --phase-faint-color: var(--color-phase-menstrual-faint); }
+.bt-cycle-overview-phase--follicular { --phase-color: var(--color-phase-follicular); --phase-faint-color: var(--color-phase-follicular-faint); --phase-text-color: var(--color-on-phase-follicular); }
+.bt-cycle-overview-phase--luteal { --phase-color: var(--color-phase-luteal); --phase-faint-color: var(--color-phase-luteal-faint); }
 .bt-cycle-overview-phase--unknown { --phase-color: var(--color-phase-unknown); }
 
 .bt-cycle-overview-navigation-row {
@@ -261,14 +261,10 @@
 .bt-cycle-calendar-bar {
   position: absolute;
   inset: 0.3rem 0;
-  background: var(--phase-color);
 }
 
-.bt-cycle-calendar-bar--estimated {
-  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-gloss) 25%, transparent) 0 4px, transparent 4px 8px), var(--phase-color);
-}
-
-.bt-cycle-calendar-bar--expected { opacity: 0.35; }
+.bt-cycle-calendar-bar--logged { background: var(--phase-color); }
+.bt-cycle-calendar-bar--estimated { background: var(--phase-faint-color); }
 
 .bt-cycle-calendar-bar--start {
   left: 3px;
@@ -303,11 +299,25 @@
   border-bottom-right-radius: 13px;
 }
 
-.bt-cycle-calendar-legend-swatch--ovulation {
-  height: 0.7rem;
-  border: 2px dashed var(--color-ovulation);
-  background: none;
+/* Where a period is estimated to start. The card shows through, so the circle
+   stands clear of the bar; the thinner the line, the weaker its color. */
+.bt-cycle-calendar-circle {
+  position: absolute;
+  width: min(2.2rem, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1.5px var(--color-surface);
 }
+
+.bt-cycle-calendar-circle svg {
+  display: block;
+  stroke: color-mix(in srgb, var(--color-phase-menstrual) calc(72% + 18% * var(--circle-closeness)), var(--color-surface));
+}
+
+.bt-cycle-calendar-circle--start { width: min(2.5rem, 114%); }
+
+.bt-cycle-calendar-circle--start svg { stroke: var(--color-phase-menstrual); }
 
 .bt-cycle-calendar-tile {
   position: relative;
@@ -327,26 +337,93 @@
   outline-offset: 1px;
 }
 
+.bt-cycle-calendar-circle + .bt-cycle-calendar-tile { background: none; }
+
+.bt-cycle-calendar-circle--start + .bt-cycle-calendar-tile {
+  color: var(--color-text);
+  font-weight: 800;
+}
+
+/* Today, inside a circle. */
+.bt-cycle-calendar-day[aria-current] .bt-cycle-calendar-circle + .bt-cycle-calendar-tile {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  outline-width: 2px;
+}
+
 .bt-cycle-calendar-legend {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.3rem 0.9rem;
+  gap: 1.4rem;
   font-size: 0.75rem;
+  line-height: 1.2;
   color: var(--color-text-muted);
+}
+
+.bt-cycle-calendar-legend-group {
+  display: grid;
+  align-content: start;
+  grid-auto-rows: 1.15rem;
+  align-items: center;
+}
+
+/* The name is the first cell, so one estimate fits at its right. */
+.bt-cycle-calendar-legend-group + .bt-cycle-calendar-legend-group {
+  grid-template-columns: auto auto;
+  column-gap: 1rem;
+}
+
+.bt-cycle-calendar-legend-name {
+  color: var(--color-text);
+  font-weight: 650;
 }
 
 .bt-cycle-calendar-legend-item {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  white-space: nowrap;
 }
 
 .bt-cycle-calendar-legend-swatch {
-  width: 1rem;
-  height: 0.5rem;
+  flex: none;
+  width: 1.1rem;
+  height: 0.8rem;
   border-radius: 4px;
-  background: var(--phase-color);
+}
+
+.bt-cycle-calendar-legend-swatch--ovulation { border: 2px dashed var(--color-ovulation); }
+
+.bt-cycle-calendar-legend-swatch--start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: auto;
+}
+
+.bt-cycle-calendar-legend-swatch--start svg {
+  flex: none;
+  width: 10px;
+  stroke: color-mix(in srgb, var(--color-phase-menstrual) 80%, var(--color-surface));
+}
+
+.bt-cycle-calendar-legend-swatch--start svg:nth-child(2) {
+  z-index: 1;
+  width: 14px;
+  margin: 0 -0.17rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  stroke: var(--color-phase-menstrual);
+}
+
+/* Under the middle of the circles. */
+.bt-cycle-calendar-legend-swatch--below-start { margin: 0 0.3rem; }
+
+@media (max-width: 349px) {
+  .bt-cycle-calendar-legend { gap: 0.55rem; }
+  .bt-cycle-calendar-legend-group + .bt-cycle-calendar-legend-group { column-gap: 0.35rem; }
+  .bt-cycle-calendar-legend-item { gap: 0.2rem; }
 }
 
 /* Reports tab */

@@ -10,6 +10,15 @@
       "verified": true
     },
     {
+      "id": "bull-2019-own-cycle-variation",
+      "title": "Real-world menstrual cycle characteristics of more than 600,000 menstrual cycles",
+      "organization": "Bull JR et al. NPJ Digit Med. 2019 (authors include Natural Cycles staff)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6710244",
+      "quote": "The per-user cycle length variation was defined as one standard deviation of a user’s cycle lengths. / Mean ± std per-user cycle length variation in days … All cycles … 2.6 ± 2.5",
+      "accessed": "2026-12-27",
+      "verified": true
+    },
+    {
       "id": "apple-cycle-tracking-ifu",
       "title": "Instructions for Use: Cycle Tracking 4.0",
       "organization": "Apple",

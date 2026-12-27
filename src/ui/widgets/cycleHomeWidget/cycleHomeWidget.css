@@ -38,39 +38,6 @@
   margin-right: -0.12em;
 }
 
-.bt-cycle-home-widget-chips {
-  display: flex;
-  gap: 0.3rem;
-  margin-left: auto;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  min-width: 0;
-}
-
-.bt-cycle-home-widget-chip {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 0.2rem 0.5rem;
-  border-radius: 999px;
-  background: var(--color-surface-light);
-  color: var(--color-text);
-  white-space: nowrap;
-}
-
-.bt-cycle-home-widget-phase-chip--menstrual { --phase-chip-color: var(--color-phase-menstrual); }
-.bt-cycle-home-widget-phase-chip--follicular { --phase-chip-color: var(--color-phase-follicular); --phase-chip-text-color: var(--color-on-phase-follicular); --phase-chip-stripe-color: var(--color-gloss); }
-.bt-cycle-home-widget-phase-chip--luteal { --phase-chip-color: var(--color-phase-luteal); }
-
-.bt-cycle-home-widget-phase-chip {
-  background: var(--phase-chip-color, var(--color-surface-light));
-  color: var(--phase-chip-text-color, var(--color-on-phase));
-}
-
-.bt-cycle-home-widget-day-chip--estimated,
-.bt-cycle-home-widget-phase-chip--estimated {
-  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--phase-chip-stripe-color, var(--color-shade)) 18%, transparent) 0 4px, transparent 4px 8px);
-}
-
 .bt-cycle-home-widget-button {
   border: none;
   border-radius: 999px;
@@ -86,6 +53,55 @@
 .bt-cycle-home-widget-button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* The day, the phase and the next period, in one frame. */
+.bt-cycle-home-widget-calendar-button {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.15rem 0.35rem;
+  margin-left: auto;
+  padding: 0.28rem 0.65rem;
+  border: 1.5px solid color-mix(in srgb, var(--color-ink) 28%, transparent);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+/* A larger area to tap than the one-line button shows. */
+.bt-cycle-home-widget-calendar-button::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem -0.4rem -0.3rem;
+}
+
+.bt-cycle-home-widget-calendar-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.bt-cycle-home-widget-calendar-line {
+  text-align: left;
+  white-space: pre;
+}
+
+/* The second line starts below the icon. */
+.bt-cycle-home-widget-calendar-line + .bt-cycle-home-widget-calendar-line { grid-column: 1 / -1; }
+
+.bt-cycle-home-widget-phase-name {
+  margin-left: 1px;
+  font-weight: 500;
+}
+
+.bt-cycle-home-widget-period-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 1px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .bt-cycle-home-widget-settings-button {
@@ -107,7 +123,7 @@
 }
 
 /* Beside the menu button there is less room: the three buttons stay on one line. */
-.bt-cycle-home-widget-button {
+.bt-cycle-home-widget-button-line > .bt-cycle-home-widget-button {
   min-height: 2.25rem;
   white-space: nowrap;
 }
@@ -121,9 +137,10 @@
 @media (max-width: 349px) {
   .bt-cycle-home-widget { padding-inline: 0.5rem; }
   .bt-cycle-home-widget-button-line { gap: 0.3rem; }
+  .bt-cycle-home-widget-calendar-button { font-size: 0.7rem; }
   .bt-cycle-home-widget-overview-button,
   .bt-cycle-home-widget-new-symptoms-button {
-    padding-inline: 0.3rem;
+    padding-inline: 0.2rem;
     font-size: 0.78rem;
   }
 }

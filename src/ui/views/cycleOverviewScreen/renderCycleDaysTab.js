@@ -216,7 +216,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
       const dayOfRound = countCalendarDaysBetweenDateStrings(cycleRound.startDate, todayDate) + 1
       return {
         titleText: 'Current cycle', firstDate: cycleRound.startDate, lastDate: todayDate, cycleRound,
-        detailText: 'Since ' + formatShortCalendarDate(cycleRound.startDate) + ' · day ' + dayOfRound + (cycleRound.isPredicted ? ' · predicted' : '')
+        detailText: 'Since ' + formatShortCalendarDate(cycleRound.startDate) + ' · day ' + dayOfRound + (cycleRound.isPredicted ? ' · estimated' : '')
       }
     }
     let remarkText = ''
@@ -225,7 +225,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     )
     if (breakInside) remarkText = ' · not having periods from ' + formatShortCalendarDate(breakInside.startDate)
     else if (cycleRound.isLeftOut) remarkText = ' · left out'
-    else if (cycleRound.isPredicted) remarkText = ' · predicted'
+    else if (cycleRound.isPredicted) remarkText = ' · estimated'
     return {
       titleText: formatShortCalendarDate(cycleRound.startDate) + ' – ' + formatShortCalendarDate(cycleRound.endDate),
       firstDate: cycleRound.startDate, lastDate: cycleRound.endDate, cycleRound,
@@ -258,7 +258,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
   function appendRemovedPredictionNotes(roundsCard) {
     for (const oneDate of removedPredictions) {
       const noteRow = appendElement(roundsCard, 'div', 'bt-cycle-overview-note-row')
-      appendElement(noteRow, 'span', 'bt-cycle-overview-note', 'The period predicted for ' + formatShortCalendarDate(oneDate) + ' is removed.')
+      appendElement(noteRow, 'span', 'bt-cycle-overview-note', 'The period estimated for ' + formatShortCalendarDate(oneDate) + ' is removed.')
       appendElement(noteRow, 'button', 'bt-cycle-overview-text-button', 'Undo').addEventListener('click', () => {
         eventCallbacks.onCycleChangeRequested(
           { removedPredictions: removedPredictions.filter((otherDate) => otherDate !== oneDate) }, shownDate, null
@@ -298,12 +298,12 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
       (onePhase) => onePhase.type === 'menstrual' && onePhase.state === 'future' && onePhase.cycleStartIsPredicted
     )
     if (!upcomingPhase) return
-    // The same range as on the home screen.
+    // The same range as in the status line.
     const datesText = 'starts ' + (cycleStatus.nextPeriodEarliestDate
       ? formatCalendarDateRange(cycleStatus.nextPeriodEarliestDate, cycleStatus.nextPeriodLatestDate)
       : formatShortCalendarDate(upcomingPhase.startDate))
     appendRoundRow(roundsCard, {
-      titleText: 'Next period', detailText: datesText + ' · predicted', cycleRound: null, upcomingPeriod: upcomingPhase
+      titleText: 'Next period', detailText: datesText + ' · estimated', cycleRound: null, upcomingPeriod: upcomingPhase
     })
   }
 
@@ -364,7 +364,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     const { startDate, endDate, isLeftOut, isPredicted } = cycleRound
     const foundPeriod = findPeriodOfRound(cycleRound)
     if (isLeftOut) {
-      appendElement(roundCard, 'p', 'bt-cycle-overview-note', 'Left out of averages and predictions.')
+      appendElement(roundCard, 'p', 'bt-cycle-overview-note', 'Left out of averages and estimates.')
     }
     const correctionRow = appendElement(roundCard, 'div', 'bt-cycle-overview-correction-row')
     // Cycles with a prediction in them never count in the averages.
@@ -381,7 +381,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', 'Change period dates')
       .addEventListener('click', () => openDatesEditor(periodOfRound))
     if (foundPeriod.isPredicted) {
-      appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', 'Remove this prediction')
+      appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', 'Remove this estimate')
         .addEventListener('click', () => eventCallbacks.onCycleChangeRequested(periods.includes(periodOfRound)
           ? { periods: periods.filter((onePeriod) => onePeriod !== periodOfRound) }
           : { removedPredictions: removedPredictions.concat([startDate]).sort() }, shownDate, null))
@@ -425,7 +425,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     if (foundPeriod) {
       const { period, isPredicted } = foundPeriod
       const periodElement = appendElement(roundCard, 'p', 'bt-cycle-overview-note',
-        'Period ' + formatCalendarDateRange(period.startDate, period.endDate) + (isPredicted ? ' · predicted' : ''))
+        'Period ' + formatCalendarDateRange(period.startDate, period.endDate) + (isPredicted ? ' · estimated' : ''))
       if (isPredicted) appendSourceNumber(periodElement, pickNextPeriodExplanationId(cycle))
     }
     appendItems(roundCard, listItemsBetween(openedRound.firstDate, openedRound.lastDate),

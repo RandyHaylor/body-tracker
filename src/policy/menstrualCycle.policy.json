@@ -94,11 +94,12 @@
       "id": "menstrual.prediction.minimumDaysEitherSide",
       "version": 1,
       "status": "sourced",
-      "description": "The predicted range is never narrower than this on either side, because tested predictions are no more precise.",
+      "description": "The predicted range is never narrower than this on either side: how much one person's cycles usually differ from their own average, one standard deviation (2.6 days, mean of 124,646 women), rounded. Apple's tested predictions are no more precise.",
       "values": {
         "days": 3
       },
       "referenceIds": [
+        "bull-2019-own-cycle-variation",
         "apple-cycle-tracking-ifu"
       ]
     },
@@ -173,7 +174,7 @@
     },
     {
       "id": "nextPeriodFromLogs",
-      "text": "The app adds your average cycle length to the first day of your latest period. The average uses your latest cycles, up to {menstrual.prediction.recentCyclesUsed.count}. The dates shown also cover the shortest and longest of them. Predictions start after {menstrual.prediction.minimumCyclesFromLogsOnly.count} full cycles, which is the app’s own choice, not a medical rule.",
+      "text": "The app adds your average cycle length to the first day of your latest period. The average uses your latest cycles, up to {menstrual.prediction.recentCyclesUsed.count}. The dates shown also cover the shortest and longest of them. Estimates start after {menstrual.prediction.minimumCyclesFromLogsOnly.count} full cycles, which is the app’s own choice, not a medical rule.",
       "referenceIds": [
         "li-2021-next-cycle-prediction"
       ]
@@ -185,7 +186,7 @@
     },
     {
       "id": "phases",
-      "text": "The app counts {menstrual.luteal.estimatedLengthDays.days} days back from the start of the next period, known or expected. Those days are the luteal phase. The days between your period and the luteal phase are the follicular phase. {menstrual.luteal.estimatedLengthDays.days} days is an average, so yours can be shorter or longer.",
+      "text": "The app counts {menstrual.luteal.estimatedLengthDays.days} days back from the start of the next period, known or estimated. Those days are the luteal phase. The days between your period and the luteal phase are the follicular phase. {menstrual.luteal.estimatedLengthDays.days} days is an average, so yours can be shorter or longer.",
       "referenceIds": [
         "schmalenberger-2021-luteal-length",
         "apple-cycle-tracking-support"
@@ -195,6 +196,16 @@
       "id": "likelyOvulation",
       "text": "The app counts {menstrual.luteal.estimatedLengthDays.days} days back from the start of the next period, and shows {menstrual.ovulation.likelyDays.daysEitherSide} days before and after that day. Dates alone cannot show the exact day.",
       "referenceIds": [
+        "schmalenberger-2021-luteal-length",
+        "johnson-2018-ovulation-from-dates"
+      ]
+    },
+    {
+      "id": "calendarEstimates",
+      "text": "Period start: the app adds your cycle length to the first day of your latest period. That length is the one you entered, the average of your logged cycles, or both, as you chose. The circles around it are at least {menstrual.prediction.minimumDaysEitherSide.days} days either side. In a study of 124,646 women, one woman’s cycles usually differed from her own average by 2.6 days. They go further if your shortest or longest cycle does. Luteal: the {menstrual.luteal.estimatedLengthDays.days} days before the next period. Follicular: the days between. Ovulation: {menstrual.ovulation.likelyDays.daysEitherSide} days either side of the first luteal day. Dates alone cannot show the exact day. Period days: the length you entered, or the average of your periods.",
+      "referenceIds": [
+        "bull-2019-own-cycle-variation",
+        "li-2021-next-cycle-prediction",
         "schmalenberger-2021-luteal-length",
         "johnson-2018-ovulation-from-dates"
       ]

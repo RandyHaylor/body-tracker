@@ -165,6 +165,11 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
           eventCallbacks.onCycleOverviewRequested(requestedCycle)
         }
       },
+      onCalendarRequested(requestedCycle) {
+        if (eventCallbacks && typeof eventCallbacks.onCycleCalendarRequested === 'function') {
+          eventCallbacks.onCycleCalendarRequested(requestedCycle)
+        }
+      },
       onSetupRequested(requestedCycle) {
         if (eventCallbacks && typeof eventCallbacks.onCycleSetupRequested === 'function') {
           eventCallbacks.onCycleSetupRequested(requestedCycle)

@@ -96,6 +96,10 @@
   --color-phase-follicular: #3f8f80;
   --color-phase-luteal: #5b6ea8;
   --color-phase-unknown: #6b6b78;
+  /* The same phases where they are only an estimate. */
+  --color-phase-menstrual-faint: #573034;
+  --color-phase-follicular-faint: #315d58;
+  --color-phase-luteal-faint: #404a6e;
   --color-on-phase: #ffffff;
   --color-on-phase-follicular: #000000;
   --color-ovulation: #e3a440;
@@ -153,6 +157,9 @@
     --color-success: light-dark(#14602f, #27ae60);
     --color-warning: light-dark(#7a4a00, #f39c12);
     --color-info: light-dark(#1c5a8a, #3f9fe0);
+    --color-phase-menstrual-faint: light-dark(#e9c2c1, #573034);
+    --color-phase-follicular-faint: light-dark(#bcd8d3, #315d58);
+    --color-phase-luteal-faint: light-dark(#c6cce1, #404a6e);
     --color-ovulation: light-dark(#a8690a, #e3a440);
     --color-logged-dot: light-dark(#c0392b, #ff8a7a);
     --color-log-background: light-dark(rgba(244, 244, 248, 0.96), rgba(10, 10, 14, 0.92));

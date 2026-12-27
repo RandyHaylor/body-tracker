@@ -94,8 +94,8 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
   appendElement(infoCard, 'button', 'bt-cycle-settings-enter-info-button', 'Enter cycle info')
     .addEventListener('click', () => eventCallbacks.onEnterCycleInfoRequested())
 
-  const predictionCard = appendCard('Predictions')
-  appendSwitchRow(predictionCard, 'Show predictions', cycle.predictionsAreShown !== false, false, function changeShown(predictionsAreShown) {
+  const predictionCard = appendCard('Estimates')
+  appendSwitchRow(predictionCard, 'Show estimated periods', cycle.predictionsAreShown !== false, false, function changeShown(predictionsAreShown) {
     requestChange({ predictionsAreShown })
   })
   appendSourceNumber(appendSwitchRow(
@@ -114,7 +114,7 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
     appendElement(predictionCard, 'p', 'bt-cycle-settings-note', 'Enter your usual cycle length to use the other choices.')
   }
 
-  appendElement(predictionCard, 'span', 'bt-cycle-settings-ahead-label', 'Days to predict past your last known period')
+  appendElement(predictionCard, 'span', 'bt-cycle-settings-ahead-label', 'Days to estimate past your last known period')
   const aheadRow = appendElement(predictionCard, 'div', 'bt-cycle-settings-ahead-row')
   for (const oneDayCount of loadMenstrualCyclePolicyRuleValuesById('menstrual.prediction.daysAhead').choices) {
     const aheadButton = appendElement(aheadRow, 'button', 'bt-cycle-setup-choice-button', String(oneDayCount))

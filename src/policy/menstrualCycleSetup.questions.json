@@ -14,7 +14,7 @@
       "kind": "earlierPeriodStarts",
       "onlyWhenAnswered": "lastPeriodStartDate",
       "title": "Earlier periods",
-      "help": "Add the first day of any earlier periods you remember, as many as you like. They go in your log and can help predict the next one. Nothing to add? Tap Next.",
+      "help": "Add the first day of any earlier periods you remember, as many as you like. They go in your log and can help estimate the next one. Nothing to add? Tap Next.",
       "canBeAnsweredNotSure": false,
       "earliestDaysAgo": 3650
     },
@@ -65,7 +65,7 @@
     {
       "id": "timing",
       "kind": "timingChoice",
-      "title": "How should predictions work?",
+      "title": "How should estimates work?",
       "help": "You can change this later in settings.",
       "onlyWhenAnswered": "usualCycleLengthDays",
       "choices": [
@@ -82,7 +82,7 @@
         {
           "timingMode": "logsOnly",
           "label": "Use only my logs",
-          "help": "Ignore the cycle lengths you entered. Predictions start after 2 full logged cycles."
+          "help": "Ignore the cycle lengths you entered. Estimates start after 2 full logged cycles."
         }
       ]
     }

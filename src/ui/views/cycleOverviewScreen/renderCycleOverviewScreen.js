@@ -5,7 +5,8 @@
 //
 // Signature: renderCycleOverviewScreen(rootElement, applicationState, eventCallbacks)
 //   applicationState: { cycle, cyclePhases (see listCyclePhases), cycleStatus,
-//                       cycleEntries, userEntries, userTopics?, todayDate, shownDate?,
+//                       cycleEntries, userEntries, userTopics?, todayDate,
+//                       shownTabName? ('Cycle' unless 'Calendar'), shownDate?,
 //                       shownPhaseType?, scrollPosition?,
 //                       openedRoundStartDate?, deviceSpecificSettings? }
 //   The user chooses which topics are included. The cycle keeps the ones taken
@@ -46,7 +47,7 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
   let shownDate = applicationState.shownDate || todayDate
   // null: the phase of the shown day.
   let pickedPhaseType = applicationState.shownPhaseType || null
-  let shownTabName = 'Cycle'
+  let shownTabName = applicationState.shownTabName || 'Cycle'
 
   rootElement.classList.add('bt-cycle-overview-shell')
 

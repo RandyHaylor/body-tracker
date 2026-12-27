@@ -35,8 +35,8 @@
     {
       "id": "ovulation",
       "element": ".bt-cycle-calendar-ovulation",
-      "title": "Likely ovulation",
-      "text": "The days an egg is most likely released. It is only an estimate from your dates.{source:likelyOvulation}"
+      "title": "Ovulation",
+      "text": "Around when an egg is released. It is only an estimate from your dates.{source:likelyOvulation}"
     },
     {
       "id": "luteal",
@@ -46,9 +46,9 @@
     },
     {
       "id": "nextPeriod",
-      "element": ".bt-cycle-calendar-bar--expected.bt-cycle-overview-phase--menstrual",
+      "element": ".bt-cycle-calendar-day--near-start",
       "title": "Your next period",
-      "text": "When the app expects your next period. Faint days are still to come, striped days are estimated, and solid days are the ones you logged."
+      "text": "The thick circle is the day the app estimates. The thinner ones around it are there because it can come earlier or later. Solid days are the ones you logged, faint days are estimates."
     },
     {
       "id": "whatGoesInCycle",

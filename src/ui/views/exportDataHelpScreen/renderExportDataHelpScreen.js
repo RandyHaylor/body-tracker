@@ -79,7 +79,7 @@ export function renderExportDataHelpScreen(rootElement, applicationState, eventC
 
   const csvSection = appendSection(
     'csv', 'CSV Table',
-    'Your entries, periods and predictions (marked as predicted) as a table for Excel, Google Sheets or other programs, in a password-protected zip file. On Windows it needs a program like 7-Zip. It cannot be loaded back into the app.'
+    'Your entries, periods and estimates (marked as estimated) as a table for Excel, Google Sheets or other programs, in a password-protected zip file. On Windows it needs a program like 7-Zip. It cannot be loaded back into the app.'
   )
   const passwordField = renderSecureMaskedPasswordField(appendElement(csvSection, 'div', ''), { placeholder: 'Password for this file' })
   const repeatedPasswordField = renderSecureMaskedPasswordField(appendElement(csvSection, 'div', ''), { placeholder: 'Repeat the password' })

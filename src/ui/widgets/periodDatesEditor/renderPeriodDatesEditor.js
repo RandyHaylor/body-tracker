@@ -71,7 +71,7 @@ export function renderPeriodDatesEditor(rootElement, applicationState, eventCall
       switchButton.setAttribute('aria-checked', String(isOutlier))
     })
     appendElement(parentElement, 'p', 'bt-cycle-overview-note',
-      'The cycle leading up to this period was an uncommon length. It is left out of averages and predictions.')
+      'The cycle leading up to this period was an uncommon length. It is left out of averages and estimates.')
   }
 
   function readChosenPeriod(endDate) {
