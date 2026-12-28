@@ -39,7 +39,7 @@ import { renderErrorBubbleOverlay } from '../../ui/widgets/errorBubbleOverlay/re
 import { createMenstrualCycleFromPreset } from '../../cycles/createMenstrualCycleFromPreset.js'
 import { buildCycleEntryFromPickedReading } from '../../cycles/buildCycleEntryFromPickedReading.js'
 import { estimateMenstrualCycleStatusForDate } from '../../cycles/estimateMenstrualCycleStatusForDate.js'
-import { addEarlierPeriodStartsFromSetup } from '../../cycles/addEarlierPeriodStartsFromSetup.js'
+import { answerCloseStarts } from '../../cycles/answerCloseStarts.js'
 import notHavingPeriods from '../../policy/notHavingPeriods.json' with { type: 'json' }
 import { answerMissedPeriods } from '../../cycles/answerMissedPeriods.js'
 import { attachRecordedBreaks } from '../../cycles/attachRecordedBreaks.js'
@@ -56,7 +56,11 @@ import { offerFileForDownload } from '../../report/offerFileForDownload.js'
 import { markFlowAsNotPartOfPeriod } from '../../cycles/markFlowAsNotPartOfPeriod.js'
 import { markPeriodAsOutlier } from '../../cycles/markPeriodAsOutlier.js'
 import { removeCycleFromUserData } from '../../cycles/removeCycleFromUserData.js'
-import { setLastPeriodStartFromSetup } from '../../cycles/setLastPeriodStartFromSetup.js'
+import { enterPeriodStartsFromSetup } from '../../cycles/enterPeriodStartsFromSetup.js'
+import { fillGapsBesideNewStarts } from '../../cycles/fillGapsBesideNewStarts.js'
+import { findCloseStartsToAskAbout } from '../../cycles/findCloseStartsToAskAbout.js'
+import { listFlowDatesFromCycleEntries } from '../../cycles/listFlowDatesFromCycleEntries.js'
+import { listUnusualCyclesToAskAbout } from '../../cycles/listUnusualCyclesToAskAbout.js'
 import { listCyclePhases } from '../../cycles/listCyclePhases.js'
 import { convertIsoTimestampToLocalCalendarDateString } from '../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
 import { logProblem } from '../../logging/logProblem.js'
@@ -167,10 +171,89 @@ function askAboutMissedPeriodsOrContinue(context, cycleIdentifier, missedPeriods
   })
 }
 
+// Start dates too close together that the user has not answered yet, one group after
+// the other. They are saved already.
+function askAboutCloseStartsOrContinue(context, cycleIdentifier, continueAfterwards) {
+  const latestCycle = findUserCycle(context, cycleIdentifier)
+  const closeStarts = latestCycle ? findCloseStartsToAskAbout(latestCycle) : null
+  if (!closeStarts) {
+    continueAfterwards()
+    return
+  }
+  const removeQuestion = context.renderFunctions.renderCloseStartDatesQuestion(context.mountElement, {
+    closeStarts, flowDates: listFlowDatesFromCycleEntries(readCycleEntriesFromApplicationState(context.applicationState), cycleIdentifier)
+  }, {
+    onAnswered(answers) {
+      saveCycleChangeThenContinue(context, cycleIdentifier, (cycleToChange, { cycleEntries }) => (
+        answerCloseStarts(cycleToChange, answers, readArrayOrEmpty(cycleEntries))
+      ), function askAboutNextGroup() {
+        removeQuestion()
+        askAboutCloseStartsOrContinue(context, cycleIdentifier, continueAfterwards)
+      })
+    }
+  })
+}
+
+// Whether the length of a cycle was unusual, one cycle after the other.
+function askAboutUnusualCyclesOrContinue(context, cycleIdentifier, [cycleToAskAbout, ...otherCycles], continueAfterwards) {
+  if (!cycleToAskAbout) {
+    continueAfterwards()
+    return
+  }
+  const removeQuestion = context.renderFunctions.renderUnusualCycleQuestion(context.mountElement, { cycleToAskAbout }, {
+    onAnswered(isUnusual) {
+      function askAboutNextCycle() {
+        removeQuestion()
+        askAboutUnusualCyclesOrContinue(context, cycleIdentifier, otherCycles, continueAfterwards)
+      }
+      if (!isUnusual) {
+        askAboutNextCycle()
+        return
+      }
+      saveCycleChangeThenContinue(context, cycleIdentifier, (latestCycle) => ({
+        periods: markPeriodAsOutlier(latestCycle.periods, cycleToAskAbout.periodStartDate, true)
+      }), askAboutNextCycle)
+    }
+  })
+}
+
+// After the user entered start dates, which are saved as entered: asks about those
+// too close together, then about periods that may be missing, then about cycles of an
+// unusual length (user, 2026-12-27).
+//   cycleBefore: the cycle before they were entered
+function askAboutEnteredStartsThenContinue(context, cycleIdentifier, cycleBefore, continueAfterwards) {
+  askAboutCloseStartsOrContinue(context, cycleIdentifier, function fillGaps() {
+    let missedPeriodsToAskAbout = []
+    saveCycleChangeThenContinue(context, cycleIdentifier, (latestCycle) => {
+      const { missedPeriods, ...changedFields } = fillGapsBesideNewStarts(cycleBefore, latestCycle)
+      missedPeriodsToAskAbout = missedPeriods
+      return changedFields
+    }, askAboutNextGap)
+
+    function askAboutNextGap() {
+      const [missedPeriods, ...otherGaps] = missedPeriodsToAskAbout
+      if (missedPeriods) {
+        missedPeriodsToAskAbout = otherGaps
+        askAboutMissedPeriodsOrContinue(context, cycleIdentifier, missedPeriods, askAboutNextGap)
+        return
+      }
+      // A real date entered for an estimate can be too close to another one as well.
+      askAboutCloseStartsOrContinue(context, cycleIdentifier, function askAboutLengths() {
+        const latestCycle = findUserCycle(context, cycleIdentifier)
+        askAboutUnusualCyclesOrContinue(
+          context, cycleIdentifier, latestCycle ? listUnusualCyclesToAskAbout(cycleBefore, latestCycle) : [], continueAfterwards
+        )
+      })
+    }
+  })
+}
+
 // Saves changed readings together with what they mean for the cycle's periods.
 // Flow that may be a period but does not fit the pattern is saved first; then
-// the user is asked about it. After a period was added, the user may be asked
-// about estimated ones before it, or whether the cycle leading up to it was unusual.
+// the user is asked about it, and after a Yes about what follows from it (see
+// askAboutEnteredStartsThenContinue). After a period was added without asking, the
+// user may be asked about estimated ones before it, or whether the cycle leading up
+// to it was unusual.
 function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEntries, savedFlowEntry, markWasTakenOff }, continueAfterSave) {
   let bleedingToAskAbout = null
   let cycleToAskAbout = null
@@ -201,53 +284,31 @@ function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEnt
       bleeding: bleedingToAskAbout, periods: periodsAfterSave, isNotHavingPeriods
     }, {
       onPeriodConfirmed(startDate) {
-        saveAnswer((latestCycle, latestUserData) => {
-          const { periods, breaks, cycleEntries, ...questions } = confirmBleedingAsPeriod(
-            latestCycle, bleedingToAskAbout, startDate, readArrayOrEmpty(latestUserData.cycleEntries)
-          )
-          cycleToAskAbout = questions.cycleToAskAbout
-          missedPeriodsToAskAbout = questions.missedPeriodsToAskAbout
-          return { periods, breaks, cycleEntries }
-        })
+        const cycleBefore = findUserCycle(context, cycleIdentifier)
+        saveAnswer((latestCycle, { cycleEntries }) => (
+          confirmBleedingAsPeriod(latestCycle, bleedingToAskAbout, startDate, readArrayOrEmpty(cycleEntries))
+        ), () => askAboutEnteredStartsThenContinue(context, cycleIdentifier, cycleBefore, continueAfterSave))
       },
       onPeriodDenied() {
         saveAnswer((latestCycle, { cycleEntries }) => ({
           cycleEntries: markFlowAsNotPartOfPeriod(cycleEntries, cycleIdentifier, bleedingToAskAbout, true)
-        }))
+        }), continueAfterSave)
       }
     })
-    function saveAnswer(buildCycleFields) {
+    function saveAnswer(buildCycleFields, continueAfterAnswer) {
       saveCycleChangeThenContinue(context, cycleIdentifier, buildCycleFields, function closeWizardThenContinue() {
         removeWizard()
-        askAboutAddedPeriod()
+        continueAfterAnswer()
       })
     }
   })
 
   function askAboutAddedPeriod() {
-    askAboutMissedPeriodsOrContinue(context, cycleIdentifier, missedPeriodsToAskAbout, askAboutUnusualCycleOrContinue)
-  }
-
-  function askAboutUnusualCycleOrContinue() {
-    if (!cycleToAskAbout) {
-      continueAfterSave()
-      return
-    }
-    const removeQuestion = context.renderFunctions.renderUnusualCycleQuestion(context.mountElement, { cycleToAskAbout }, {
-      onAnswered(isUnusual) {
-        function closeQuestionThenContinue() {
-          removeQuestion()
-          continueAfterSave()
-        }
-        if (!isUnusual) {
-          closeQuestionThenContinue()
-          return
-        }
-        saveCycleChangeThenContinue(context, cycleIdentifier, (latestCycle) => ({
-          periods: markPeriodAsOutlier(latestCycle.periods, cycleToAskAbout.periodStartDate, true)
-        }), closeQuestionThenContinue)
-      }
-    })
+    askAboutMissedPeriodsOrContinue(context, cycleIdentifier, missedPeriodsToAskAbout, () => (
+      askAboutCloseStartsOrContinue(context, cycleIdentifier, () => (
+        askAboutUnusualCyclesOrContinue(context, cycleIdentifier, cycleToAskAbout ? [cycleToAskAbout] : [], continueAfterSave)
+      ))
+    ))
   }
 }
 
@@ -366,6 +427,10 @@ function readTodayLocalCalendarDate() {
 function readUserCyclesFromApplicationState(applicationState) {
   const storedUserCycles = applicationState && applicationState.userData && applicationState.userData.userCycles
   return readArrayOrEmpty(storedUserCycles).map((oneUserCycle) => attachRecordedBreaks(oneUserCycle, readCycleEntriesFromApplicationState(applicationState)))
+}
+
+function findUserCycle(context, cycleIdentifier) {
+  return readUserCyclesFromApplicationState(context.applicationState).find((oneUserCycle) => oneUserCycle.id === cycleIdentifier)
 }
 
 function readCycleEntriesFromApplicationState(applicationState) {
@@ -940,6 +1005,11 @@ const SCREEN_DISPATCH_TABLE = {
       .find((oneUserCycle) => oneUserCycle.id === requestedCycleIdentifier)
     const allCycleEntries = readCycleEntriesFromApplicationState(context.applicationState)
     const todayDate = readTodayLocalCalendarDate()
+    function reshowOverview(dateToShow, roundStartDateToOpen, tabNameToShow) {
+      context.transitionToScreen('cycleOverview', {
+        cycleId: requestedCycleIdentifier, shownDate: dateToShow, openedRoundStartDate: roundStartDateToOpen, shownTabName: tabNameToShow
+      })
+    }
     context.renderFunctions.renderCycleOverviewScreen(context.mountElement, {
       cycle: requestedCycle,
       cyclePhases: listCyclePhases(allCycleEntries, requestedCycle, todayDate),
@@ -962,14 +1032,13 @@ const SCREEN_DISPATCH_TABLE = {
           context.transitionToScreen('cycleOverview', { cycleId: requestedCycleIdentifier, ...shownPlace })
         })
       },
-      onCycleChangeRequested({ missedPeriodsToAskAbout, ...changedCycleFields }, dateToShow, roundStartDateToOpen, tabNameToShow) {
-        function reshowOverview() {
-          context.transitionToScreen('cycleOverview', {
-            cycleId: requestedCycleIdentifier, shownDate: dateToShow, openedRoundStartDate: roundStartDateToOpen, shownTabName: tabNameToShow
-          })
-        }
+      onCycleChangeRequested(changedCycleFields, ...placeToShow) {
+        saveCycleChangeThenContinue(context, requestedCycleIdentifier, changedCycleFields, () => reshowOverview(...placeToShow))
+      },
+      onPeriodEntered(changedCycleFields, ...placeToShow) {
+        const cycleBefore = findUserCycle(context, requestedCycleIdentifier)
         saveCycleChangeThenContinue(context, requestedCycleIdentifier, changedCycleFields, () => (
-          askAboutMissedPeriodsOrContinue(context, requestedCycleIdentifier, missedPeriodsToAskAbout, reshowOverview)
+          askAboutEnteredStartsThenContinue(context, requestedCycleIdentifier, cycleBefore, () => reshowOverview(...placeToShow))
         ))
       },
       // Today means now; a past day the user picked means that day.
@@ -1062,15 +1131,13 @@ const SCREEN_DISPATCH_TABLE = {
       todayDate: readTodayLocalCalendarDate()
     }, {
       onSaveRequested({ lastPeriodStartDate, earlierPeriodStartDates = [], setupAnswers, timingMode, acceptedCycleLengths }) {
+        let cycleBefore = null
         saveCycleChangeThenContinue(context, requestedCycleIdentifier, (latestCycle, { cycleEntries }) => {
+          cycleBefore = latestCycle
           const answeredFields = { setupAnswers, timingMode, ...(acceptedCycleLengths ? { acceptedCycleLengths } : {}) }
-          const answeredCycle = { ...latestCycle, ...answeredFields }
-          const lastPeriodFields = setLastPeriodStartFromSetup(answeredCycle, lastPeriodStartDate, cycleEntries)
-          return {
-            ...answeredFields,
-            ...addEarlierPeriodStartsFromSetup({ ...answeredCycle, ...lastPeriodFields }, earlierPeriodStartDates, lastPeriodFields.cycleEntries)
-          }
-        }, leaveScreen)
+          const startDates = earlierPeriodStartDates.concat(lastPeriodStartDate || [])
+          return { ...answeredFields, ...enterPeriodStartsFromSetup({ ...latestCycle, ...answeredFields }, startDates, cycleEntries) }
+        }, () => askAboutEnteredStartsThenContinue(context, requestedCycleIdentifier, cycleBefore, leaveScreen))
       },
       onCancelled: leaveScreen
     })

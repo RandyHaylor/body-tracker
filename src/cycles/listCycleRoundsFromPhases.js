@@ -5,7 +5,8 @@
 //     isPredicted: its start, or its end once finished, is a prediction,
 //     isInterrupted: followed by a break, so its phases are not known; one still
 //                    going: nothing was logged for so long that it is a break,
-//     isLeftOut: the user marked the period after it as an outlier }
+//     isLeftOut: the user marked the period after it as an outlier,
+//     touchesCloseStart?: ignored in averages (see listFinishedCycles) }
 //   periods: the cycle's stored periods
 
 import { addCalendarDaysToDateString } from './addCalendarDaysToDateString.js'
@@ -28,7 +29,8 @@ export function listCycleRoundsFromPhases(cyclePhases, periods) {
         (onePeriod) => onePeriod.isOutlier && onePeriod.startDate === addCalendarDaysToDateString(endDate, 1)
       ),
       isInterrupted: phasesOfRound.some((onePhase) => Boolean(onePhase.isBreak) || (!isCurrentRound && onePhase.type === 'unknown')),
-      isPredicted: phasesOfRound.some((onePhase) => onePhase.cycleStartIsPredicted || (!isCurrentRound && onePhase.cycleEndIsPredicted))
+      isPredicted: phasesOfRound.some((onePhase) => onePhase.cycleStartIsPredicted || (!isCurrentRound && onePhase.cycleEndIsPredicted)),
+      ...(phasesOfRound.some((onePhase) => onePhase.touchesCloseStart) ? { touchesCloseStart: true } : {})
     }
   }).reverse()
 }

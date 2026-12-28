@@ -11,10 +11,8 @@
 //   - Readings dedupe by id, so merging the same backup twice adds nothing.
 //   - Missing or malformed lists count as empty.
 
-import { loadMenstrualCyclePolicyRuleValuesById } from '../policy/loadMenstrualCyclePolicyRuleValuesById.js'
 import { adjustPeriodsToLoggedFlow } from '../cycles/adjustPeriodsToLoggedFlow.js'
 import { checkWhetherDateSpansTouch } from '../cycles/checkWhetherDateSpansTouch.js'
-import { countCalendarDaysBetweenDateStrings } from '../cycles/countCalendarDaysBetweenDateStrings.js'
 import { listFlowDatesFromCycleEntries } from '../cycles/listFlowDatesFromCycleEntries.js'
 import { listNotPeriodSpans } from '../cycles/listNotPeriodSpans.js'
 
@@ -25,16 +23,11 @@ function mergePeriodsOfCycle(existingCycle, incomingCycle, existingCycleEntries,
   if (incomingBreaks.length + incomingPeriods.length + incomingRemovedPredictions.length === 0) return existingCycle
   const existingPeriods = existingCycle.periods || []
   const existingSpans = existingPeriods.concat(listNotPeriodSpans(existingCycleEntries, existingCycle.id))
-  const minimumDaysBetweenStarts =
-    loadMenstrualCyclePolicyRuleValuesById('menstrual.period.minimumDaysBetweenStarts').days
   const isNew = (incomingSpan) => !existingSpans.some((oneSpan) => checkWhetherDateSpansTouch(oneSpan, incomingSpan))
-  const isFarFromExistingStarts = (incomingPeriod) => existingPeriods.every(
-    (onePeriod) => Math.abs(countCalendarDaysBetweenDateStrings(onePeriod.startDate, incomingPeriod.startDate)) >= minimumDaysBetweenStarts
-  )
   return {
     ...existingCycle,
     periods: adjustPeriodsToLoggedFlow(
-      existingPeriods.concat(incomingPeriods.filter((onePeriod) => isNew(onePeriod) && isFarFromExistingStarts(onePeriod))),
+      existingPeriods.concat(incomingPeriods.filter(isNew)),
       listFlowDatesFromCycleEntries(mergedCycleEntries, existingCycle.id),
       (existingCycle.setupAnswers || {}).usualPeriodLengthDays
     ),

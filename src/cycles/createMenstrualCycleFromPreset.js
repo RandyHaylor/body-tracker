@@ -28,11 +28,15 @@ export function createMenstrualCycleFromPreset({ generateIdentifier, createdAtIs
     predictAheadDays: loadMenstrualCyclePolicyRuleValuesById('menstrual.prediction.daysAhead').days,
     // Start dates of predicted periods the user removed.
     removedPredictions: [],
+    // Start dates close together that the user kept (see findCloseStartsToAskAbout).
+    closeStartDatesKept: [],
     // Periods are their own records, found from logged flow or set by the user:
     // [{ startDate, endDate, startIsSetByUser, endIsSetByUser, isPredicted?,
-    // isOutlier? }], oldest first. isPredicted: nothing was logged, an
-    // estimate between two known ones. isOutlier: the cycle leading up to it was an uncommon
-    // length and is left out of calculations.
+    // isOutlier?, isConfirmedByUser?, enteredEndDate? }], oldest first.
+    // isPredicted: nothing was logged, an estimate between two known ones.
+    // isOutlier: the cycle leading up to it was an uncommon length and is left out of
+    // calculations. isConfirmedByUser: the app found it, and the user said which
+    // bleeding belongs to it. enteredEndDate: see keepPeriodsApart.
     // Symptoms never point to one.
     periods: [],
     // "I did not have a period", said about an estimate in a gap: from that day to

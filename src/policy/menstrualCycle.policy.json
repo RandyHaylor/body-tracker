@@ -32,16 +32,14 @@
       ]
     },
     {
-      "id": "menstrual.period.minimumDaysBetweenStarts",
+      "id": "menstrual.prediction.daysAroundRemovedEstimate",
       "version": 1,
-      "status": "sourced",
-      "description": "Two dates closer than this mean the same period, for example when setup is answered again or a backup is merged. It is the shortest cycle the source accepts.",
+      "status": "app-choice",
+      "description": "After the user removed an estimated period, no other is estimated closer to that date than this: the estimate for the same period moves a little as more is logged. It never says anything about dates the user entered. The app's own choice, without a source.",
       "values": {
         "days": 10
       },
-      "referenceIds": [
-        "bull-2019-cycle-characteristics"
-      ]
+      "referenceIds": []
     },
     {
       "id": "menstrual.period.maximumGapDays",

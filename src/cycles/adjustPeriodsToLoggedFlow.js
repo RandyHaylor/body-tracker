@@ -55,8 +55,10 @@ export function adjustPeriodsToLoggedFlow(periods, flowDates, usualPeriodLengthD
   const sortByStart = (leftPeriod, rightPeriod) => (leftPeriod.startDate < rightPeriod.startDate ? -1 : 1)
   const adjustedPeriods = [...(periods || [])].sort(sortByStart)
   for (let periodIndex = 0; periodIndex < adjustedPeriods.length; periodIndex++) {
-    // Flow inside another period belongs to that one.
-    const availableFlowDates = flowDates.filter((oneDate) => !adjustedPeriods.some(
+    const nextPeriod = adjustedPeriods.slice(periodIndex + 1).find((onePeriod) => !onePeriod.isPredicted)
+    // Flow inside another period belongs to that one, and flow from the next start on
+    // to the next one.
+    const availableFlowDates = flowDates.filter((oneDate) => (!nextPeriod || oneDate < nextPeriod.startDate) && !adjustedPeriods.some(
       (otherPeriod, otherIndex) => otherPeriod && otherIndex !== periodIndex
         && oneDate >= otherPeriod.startDate && oneDate <= otherPeriod.endDate
     ))

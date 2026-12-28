@@ -25,14 +25,14 @@ export function predictPeriodsAhead(periods, cycle) {
   const periodLengthDays = readUsualPeriodLengthDays(periods, cycle)
   const predictAheadDays = readPredictAheadDays(cycle)
   const blockingBreak = findBlockingBreak(periods, cycle)
-  const minimumDaysBetweenStarts = loadMenstrualCyclePolicyRuleValuesById('menstrual.period.minimumDaysBetweenStarts').days
+  const daysAroundRemovedEstimate = loadMenstrualCyclePolicyRuleValuesById('menstrual.prediction.daysAroundRemovedEstimate').days
 
   const predictedPeriods = []
   for (let daysAhead = cycleLengthDays; daysAhead <= predictAheadDays; daysAhead += cycleLengthDays) {
     const startDate = addCalendarDaysToDateString(lastStartDate, daysAhead)
     if (blockingBreak && startDate >= blockingBreak.startDate) break
     const isRemoved = (cycle.removedPredictions || []).some(
-      (oneDate) => Math.abs(countCalendarDaysBetweenDateStrings(oneDate, startDate)) < minimumDaysBetweenStarts
+      (oneDate) => Math.abs(countCalendarDaysBetweenDateStrings(oneDate, startDate)) < daysAroundRemovedEstimate
     )
     if (isRemoved || startDate <= periods[periods.length - 1].endDate) continue
     predictedPeriods.push({

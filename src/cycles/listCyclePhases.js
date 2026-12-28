@@ -8,6 +8,7 @@
 //     startIsEstimated, endIsEstimated,
 //     cycleStartDate (null: not in a known or predicted cycle),
 //     cycleStartIsPredicted, cycleEndIsPredicted,
+//     touchesCloseStart?: its cycle is ignored in averages (see listFinishedCycles),
 //     isBreak?: nothing was logged for longer than the app estimates ahead, or
 //               "Not having periods" follows,
 //     state: 'past' | 'current' | 'future' }
@@ -118,9 +119,12 @@ export function listCyclePhases(cycleEntries, cycle, todayDate) {
   const blockingBreak = findBlockingBreak(knownPeriods, cycle)
   const lastCycleEstimate = isBreakByNow || blockingBreak ? NOTHING_KNOWN : estimateEndOfLastCycle(knownPeriods, cycle, todayDate)
   // Followed by a break: the phases up to the next period are not known.
+  const finishedCycles = listFinishedCycles(knownPeriods, cycle)
   const startDatesBeforeBreak = new Set(
-    listFinishedCycles(knownPeriods, cycle).filter((oneCycle) => oneCycle.isInterrupted).map((oneCycle) => oneCycle.startDate)
+    finishedCycles.filter((oneCycle) => oneCycle.isInterrupted).map((oneCycle) => oneCycle.startDate)
   )
+
+  const ignoredStartDates = new Set(finishedCycles.filter((oneCycle) => oneCycle.touchesCloseStart).map((oneCycle) => oneCycle.startDate))
 
   allPeriods.forEach((onePeriod, periodIndex) => {
     const cycleStartDate = onePeriod.startDate
@@ -131,7 +135,10 @@ export function listCyclePhases(cycleEntries, cycle, todayDate) {
       ? !startDatesBeforeBreak.has(cycleStartDate)
       : nextStartDate !== null
     const cycleEndIsPredicted = nextPeriod ? Boolean(nextPeriod.isPredicted) : nextStartDate !== null
-    const cycleDetails = { cycleStartDate, cycleStartIsPredicted: Boolean(onePeriod.isPredicted), cycleEndIsPredicted }
+    const cycleDetails = {
+      cycleStartDate, cycleStartIsPredicted: Boolean(onePeriod.isPredicted), cycleEndIsPredicted,
+      ...(ignoredStartDates.has(cycleStartDate) ? { touchesCloseStart: true } : {})
+    }
     const lastDateBeforeNextPeriod = nextStartDate ? addCalendarDaysToDateString(nextStartDate, -1) : null
 
     let periodEndDate = findPeriodEndDate(onePeriod, usualPeriodLengthDays, flowFreeDates, todayDate)

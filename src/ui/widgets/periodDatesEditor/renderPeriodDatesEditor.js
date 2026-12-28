@@ -97,7 +97,7 @@ export function renderPeriodDatesEditor(rootElement, applicationState, eventCall
       forwardText: 'Next',
       handleForward: showLastDayQuestion,
       handleDaySelected(calendarDate) {
-        const dayIsTaken = otherPeriods.some((onePeriod) => !onePeriod.isPredicted && calendarDate >= onePeriod.startDate && calendarDate <= onePeriod.endDate)
+        const dayIsTaken = otherPeriods.some((onePeriod) => !onePeriod.isPredicted && onePeriod.startDate === calendarDate)
         if (dayIsTaken) return DAY_IS_TAKEN_TEXT
         chosenStartDate = calendarDate
         return null

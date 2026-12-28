@@ -1,9 +1,9 @@
 {
- "version": "3d34d44df647",
+ "version": "74b974d582d1",
  "files": [
   [
    "./",
-   "llOP3tVsNrS1kLMXOy6ahPmTk6uVqqPAq4TmI6ncq1w="
+   "NqjK0ELqCzcRnOSGbBcMeNZEccwwn8lKaYmhGTAGqGE="
   ],
   [
    "./manifest.json",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "so10stGsRQ3ylVtNFJp3PU9Ih3rrhvBrBl1n7/y855o="
+   "fkfy24tlFpZcU/kIhB89XmLXuVltqKfIqldiVfvKGIs="
   ],
   [
    "./src/app/backUpUserDataToGoogleDriveInBackground.js",
@@ -39,7 +39,7 @@
   ],
   [
    "./src/app/bootApplication.js",
-   "JyC2Ao+Xtlkh3rD2NEndfnMmrI1TS7so34yhAiluYtc="
+   "f0OSbj7Q88qw9IUippJw6s9Xh3qZjQJjQvZnQLBc7uY="
   ],
   [
    "./src/app/checkGoogleDriveSignIn.js",
@@ -154,12 +154,12 @@
    "ZMOno0u2U5lkokvlBXCIt//r4LTPr3p5fEOYnTBL3iU="
   ],
   [
-   "./src/cycles/addEarlierPeriodStartsFromSetup.js",
-   "wm16MHpNcSH2BhdXOtFQX4vupX24z4JO+jM5y6LkQIg="
+   "./src/cycles/adjustPeriodsToLoggedFlow.js",
+   "9kSq7o5JYP80kmYoEoporj0c3apOYinJ+T8jPXhE5UM="
   ],
   [
-   "./src/cycles/adjustPeriodsToLoggedFlow.js",
-   "8sCy8xhboXlbwsSA45qIGoWpxSPadrpYH15wMxQeB4I="
+   "./src/cycles/answerCloseStarts.js",
+   "J8HSkKI2u7kRIVi79ArbRS3AQmzE6cQ5pTpy/XT7mJI="
   ],
   [
    "./src/cycles/answerMissedPeriods.js",
@@ -203,7 +203,7 @@
   ],
   [
    "./src/cycles/confirmBleedingAsPeriod.js",
-   "mXBdyHmc/dLPRFHzVrTH2LevjPbfuAclQ64YMJjSlgY="
+   "hWzRCXUiXj1gaaJUgB1i4YaPKdAZoJz/dcorKta0peo="
   ],
   [
    "./src/cycles/convertIsoTimestampToLocalCalendarDateString.js",
@@ -215,7 +215,7 @@
   ],
   [
    "./src/cycles/createMenstrualCycleFromPreset.js",
-   "F7wkek7bTwuJ8+B2s24Mf13FFPfwH34VEImuNp841LA="
+   "KFIyGKmTj6EEZBPvXQBL/mMLMuTIkxCBlflId1LEXhU="
   ],
   [
    "./src/cycles/detectUsualLengths.js",
@@ -226,8 +226,8 @@
    "sAyWB52HOOQRYTVhasyXOat/eli9YxdW5Ch0IZQ1D1Q="
   ],
   [
-   "./src/cycles/enterPeriodStartFromSetup.js",
-   "fZYeJad5GlZJhOKWN+AnGTyObNQUq9oFeS1/Nna62DE="
+   "./src/cycles/enterPeriodStartsFromSetup.js",
+   "xtAx+uvbvh/u79DKF0ZY6gJg93JHMzJXvlVsPnTGMYc="
   ],
   [
    "./src/cycles/estimateMenstrualCycleStatusForDate.js",
@@ -235,11 +235,19 @@
   ],
   [
    "./src/cycles/estimatePeriodsInGap.js",
-   "0IlxAawpllW6ksrZBqJ/wVLZyQiO3FbW3R+2jW9x6Xg="
+   "LsUuUzsy2oaiot4tAQphTXQ61xjK8q0NLmPNUOEb2wI="
+  ],
+  [
+   "./src/cycles/fillGapsBesideNewStarts.js",
+   "1xJ1VSscTSAvP3CqlXJI7eJLYwt2vnfWqkW8zGSTvPU="
   ],
   [
    "./src/cycles/findBlockingBreak.js",
    "0qlV8ndG8fG1vPAeJ/QFaewPwVc0Qvnjs+UcwvsurpA="
+  ],
+  [
+   "./src/cycles/findCloseStartsToAskAbout.js",
+   "lIcBukY24ls3cjcK6f5HvK2OWzSMrguHIOoLlclDbYg="
   ],
   [
    "./src/cycles/findRecordedBreakOnDate.js",
@@ -255,19 +263,23 @@
   ],
   [
    "./src/cycles/keepPeriodsApart.js",
-   "YI1Q/tpEiNuI5x78NvHzJOTtR/yaLtoh1fMLGeNvp6M="
+   "awJNw2VrZvAeT8DC7X2dcUtnWDX7G4HDpKepVr0Kvn8="
+  ],
+  [
+   "./src/cycles/listCloseStartGroups.js",
+   "sM04zD0Mfuvg39h9e/gPy5TyXgmSjLtEt0sKoQPFbOk="
   ],
   [
    "./src/cycles/listCountedCycleStartDates.js",
-   "dOLbdmZLxUqzqqK0VxRJQCThWwJ72drrp/Bp2Gv4DqA="
+   "UeC/QrYP0Ym9mfa6KwD0pCqRlK40zgsR1BsXAZ2NH5A="
   ],
   [
    "./src/cycles/listCyclePhases.js",
-   "yE5koUTx6wavsLgJ5zTXo14TBz74wp3VPfsALuhW8bs="
+   "Mc+5zPnpkvEvm+qS54oqhu2VdcJhuIFzG+gW8NLo8X4="
   ],
   [
    "./src/cycles/listCycleRoundsFromPhases.js",
-   "6uWiurZqbND0D+amYaOUz/qWS2bWQjV/nRNhrGqZWIc="
+   "9+mrqjiXJigAcwtIpLq7eS/x3B6Zun6Y/tK22ymMe5s="
   ],
   [
    "./src/cycles/listEstimatedPeriodStarts.js",
@@ -275,7 +287,7 @@
   ],
   [
    "./src/cycles/listFinishedCycles.js",
-   "WSvqiiplqOgw+yJaCquqmMajZau1JId4bXwY3nxm6Wc="
+   "N67QiXVOhhvXiQFh8vZRNomCU5SvESTchHr+jalAil0="
   ],
   [
    "./src/cycles/listFlowDatesFromCycleEntries.js",
@@ -286,8 +298,16 @@
    "D1VpYL2EJhc82q3aBgOmKhVAoJ+CnSMIxrh0DDYq5hc="
   ],
   [
+   "./src/cycles/listNeighborPeriods.js",
+   "OYmLUZK0k29tHjW9pjDqr2ekoDs6SSGCXOI5ad5YnIM="
+  ],
+  [
    "./src/cycles/listNotPeriodSpans.js",
    "FEvGyF6SxgYkaPBPShQqCoU+KGr57N/AqExY0Z4xjDI="
+  ],
+  [
+   "./src/cycles/listUnusualCyclesToAskAbout.js",
+   "8ikVGLRPqyOl9iMWDWU8Cu49TjPGa0ZXmyvp/b+Z8tE="
   ],
   [
    "./src/cycles/markFlowAsNotPartOfPeriod.js",
@@ -311,7 +331,7 @@
   ],
   [
    "./src/cycles/predictPeriodsAhead.js",
-   "vDR3xZJjL5jV12HpSgzCzyUXO45Jip9CJPA3BNHvPp8="
+   "ST4TE2Fdk3pltWJ+adbho3Bw7Q+taO1B/2NQ7Ki1Ttw="
   ],
   [
    "./src/cycles/readAcceptedCycleLengths.js",
@@ -331,7 +351,7 @@
   ],
   [
    "./src/cycles/readUsualPeriodLengthDays.js",
-   "6TNgqIpwjuIJ+k2fE8SB6v77KCWI3AfAuoSBmDLKB2g="
+   "rbpjkbjYv7QCF2rKLkojHczj3xYZsPUUxs/6MbWRzVE="
   ],
   [
    "./src/cycles/rejectPeriod.js",
@@ -342,16 +362,16 @@
    "RXeirqdXlKIIzwiLztESZkIMMstrZba8fYQG8jZ89sk="
   ],
   [
-   "./src/cycles/setLastPeriodStartFromSetup.js",
-   "Px8uHmzIDB3xSfe3Qt5DLRFli3bEiX/CI5YoSlRrWlc="
+   "./src/cycles/restoreRemovedEstimate.js",
+   "zQXwNxvvYBcR6bmCZZgO96d2xfi8/q+SXGCF05SOExY="
   ],
   [
    "./src/cycles/setPeriodDatesByUser.js",
-   "dDvDvPTfCmfEd4f52akvxEK6GC0158IYFjo2T6p31h8="
+   "Rtd24i+8fge5E3jzKT6XmHKq+2x6EFFrzoqdHtNPbpY="
   ],
   [
    "./src/cycles/summarizeCycleLengths.js",
-   "LJktOIwpTfwgGC4bmhrQPWCfdgFGCqCQY51QLOmiWms="
+   "veB5meDhbP9bVBiYfYRVBc8YJQCvwBtzIh/f8oBUUbY="
   ],
   [
    "./src/cycles/summarizeSymptomsByPhase.js",
@@ -675,7 +695,7 @@
   ],
   [
    "./src/persistence/mergeIncomingCycleDataIntoExistingCycleData.js",
-   "d4HL9mbpstzPl5gFDIbERUR+T//npoGkuzhraEGtPl8="
+   "ZOUs9nX7DB0d5+A5ZSsm2C2gmtPB62NZySd0UMQwdKk="
   ],
   [
    "./src/persistence/mergeIncomingUserDataIntoExistingUserData.js",
@@ -739,7 +759,7 @@
   ],
   [
    "./src/policy/menstrualCycle.policy.json",
-   "Im4Fs4YuQ1LCytPI47uAdVBdPonqqDrmgHNY/HBr7wU="
+   "kmHRmEMoJOcmrb6nG05hDhsNjFCC5KMaaDF7XkR8Uxo="
   ],
   [
    "./src/policy/menstrualCycleSetup.questions.json",
@@ -783,7 +803,7 @@
   ],
   [
    "./src/report/buildDoctorReport.js",
-   "PyUf6+I1chYcDHvqE7ncs5F3mGa7RSdxIMa3QEL1cKA="
+   "WnFcR3nIDrk5mv3tzafGHo8aGCr9IfOIbIXq3jsBuTs="
   ],
   [
    "./src/report/buildGraphReport.js",
@@ -1231,11 +1251,11 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleDaysTab.js",
-   "pPVbkGRwcbK8rmO+A58R+oaWRbJgSQbbGXiAqY5aiYQ="
+   "v6YVHb/b/0/mY2To5L7jk/ygJGIDz8jshBVjtcr7w1c="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js",
-   "rzvZRBHsSmltFLKf6DUJTy0BlSAsW90oMvrWdwwKe5s="
+   "RBwM1gE0X+ijG/Lue9rzZxWVpD8fI56z4YGuP7I413A="
   ],
   [
    "./src/ui/views/cycleSettingsScreen/cycleSettingsScreen.css",
@@ -1251,7 +1271,7 @@
   ],
   [
    "./src/ui/views/cycleSetupScreen/renderCycleSetupScreen.js",
-   "liIRJ7E3XOVKYEHyWu/ZFL5ry6Ff8C6kwFyZ1RiF0d4="
+   "PEkTnAZAttPDIUNvVlshVlXJ3IbmZ3mPudY4jR5ipjw="
   ],
   [
    "./src/ui/views/cycleSymptomEntryScreen/cycleSymptomEntryScreen.css",
@@ -1486,6 +1506,14 @@
    "O6P8nJkYc1uog2OsJcO0ODsSNqKZFzm2ROOctQgbpoM="
   ],
   [
+   "./src/ui/widgets/closeStartDatesQuestion/closeStartDatesQuestion.css",
+   "ippCXMNj0iIW7eNYVFb6pkssTQdSia6dLIQ7iXAqkFs="
+  ],
+  [
+   "./src/ui/widgets/closeStartDatesQuestion/renderCloseStartDatesQuestion.js",
+   "ZR2rLhQeEPveTu4hevBuhEPhwVcXi3d8gGJPXNQAO9k="
+  ],
+  [
    "./src/ui/widgets/colorPickerOverlay/colorPickerOverlay.css",
    "3XxodNWq/IFp/m7efgOIEhW6TDHcpFLMe0PT+1Iu9dk="
   ],
@@ -1683,7 +1711,7 @@
   ],
   [
    "./src/ui/widgets/periodDatesEditor/renderPeriodDatesEditor.js",
-   "/E/rzeu49YscIuANUoGKzj9yhpghIslbcQzeh5/ecqc="
+   "sLhWuP/WJ9gghs/Z7dFFbB4X5Cyw8MRrKXJ7SmP/dLI="
   ],
   [
    "./src/ui/widgets/periodQuestionWizard/periodQuestionWizard.css",

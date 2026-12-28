@@ -33,6 +33,7 @@ function describeCycle(finishedCycle) {
   const remarks = []
   if (finishedCycle.hasPrediction) remarks.push('starts or ends with an estimated period')
   if (finishedCycle.isInterrupted) remarks.push('not counted as one cycle')
+  else if (finishedCycle.touchesCloseStart) remarks.push('not part of the averages')
   if (finishedCycle.isLeftOut) remarks.push('marked as unusual')
   return formatDayCount(finishedCycle.lengthDays) + remarks.map((oneRemark) => ', ' + oneRemark).join('')
 }

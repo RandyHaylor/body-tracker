@@ -14,6 +14,7 @@
 //                       openedRoundStartDate? }
 //   eventCallbacks:   { onDayShown(calendarDate), onPhasePicked(phaseType),
 //                       onTopicSelectionRequested(shownPhaseType), onAddSymptomsRequested(calendarDate),
+//                       onPeriodEntered(the same: the user gave a period's dates),
 //                       onCycleChangeRequested(changedCycleFields, shownDate,
 //                                              openedRoundStartDate|null),
 //                       onNotHavingPeriodsRequested(estimatedStartDate) }
@@ -31,6 +32,7 @@ import { markPeriodAsOutlier } from '../../../cycles/markPeriodAsOutlier.js'
 import { pickNextPeriodExplanationId } from '../../../cycles/pickNextPeriodExplanationId.js'
 import { pickPhaseExplanationId } from '../../../cycles/pickPhaseExplanationId.js'
 import { rejectPeriod } from '../../../cycles/rejectPeriod.js'
+import { restoreRemovedEstimate } from '../../../cycles/restoreRemovedEstimate.js'
 import { setPeriodDatesByUser } from '../../../cycles/setPeriodDatesByUser.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
 import { formatMonthAndYear } from '../../formatting/formatMonthAndYear.js'
@@ -236,7 +238,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     const isBreak = listFinishedCycles(periods, cycle).some((oneCycle) => oneCycle.startDate === cycleRound.startDate && oneCycle.isBreak)
       || (Boolean(breakInside) && cycleRound.isInterrupted)
     if (breakInside) remarkText = ' · not having periods from ' + formatShortCalendarDate(breakInside.startDate)
-    else if (cycleRound.isLeftOut) remarkText = ' · left out'
+    else if (cycleRound.isLeftOut || cycleRound.touchesCloseStart) remarkText = ' · left out'
     else if (cycleRound.isPredicted) remarkText = ' · estimated'
     return {
       titleText: formatShortCalendarDate(cycleRound.startDate) + ' – ' + formatShortCalendarDate(cycleRound.endDate),
@@ -272,9 +274,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
       const noteRow = appendElement(roundsCard, 'div', 'bt-cycle-overview-note-row')
       appendElement(noteRow, 'span', 'bt-cycle-overview-note', 'The period estimated for ' + formatShortCalendarDate(oneDate) + ' is removed.')
       appendElement(noteRow, 'button', 'bt-cycle-overview-text-button', 'Undo').addEventListener('click', () => {
-        eventCallbacks.onCycleChangeRequested(
-          { removedPredictions: removedPredictions.filter((otherDate) => otherDate !== oneDate) }, shownDate, null
-        )
+        eventCallbacks.onCycleChangeRequested(restoreRemovedEstimate(cycle, oneDate), shownDate, null)
       })
     }
   }
@@ -286,9 +286,10 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
         'Bleeding on ' + formatShortCalendarDate(oneBleeding.startDate) + ' is not counted as a period.')
       appendElement(noteRow, 'button', 'bt-cycle-overview-text-button', 'Undo').addEventListener('click', () => {
         const daysAreTaken = periods.some((onePeriod) => checkWhetherDateSpansTouch(onePeriod, oneBleeding))
-        const foundPeriod = { ...oneBleeding, startIsSetByUser: false, endIsSetByUser: false }
-        eventCallbacks.onCycleChangeRequested({
-          ...(daysAreTaken ? { periods, breaks: cycle.breaks || [] } : addConfirmedPeriod(cycle, foundPeriod)),
+        const foundPeriod = { ...oneBleeding, startIsSetByUser: false, endIsSetByUser: false, isConfirmedByUser: true }
+        const changedFields = daysAreTaken ? cycle : addConfirmedPeriod(cycle, foundPeriod)
+        eventCallbacks.onPeriodEntered({
+          periods: changedFields.periods, breaks: changedFields.breaks || [],
           cycleEntries: markFlowAsNotPartOfPeriod(cycleEntries, cycle.id, oneBleeding, false)
         }, shownDate, null)
       })
@@ -348,7 +349,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
       editedPeriod, otherPeriods: periods.filter((onePeriod) => onePeriod !== editedPeriod), todayDate
     }, {
       onSaveRequested(chosenDates) {
-        eventCallbacks.onCycleChangeRequested(
+        eventCallbacks.onPeriodEntered(
           setPeriodDatesByUser(cycle, editedPeriod && editedPeriod.startDate, chosenDates, cycleEntries),
           shownDate, chosenDates.startDate
         )
@@ -362,14 +363,15 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
 
   // Corrections change how the cycle is worked out, never the symptoms.
   function appendCorrections(roundCard, { cycleRound, isBreak }) {
-    const { startDate, endDate, isLeftOut, isPredicted } = cycleRound
+    const { startDate, endDate, isLeftOut, isPredicted, touchesCloseStart } = cycleRound
     const foundPeriod = findPeriodOfRound(cycleRound)
-    if (isLeftOut) {
+    if (isLeftOut || touchesCloseStart) {
       appendElement(roundCard, 'p', 'bt-cycle-overview-note', 'Left out of averages and estimates.')
     }
     const correctionRow = appendElement(roundCard, 'div', 'bt-cycle-overview-correction-row')
-    // Breaks, and cycles with a prediction in them, never count in the averages.
-    if (endDate !== null && (isLeftOut || (!isPredicted && !isBreak))) {
+    // Breaks, cycles with a prediction in them, and those beside start dates too
+    // close together never count in the averages.
+    if (endDate !== null && (isLeftOut || (!isPredicted && !isBreak && !touchesCloseStart))) {
       appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', isLeftOut ? 'Count it again' : 'Leave out of averages')
         .addEventListener('click', function changeLeftOut() {
           // The mark is on the period after it: the cycle led up to that one.
@@ -383,9 +385,10 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
       .addEventListener('click', () => openDatesEditor(periodOfRound))
     if (foundPeriod.isPredicted) {
       appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', 'Remove this estimate')
-        .addEventListener('click', () => eventCallbacks.onCycleChangeRequested(periods.includes(periodOfRound)
-          ? { periods: periods.filter((onePeriod) => onePeriod !== periodOfRound) }
-          : { removedPredictions: removedPredictions.concat([startDate]).sort() }, shownDate, null))
+        .addEventListener('click', () => eventCallbacks.onCycleChangeRequested({
+          periods: periods.filter((onePeriod) => onePeriod !== periodOfRound),
+          removedPredictions: [...new Set(removedPredictions.concat([startDate]))].sort()
+        }, shownDate, null))
       appendNotHavingPeriodsButton(correctionRow, startDate)
       return
     }

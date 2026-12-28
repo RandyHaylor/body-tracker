@@ -43,6 +43,7 @@ import { renderCycleTourScreen } from '../ui/views/cycleTourScreen/renderCycleTo
 import { renderCycleSetupScreen } from '../ui/views/cycleSetupScreen/renderCycleSetupScreen.js'
 import { renderCycleOverviewScreen } from '../ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js'
 import { renderReportsScreen } from '../ui/views/reportsScreen/renderReportsScreen.js'
+import { renderCloseStartDatesQuestion } from '../ui/widgets/closeStartDatesQuestion/renderCloseStartDatesQuestion.js'
 import { renderMissedPeriodsQuestion } from '../ui/widgets/missedPeriodsQuestion/renderMissedPeriodsQuestion.js'
 import { renderPeriodQuestionWizard } from '../ui/widgets/periodQuestionWizard/renderPeriodQuestionWizard.js'
 import { renderUnusualCycleQuestion } from '../ui/widgets/unusualCycleQuestion/renderUnusualCycleQuestion.js'
@@ -97,6 +98,7 @@ const SCREEN_RENDER_FUNCTIONS = {
   renderCycleOverviewScreen: renderCycleOverviewScreen,
   renderReportsScreen: renderReportsScreen,
   renderCycleSettingsScreen: renderCycleSettingsScreen,
+  renderCloseStartDatesQuestion: renderCloseStartDatesQuestion,
   renderMissedPeriodsQuestion: renderMissedPeriodsQuestion,
   renderNotHavingPeriodsScreen: renderNotHavingPeriodsScreen,
   renderPeriodQuestionWizard: renderPeriodQuestionWizard,

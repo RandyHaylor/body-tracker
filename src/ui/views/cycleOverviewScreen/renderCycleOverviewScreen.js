@@ -14,6 +14,7 @@
 //   eventCallbacks:   { onAddSymptomsRequested(calendarDate),
 //                       onReadingRequested(cycleEntry, calendarDate),
 //                       onGeneralEntryRequested(userEntry, calendarDate),
+//                       onPeriodEntered(the same: the user gave a period's dates),
 //                       onCycleChangeRequested(changedCycleFields, shownDate,
 //                                              openedRoundStartDate|null, shownTabName?),
 //                       onNotHavingPeriodsRequested({ startOnDate|null, endBeforeDate|null },
@@ -112,7 +113,7 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
       maximumDate: periodAfter ? addCalendarDaysToDateString(periodAfter.startDate, -1) : todayDate
     }, {
       onDateChosen(calendarDate) {
-        eventCallbacks.onCycleChangeRequested(
+        eventCallbacks.onPeriodEntered(
           setPeriodDatesByUser(cycle, startDate, { startDate: calendarDate, endDate: null }, cycleEntries), shownDate, null, 'Calendar'
         )
       },
@@ -150,6 +151,7 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
         onTopicSelectionRequested(shownPhaseType) { openTopicSelection(shownPhaseType, contentElement) },
         onAddSymptomsRequested: eventCallbacks.onAddSymptomsRequested,
         onCycleChangeRequested: eventCallbacks.onCycleChangeRequested,
+        onPeriodEntered: eventCallbacks.onPeriodEntered,
         onNotHavingPeriodsRequested: (startDate) => requestNotHavingPeriods(startDate, shownDate, 'Cycle')
       })
     }

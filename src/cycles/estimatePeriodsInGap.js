@@ -36,14 +36,14 @@ export function estimatePeriodsInGap(periods, laterStartDate, cycle) {
   if (!cycleCount) return []
 
   const periodLengthDays = readUsualPeriodLengthDays(periods, cycle)
-  const minimumDaysBetweenStarts = loadMenstrualCyclePolicyRuleValuesById('menstrual.period.minimumDaysBetweenStarts').days
+  const daysAroundRemovedEstimate = loadMenstrualCyclePolicyRuleValuesById('menstrual.prediction.daysAroundRemovedEstimate').days
   return Array.from({ length: cycleCount - 1 }, (unusedValue, estimateIndex) => (
     addCalendarDaysToDateString(earlierStartDate, Math.round(gapDays * (estimateIndex + 1) / cycleCount))
   ))
     .filter((startDate) => !findRecordedBreakOnDate(cycle, startDate))
     // The user removed the estimate for about this day before.
     .filter((startDate) => !(cycle.removedPredictions || []).some(
-      (oneDate) => Math.abs(countCalendarDaysBetweenDateStrings(oneDate, startDate)) < minimumDaysBetweenStarts
+      (oneDate) => Math.abs(countCalendarDaysBetweenDateStrings(oneDate, startDate)) < daysAroundRemovedEstimate
     ))
     .map((startDate) => ({
       startDate, endDate: addCalendarDaysToDateString(startDate, periodLengthDays - 1),
