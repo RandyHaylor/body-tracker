@@ -115,7 +115,7 @@ export function renderDateAndTimeEntry(parentElement, entryOptions, eventCallbac
     timeField.fieldBoxElement.setAttribute('data-time-part', partName)
     return { ...oneDefinition, ...timeField }
   })
-  const lastRow = appendElement(panelElement, 'div', 'bt-date-and-time-entry-last-row')
+  const lastRow = appendElement(panelElement, 'div', 'bt-date-and-time-entry-last-row bt-fixed-bottom-action-bar bt-fixed-bottom-action-bar--in-page')
   function appendLastButton(buttonText, extraClassName, handleTap) {
     const lastButton = appendElement(lastRow, 'button', 'bt-date-and-time-entry-last-button' + extraClassName, buttonText)
     lastButton.addEventListener('click', handleTap)
@@ -219,6 +219,8 @@ export function renderDateAndTimeEntry(parentElement, entryOptions, eventCallbac
     openedName = timeName
     showTimeOnFields()
     rerenderEntry()
+    // With OK. The page only scrolls where the panel does not fit (user, 2026-12-27).
+    if (openedName && typeof panelElement.scrollIntoView === 'function') panelElement.scrollIntoView({ block: 'nearest' })
   }
 
   function toggleRange() {

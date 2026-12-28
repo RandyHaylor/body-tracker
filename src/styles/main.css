@@ -354,7 +354,7 @@ input[type="checkbox"] { accent-color: var(--color-accent); }
 }
 
 /* For what opens in the middle of a page: its buttons stick to the lower edge
-   while it is in view. Only the dates of a period do that. */
+   while it is in view. The dates of a period and the fields of a time do that. */
 .bt-fixed-bottom-action-bar--in-page {
   position: sticky;
   bottom: 0;
