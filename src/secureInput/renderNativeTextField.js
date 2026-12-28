@@ -1,22 +1,16 @@
 // The only file that may make a native text field (checked by
 // tools/enforceNoNativeInputElementsInUiSource.js). Used only after the user
-// turned the secure keyboard off, and never for a passcode.
+// turned the secure keyboard off, and never for a passcode or a password.
 // Pasting works; copying, cutting and dragging text out do not.
 //
-// Signature: renderNativeTextField(parentElement, { placeholder, isMasked }, { onTextChanged(text), onFocused() })
-//   isMasked: shown as dots
+// Signature: renderNativeTextField(parentElement, { placeholder }, { onTextChanged(text), onFocused() })
 // Returns { showText(text), focus() }.
 
-export function renderNativeTextField(parentElement, { placeholder, isMasked }, eventCallbacks) {
+export function renderNativeTextField(parentElement, { placeholder }, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
-  const fieldElement = ownerDocument.createElement(isMasked ? 'input' : 'textarea')
+  const fieldElement = ownerDocument.createElement('textarea')
   fieldElement.className = 'secure-native-field'
-  if (isMasked) {
-    // A field of the type "password" makes browsers offer to save the password.
-    const canShowDots = Boolean(ownerDocument.defaultView.CSS?.supports?.('-webkit-text-security', 'disc'))
-    fieldElement.type = canShowDots ? 'text' : 'password'
-    if (canShowDots) fieldElement.classList.add('secure-native-field--dots')
-  } else fieldElement.rows = 1
+  fieldElement.rows = 1
   fieldElement.placeholder = placeholder
   fieldElement.setAttribute('aria-label', placeholder || 'Text')
   // Asks browsers and password managers not to keep, fill in or look up
@@ -28,7 +22,6 @@ export function renderNativeTextField(parentElement, { placeholder, isMasked }, 
   parentElement.appendChild(fieldElement)
 
   function fitHeightToText() {
-    if (isMasked) return
     fieldElement.style.height = 'auto'
     if (fieldElement.scrollHeight) fieldElement.style.height = fieldElement.scrollHeight + 'px'
   }

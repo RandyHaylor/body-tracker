@@ -1,6 +1,6 @@
 // "App settings", for the whole app: when it locks, the temperature
-// unit, and its colors. The choices are in
-// src/options/appOptions.json. Every tap is saved and used right away.
+// unit, the keyboard, and its colors. The choices are in
+// src/options/appOptions.json, those of the keyboard in src/secureInput/. Every tap is saved and used right away.
 //
 // Signature: renderAppOptionsScreen(rootElement, applicationState, eventCallbacks)
 //   applicationState: { deviceSpecificSettings|null }
@@ -10,6 +10,7 @@
 import appOptions from '../../../options/appOptions.json' with { type: 'json' }
 import { checkWhetherLightModeIsSupported } from '../../../options/checkWhetherLightModeIsSupported.js'
 import { createDefaultDeviceSpecificUserSettings } from '../../../persistence/createDefaultDeviceSpecificUserSettings.js'
+import { renderSecureKeyboardSwitches } from '../../../secureInput/renderSecureKeyboardSwitches.js'
 import { renderCustomColorPicker } from '../../widgets/customColorPicker/renderCustomColorPicker.js'
 
 const OWN_COLOR_ROLES = [
@@ -60,6 +61,10 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
     appendChoice(unitChoices, '°' + oneUnit, oneUnit === temperatureUnit, { temperatureUnit: oneUnit })
   }
 
+  const keyboardCard = appendElement(contentElement, 'section', 'bt-app-options-card bt-app-options-keyboard')
+  appendElement(keyboardCard, 'h3', 'bt-app-options-card-title', 'Keyboard settings')
+  const cleanupKeyboardSwitches = renderSecureKeyboardSwitches(keyboardCard, rootElement)
+
   // Older browsers can only show the dark mode.
   if (checkWhetherLightModeIsSupported()) {
     const modeChoices = appendCard('Appearance', 'System looks the way your phone or computer is set.')
@@ -104,6 +109,7 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
   appendElement(actionBarElement, 'button', 'bt-themed-back-button', 'Back').addEventListener('click', () => eventCallbacks.onBackRequested())
 
   return function cleanupAppOptionsScreen() {
+    cleanupKeyboardSwitches()
     rootElement.classList.remove('bt-app-options-shell')
     rootElement.replaceChildren()
   }

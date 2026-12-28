@@ -28,6 +28,7 @@ import { backUpUserDataToGoogleDriveInBackground } from '../backUpUserDataToGoog
 import { formatMergeReport } from '../../ui/formatting/formatMergeReport.js'
 import { renderOpenEntriesPopOver } from '../../ui/widgets/openEntriesPopOver/renderOpenEntriesPopOver.js'
 import { renderInfoMessageOverlay } from '../../ui/widgets/infoMessageOverlay/renderInfoMessageOverlay.js'
+import { renderConfirmationOverlay } from '../../ui/widgets/confirmationOverlay/renderConfirmationOverlay.js'
 import { renderErrorBubbleOverlay } from '../../ui/widgets/errorBubbleOverlay/renderErrorBubbleOverlay.js'
 import { createMenstrualCycleFromPreset } from '../../cycles/createMenstrualCycleFromPreset.js'
 import { buildCycleEntryFromPickedReading } from '../../cycles/buildCycleEntryFromPickedReading.js'
@@ -45,6 +46,34 @@ import { listCyclePhases } from '../../cycles/listCyclePhases.js'
 import { convertIsoTimestampToLocalCalendarDateString } from '../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
 
 const NOT_SAVED_MESSAGE_TEXT = 'Not saved. Your phone could not store this change. Tap here, then try again.'
+const DISABLE_DRIVE_SYNC_QUESTION_TEXT = 'Are you sure? Your data will no longer be reliably stored. You must manually export your data going forward or risk losing it.'
+
+function showThatChangeIsNotSaved(context) {
+  const removeErrorOverlay = renderErrorBubbleOverlay(
+    context.mountElement,
+    { errorMessage: NOT_SAVED_MESSAGE_TEXT },
+    { onDismissed() { removeErrorOverlay() } }
+  )
+}
+
+// Asks first: without sync, only manual exports are left as a backup.
+function askThenDisableGoogleDriveSync(context, continueWhenDisabled) {
+  const removeQuestion = renderConfirmationOverlay(context.mountElement, { message: DISABLE_DRIVE_SYNC_QUESTION_TEXT }, {
+    async onConfirmed() {
+      removeQuestion()
+      try {
+        await disableGoogleDriveSync()
+        await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
+      } catch (saveError) {
+        console.error('Turning Google Drive sync off failed:', saveError)
+        showThatChangeIsNotSaved(context)
+        return
+      }
+      continueWhenDisabled()
+    },
+    onCancelled() { removeQuestion() }
+  })
+}
 
 // The one way screens change user data: apply the change, save it encrypted
 // under the session passcode, and only then go on. buildPartialUpdate gets the
@@ -69,11 +98,7 @@ async function saveUserDataChangeThenContinue(context, buildPartialUpdate, conti
     })
   } catch (saveError) {
     console.error('Saving user data failed:', saveError)
-    const removeErrorOverlay = renderErrorBubbleOverlay(
-      context.mountElement,
-      { errorMessage: NOT_SAVED_MESSAGE_TEXT },
-      { onDismissed() { removeErrorOverlay() } }
-    )
+    showThatChangeIsNotSaved(context)
     return
   }
   if (sessionEndedMeanwhile) return
@@ -486,7 +511,9 @@ const SCREEN_DISPATCH_TABLE = {
       onCancelled() { context.transitionToScreen('intro', {}) }
     })
   },
+  // returnTo: as for exportDataHelp; else home.
   enableGoogleDriveSync: function dispatchEnableGoogleDriveSync(context) {
+    const { returnTo = { screenName: 'home', transitionParameters: {} } } = context.transitionParameters
     context.renderFunctions.renderEnableGoogleDriveSyncScreen(context.mountElement, context.applicationState, {
       onStoredUserDataMayHaveChanged() {
         return reloadApplicationStateFromIndexedDbAfterMerge(context.applicationState)
@@ -494,7 +521,7 @@ const SCREEN_DISPATCH_TABLE = {
       onIncomingDriveBackupStashed() { context.transitionToScreen('unlockMerge', {}) },
       onSyncEnabledSuccessfully() { return reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState) },
       onSyncDisabled() { return reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState) },
-      onCancelled() { context.transitionToScreen('home', {}) }
+      onCancelled() { context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters) }
     })
   },
   unlockMerge: function dispatchUnlockMerge(context) {
@@ -570,10 +597,8 @@ const SCREEN_DISPATCH_TABLE = {
       onUserChoseExportCsv() { context.transitionToScreen('exportDataHelp', {}) },
       onUserChoseExportUserDataFile() { context.transitionToScreen('exportDataHelp', {}) },
       onUserChoseEnableGoogleDriveSync() { context.transitionToScreen('enableGoogleDriveSync', {}) },
-      async onUserChoseDisableGoogleDriveSync() {
-        await disableGoogleDriveSync()
-        await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
-        context.transitionToScreen('home', {})
+      onUserChoseDisableGoogleDriveSync() {
+        askThenDisableGoogleDriveSync(context, () => context.transitionToScreen('home', {}))
       },
       onUserChoseOptions() { context.transitionToScreen('appOptions', {}) },
       onUserChoseLogout() {
@@ -905,6 +930,14 @@ const SCREEN_DISPATCH_TABLE = {
         await offerExportedFile(await createCsvArchiveFile(context.applicationState.userData, password, readTodayLocalCalendarDate()), 'lastCsvExportTimestamp')
       },
       checkWhetherIsAppPasscode: (password) => password === getEncryptedUserDataSessionPasscode(),
+      onUserChoseEnableGoogleDriveSync() {
+        context.transitionToScreen('enableGoogleDriveSync', {
+          returnTo: { screenName: 'exportDataHelp', transitionParameters: context.transitionParameters }
+        })
+      },
+      onUserChoseDisableGoogleDriveSync() {
+        askThenDisableGoogleDriveSync(context, () => context.transitionToScreen('exportDataHelp', context.transitionParameters))
+      },
       onDone() { context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters) }
     })
   },

@@ -26,6 +26,10 @@
   background: var(--color-surface);
 }
 
+.bt-app-options-keyboard {
+  gap: 0.9rem;
+}
+
 .bt-app-options-card-title {
   margin: 0;
   font-size: 1.05rem;

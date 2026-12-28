@@ -101,11 +101,11 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   stageOneContainer.appendChild(confirmPasscodeFieldHost)
 
   const firstPasscodeField = renderSecureMaskedPasswordField(firstPasscodeFieldHost, {
-    placeholder: 'Enter passcode', isPasscode: true,
+    placeholder: 'Enter passcode',
     onContentChanged() { strengthMeter.showPasscode(firstPasscodeField.readBufferedContent()) }
   })
   const confirmPasscodeField = renderSecureMaskedPasswordField(confirmPasscodeFieldHost, {
-    placeholder: 'Confirm passcode', isPasscode: true
+    placeholder: 'Confirm passcode'
   })
 
   const mismatchMessageElement = ownerDocument.createElement('p')
@@ -211,7 +211,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
     finalReentryFieldHost.className = 'bt-passcode-creation-screen-field-host'
     stageTwoContainer.appendChild(finalReentryFieldHost)
     finalReentryField = renderSecureMaskedPasswordField(finalReentryFieldHost, {
-      placeholder: STAGE_TWO_FIELD_PLACEHOLDER_TEXT, isPasscode: true
+      placeholder: STAGE_TWO_FIELD_PLACEHOLDER_TEXT
     })
     wrapFieldRegistrationWithChangeNotification(finalReentryField, recomputeStageTwoValidationState)
 

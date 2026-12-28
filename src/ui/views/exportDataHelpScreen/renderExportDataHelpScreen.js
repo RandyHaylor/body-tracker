@@ -1,8 +1,10 @@
 // "Export Your Data": the three ways to get data out, explained, with the
-// buttons that do it. Drive sync itself is turned on from the menu.
+// buttons that do it.
 //
 // Signature: renderExportDataHelpScreen(rootElement, applicationState, eventCallbacks)
-//   eventCallbacks: { onUserDataFileRequested(): Promise,
+//   applicationState: { deviceSpecificSettings: { googleDriveSyncEnabled } }
+//   eventCallbacks: { onUserChoseEnableGoogleDriveSync(), onUserChoseDisableGoogleDriveSync(),
+//                     onUserDataFileRequested(): Promise,
 //                     onCsvArchiveRequested(password): Promise,
 //                     checkWhetherIsAppPasscode(password), onDone() }
 // Returns a cleanup function.
@@ -62,10 +64,18 @@ export function renderExportDataHelpScreen(rootElement, applicationState, eventC
     })
   }
 
-  appendSection(
+  const googleDriveSection = appendSection(
     'googleDrive', 'Google Drive Sync',
-    'Backs up your encrypted data to your own Google Drive, for safety and for other devices. Turn it on in the menu.'
+    'Backs up your encrypted data to your own Google Drive, for safety and for other devices.'
   )
+  const isGoogleDriveSyncEnabled = Boolean(applicationState.deviceSpecificSettings?.googleDriveSyncEnabled)
+  appendElement(
+    googleDriveSection, 'button', 'bt-export-data-help-screen-action-button',
+    isGoogleDriveSyncEnabled ? 'Disable Google Drive Sync' : 'Enable Google Drive Sync'
+  ).addEventListener('click', () => {
+    if (isGoogleDriveSyncEnabled) eventCallbacks.onUserChoseDisableGoogleDriveSync()
+    else eventCallbacks.onUserChoseEnableGoogleDriveSync()
+  })
 
   const userDataSection = appendSection(
     'userDataFile', 'Data File (.btenc)',

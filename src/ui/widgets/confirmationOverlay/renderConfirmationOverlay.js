@@ -1,7 +1,11 @@
 // Generic full-screen Yes/No confirmation overlay. Mirrors v1's
 // ConfirmationOverlay.vue: a 92%-opaque backdrop, centered message, and two
 // pill buttons. The Yes button uses destructive red by default; pass
-// `positive: true` to switch it to the accent color.
+// `positive: true` to switch it to the accent color. With `textToType`, Yes only
+// works after that text was typed, in capitals or not.
+
+import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
+import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
 
 export function renderConfirmationOverlay(rootElement, overlayOptions, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
@@ -26,6 +30,20 @@ export function renderConfirmationOverlay(rootElement, overlayOptions, eventCall
   messageElement.textContent = messageText
   contentElement.appendChild(messageElement)
 
+  const { textToType } = optionsToUse
+  let textField = null
+  if (textToType) {
+    overlayRoot.classList.add('bt-confirmation-overlay-root--with-field')
+    const fieldHostElement = ownerDocument.createElement('div')
+    fieldHostElement.className = 'bt-confirmation-overlay-field-host'
+    contentElement.appendChild(fieldHostElement)
+    textField = renderSecureVisibleTextField(fieldHostElement, {
+      placeholder: "Type '" + textToType + "' to confirm",
+      onContentChanged() { yesButtonElement.disabled = !checkWhetherTextIsTyped() }
+    })
+  }
+  const checkWhetherTextIsTyped = () => !textField || textField.readBufferedContent().trim().toLowerCase() === textToType.toLowerCase()
+
   const buttonRowElement = ownerDocument.createElement('div')
   buttonRowElement.className = 'bt-confirmation-overlay-button-row'
   contentElement.appendChild(buttonRowElement)
@@ -44,6 +62,7 @@ export function renderConfirmationOverlay(rootElement, overlayOptions, eventCall
       ? 'bt-confirmation-overlay-yes-button--positive'
       : 'bt-confirmation-overlay-yes-button--destructive')
   yesButtonElement.textContent = 'Yes'
+  yesButtonElement.disabled = !checkWhetherTextIsTyped()
   buttonRowElement.appendChild(yesButtonElement)
 
   function handleYesClick() {
@@ -55,11 +74,16 @@ export function renderConfirmationOverlay(rootElement, overlayOptions, eventCall
   yesButtonElement.addEventListener('click', handleYesClick)
   noButtonElement.addEventListener('click', handleNoClick)
 
+  const cleanupKeyboard = textField && renderSecureKeyboardForFields(overlayRoot, [textField])
   rootElement.appendChild(overlayRoot)
 
   return function cleanupConfirmationOverlay() {
     yesButtonElement.removeEventListener('click', handleYesClick)
     noButtonElement.removeEventListener('click', handleNoClick)
+    if (textField) {
+      cleanupKeyboard()
+      textField.destroy()
+    }
     if (overlayRoot.parentNode === rootElement) {
       rootElement.removeChild(overlayRoot)
     }

@@ -64,18 +64,13 @@ export async function renderUnsavedDataWarningBar(rootElement, applicationState,
     statusModifierClass = 'bt-unsaved-data-warning-bar-status--success'
   }
 
-  const gridContainer = ownerDocument.createElement('div')
-  gridContainer.className = 'bt-unsaved-data-warning-bar-grid'
+  const rowElement = ownerDocument.createElement('div')
+  rowElement.className = 'bt-unsaved-data-warning-bar-row'
 
   const syncLabelElement = ownerDocument.createElement('span')
   syncLabelElement.className = 'bt-unsaved-data-warning-bar-google-drive-sync-label'
   syncLabelElement.textContent = 'GOOGLE DRIVE SYNC'
-  gridContainer.appendChild(syncLabelElement)
-
-  const exportStatusLabelElement = ownerDocument.createElement('span')
-  exportStatusLabelElement.className = 'bt-unsaved-data-warning-bar-export-status-label'
-  exportStatusLabelElement.textContent = 'DATA EXPORT STATUS'
-  gridContainer.appendChild(exportStatusLabelElement)
+  rowElement.appendChild(syncLabelElement)
 
   const backupProblemLabelText = googleDriveSyncEnabled
     ? BACKUP_PROBLEM_LABEL_TEXTS[stateToUse.googleDriveBackupStatus]
@@ -95,7 +90,12 @@ export async function renderUnsavedDataWarningBar(rootElement, applicationState,
       if (eventCallbacks && typeof eventCallbacks.onBackupProblemTapped === 'function') eventCallbacks.onBackupProblemTapped()
     })
   }
-  gridContainer.appendChild(syncStateElement)
+  rowElement.appendChild(syncStateElement)
+
+  const exportStatusLabelElement = ownerDocument.createElement('span')
+  exportStatusLabelElement.className = 'bt-unsaved-data-warning-bar-export-status-label'
+  exportStatusLabelElement.textContent = 'DATA EXPORT STATUS'
+  rowElement.appendChild(exportStatusLabelElement)
 
   const statusElement = ownerDocument.createElement('button')
   statusElement.type = 'button'
@@ -104,13 +104,13 @@ export async function renderUnsavedDataWarningBar(rootElement, applicationState,
   })
   statusElement.className = 'bt-unsaved-data-warning-bar-status ' + statusModifierClass
   statusElement.textContent = displayLabelText
-  gridContainer.appendChild(statusElement)
+  rowElement.appendChild(statusElement)
 
-  rootElement.appendChild(gridContainer)
+  rootElement.appendChild(rowElement)
 
   return function cleanupUnsavedDataWarningBar() {
-    if (gridContainer.parentNode === rootElement) {
-      rootElement.removeChild(gridContainer)
+    if (rowElement.parentNode === rootElement) {
+      rootElement.removeChild(rowElement)
     }
   }
 }

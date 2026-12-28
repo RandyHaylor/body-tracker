@@ -1,12 +1,13 @@
 // What the visible and the masked field share. A field shows what the app's own
 // keyboard types. After the user turned the secure keyboard off it is a normal
-// text field instead, except for a passcode. It switches at once and keeps what
+// text field instead, except for a masked one: passcodes and the passwords of
+// files are always typed on the secure keyboard. It switches at once and keeps what
 // was typed.
 //
 // Signature: renderSwitchableField(hostElement, fieldOptions)
 //   fieldOptions: { className, isMasked, placeholder?,
 //                   placeholderForPasting? (for the normal text field),
-//                   isPasscode?, onContentChanged? }
+//                   onContentChanged? }
 // Returns { rootElement, fieldRegistration, readBufferedContent(), clearBuffer(), destroy() }
 
 import {
@@ -20,7 +21,7 @@ import { renderSecureKeyboardSettings } from './renderSecureKeyboardSettings.js'
 import { getSecureKeyboardSettings, subscribeToSecureKeyboardSettings } from './secureKeyboardSettingsState.js'
 
 export function renderSwitchableField(hostElement, fieldOptions) {
-  const { className, isMasked, placeholder = '', placeholderForPasting = placeholder, isPasscode = false, onContentChanged } = fieldOptions
+  const { className, isMasked, placeholder = '', placeholderForPasting = placeholder, onContentChanged } = fieldOptions
   const ownerDocument = hostElement.ownerDocument || globalThis.document
   let bufferedContent = ''
   // Only while it is a normal text field.
@@ -48,7 +49,6 @@ export function renderSwitchableField(hostElement, fieldOptions) {
   }
 
   const fieldRegistration = {
-    isPasscode,
     appendCharacter(character) { changeContent(bufferedContent + character) },
     deleteLastCharacter() { changeContent(bufferedContent.slice(0, -1)) },
     clearBuffer() { changeContent('') },
@@ -88,7 +88,7 @@ export function renderSwitchableField(hostElement, fieldOptions) {
   }
 
   function buildNativeContent() {
-    nativeField = renderNativeTextField(fieldRoot, { placeholder: placeholderForPasting, isMasked }, {
+    nativeField = renderNativeTextField(fieldRoot, { placeholder: placeholderForPasting }, {
       onTextChanged: changeContent,
       // The keyboard of another field, such as a passcode, goes away.
       onFocused: clearActiveSecureFieldRegistration
@@ -116,7 +116,7 @@ export function renderSwitchableField(hostElement, fieldOptions) {
   }
 
   function buildContent() {
-    const isNative = !isPasscode && !getSecureKeyboardSettings().secureKeyboardEnabled
+    const isNative = !isMasked && !getSecureKeyboardSettings().secureKeyboardEnabled
     if (showBufferedContent && isNative === Boolean(nativeField)) return
     fieldRoot.replaceChildren()
     fieldRoot.classList.toggle('secure-field--native', isNative)

@@ -279,9 +279,6 @@
   user-select: text;
   -webkit-user-select: text;
 }
-.secure-native-field--dots {
-  -webkit-text-security: disc;
-}
 .secure-field--native:focus-within {
   border-bottom-color: var(--color-accent-bright);
 }

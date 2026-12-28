@@ -1,5 +1,6 @@
 // Asked before the cycle is removed: whether to clear its data as well. Either
 // answer is followed by a warning about what is lost; No goes back to the question.
+// Clearing the data also needs "delete" typed.
 //
 // Signature: renderRemoveCycleQuestion(rootElement, eventCallbacks)
 //   eventCallbacks: { onRemovalConfirmed({ clearsData }), onCancelled() }
@@ -24,7 +25,7 @@ export function renderRemoveCycleQuestion(rootElement, eventCallbacks) {
   }
 
   function warnThenRemove(warningText, clearsData) {
-    const removeWarning = renderConfirmationOverlay(questionElement, { message: warningText }, {
+    const removeWarning = renderConfirmationOverlay(questionElement, { message: warningText, textToType: clearsData ? 'delete' : '' }, {
       onConfirmed() {
         removeWarning()
         eventCallbacks.onRemovalConfirmed({ clearsData })

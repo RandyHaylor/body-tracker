@@ -377,7 +377,8 @@ body {
 /* On a wide screen the app stays as wide as a large phone, in the middle.
    Containment makes everything with a fixed position stay inside it too. */
 @media (min-width: 481px) {
-  html { overflow: hidden; }
+  /* Around the app it is black, in light mode too. */
+  html { overflow: hidden; background: #0d0d11; }
   /* Still over the corner of the cycle panel, which is further in here. */
   :root { --menu-button-right: 2.9rem; }
   body {
