@@ -8,8 +8,10 @@
 //     startIsEstimated, endIsEstimated,
 //     cycleStartDate (null: not in a known or predicted cycle),
 //     cycleStartIsPredicted, cycleEndIsPredicted,
+//     isBreak?: nothing was logged for longer than the app estimates ahead,
 //     state: 'past' | 'current' | 'future' }
-// Luteal is counted back from the next period start. Where that is not known
+// Estimates after the last known period go away once that time has passed (user,
+// 2026-12-27). Luteal is counted back from the next period start. Where that is not known
 // the phase is 'unknown', never guessed.
 
 import { loadMenstrualCyclePolicyRuleValuesById } from '../policy/loadMenstrualCyclePolicyRuleValuesById.js'
@@ -39,15 +41,16 @@ function findPeriodEndDate(period, usualPeriodLengthDays, flowFreeDates, todayDa
   return pickLaterDate(period.endDate, latestPossibleEndDate)
 }
 
+const NOTHING_KNOWN = { nextStartDate: null, expectedDate: null, lastPredictedDate: null }
+
 // Where the last cycle would end. nextStartDate null: nothing to go by.
 function estimateEndOfLastCycle(knownPeriods, cycle, todayDate) {
-  const nothingKnown = { nextStartDate: null, expectedDate: null, lastPredictedDate: null }
   const nextPrediction = predictNextPeriodRange(knownPeriods, cycle)
-  if (!nextPrediction) return nothingKnown
+  if (!nextPrediction) return NOTHING_KNOWN
   const { expectedDate, latestDate } = nextPrediction
   if (cycle.predictionsAreShown === false) {
     // Only used for the phase today, and never past the expected range.
-    if (todayDate > latestDate) return nothingKnown
+    if (todayDate > latestDate) return NOTHING_KNOWN
     return { nextStartDate: pickLaterDate(expectedDate, addCalendarDaysToDateString(todayDate, 1)), expectedDate, lastPredictedDate: null }
   }
   const lastKnownStartDate = knownPeriods[knownPeriods.length - 1].startDate
@@ -106,10 +109,12 @@ export function listCyclePhases(cycleEntries, cycle, todayDate) {
   }
 
   const lutealLengthDays = loadMenstrualCyclePolicyRuleValuesById('menstrual.luteal.estimatedLengthDays').days
+  const isBreakByNow = cycle.predictionsAreShown !== false
+    && todayDate > addCalendarDaysToDateString(knownPeriods[knownPeriods.length - 1].startDate, readPredictAheadDays(cycle))
   const allPeriods = knownPeriods
-    .concat(predictPeriodsAhead(knownPeriods, cycle).map((onePeriod) => ({ ...onePeriod, isPredicted: true })))
+    .concat((isBreakByNow ? [] : predictPeriodsAhead(knownPeriods, cycle)).map((onePeriod) => ({ ...onePeriod, isPredicted: true })))
     .sort((leftPeriod, rightPeriod) => (leftPeriod.startDate < rightPeriod.startDate ? -1 : 1))
-  const lastCycleEstimate = estimateEndOfLastCycle(knownPeriods, cycle, todayDate)
+  const lastCycleEstimate = isBreakByNow ? NOTHING_KNOWN : estimateEndOfLastCycle(knownPeriods, cycle, todayDate)
   // Followed by a break: the phases up to the next period are not known.
   const startDatesBeforeBreak = new Set(
     listFinishedCycles(knownPeriods, cycle).filter((oneCycle) => oneCycle.isInterrupted).map((oneCycle) => oneCycle.startDate)
@@ -145,7 +150,9 @@ export function listCyclePhases(cycleEntries, cycle, todayDate) {
     const dateAfterPeriod = addCalendarDaysToDateString(periodEndDate, 1)
     if (!phasesAreKnown) {
       if (nextStartDate || dateAfterPeriod <= todayDate) {
-        appendPhase('unknown', dateAfterPeriod, lastDateBeforeNextPeriod, { ...cycleDetails, startIsEstimated: periodEndIsEstimated })
+        appendPhase('unknown', dateAfterPeriod, lastDateBeforeNextPeriod, {
+          ...cycleDetails, startIsEstimated: periodEndIsEstimated, ...(isBreakByNow && !nextPeriod ? { isBreak: true } : {})
+        })
       }
       return
     }

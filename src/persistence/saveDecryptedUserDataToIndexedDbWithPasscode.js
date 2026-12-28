@@ -14,11 +14,13 @@ import { changeValuesInOneTransaction } from '../indexedDbKeyValueStore/changeVa
 import { generateRandomEncryptionSalt } from '../encryption/generateRandomEncryptionSalt.js'
 import { deriveAesGcmKeyFromUserPasscodeAndSalt } from '../encryption/deriveAesGcmKeyFromUserPasscodeAndSalt.js'
 import { encryptUserDataPlaintextWithDerivedAesGcmKey } from '../encryption/encryptUserDataPlaintextWithDerivedAesGcmKey.js'
+import { logStep } from '../logging/logStep.js'
 
 const USER_SALT_KEY = 'user-salt'
 const ENCRYPTED_DATA_KEY = 'user-data-encrypted'
 
 export async function saveDecryptedUserDataToIndexedDbWithPasscode(userData, passcode) {
+  logStep('Encrypting and storing the data', { 'topics': userData.userTopics?.length ?? 0, 'entries': userData.userEntries?.length ?? 0 })
   const existingSaltBuffer = await getValueByKeyFromIndexedDbKeyValueStore(USER_SALT_KEY)
   const salt = existingSaltBuffer ? new Uint8Array(existingSaltBuffer) : generateRandomEncryptionSalt()
 
@@ -41,4 +43,5 @@ export async function saveDecryptedUserDataToIndexedDbWithPasscode(userData, pas
     ...(existingSaltBuffer ? [] : [{ key: USER_SALT_KEY, value: salt.buffer }]),
     { key: ENCRYPTED_DATA_KEY, value: storedRecord }
   ])
+  logStep('The data is stored on this device', { 'size in KB': Math.ceil(encrypted.ciphertext.byteLength / 1024) })
 }

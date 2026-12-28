@@ -9,6 +9,7 @@ import { loadGoogleSignInScript } from '../auth/loadGoogleSignInScript.js'
 import { askWhetherGoogleDriveAcceptsToken } from '../googleDrive/askWhetherGoogleDriveAcceptsToken.js'
 import { getGoogleDriveBackupStatus, setGoogleDriveBackupStatus } from '../googleDrive/googleDriveBackupStatusState.js'
 import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js'
+import { logStep } from '../logging/logStep.js'
 
 const ANSWER_IS_OLD_AFTER_MILLISECONDS = 5 * 60 * 1000
 
@@ -30,12 +31,15 @@ export async function checkGoogleDriveSignIn({ onlyIfAnswerIsOld = false } = {})
   if (!deviceSettings || !deviceSettings.googleDriveSyncEnabled) return
   const accessToken = deviceSettings.googleDriveAutoSyncAccessToken
   if (!accessToken) {
+    logStep('Drive sync is on, but Google gave no access yet')
     askToSignInAgain()
     return
   }
   // Notices about a backup stay: a good sign-in does not solve them.
   if (['ok', 'no_connection'].includes(getGoogleDriveBackupStatus())) setGoogleDriveBackupStatus('checking')
+  logStep('Asking Google Drive whether the sign-in still works')
   const answer = await askWhetherGoogleDriveAcceptsToken(accessToken)
+  logStep('Google Drive answered about the sign-in', { 'answer': answer })
 
   const latestDeviceSettings = await getDeviceSpecificUserSettings()
   const answerIsAboutFormerToken = !latestDeviceSettings || latestDeviceSettings.googleDriveAutoSyncAccessToken !== accessToken

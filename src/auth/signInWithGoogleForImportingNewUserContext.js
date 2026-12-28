@@ -16,6 +16,7 @@ import { readGoogleSignInProblem } from './readGoogleSignInProblem.js';
 import { saveDeviceSpecificUserSettings } from '../persistence/saveDeviceSpecificUserSettings.js';
 import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js';
 import { createDefaultDeviceSpecificUserSettings } from '../persistence/createDefaultDeviceSpecificUserSettings.js';
+import { logStep } from '../logging/logStep.js';
 
 // Google's script must be loaded (see loadGoogleSignInScript). Resolves to
 // whether the user signed in; rejects with popupIsBlocked when the browser
@@ -27,10 +28,12 @@ export function signInWithGoogleForImportingNewUserContext() {
       scope: GOOGLE_OAUTH_DRIVE_FILE_SCOPE,
       error_callback(errorResponse) {
         const { popupIsBlocked } = readGoogleSignInProblem(errorResponse);
+        logStep('Google’s sign-in window ended without a sign-in', { 'reason': errorResponse?.type });
         if (popupIsBlocked) reject(Object.assign(new Error('The browser blocked the sign-in window'), { popupIsBlocked }));
         else resolve(false);
       },
       callback: async (tokenResponse) => {
+        logStep('Google’s sign-in window answered', { 'access given': Boolean(tokenResponse && tokenResponse.access_token) });
         if (tokenResponse && tokenResponse.access_token) {
           const existing = await getDeviceSpecificUserSettings();
           const settings = existing || createDefaultDeviceSpecificUserSettings();
@@ -42,6 +45,7 @@ export function signInWithGoogleForImportingNewUserContext() {
         }
       }
     });
+    logStep('Opening Google’s sign-in window', { 'for': 'importingNewUser' });
     tokenClient.requestAccessToken();
   });
 }

@@ -30,14 +30,13 @@ export function createMenstrualCycleFromPreset({ generateIdentifier, createdAtIs
     removedPredictions: [],
     // Periods are their own records, found from logged flow or set by the user:
     // [{ startDate, endDate, startIsSetByUser, endIsSetByUser, isPredicted?,
-    // isOutlier? }], oldest first. isPredicted: nothing was logged, but the next
-    // period fits after it. isOutlier: the cycle leading up to it was an uncommon
+    // isOutlier? }], oldest first. isPredicted: nothing was logged, an
+    // estimate between two known ones. isOutlier: the cycle leading up to it was an uncommon
     // length and is left out of calculations.
     // Symptoms never point to one.
     periods: [],
-    // Bleeding the user said was not a period, in the same shape.
-    notPeriods: [],
-    // Times the user was not having periods: [{ startDate, endDate|null }].
+    // Times the user was not having periods: [{ startDate, endDate|null,
+    // isMissedPeriod?: "I did not have a period" about an estimate in a gap }].
     breaks: [],
     // null: the default limits for what counts as a cycle, from policy.
     acceptedCycleLengths: null

@@ -3,21 +3,8 @@
 // Clicking the slim bar toggles the `is-expanded` class which reveals the
 // expanded panel containing the Log / Admin / Delete Local Files buttons.
 
-import { installApplicationLogCaptureFromConsoleMethods } from '../../logging/installApplicationLogCaptureFromConsoleMethods.js'
 import { renderApplicationLogOverlay } from '../widgets/applicationLogOverlay/renderApplicationLogOverlay.js'
 import { wipeAllLocallyStoredUserData } from '../../persistence/wipeAllLocallyStoredUserData.js'
-
-let consoleCaptureHasBeenInstalled = false
-
-function installConsoleCaptureOnceAcrossLifetime() {
-  if (consoleCaptureHasBeenInstalled) return
-  consoleCaptureHasBeenInstalled = true
-  if (typeof window !== 'undefined' && window.console) {
-    installApplicationLogCaptureFromConsoleMethods(window.console)
-  } else if (typeof console !== 'undefined') {
-    installApplicationLogCaptureFromConsoleMethods(console)
-  }
-}
 
 export function renderApplicationGlobalMenuBar(menuBarOptions) {
   const optionsToUse = menuBarOptions || {}
@@ -27,8 +14,6 @@ export function renderApplicationGlobalMenuBar(menuBarOptions) {
   const confirmDialogFunction = optionsToUse.confirmDialogFunction
     || ((messageText) => (typeof window !== 'undefined' ? window.confirm(messageText) : false))
   const wipeLocalDataFunction = optionsToUse.wipeLocalDataFunction || wipeAllLocallyStoredUserData
-
-  installConsoleCaptureOnceAcrossLifetime()
 
   const slimBarElement = document.createElement('div')
   slimBarElement.className = 'application-top-menu-slim-bar'

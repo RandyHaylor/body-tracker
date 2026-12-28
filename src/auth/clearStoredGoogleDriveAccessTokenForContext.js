@@ -6,6 +6,7 @@
 
 import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js';
 import { saveDeviceSpecificUserSettings } from '../persistence/saveDeviceSpecificUserSettings.js';
+import { logStep } from '../logging/logStep.js';
 
 export async function clearStoredGoogleDriveAccessTokenForContext(context) {
   const settings = await getDeviceSpecificUserSettings();
@@ -16,4 +17,5 @@ export async function clearStoredGoogleDriveAccessTokenForContext(context) {
     settings.googleDriveAutoSyncAccessToken = null;
   }
   await saveDeviceSpecificUserSettings(settings);
+  logStep('The access Google gave was deleted', { 'for': context });
 }

@@ -47,7 +47,7 @@ function buildRowOfCycleEntry(cycleEntry, userCycles) {
     matchingCycle ? matchingCycle.name : '',
     label,
     isNumeric ? cycleEntry.value : '',
-    isNumeric ? '' : valueText
+    isNumeric ? '' : valueText + (cycleEntry.isNotPartOfPeriod ? ', not part of a period' : '')
   ]
 }
 

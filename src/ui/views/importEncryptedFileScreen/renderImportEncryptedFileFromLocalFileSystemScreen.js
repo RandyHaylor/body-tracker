@@ -15,6 +15,8 @@ import { parseEncryptedUserDataFileText } from '../../../persistence/parseEncryp
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
 import { renderImportChoiceQuestion } from '../../widgets/importChoiceQuestion/renderImportChoiceQuestion.js'
+import { logProblem } from '../../../logging/logProblem.js'
+import { logStep } from '../../../logging/logStep.js'
 
 export function renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
@@ -61,8 +63,9 @@ export function renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, 
     try {
       encryptedRecord = parseEncryptedUserDataFileText(await chosenFile.text())
     } catch (readError) {
-      console.error('Reading the file failed:', readError)
+      logProblem('The chosen file could not be read', readError)
     }
+    logStep('A file was chosen', { 'is a data file': encryptedRecord !== null, 'size in KB': Math.ceil(chosenFile.size / 1024) || 0 })
     // So that picking the same file again is noticed.
     fileInput.value = ''
     loadButton.disabled = encryptedRecord === null
@@ -72,9 +75,18 @@ export function renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, 
   function askThenImport(openedFile) {
     return new Promise((resolve, reject) => {
       const removeQuestion = renderImportChoiceQuestion(rootElement, openedFile, {
-        onMergeChosen() { closeThenImport(openedFile.merge) },
-        onReplaceConfirmed() { closeThenImport(openedFile.replace) },
-        onCancelled() { closeThenImport(async () => {}) }
+        onMergeChosen() {
+          logStep('Chosen: merge the file with the data on this device')
+          closeThenImport(openedFile.merge)
+        },
+        onReplaceConfirmed() {
+          logStep('Chosen: replace the data on this device with the file')
+          closeThenImport(openedFile.replace)
+        },
+        onCancelled() {
+          logStep('Chosen: do not import the file')
+          closeThenImport(async () => {})
+        }
       })
       function closeThenImport(importData) {
         removeQuestion()
@@ -100,7 +112,7 @@ export function renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, 
       loadButton.disabled = false
     } catch (loadError) {
       const passcodeIsWrong = loadError.code === 'WRONG_PIN'
-      if (!passcodeIsWrong) console.error('Loading the file failed:', loadError)
+      logProblem('The file could not be opened or stored', loadError)
       statusElement.textContent = passcodeIsWrong
         ? 'That passcode does not open this file. Nothing was changed.'
         : 'The file could not be loaded. Nothing was changed.'

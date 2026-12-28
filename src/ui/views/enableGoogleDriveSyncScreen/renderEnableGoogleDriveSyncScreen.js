@@ -29,6 +29,8 @@ import { setGoogleDriveBackupStatus } from '../../../googleDrive/googleDriveBack
 import { downloadGoogleDriveFileContentByFileId } from '../../../googleDrive/downloadGoogleDriveFileContentByFileId.js'
 import { renderGoogleSignInStep } from '../../widgets/googleSignInStep/renderGoogleSignInStep.js'
 import { stashIncomingEncryptedUserDataBlobForLaterPasscodeUnlock } from '../../../persistence/stashIncomingEncryptedUserDataBlobForLaterPasscodeUnlock.js'
+import { logProblem } from '../../../logging/logProblem.js'
+import { logStep } from '../../../logging/logStep.js'
 
 const STATUS_MESSAGE_AUTHENTICATING_TEXT = 'Authenticating with Google Drive...'
 const STATUS_MESSAGE_FAILED_TO_ENABLE_SYNC_TEXT = 'Failed to enable sync'
@@ -218,6 +220,7 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
         eventCallbacks.onIncomingDriveBackupStashed()
       }
     } catch (downloadError) {
+      logProblem('The older backup could not be downloaded', downloadError)
       statusWindowElement.textContent = 'Failed to download file. Please try again.'
     }
   }
@@ -252,6 +255,7 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
       settings.googleDriveSyncEnabled = true
       await saveDeviceSpecificUserSettings(settings)
     } catch (settingsError) {
+      logProblem('Turning on Google Drive sync failed', settingsError)
       statusWindowElement.textContent = STATUS_MESSAGE_FAILED_TO_ENABLE_SYNC_TEXT
       return
     }
@@ -276,6 +280,7 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
           }
         }
       })
+      logStep('First backup after turning on sync', { 'result': uploadResult.status })
       if (uploadResult.status !== 'uploaded') {
         if (uploadResult.status === 'passcode_mismatch') failureStatusMessageText = STATUS_MESSAGE_NEWER_BACKUP_OTHER_PASSCODE_TEXT
         throw new Error('Upload skipped: ' + uploadResult.status)
@@ -286,6 +291,7 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
       // facade-persisted values (currentFileName + access token are unchanged
       // for the listing call below; we only need the existing access token).
     } catch (uploadError) {
+      logProblem('The first backup did not work, so sync is turned off again', uploadError)
       // Roll back: clear sync flag.
       try {
         if (settings) {
@@ -294,6 +300,7 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
         }
         await clearStoredGoogleDriveAccessTokenForContext('enablingDriveSync')
       } catch (rollbackError) {
+        logProblem('Turning sync off again failed', rollbackError)
         // Best effort.
       }
       statusWindowElement.textContent = failureStatusMessageText
@@ -303,6 +310,7 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
       return
     }
 
+    logStep('Google Drive sync is on')
     // Sync is on from here, whether or not the file listing below works.
     if (eventCallbacks && typeof eventCallbacks.onSyncEnabledSuccessfully === 'function') {
       eventCallbacks.onSyncEnabledSuccessfully()
@@ -323,6 +331,7 @@ export function renderEnableGoogleDriveSyncScreen(rootElement, applicationState,
         statusWindowElement.textContent = STATUS_MESSAGE_SUCCESS_WITH_OTHERS_TEXT
       }
     } catch (listError) {
+      logProblem('The backups on Google Drive could not be listed', listError)
       if (viewIsCancelled) return
       statusWindowElement.textContent = STATUS_MESSAGE_FAILED_TO_FETCH_FILES_TEXT
     }

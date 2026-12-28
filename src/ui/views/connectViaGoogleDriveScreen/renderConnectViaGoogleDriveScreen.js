@@ -21,6 +21,7 @@ import { runUserDataStorageTaskExclusively } from '../../../persistence/runUserD
 import { saveImportedEncryptedUserDataToIndexedDb } from '../../../persistence/saveImportedEncryptedUserDataToIndexedDb.js'
 import { renderGoogleSignInStep } from '../../widgets/googleSignInStep/renderGoogleSignInStep.js'
 import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
+import { logProblem } from '../../../logging/logProblem.js'
 
 const STATUS_MESSAGE_AUTHENTICATING_TEXT = 'Authenticating with Google Drive...'
 const STATUS_MESSAGE_RETRIEVING_FILES_TEXT = 'Retrieving files...'
@@ -232,6 +233,7 @@ export function renderConnectViaGoogleDriveScreen(rootElement, applicationState,
       await runUserDataStorageTaskExclusively(() => saveImportedEncryptedUserDataToIndexedDb(encryptedRecord))
       restoredUserData = encryptedRecord
     } catch (importError) {
+      logProblem('Importing from Google Drive failed', importError)
       statusWindowElement.textContent = String(importError)
       backButtonElement.disabled = false
       fileButtonsAreDisabled = false
@@ -246,6 +248,7 @@ export function renderConnectViaGoogleDriveScreen(rootElement, applicationState,
           eventCallbacks.onUserOptedInToAutoBackup()
         }
       } catch (autoBackupError) {
+        logProblem('The import worked, but turning on automatic backups did not', autoBackupError)
         // Non-fatal: import succeeded, but enabling sync did not.
       }
     }
@@ -282,6 +285,7 @@ export function renderConnectViaGoogleDriveScreen(rootElement, applicationState,
         ? STATUS_MESSAGE_NO_FILES_TEXT
         : STATUS_MESSAGE_CONNECTED_TEXT
     } catch (listError) {
+      logProblem('The backups on Google Drive could not be listed', listError)
       if (viewIsCancelled) return
       statusWindowElement.textContent = String(listError)
     }

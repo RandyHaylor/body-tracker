@@ -1,11 +1,12 @@
-// Tells people with a screen reader that a passcode was wrong and how many tries
-// are left before the data is erased. Nothing is shown. Never what was typed.
+// Tells people with a screen reader that a passcode was wrong and, where tries
+// count, how many are left before the data is erased. Nothing is shown. Never what was typed.
 // The text is in the page, not in a screen, so it is still said when the app goes
 // to another screen. Call this when the screen opens: screen readers only notice a
 // text that changes in a place they know.
 //
 // Signature: createWrongPasscodeAnnouncer(ownerDocument)
-// Returns { announceWrongPasscode(remainingAttemptCount), announceErasedData() }.
+// Returns { announceWrongPasscode(remainingAttemptCount), announceErasedData(),
+//           announceMessage(messageText): a text that is also shown }.
 
 const ANNOUNCER_CLASS_NAME = 'bt-wrong-passcode-announcer'
 // After that, nobody should come across it.
@@ -37,6 +38,7 @@ export function createWrongPasscodeAnnouncer(ownerDocument) {
     announceWrongPasscode(remainingAttemptCount) {
       announce('Incorrect passcode. ' + remainingAttemptCount + (remainingAttemptCount === 1 ? ' attempt' : ' attempts') + ' remaining.')
     },
-    announceErasedData() { announce('All data has been erased.') }
+    announceErasedData() { announce('All data has been erased.') },
+    announceMessage: announce
   }
 }

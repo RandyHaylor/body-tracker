@@ -42,6 +42,7 @@ import { renderCycleTourScreen } from '../ui/views/cycleTourScreen/renderCycleTo
 import { renderCycleSetupScreen } from '../ui/views/cycleSetupScreen/renderCycleSetupScreen.js'
 import { renderCycleOverviewScreen } from '../ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js'
 import { renderReportsScreen } from '../ui/views/reportsScreen/renderReportsScreen.js'
+import { renderMissedPeriodsQuestion } from '../ui/widgets/missedPeriodsQuestion/renderMissedPeriodsQuestion.js'
 import { renderPeriodQuestionWizard } from '../ui/widgets/periodQuestionWizard/renderPeriodQuestionWizard.js'
 import { renderUnusualCycleQuestion } from '../ui/widgets/unusualCycleQuestion/renderUnusualCycleQuestion.js'
 import { renderRemoveCycleQuestion } from '../ui/widgets/removeCycleQuestion/renderRemoveCycleQuestion.js'
@@ -54,12 +55,16 @@ import { loadGoogleSignInScript } from '../auth/loadGoogleSignInScript.js'
 import { checkWhetherThisTabMayRunApp } from '../oneTab/checkWhetherThisTabMayRunApp.js'
 import { applyAppearance } from '../options/applyAppearance.js'
 import { readLockTimeoutMs } from '../options/readLockTimeoutMs.js'
+import { setWhetherAppIsUnlockedForLog } from '../logging/applicationLogEntryStoreState.js'
+import { checkWhetherEncryptedUserDataSessionIsLoggedIn } from '../persistence/checkWhetherEncryptedUserDataSessionIsLoggedIn.js'
 import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js'
+import { detectStandaloneDisplayMode } from '../pwa/detectStandaloneDisplayMode.js'
 import { offerAppUpdateWhenAvailable } from '../pwa/offerAppUpdateWhenAvailable.js'
 import { registerServiceWorkerOnWindowLoad } from '../pwa/registerServiceWorkerOnWindowLoad.js'
 import { applySecureKeyboardSettings } from '../secureInput/secureKeyboardSettingsState.js'
 import { closeSecureKeyboardOnTapOutsideKeyboardAndSecureFields } from '../secureInput/closeSecureKeyboardOnTapOutside.js'
 import { startTrackingUserActivityForInactivityLock } from '../security/startTrackingUserActivityForInactivityLock.js'
+import { logStep } from '../logging/logStep.js'
 
 const SCREEN_RENDER_FUNCTIONS = {
   renderIntroScreen: renderIntroScreen,
@@ -91,6 +96,7 @@ const SCREEN_RENDER_FUNCTIONS = {
   renderCycleOverviewScreen: renderCycleOverviewScreen,
   renderReportsScreen: renderReportsScreen,
   renderCycleSettingsScreen: renderCycleSettingsScreen,
+  renderMissedPeriodsQuestion: renderMissedPeriodsQuestion,
   renderPeriodQuestionWizard: renderPeriodQuestionWizard,
   renderUnusualCycleQuestion: renderUnusualCycleQuestion,
   renderRemoveCycleQuestion: renderRemoveCycleQuestion
@@ -99,10 +105,12 @@ const SCREEN_RENDER_FUNCTIONS = {
 export async function bootApplication() {
   const rootElement = document.body
   const applicationState = {}
+  logStep('The app starts', { 'installed': detectStandaloneDisplayMode(), 'internet': navigator.onLine })
   if (!await checkWhetherThisTabMayRunApp(rootElement, { dropSession: () => endUserSession(applicationState) })) return
   const deviceSpecificSettings = await getDeviceSpecificUserSettings()
   applySecureKeyboardSettings(deviceSpecificSettings)
   applicationState.deviceSpecificSettings = deviceSpecificSettings
+  logStep('The settings of this device are read', { 'found': Boolean(deviceSpecificSettings), 'Drive sync': Boolean(deviceSpecificSettings?.googleDriveSyncEnabled) })
 
   const routingState = createApplicationRoutingState()
 
@@ -142,6 +150,7 @@ export async function bootApplication() {
       trackedLockTimeoutMs = lockTimeoutMs
       stopInactivityLockTrackingFunction = startTrackingUserActivityForInactivityLock(
         function onInactivityTimeoutExpiredLockApp() {
+          logStep('Not used for a while, so the app locks')
           routingState.transitionToScreen('lock', { reason: 'inactivity', returnTo: screenToReturnToAfterUnlocking })
         },
         { timeoutDurationMs: lockTimeoutMs }
@@ -159,6 +168,8 @@ export async function bootApplication() {
         : { screenName, transitionParameters }
     }
     ensureInactivityLockTrackingMatchesScreen(screenName)
+    setWhetherAppIsUnlockedForLog(screenName !== 'lock' && checkWhetherEncryptedUserDataSessionIsLoggedIn())
+    logStep('Screen opened', { 'screen': screenName })
     applyAppearance(document, applicationState.deviceSpecificSettings)
     routeToNamedScreen({
       screenName: screenName,
@@ -171,6 +182,7 @@ export async function bootApplication() {
   })
 
   const initialScreenName = await decideInitialScreenBasedOnLocalDataPresence()
+  logStep('Looked for data on this device', { 'found': initialScreenName === 'login' })
   routingState.transitionToScreen(initialScreenName, { reason: 'boot' })
 
   closeSecureKeyboardOnTapOutsideKeyboardAndSecureFields(document)

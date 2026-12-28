@@ -1,6 +1,6 @@
 // After a period was added: whether the cycle leading up to it was so much
 // shorter or longer than usual that the user should be asked if it was unusual.
-// Returns { periodStartDate, lengthDays, usualLengthDays } or null.
+// Returns { periodStartDate, lengthDays } or null.
 //   - Asked outside the recommended range around the usual length, unless the
 //     shortest and longest the user entered in setup give more room.
 //   - Not for cycles that do not count anyway.
@@ -23,5 +23,5 @@ export function findUnusualCycleToAskAbout(cycleBefore, { periods, breaks }, per
   const longestExpected = Math.max(usualLengthDays * (1 + percent / 100), longestCycleDays || 0)
   const { lengthDays } = finishedCycle
   if (lengthDays >= shortestExpected && lengthDays <= longestExpected) return null
-  return { periodStartDate, lengthDays, usualLengthDays }
+  return { periodStartDate, lengthDays }
 }

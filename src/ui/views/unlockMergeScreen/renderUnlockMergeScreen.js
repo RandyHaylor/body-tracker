@@ -15,6 +15,7 @@
 import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
 import { unlockAndMergeStashedIncomingEncryptedUserDataBlobUsingPasscode } from '../../../persistence/unlockAndMergeStashedIncomingEncryptedUserDataBlobUsingPasscode.js'
+import { logProblem } from '../../../logging/logProblem.js'
 
 const SCREEN_HEADER_TEXT = 'Unlock Merging Data'
 const SUBMIT_BUTTON_LABEL_TEXT = 'Unlock'
@@ -105,6 +106,7 @@ export function renderUnlockMergeScreen(rootElement, applicationState, eventCall
         eventCallbacks.onMergeCompleted(mergeReport)
       }
     } catch (decryptionError) {
+      logProblem('Merging the older backup failed', decryptionError)
       errorMessageElement.textContent = decryptionError && decryptionError.code === 'WRONG_PIN'
         ? 'Incorrect passcode. Please try again.'
         : 'Failed to unlock and merge. Please try again.'

@@ -30,6 +30,8 @@ import { getEncryptedUserDataSessionPasscode } from './getEncryptedUserDataSessi
 import { runUserDataStorageTaskExclusively } from './runUserDataStorageTaskExclusively.js'
 import { buildMergeReportFromUserDataMergeOperation } from './buildMergeReportFromUserDataMergeOperation.js'
 import { EncryptedUserDataDecryptionError } from './encryptedUserDataDecryptionError.js'
+import { logProblem } from '../logging/logProblem.js'
+import { logStep } from '../logging/logStep.js'
 
 export async function unlockAndMergeStashedIncomingEncryptedUserDataBlobUsingPasscode(
   passcodeFromFreshUserPrompt
@@ -56,6 +58,7 @@ export async function unlockAndMergeStashedIncomingEncryptedUserDataBlobUsingPas
       incomingDerivedKey
     )
   } catch (decryptError) {
+    logProblem('The older backup could not be opened', decryptError)
     // Re-stash so the user can retry with a different passcode.
     await stashIncomingEncryptedUserDataBlobForLaterPasscodeUnlock(stashedBlob)
     if (decryptError instanceof EncryptedUserDataDecryptionError) {
@@ -71,6 +74,7 @@ export async function unlockAndMergeStashedIncomingEncryptedUserDataBlobUsingPas
   try {
     incomingUserData = JSON.parse(incomingPlaintext)
   } catch (parseError) {
+    logProblem('The data in the older backup is damaged', parseError)
     await stashIncomingEncryptedUserDataBlobForLaterPasscodeUnlock(stashedBlob)
     throw new EncryptedUserDataDecryptionError(
       'CORRUPTED_DATA',
@@ -78,6 +82,7 @@ export async function unlockAndMergeStashedIncomingEncryptedUserDataBlobUsingPas
     )
   }
 
+  logStep('The older backup is open: merging it with the data on this device')
   // Load existing UserData under the user's current session passcode and merge.
   const sessionPasscode = getEncryptedUserDataSessionPasscode()
   return runUserDataStorageTaskExclusively(async function mergeIntoStoredUserData() {

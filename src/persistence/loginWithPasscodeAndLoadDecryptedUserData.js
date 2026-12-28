@@ -13,15 +13,26 @@
 import { loadDecryptedUserDataFromIndexedDbWithPasscode } from './loadDecryptedUserDataFromIndexedDbWithPasscode.js'
 import { checkWhetherLocalEncryptedUserDataExists } from './checkWhetherLocalEncryptedUserDataExists.js'
 import { setEncryptedUserDataSessionPasscode } from './setEncryptedUserDataSessionPasscode.js'
+import { logProblem } from '../logging/logProblem.js'
+import { logStep } from '../logging/logStep.js'
 
 export async function loginWithPasscodeAndLoadDecryptedUserData(passcode) {
   const dataExists = await checkWhetherLocalEncryptedUserDataExists()
   if (!dataExists) {
+    logStep('There is no data to log in to')
     return null
   }
 
-  const userData = await loadDecryptedUserDataFromIndexedDbWithPasscode(passcode)
+  logStep('Trying the passcode')
+  let userData
+  try {
+    userData = await loadDecryptedUserDataFromIndexedDbWithPasscode(passcode)
+  } catch (openingError) {
+    logProblem('The data could not be opened', openingError)
+    throw openingError
+  }
   // Decrypt succeeded — passcode is valid; commit it to session.
   setEncryptedUserDataSessionPasscode(passcode)
+  logStep('The passcode is right, the data is open')
   return userData
 }

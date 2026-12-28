@@ -9,6 +9,7 @@
 // Returns a function that removes it. After that nothing opens any more.
 
 import { loadGoogleSignInScript } from '../../../auth/loadGoogleSignInScript.js'
+import { logProblem } from '../../../logging/logProblem.js'
 
 const CONNECTING_TEXT = 'Authenticating with Google Drive...'
 const BLOCKED_TEXT = 'Tap the button to open Google’s sign-in window.'
@@ -48,7 +49,7 @@ export function renderGoogleSignInStep(rootElement, { requestSignIn }, eventCall
     try {
       userIsSignedIn = await requestSignIn()
     } catch (signInError) {
-      console.error('Google sign-in failed:', signInError)
+      logProblem('Signing in to Google failed', signInError)
       popupIsBlocked = Boolean(signInError.popupIsBlocked)
     }
     if (isRemoved) return

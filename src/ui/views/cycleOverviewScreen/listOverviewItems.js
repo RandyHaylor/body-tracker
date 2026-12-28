@@ -32,6 +32,7 @@ function describeReading(cycleEntry) {
   const itemDefinition = CYCLE_ITEM_DEFINITIONS[cycleEntry.item] || { label: cycleEntry.item, choices: [] }
   const matchingChoice = itemDefinition.choices.find(([choiceValue]) => choiceValue === cycleEntry.value)
   const valueText = matchingChoice ? matchingChoice[1] : cycleEntry.value
+  const describedValue = valueText + (cycleEntry.isNotPartOfPeriod ? ', not part of a period' : '')
   // Yes/No says nothing beyond "it happened".
   const hasSeveralChoices = itemDefinition.choices.length > 2
   const numericValue = itemDefinition.isNumeric ? Number(cycleEntry.value) : null
@@ -41,8 +42,8 @@ function describeReading(cycleEntry) {
     ...readingTimes,
     isOpen: false,
     endIsAutomatic: false,
-    titleText: itemDefinition.label + ' · ' + valueText,
-    reportText: valueText,
+    titleText: itemDefinition.label + ' · ' + describedValue,
+    reportText: describedValue,
     symptomKey: 'cycle ' + cycleEntry.item,
     symptomName: itemDefinition.label,
     numericValue,

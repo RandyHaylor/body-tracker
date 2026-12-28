@@ -4,6 +4,7 @@
 
 import { getDeviceSpecificUserSettings } from './getDeviceSpecificUserSettings.js'
 import { saveDeviceSpecificUserSettings } from './saveDeviceSpecificUserSettings.js'
+import { logStep } from '../logging/logStep.js'
 
 export async function disableGoogleDriveSync() {
   const deviceSettings = await getDeviceSpecificUserSettings()
@@ -13,4 +14,5 @@ export async function disableGoogleDriveSync() {
     googleDriveSyncEnabled: false,
     googleDriveAutoSyncAccessToken: null
   })
+  logStep('Google Drive sync is off')
 }

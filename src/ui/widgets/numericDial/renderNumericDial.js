@@ -10,6 +10,7 @@
 const MINIMUM_DIAL_VALUE = 0
 const MAXIMUM_DIAL_VALUE = 10
 const DIAL_VALUE_COUNT = 11
+const CLICK_VS_DRAG_THRESHOLD_PX = 5
 
 export function renderNumericDial(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
@@ -135,6 +136,11 @@ export function renderNumericDial(rootElement, applicationState, eventCallbacks)
     isDragging = true
     dragStartClientX = domEvent.clientX
     dragStartScrollLeft = dialTrackElement.scrollLeft
+  }
+
+  // Only once it is a drag: while the track holds the mouse, a click goes to the
+  // track instead of the number.
+  function holdPointer(domEvent) {
     if (typeof dialTrackElement.setPointerCapture === 'function' && domEvent.pointerId !== undefined) {
       try { dialTrackElement.setPointerCapture(domEvent.pointerId) } catch (pointerCaptureError) { void pointerCaptureError }
     }
@@ -142,7 +148,13 @@ export function renderNumericDial(rootElement, applicationState, eventCallbacks)
 
   function handleTrackPointerMove(domEvent) {
     if (!isDragging || isDialDisabled) return
+    // Let go outside the dial, before the track held the mouse.
+    if (domEvent.buttons === 0) {
+      isDragging = false
+      return
+    }
     const deltaClientX = domEvent.clientX - dragStartClientX
+    if (Math.abs(deltaClientX) >= CLICK_VS_DRAG_THRESHOLD_PX) holdPointer(domEvent)
     dialTrackElement.scrollLeft = dragStartScrollLeft - deltaClientX
   }
 

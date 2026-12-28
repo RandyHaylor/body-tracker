@@ -100,16 +100,24 @@ export function renderSecureOnScreenKeyboard(hostElement) {
   function handleToggleLetterSymbolMode() {
     activeCharacterSetName = activeCharacterSetName === 'letters' ? 'numbers' : 'letters'
     isShiftActive = false
-    rerenderKeyboard()
+    pictureKeys.forgetKeys()
+    keyboardRoot.querySelector('.secure-keyboard-rows').replaceWith(buildRows())
+    showLayoutOnModeKey(keyboardRoot.querySelector('.secure-keyboard-mode'))
+    pictureKeys.paintKeys()
   }
 
-  function handleToggleSymbolSubset() {
-    if (activeCharacterSetName === 'numbers') {
-      activeCharacterSetName = 'specialCharacters'
-    } else if (activeCharacterSetName === 'specialCharacters') {
-      activeCharacterSetName = 'numbers'
-    }
-    rerenderKeyboard()
+  function showLayoutOnModeKey(modeButton) {
+    modeButton.textContent = computeLetterSymbolModeLabel()
+    modeButton.setAttribute('aria-label', activeCharacterSetName === 'letters' ? 'Numbers and symbols' : 'Letters')
+  }
+
+  // Both layouts of numbers and symbols have the same keys in the same places.
+  function handleToggleSymbolSubset(clickEvent) {
+    activeCharacterSetName = activeCharacterSetName === 'numbers' ? 'specialCharacters' : 'numbers'
+    const shownCharacters = KEYBOARDS[activeCharacterSetName].flat()
+    pictureKeys.changeCharacters((formerCharacter, keyIndex) => shownCharacters[keyIndex])
+    clickEvent.currentTarget.textContent = computeSymbolSubsetToggleLabel()
+    clickEvent.currentTarget.setAttribute('aria-label', activeCharacterSetName === 'numbers' ? 'More symbols' : 'Numbers and symbols')
   }
 
   function handleHideKeyboard() {
@@ -145,10 +153,9 @@ export function renderSecureOnScreenKeyboard(hostElement) {
     return shiftButton
   }
 
-  // Builds all keys anew, with new names. Shift gives new names too, but to the
-  // keys that are there, so a screen reader keeps its place.
-  function rerenderKeyboard() {
-    pictureKeys.forgetKeys()
+  // Keys get new names whenever others are shown. A key that was pressed always
+  // stays, so a screen reader keeps its place.
+  function buildRows() {
     const rowsContainer = ownerDocument.createElement('div')
     rowsContainer.className = 'secure-keyboard-rows'
     computeActiveRows().forEach((row, rowIndex) => {
@@ -159,26 +166,29 @@ export function renderSecureOnScreenKeyboard(hostElement) {
       if (rowIndex === 2) rowElement.appendChild(buildActionButton('secure-keyboard-row3-action', '⌫', 'Delete', handlePressBackspace))
       rowsContainer.appendChild(rowElement)
     })
+    return rowsContainer
+  }
 
+  function buildKeyboard() {
+    pictureKeys.forgetKeys()
+    const modeButton = buildActionButton('secure-keyboard-action secure-keyboard-mode', '', '', handleToggleLetterSymbolMode)
+    showLayoutOnModeKey(modeButton)
     const bottomRow = ownerDocument.createElement('div')
     bottomRow.className = 'secure-keyboard-bottom-row'
     bottomRow.append(
-      buildActionButton(
-        'secure-keyboard-action secure-keyboard-mode', computeLetterSymbolModeLabel(),
-        activeCharacterSetName === 'letters' ? 'Numbers and symbols' : 'Letters', handleToggleLetterSymbolMode
-      ),
+      modeButton,
       buildActionButton('secure-keyboard-space', 'space', 'Space', handlePressSpace),
       buildActionButton('secure-keyboard-action secure-keyboard-gear', '⚙\uFE0E', 'Keyboard settings', handleOpenSettings),
       buildActionButton('secure-keyboard-action', '▼', 'Hide keyboard', handleHideKeyboard)
     )
-    keyboardRoot.replaceChildren(rowsContainer, bottomRow)
+    keyboardRoot.replaceChildren(buildRows(), bottomRow)
     pictureKeys.paintKeys()
   }
 
   function applyVisibilityFromActiveField() {
     const isVisible = getActiveSecureFieldRegistration() !== null
     keyboardRoot.style.display = isVisible ? '' : 'none'
-    if (isVisible) rerenderKeyboard()
+    if (isVisible) buildKeyboard()
     else {
       closeSettings()
       pictureKeys.forgetKeys()

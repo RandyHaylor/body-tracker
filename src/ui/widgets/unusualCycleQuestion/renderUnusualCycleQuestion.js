@@ -1,19 +1,20 @@
 // Asked after a period that came much earlier or later than usual was added:
-// "Was this cycle unusual?" The period stays either way.
+// whether that length was unusual (user, 2026-12-27). The period stays either way.
 //
 // Signature: renderUnusualCycleQuestion(rootElement, applicationState, eventCallbacks)
-//   applicationState: { cycleToAskAbout: { periodStartDate, lengthDays, usualLengthDays } }
+//   applicationState: { cycleToAskAbout: { periodStartDate, lengthDays } }
 //   eventCallbacks:   { onAnswered(isUnusual) }
 
 export function renderUnusualCycleQuestion(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
-  const { lengthDays, usualLengthDays } = applicationState.cycleToAskAbout
+  const { lengthDays } = applicationState.cycleToAskAbout
+  const questionText = 'This cycle was ' + lengthDays + ' days. Was that an unusual length for you?'
 
   const questionElement = ownerDocument.createElement('div')
   questionElement.className = 'bt-period-question-wizard'
   questionElement.setAttribute('role', 'dialog')
   questionElement.setAttribute('aria-modal', 'true')
-  questionElement.setAttribute('aria-label', 'Was this cycle unusual?')
+  questionElement.setAttribute('aria-label', questionText)
   rootElement.appendChild(questionElement)
 
   function appendElement(parentElement, tagName, className, textContent) {
@@ -26,10 +27,8 @@ export function renderUnusualCycleQuestion(rootElement, applicationState, eventC
   }
 
   const cardElement = appendElement(questionElement, 'div', 'bt-period-question-wizard-card')
-  appendElement(cardElement, 'h2', 'bt-cycle-setup-question-title', 'Was this cycle unusual?')
-  appendElement(cardElement, 'p', 'bt-cycle-setup-help',
-    'It was ' + lengthDays + ' days, ' + (lengthDays > usualLengthDays ? 'longer' : 'shorter') + ' than your usual ' + usualLengthDays
-      + '. If it was unusual, it is left out of averages and estimates. You can change this later in My Cycle.')
+  appendElement(cardElement, 'h2', 'bt-cycle-setup-question-title', questionText)
+  appendElement(cardElement, 'p', 'bt-cycle-setup-help', '(Yes will exclude this cycle length from your estimates)')
   const buttonRow = appendElement(cardElement, 'div', 'bt-period-question-wizard-button-row')
   appendElement(buttonRow, 'button', 'bt-cycle-setup-not-sure-button', 'No').addEventListener('click', () => eventCallbacks.onAnswered(false))
   appendElement(buttonRow, 'button', 'bt-cycle-setup-forward-button', 'Yes').addEventListener('click', () => eventCallbacks.onAnswered(true))

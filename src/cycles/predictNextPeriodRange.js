@@ -1,6 +1,6 @@
 // Predicts the next period start as a range, from the person's usual cycle (see
 // calculateCyclePattern). Only for saying when to expect a period: whether
-// logged flow IS one is decided by matchPeriodStartToCycle.
+// logged flow IS one is decided by checkWhetherPeriodStartFits.
 // Returns null when no usual cycle is known yet, else
 // { expectedDate, earliestDate, latestDate }.
 

@@ -47,6 +47,8 @@ import { findNewerGoogleDriveBackupFilenameThanCurrent } from '../googleDrive/fi
 import { downloadGoogleDriveFileContentByFileId } from '../googleDrive/downloadGoogleDriveFileContentByFileId.js'
 import { deriveAesGcmKeyFromUserPasscodeAndSalt } from '../encryption/deriveAesGcmKeyFromUserPasscodeAndSalt.js'
 import { decryptUserDataCiphertextWithDerivedAesGcmKey } from '../encryption/decryptUserDataCiphertextWithDerivedAesGcmKey.js'
+import { logProblem } from '../logging/logProblem.js'
+import { logStep } from '../logging/logStep.js'
 
 export async function detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload(options = {}) {
   const deviceSettings = await getDeviceSpecificUserSettings()
@@ -54,6 +56,7 @@ export async function detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload
   const currentDriveFileName = deviceSettings.googleDriveSyncCurrentFileName
   const accessToken = deviceSettings.googleDriveAutoSyncAccessToken
   if (!currentDriveFileName || !accessToken) {
+    logStep('Nothing to compare with: this device has no backup on Google Drive yet')
     return { status: 'no_newer_file' }
   }
 
@@ -61,7 +64,7 @@ export async function detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload
   try {
     driveFileList = await listAllBodyTrackerDataFilesInGoogleDriveFolder(accessToken)
   } catch (driveListError) {
-    void driveListError
+    logProblem('The list of backups could not be read, so it uploads without comparing', driveListError)
     return { status: 'no_newer_file' }
   }
 
@@ -70,6 +73,7 @@ export async function detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload
     driveFileList
   )
   if (!newerDriveFile) return { status: 'no_newer_file' }
+  logStep('There is a newer backup on Google Drive')
 
   let downloadedFileText
   try {
@@ -78,7 +82,7 @@ export async function detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload
       newerDriveFile.id
     )
   } catch (downloadError) {
-    void downloadError
+    logProblem('The newer backup could not be downloaded, so it uploads without it', downloadError)
     return { status: 'no_newer_file' }
   }
 
@@ -86,7 +90,7 @@ export async function detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload
   try {
     parsedDriveJsonEnvelope = JSON.parse(downloadedFileText)
   } catch (parseError) {
-    void parseError
+    logProblem('The newer backup is not a data file', parseError)
     return { status: 'passcode_mismatch', fileName: newerDriveFile.name }
   }
 
@@ -109,7 +113,7 @@ export async function detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload
       derivedAesGcmKey
     )
   } catch (decryptError) {
-    void decryptError
+    logProblem('The passcode of this device does not open the newer backup', decryptError)
     return { status: 'passcode_mismatch', fileName: newerDriveFile.name }
   }
 
@@ -117,10 +121,11 @@ export async function detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload
   try {
     incomingUserData = JSON.parse(decryptedIncomingPlaintext)
   } catch (parsePlaintextError) {
-    void parsePlaintextError
+    logProblem('The data in the newer backup is damaged', parsePlaintextError)
     return { status: 'passcode_mismatch', fileName: newerDriveFile.name }
   }
 
+  logStep('The newer backup is open: merging it with the data on this device')
   // Exclusive, so a save made meanwhile is neither lost nor overwritten.
   const mergeWasSaved = await runUserDataStorageTaskExclusively(async function mergeIntoStoredUserData() {
     const existingLocalUserData = await loadDecryptedUserDataFromIndexedDbWithPasscode(sessionPasscode)
@@ -131,7 +136,10 @@ export async function detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload
     if (options.onNewerBackupMerged) await options.onNewerBackupMerged(report)
     return true
   })
-  if (!mergeWasSaved) return { status: 'no_newer_file' }
+  if (!mergeWasSaved) {
+    logStep('Not merged: the data on this device was deleted meanwhile')
+    return { status: 'no_newer_file' }
+  }
 
   // Re-read: settings may have changed during the download.
   const latestDeviceSettings = await getDeviceSpecificUserSettings()

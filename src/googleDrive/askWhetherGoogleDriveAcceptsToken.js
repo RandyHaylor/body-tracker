@@ -4,6 +4,9 @@
 //   'refused'  expired, or access was taken back in the Google account (401)
 //   'unknown'  no internet, no answer in time, or a problem at Google
 
+import { logProblem } from '../logging/logProblem.js'
+import { logStep } from '../logging/logStep.js'
+
 const SMALLEST_REQUEST_URL = 'https://www.googleapis.com/drive/v3/files?pageSize=1&fields=files(id)'
 const LONGEST_WAIT_MILLISECONDS = 10000
 
@@ -17,9 +20,10 @@ export async function askWhetherGoogleDriveAcceptsToken(accessToken) {
       signal: abortController.signal
     })
     if (response.ok) return 'accepted'
+    logStep('Google Drive did not accept it', { 'answer number': response.status })
     return response.status === 401 ? 'refused' : 'unknown'
   } catch (requestError) {
-    void requestError
+    logProblem('Google Drive could not be asked', requestError, { 'internet': navigator.onLine })
     return 'unknown'
   } finally {
     clearTimeout(waitTimer)

@@ -18,6 +18,7 @@ import { recordWrongPasscodeAttemptAndCheckForWipeThreshold, recordCorrectPassco
 import { wipeAllLocallyStoredUserData } from '../../../persistence/wipeAllLocallyStoredUserData.js'
 import { getEncryptedUserDataSessionPasscode } from '../../../persistence/getEncryptedUserDataSessionPasscode.js'
 import { createWrongPasscodeAnnouncer } from '../../widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js'
+import { logStep } from '../../../logging/logStep.js'
 
 const SCREEN_TITLE_TEXT = 'Unlock Your Data'
 const PASSCODE_FIELD_PLACEHOLDER_TEXT = 'Enter passcode'
@@ -110,6 +111,7 @@ export function renderLockScreen(rootElement, applicationState, eventCallbacks) 
       sessionPasscodeText
     )
     if (unlockResult === 'CORRECT') {
+      logStep('Unlocked')
       recordCorrectPasscodeAttemptToResetWipeCounter()
       localFailedAttemptCount = 0
       updateAttemptsRemainingText()

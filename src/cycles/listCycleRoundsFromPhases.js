@@ -3,7 +3,8 @@
 // symptoms are never tied to a round.
 //   { startDate, endDate (null: still going), lengthDays (null: still going),
 //     isPredicted: its start, or its end once finished, is a prediction,
-//     isInterrupted: followed by a break, so its phases are not known,
+//     isInterrupted: followed by a break, so its phases are not known; one still
+//                    going: nothing was logged for so long that it is a break,
 //     isLeftOut: the user marked the period after it as an outlier }
 //   periods: the cycle's stored periods
 
@@ -26,7 +27,7 @@ export function listCycleRoundsFromPhases(cyclePhases, periods) {
       isLeftOut: endDate !== null && (periods || []).some(
         (onePeriod) => onePeriod.isOutlier && onePeriod.startDate === addCalendarDaysToDateString(endDate, 1)
       ),
-      isInterrupted: !isCurrentRound && phasesOfRound.some((onePhase) => onePhase.type === 'unknown'),
+      isInterrupted: phasesOfRound.some((onePhase) => (isCurrentRound ? Boolean(onePhase.isBreak) : onePhase.type === 'unknown')),
       isPredicted: phasesOfRound.some((onePhase) => onePhase.cycleStartIsPredicted || (!isCurrentRound && onePhase.cycleEndIsPredicted))
     }
   }).reverse()

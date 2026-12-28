@@ -5,6 +5,8 @@
 
 import { uploadEncryptedUserDataIfCriteriaMet } from '../persistence/uploadEncryptedUserDataIfCriteriaMet.js'
 import { setGoogleDriveBackupStatus } from '../googleDrive/googleDriveBackupStatusState.js'
+import { logProblem } from '../logging/logProblem.js'
+import { logStep } from '../logging/logStep.js'
 
 let runningBackup = null
 let anotherBackupIsNeeded = false
@@ -16,11 +18,12 @@ async function runBackupsUntilUpToDate(applicationState) {
     let backupStatus = 'ok'
     try {
       const uploadResult = await uploadEncryptedUserDataIfCriteriaMet(applicationState.userData, latestOptions)
+      logStep('Backup to Google Drive', { 'result': uploadResult.status })
       if (uploadResult.status === 'passcode_mismatch' || uploadResult.status === 'sign_in_needed') {
         backupStatus = uploadResult.status
       }
     } catch (backupError) {
-      console.error('Google Drive backup failed:', backupError)
+      logProblem('The backup to Google Drive failed', backupError)
       // Google access tokens expire after about an hour.
       backupStatus = /\b401\b/.test(String(backupError)) ? 'sign_in_needed' : 'failed'
     }
@@ -33,6 +36,7 @@ export function backUpUserDataToGoogleDriveInBackground(applicationState, option
   latestOptions = options
   if (runningBackup) {
     anotherBackupIsNeeded = true
+    logStep('A backup is running: another one follows with the latest data')
     return runningBackup
   }
   runningBackup = runBackupsUntilUpToDate(applicationState)

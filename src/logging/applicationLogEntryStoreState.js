@@ -1,57 +1,52 @@
-// AUTHORIZED: This module deliberately exports multiple functions instead of
-// one per file. They all manipulate a single tiny piece of module state -- the
-// in-memory application log entries array plus its subscribers list -- and
-// splitting them across files would force the state itself to be exported and
-// mutated externally, which would break encapsulation. State cell pattern,
-// mirroring src/secureInput/secureInputActiveFieldRegistry.js.
+// The log: what the app did, for finding out what went wrong. Only in memory, so
+// it is gone when the app is closed or loaded again.
+//
+// AUTHORIZED: This module deliberately exports multiple functions instead of one
+// per file: they share a single piece of state, like
+// src/secureInput/secureInputActiveFieldRegistry.js.
+//
+// Nothing writes here but logStep.js and logProblem.js. They let only harmless
+// things in; see README.md in this folder.
+//
+// The log opens on every screen, also while the app is locked or logged out. Then
+// it shows only what was written since; the rest is back after unlocking.
 
-const collectedApplicationLogEntries = []
+const LARGEST_ENTRY_COUNT = 1000
+
+let collectedApplicationLogEntries = []
+let appIsUnlocked = false
 const applicationLogChangeSubscribers = new Set()
 
 function notifyAllApplicationLogChangeSubscribers() {
   for (const subscriberCallback of applicationLogChangeSubscribers) {
     try {
       subscriberCallback()
-    } catch (subscriberError) {
-      // Swallow subscriber errors so one bad subscriber cannot break the rest.
-      // Use the original console reference if available to avoid recursion when
-      // the console-capture installer is active.
-      // eslint-disable-next-line no-console
-      console.error('application-log subscriber threw:', subscriberError)
+    } catch {
+      // Not logged: that would call the same subscriber again.
     }
   }
 }
 
-function formatArgumentsAsSingleString(argumentsArray) {
-  if (!argumentsArray || argumentsArray.length === 0) return ''
-  const stringifiedSegments = []
-  for (const oneArgument of argumentsArray) {
-    stringifiedSegments.push(String(oneArgument))
-  }
-  return stringifiedSegments.join(' ')
-}
-
-export function appendApplicationLogEntry(level, message, argumentsArray) {
-  const newLogEntry = {
-    timestampInMilliseconds: Date.now(),
-    level: level,
-    message: message,
-    formattedArguments: formatArgumentsAsSingleString(argumentsArray)
-  }
-  collectedApplicationLogEntries.push(newLogEntry)
+// level: 'log' or 'error'
+export function appendApplicationLogEntry(level, message) {
+  collectedApplicationLogEntries.push({ timestampInMilliseconds: Date.now(), level, message, needsUnlockedApp: false })
+  if (collectedApplicationLogEntries.length > LARGEST_ENTRY_COUNT) collectedApplicationLogEntries.shift()
   notifyAllApplicationLogChangeSubscribers()
 }
 
-export function getAllApplicationLogEntriesNewestFirst() {
-  const defensiveCopyNewestFirst = []
-  for (let entryIndex = collectedApplicationLogEntries.length - 1; entryIndex >= 0; entryIndex--) {
-    defensiveCopyNewestFirst.push(collectedApplicationLogEntries[entryIndex])
-  }
-  return defensiveCopyNewestFirst
+export function getShownApplicationLogEntriesNewestFirst() {
+  return collectedApplicationLogEntries.filter(({ needsUnlockedApp }) => appIsUnlocked || !needsUnlockedApp).reverse()
+}
+
+export function setWhetherAppIsUnlockedForLog(isUnlocked) {
+  if (appIsUnlocked === isUnlocked) return
+  appIsUnlocked = isUnlocked
+  if (!isUnlocked) for (const oneEntry of collectedApplicationLogEntries) oneEntry.needsUnlockedApp = true
+  notifyAllApplicationLogChangeSubscribers()
 }
 
 export function clearAllApplicationLogEntries() {
-  collectedApplicationLogEntries.length = 0
+  collectedApplicationLogEntries = []
   notifyAllApplicationLogChangeSubscribers()
 }
 
@@ -64,6 +59,7 @@ export function subscribeToApplicationLogEntryChanges(callback) {
 
 // Test-only reset hook. Not part of the runtime contract.
 export function __resetApplicationLogEntryStoreStateForTests() {
-  collectedApplicationLogEntries.length = 0
+  collectedApplicationLogEntries = []
+  appIsUnlocked = false
   applicationLogChangeSubscribers.clear()
 }

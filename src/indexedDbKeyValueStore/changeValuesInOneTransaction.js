@@ -7,6 +7,8 @@ import { appPlaceState } from '../oneTab/appPlaceState.js'
 import { APP_PLACE_TOKEN_KEY } from './appPlaceTokenKey.js'
 import { openIndexedDbKeyValueStoreDatabase } from './openIndexedDbKeyValueStoreDatabase.js'
 import { promisifyIndexedDbRequest } from './promisifyIndexedDbRequest.js'
+import { logProblem } from '../logging/logProblem.js'
+import { logStep } from '../logging/logStep.js'
 
 const USER_DATA_KEY = 'user-data-encrypted'
 
@@ -34,9 +36,10 @@ export async function changeValuesInOneTransaction(changes) {
     await promisifyIndexedDbRequest(readWriteTransaction)
   } catch (transactionError) {
     if (isRefused) {
+      logStep('Not stored: the app is used in another tab')
       if (changes.some((oneChange) => oneChange.key === USER_DATA_KEY)) appPlaceState.changeWasRefused = true
       appPlaceState.onPlaceLost?.()
-    }
+    } else logProblem('The browser could not store it', changeError || transactionError)
     throw changeError || transactionError
   }
 }

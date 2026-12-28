@@ -112,8 +112,6 @@
   /* The app's log. */
   --color-log-background: rgba(10, 10, 14, 0.92);
   --color-log-error: #ff6b6b;
-  --color-log-warning: #f5a623;
-  --color-log-information: #5aa9e6;
   --color-log-other: #cccccc;
 
   /* The round menu button, and the menu above it. */
@@ -181,8 +179,6 @@
     --color-logged-dot: light-dark(#c0392b, #ff8a7a);
     --color-log-background: light-dark(rgba(244, 244, 248, 0.96), rgba(10, 10, 14, 0.92));
     --color-log-error: light-dark(#a82a1c, #ff6b6b);
-    --color-log-warning: light-dark(#7a4a00, #f5a623);
-    --color-log-information: light-dark(#1c5a8a, #5aa9e6);
     --color-log-other: light-dark(#3d414e, #cccccc);
   }
 

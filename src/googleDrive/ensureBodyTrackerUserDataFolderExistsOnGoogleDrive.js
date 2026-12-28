@@ -2,6 +2,7 @@
 // Wrapped in retryGoogleDriveFetchCallWithExponentialBackoff (the only
 // call site that retries — see docs/drive-sync/retry-policy.md).
 import { retryGoogleDriveFetchCallWithExponentialBackoff } from './retryGoogleDriveFetchCallWithExponentialBackoff.js'
+import { logStep } from '../logging/logStep.js'
 
 const GOOGLE_DRIVE_API_BASE_URL = 'https://www.googleapis.com/drive/v3/files'
 const FOLDER_NAME = 'body-tracker-user-data'
@@ -19,11 +20,13 @@ export async function ensureBodyTrackerUserDataFolderExistsOnGoogleDrive(
     )
     searchParams.append('fields', 'files(id, name)')
 
+    logStep('Looking for the backup folder on Google Drive')
     const searchUrl = `${GOOGLE_DRIVE_API_BASE_URL}?${searchParams.toString()}`
     const searchResponse = await fetch(searchUrl, {
       headers: { Authorization: `Bearer ${accessToken}` }
     })
 
+    logStep('Google Drive answered about the folder', { 'answer number': searchResponse.status })
     if (!searchResponse.ok) {
       throw new Error(
         `Folder search failed: ${searchResponse.status} ${searchResponse.statusText}`
@@ -32,9 +35,11 @@ export async function ensureBodyTrackerUserDataFolderExistsOnGoogleDrive(
 
     const searchResult = await searchResponse.json()
     if (searchResult.files && searchResult.files.length > 0) {
+      logStep('The backup folder is there')
       return searchResult.files[0].id
     }
 
+    logStep('There is no backup folder yet: creating it')
     const createResponse = await fetch(GOOGLE_DRIVE_API_BASE_URL, {
       method: 'POST',
       headers: {
@@ -47,6 +52,7 @@ export async function ensureBodyTrackerUserDataFolderExistsOnGoogleDrive(
       })
     })
 
+    logStep('Google Drive answered about the new folder', { 'answer number': createResponse.status })
     if (!createResponse.ok) {
       throw new Error(
         `Folder creation failed: ${createResponse.status} ${createResponse.statusText}`

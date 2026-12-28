@@ -1,6 +1,6 @@
 {
-  "about": "Temperature is a topic like any other, except that its number is typed. Nothing here knows about cycles. acceptedRangeByUnit only stops typing errors; it is not a medical limit.",
-  "acceptedRangeByUnit": { "F": [93, 109], "C": [34, 43] },
+  "about": "Temperature is a topic like any other, except that its number is typed. Nothing here knows about cycles. acceptedRangeByUnit only stops typing errors; it is not a medical limit. 93 to 106 °F was chosen by the user, 2026-12-27; °C is the same, rounded.",
+  "acceptedRangeByUnit": { "F": [93, 106], "C": [33.9, 41.1] },
   "topicTemplate": {
     "name": "Temperature",
     "eventWithDuration": false,

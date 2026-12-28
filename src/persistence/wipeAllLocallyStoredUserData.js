@@ -8,8 +8,10 @@
 // or nothing.
 
 import { changeValuesInOneTransaction } from '../indexedDbKeyValueStore/changeValuesInOneTransaction.js'
+import { clearAllApplicationLogEntries } from '../logging/applicationLogEntryStoreState.js'
 import { applySecureKeyboardSettings } from '../secureInput/secureKeyboardSettingsState.js'
 import { runUserDataStorageTaskExclusively } from './runUserDataStorageTaskExclusively.js'
+import { logStep } from '../logging/logStep.js'
 
 const USER_KEYS = ['user-data-encrypted', 'user-salt', 'toMerge', 'device-specific-user-settings']
 
@@ -17,5 +19,7 @@ export function wipeAllLocallyStoredUserData() {
   return runUserDataStorageTaskExclusively(async function deleteAllStoredUserData() {
     await changeValuesInOneTransaction(USER_KEYS.map((oneKey) => ({ key: oneKey, isDeleted: true })))
     applySecureKeyboardSettings(null)
+    clearAllApplicationLogEntries()
+    logStep('All data on this device was deleted, and the log before this line')
   })
 }

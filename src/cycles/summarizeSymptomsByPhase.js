@@ -13,7 +13,7 @@
 // Returns { countedCycleCount, predictedCycleCount, phases: [{ type, symptoms: [{ sourceType, symptomKey,
 //   symptomName, timesLogged, cyclesWithSymptom, cycleCount,
 //   averages: [{ name, averageValue }] (each kind of number apart, over the
-//   ones whose dates fall in that phase), usualChoice|null, firstDayOfPhase, lastDayOfPhase }] }] }
+//   ones whose dates fall in that phase; a logged 0 counts, though it is no occurrence), usualChoice|null, firstDayOfPhase, lastDayOfPhase }] }] }
 
 import { countCalendarDaysBetweenDateStrings } from './countCalendarDaysBetweenDateStrings.js'
 import { listCountedCycleStartDates } from './listCountedCycleStartDates.js'
@@ -50,7 +50,7 @@ function summarizeOneSymptom(symptomRecords, phasesOfType) {
   const daysOfPhase = []
   for (const onePhase of phasesOfType) {
     const overlappingRecords = symptomRecords.filter(
-      (oneRecord) => oneRecord.lastDate >= onePhase.startDate && oneRecord.firstDate <= onePhase.endDate
+      (oneRecord) => !oneRecord.isAbsent && oneRecord.lastDate >= onePhase.startDate && oneRecord.firstDate <= onePhase.endDate
     )
     if (overlappingRecords.length > 0) cyclesWithSymptom += 1
     for (const oneRecord of overlappingRecords) {
@@ -71,7 +71,7 @@ function summarizeOneSymptom(symptomRecords, phasesOfType) {
     timesLogged: countedRecords.length,
     cyclesWithSymptom,
     cycleCount: phasesOfType.length,
-    averages: averageMeasurements(countedRecords, phasesOfType),
+    averages: averageMeasurements(symptomRecords, phasesOfType),
     usualChoice: findUsualChoice(countedRecords.map((oneRecord) => oneRecord.choiceLabel).filter(Boolean)),
     firstDayOfPhase: Math.min(...daysOfPhase),
     lastDayOfPhase: Math.max(...daysOfPhase)
@@ -82,7 +82,6 @@ export function summarizeSymptomsByPhase(cyclePhases, cycleRounds, symptoms, min
   const countedStartDates = listCountedCycleStartDates(cycleRounds)
   const recordsBySymptomKey = new Map()
   for (const oneSymptom of symptoms) {
-    if (oneSymptom.isAbsent) continue
     if (!recordsBySymptomKey.has(oneSymptom.symptomKey)) recordsBySymptomKey.set(oneSymptom.symptomKey, [])
     recordsBySymptomKey.get(oneSymptom.symptomKey).push(oneSymptom)
   }

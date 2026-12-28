@@ -10,6 +10,7 @@ export function buildCycleEntryFromPickedReading({
   readingTiming,
   whenIsoTimestamp,
   untilIsoTimestamp,
+  isNotPartOfPeriod,
   recordedAtIsoTimestamp
 }) {
   return {
@@ -21,6 +22,8 @@ export function buildCycleEntryFromPickedReading({
     when: whenIsoTimestamp,
     // Only time ranges have an end.
     ...(untilIsoTimestamp ? { until: untilIsoTimestamp } : {}),
+    // Only bleeding the user says is not part of a period.
+    ...(isNotPartOfPeriod ? { isNotPartOfPeriod } : {}),
     recordedAt: recordedAtIsoTimestamp
   }
 }

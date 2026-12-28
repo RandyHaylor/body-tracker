@@ -8,6 +8,7 @@
 
 import { ensureBodyTrackerUserDataFolderExistsOnGoogleDrive } from './ensureBodyTrackerUserDataFolderExistsOnGoogleDrive.js'
 import { buildMultipartUploadBodyForEncryptedUserDataFile } from './buildMultipartUploadBodyForEncryptedUserDataFile.js'
+import { logStep } from '../logging/logStep.js'
 
 const GOOGLE_DRIVE_UPLOAD_API_URL =
   'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart'
@@ -27,11 +28,13 @@ export async function uploadEncryptedUserDataBlobToGoogleDriveFolder(
     folderId,
     encryptedFileBlob
   )
+  logStep('Uploading the backup to Google Drive', { 'size in KB': Math.ceil(encryptedFileBlob.size / 1024) || 0 })
   const response = await fetch(GOOGLE_DRIVE_UPLOAD_API_URL, {
     method: 'POST',
     headers: { Authorization: `Bearer ${accessToken}` },
     body: form
   })
+  logStep('Google Drive answered the upload', { 'answer number': response.status })
   if (!response.ok) {
     throw new Error(`Upload failed: ${response.status} ${response.statusText}`)
   }

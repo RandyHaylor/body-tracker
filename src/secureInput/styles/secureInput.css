@@ -91,6 +91,8 @@
 }
 .secure-keyboard-row3-action {
   flex: 1;
+  /* On the narrowest phones the letters beside it give way. */
+  min-width: 2.0625rem;
   border-radius: 9999px;
   border: none;
   padding: 0;

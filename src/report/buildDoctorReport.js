@@ -55,7 +55,7 @@ export function buildDoctorReport({ cycle, cyclePhases, listedItems, includedKey
 
   if (cycle) {
     const periodsInRange = (cycle.periods || []).filter((onePeriod) => checkWhetherInRange(onePeriod.startDate, onePeriod.endDate))
-    const cyclesInRange = listFinishedCycles(cycle.periods || [], cycle).filter((oneCycle) => checkWhetherInRange(oneCycle.startDate, oneCycle.endDate))
+    const cyclesInRange = listFinishedCycles(cycle.periods || [], cycle).filter((oneCycle) => !oneCycle.isBreak && checkWhetherInRange(oneCycle.startDate, oneCycle.endDate))
     const breaksInRange = (cycle.breaks || []).filter((oneBreak) => checkWhetherInRange(oneBreak.startDate, oneBreak.endDate || todayDate))
     const lengthRows = describeLengths(cycle, cyclePhases, todayDate)
     if (includedKeys.has('cycleLengths') && lengthRows.length > 0) sections.push({ heading: 'Lengths, from everything known', rows: lengthRows })

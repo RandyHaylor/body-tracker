@@ -9,6 +9,7 @@
 //     mergeIncomingCycleDataIntoExistingCycleData.js.
 
 import { mergeIncomingCycleDataIntoExistingCycleData } from './mergeIncomingCycleDataIntoExistingCycleData.js'
+import { logStep } from '../logging/logStep.js'
 
 const checkWhetherIsDetail = (topicDefinition) => topicDefinition.depth > 0
 
@@ -58,11 +59,8 @@ export function mergeIncomingUserDataIntoExistingUserData(existing, incoming) {
 
   mergedTopics.push(...incomingTopics.filter(t => checkWhetherIsDetail(t) && addedDetailIds.has(t.id)))
 
-  console.log('[Merge] Data merge completed:')
-  console.log(`  - Topics: ${addedTopics} added, ${skippedSameNamedTopics} skipped (same name)`)
-  console.log(`  - Entries: ${addedEntries} added, ${skippedIdenticalEntries} skipped (identical)`)
-  console.log(`  - Total topics after merge: ${mergedTopics.length}`)
-  console.log(`  - Total entries after merge: ${mergedEntries.length}`)
+  logStep('Merged the topics', { 'added': addedTopics, 'already here': skippedSameNamedTopics, 'now': mergedTopics.length })
+  logStep('Merged the entries', { 'added': addedEntries, 'already here': skippedIdenticalEntries, 'now': mergedEntries.length })
 
   const mergedData = {
     ...existing,

@@ -18,6 +18,7 @@ import { runUserDataStorageTaskExclusively } from '../../../persistence/runUserD
 import { saveDecryptedUserDataToIndexedDbWithPasscode } from '../../../persistence/saveDecryptedUserDataToIndexedDbWithPasscode.js'
 import { setEncryptedUserDataSessionPasscode } from '../../../persistence/setEncryptedUserDataSessionPasscode.js'
 import { renderPasscodeStrengthMeter } from '../../widgets/passcodeStrengthMeter/renderPasscodeStrengthMeter.js'
+import { logStep } from '../../../logging/logStep.js'
 
 const SCREEN_TITLE_TEXT = 'Create your passcode'
 const PASSCODE_MISMATCH_MESSAGE_TEXT = 'Passcodes do not match'
@@ -275,6 +276,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
     const freshEmptyUserData = buildFreshEmptyUserDataRecord()
     await runUserDataStorageTaskExclusively(() => saveDecryptedUserDataToIndexedDbWithPasscode(freshEmptyUserData, chosenPasscodeText))
     setEncryptedUserDataSessionPasscode(chosenPasscodeText)
+    logStep('A passcode was created, with no data yet')
     firstPasscodeField.clearBuffer()
     confirmPasscodeField.clearBuffer()
     if (finalReentryField) finalReentryField.clearBuffer()

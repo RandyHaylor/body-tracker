@@ -1,5 +1,6 @@
 // The user said this bleeding is their period and which day it started. Returns
-// { periods, breaks, cycleToAskAbout (see findUnusualCycleToAskAbout) }. A start
+// { periods, breaks, cycleToAskAbout (see findUnusualCycleToAskAbout),
+// missedPeriodsToAskAbout (see addConfirmedPeriod) }. A start
 // inside (or right after) a known period means that period went on longer;
 // otherwise a new period is added.
 
@@ -22,7 +23,8 @@ export function confirmBleedingAsPeriod(cycle, bleeding, startDate) {
         ? { ...onePeriod, endDate: bleeding.endDate > onePeriod.endDate ? bleeding.endDate : onePeriod.endDate }
         : onePeriod))),
       breaks: cycle.breaks || [],
-      cycleToAskAbout: null
+      cycleToAskAbout: null,
+      missedPeriodsToAskAbout: null
     }
   }
   const addedResult = addConfirmedPeriod(cycle, { startDate, endDate: bleeding.endDate, startIsSetByUser: true, endIsSetByUser: false })

@@ -1,7 +1,8 @@
 // A period start the user entered in setup. Close to a known period (closer than
 // any two periods can be), that period's start moves; otherwise a period is
 // added. replacedStartDate: a period that goes when one is added, or null.
-// Returns { periods, notPeriods, breaks }.
+// Nothing is estimated between entered periods: several old dates are entered at
+// once, in any order. Returns { periods, breaks, cycleEntries }.
 
 import { loadMenstrualCyclePolicyRuleValuesById } from '../policy/loadMenstrualCyclePolicyRuleValuesById.js'
 import { adjustPeriodsToLoggedFlow } from './adjustPeriodsToLoggedFlow.js'
@@ -10,13 +11,20 @@ import { listFlowDatesFromCycleEntries } from './listFlowDatesFromCycleEntries.j
 import { setPeriodDatesByUser } from './setPeriodDatesByUser.js'
 
 export function enterPeriodStartFromSetup(cycle, startDate, replacedStartDate, cycleEntries) {
-  const { periods = [], notPeriods = [], breaks = [] } = cycle
+  const { periods = [], breaks = [] } = cycle
   const minimumDaysBetweenStarts =
     loadMenstrualCyclePolicyRuleValuesById('menstrual.period.minimumDaysBetweenStarts').days
   const nearbyPeriod = [...periods].reverse().find(
     (onePeriod) => Math.abs(countCalendarDaysBetweenDateStrings(onePeriod.startDate, startDate)) < minimumDaysBetweenStarts
   )
-  if (!nearbyPeriod) return setPeriodDatesByUser(cycle, replacedStartDate, { startDate, endDate: null }, cycleEntries)
+  if (!nearbyPeriod) {
+    const { missedPeriodsToAskAbout, ...enteredFields } = setPeriodDatesByUser(cycle, replacedStartDate, { startDate, endDate: null }, cycleEntries)
+    const newEstimates = missedPeriodsToAskAbout ? missedPeriodsToAskAbout.estimates : []
+    return {
+      ...enteredFields,
+      periods: enteredFields.periods.filter((onePeriod) => !newEstimates.some((oneEstimate) => onePeriod.isPredicted && oneEstimate.startDate === onePeriod.startDate))
+    }
+  }
 
   const { isPredicted, ...knownFields } = nearbyPeriod
   const movedPeriod = {
@@ -29,7 +37,7 @@ export function enterPeriodStartFromSetup(cycle, startDate, replacedStartDate, c
       listFlowDatesFromCycleEntries(cycleEntries, cycle.id),
       (cycle.setupAnswers || {}).usualPeriodLengthDays
     ),
-    notPeriods,
-    breaks
+    breaks,
+    cycleEntries
   }
 }

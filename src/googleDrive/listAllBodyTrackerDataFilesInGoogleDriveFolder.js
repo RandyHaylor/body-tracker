@@ -3,6 +3,7 @@
 // (lines 484-515, 535-537). Single fetch — not retried.
 
 import { ensureBodyTrackerUserDataFolderExistsOnGoogleDrive } from './ensureBodyTrackerUserDataFolderExistsOnGoogleDrive.js'
+import { logStep } from '../logging/logStep.js'
 
 const GOOGLE_DRIVE_API_BASE_URL = 'https://www.googleapis.com/drive/v3/files'
 const NAME_PREFIX = 'body-tracker-data'
@@ -27,11 +28,14 @@ export async function listAllBodyTrackerDataFilesInGoogleDriveFolder(
   const response = await fetch(requestUrl, {
     headers: { Authorization: `Bearer ${accessToken}` }
   })
+  logStep('Google Drive answered with the list of backups', { 'answer number': response.status })
   if (!response.ok) {
     throw new Error(
       `List files failed: ${response.status} ${response.statusText}`
     )
   }
   const result = await response.json()
-  return result.files || []
+  const driveFiles = result.files || []
+  logStep('Backups on Google Drive', { 'files': driveFiles.length })
+  return driveFiles
 }

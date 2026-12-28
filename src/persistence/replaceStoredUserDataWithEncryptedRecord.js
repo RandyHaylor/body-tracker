@@ -13,12 +13,14 @@ import { getDeviceSpecificUserSettings } from './getDeviceSpecificUserSettings.j
 import { runUserDataStorageTaskExclusively } from './runUserDataStorageTaskExclusively.js'
 import { saveImportedEncryptedUserDataToIndexedDb } from './saveImportedEncryptedUserDataToIndexedDb.js'
 import { setEncryptedUserDataSessionPasscode } from './setEncryptedUserDataSessionPasscode.js'
+import { logStep } from '../logging/logStep.js'
 
 const STASH_KEY = 'toMerge'
 const DEVICE_SPECIFIC_USER_SETTINGS_KEY = 'device-specific-user-settings'
 
 export async function replaceStoredUserDataWithEncryptedRecord(encryptedRecord, passcode) {
   const loadedUserData = await decryptEncryptedUserDataRecordWithPasscode(encryptedRecord, passcode)
+  logStep('The file is open: its data replaces the data on this device')
   await runUserDataStorageTaskExclusively(async function replaceStoredUserData() {
     const changedSettings = {
       ...(await getDeviceSpecificUserSettings() || createDefaultDeviceSpecificUserSettings()),

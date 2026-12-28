@@ -4,8 +4,9 @@
 // Signature: createPictureKeys(containerElement, onCharacterPressed)
 //   buildKey(character, className): a button to put in containerElement
 //   paintKeys(): draws them; call it after adding keys
-//   changeCharacters(changeCharacter): the same buttons get other characters, new
-//               names and new pictures, so a screen reader keeps its place
+//   changeCharacters(changeCharacter(character, keyIndex)): the same buttons get
+//               other characters, new names and new pictures, so a screen reader
+//               keeps its place
 //   forgetKeys(): the names stop working; call it before building new ones
 //   destroy()
 // With random names turned off, each key also has a label for screen readers.
@@ -86,10 +87,10 @@ export function createPictureKeys(containerElement, onCharacterPressed) {
     changeCharacters(changeCharacter) {
       const changedKeys = [...keysByName.values()]
       keysByName.clear()
-      for (const oneKey of changedKeys) {
+      changedKeys.forEach((oneKey, keyIndex) => {
         oneKey.keyButton.dataset.keyName = generateRandomName()
-        keysByName.set(oneKey.keyButton.dataset.keyName, { ...oneKey, character: changeCharacter(oneKey.character) })
-      }
+        keysByName.set(oneKey.keyButton.dataset.keyName, { ...oneKey, character: changeCharacter(oneKey.character, keyIndex) })
+      })
       paintKeys()
     },
     forgetKeys() { keysByName.clear() },

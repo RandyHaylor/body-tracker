@@ -40,17 +40,21 @@ import { createMenstrualCycleFromPreset } from '../../cycles/createMenstrualCycl
 import { buildCycleEntryFromPickedReading } from '../../cycles/buildCycleEntryFromPickedReading.js'
 import { estimateMenstrualCycleStatusForDate } from '../../cycles/estimateMenstrualCycleStatusForDate.js'
 import { addEarlierPeriodStartsFromSetup } from '../../cycles/addEarlierPeriodStartsFromSetup.js'
+import { answerMissedPeriods } from '../../cycles/answerMissedPeriods.js'
 import { applyLoggedFlowToPeriods } from '../../cycles/applyLoggedFlowToPeriods.js'
 import { confirmBleedingAsPeriod } from '../../cycles/confirmBleedingAsPeriod.js'
 import { applyTopicChangesToUserData } from '../../topics/applyTopicChangesToUserData.js'
 import { listOpenEntriesOfTopic } from '../../topics/listOpenEntriesOfTopic.js'
 import { readTemperatureUnit } from '../../temperature/readTemperatureUnit.js'
 import { offerFileForDownload } from '../../report/offerFileForDownload.js'
+import { markFlowAsNotPartOfPeriod } from '../../cycles/markFlowAsNotPartOfPeriod.js'
 import { markPeriodAsOutlier } from '../../cycles/markPeriodAsOutlier.js'
 import { removeCycleFromUserData } from '../../cycles/removeCycleFromUserData.js'
 import { setLastPeriodStartFromSetup } from '../../cycles/setLastPeriodStartFromSetup.js'
 import { listCyclePhases } from '../../cycles/listCyclePhases.js'
 import { convertIsoTimestampToLocalCalendarDateString } from '../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
+import { logProblem } from '../../logging/logProblem.js'
+import { logStep } from '../../logging/logStep.js'
 
 const NOT_SAVED_MESSAGE_TEXT = 'Not saved. Your phone could not store this change. Tap here, then try again.'
 const DISABLE_DRIVE_SYNC_QUESTION_TEXT = 'Are you sure? Your data will no longer be reliably stored. You must manually export your data going forward or risk losing it.'
@@ -72,7 +76,7 @@ function askThenDisableGoogleDriveSync(context, continueWhenDisabled) {
         await disableGoogleDriveSync()
         await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
       } catch (saveError) {
-        console.error('Turning Google Drive sync off failed:', saveError)
+        logProblem('Turning off Google Drive sync failed', saveError)
         showThatChangeIsNotSaved(context)
         return
       }
@@ -104,51 +108,84 @@ async function saveUserDataChangeThenContinue(context, buildPartialUpdate, conti
       if (!sessionEndedMeanwhile) populateApplicationStateWithDecryptedUserData(applicationState, updatedUserData)
     })
   } catch (saveError) {
-    console.error('Saving user data failed:', saveError)
+    logProblem('The change was not saved', saveError)
     showThatChangeIsNotSaved(context)
     return
   }
-  if (sessionEndedMeanwhile) return
+  if (sessionEndedMeanwhile) {
+    logStep('Saved, but logged out meanwhile')
+    return
+  }
   startGoogleDriveBackupInBackground(context)
   continueAfterSave()
 }
 
 // changedCycleFields: the fields to replace, or a function that gets the latest
-// cycle and user data and returns them.
+// cycle and user data and returns them. cycleEntries among them are the user
+// data's: a change to a period can also change a mark on its flow.
 function saveCycleChangeThenContinue(context, cycleIdentifier, changedCycleFields, continueAfterSave) {
-  return saveUserDataChangeThenContinue(context, (latestUserData) => ({
-    userCycles: readArrayOrEmpty(latestUserData.userCycles).map((oneUserCycle) => {
+  return saveUserDataChangeThenContinue(context, (latestUserData) => {
+    const changedUserData = {}
+    changedUserData.userCycles = readArrayOrEmpty(latestUserData.userCycles).map((oneUserCycle) => {
       if (oneUserCycle.id !== cycleIdentifier) return oneUserCycle
-      const fieldsToReplace = typeof changedCycleFields === 'function'
+      const { cycleEntries, ...fieldsToReplace } = typeof changedCycleFields === 'function'
         ? changedCycleFields(oneUserCycle, latestUserData)
         : changedCycleFields
+      if (cycleEntries) changedUserData.cycleEntries = cycleEntries
       return { ...oneUserCycle, ...fieldsToReplace }
     })
-  }), continueAfterSave)
+    return changedUserData
+  }, continueAfterSave)
+}
+
+// The estimates are saved already, so only another answer than "keep" is.
+function askAboutMissedPeriodsOrContinue(context, cycleIdentifier, missedPeriods, continueAfterwards) {
+  if (!missedPeriods) {
+    continueAfterwards()
+    return
+  }
+  const removeQuestion = context.renderFunctions.renderMissedPeriodsQuestion(context.mountElement, { missedPeriods }, {
+    onAnswered(answers) {
+      function closeQuestionThenContinue() {
+        removeQuestion()
+        continueAfterwards()
+      }
+      if (answers.every((oneAnswer) => oneAnswer.answer === 'keep')) {
+        closeQuestionThenContinue()
+        return
+      }
+      saveCycleChangeThenContinue(context, cycleIdentifier, (latestCycle, { cycleEntries }) => (
+        answerMissedPeriods(latestCycle, answers, readArrayOrEmpty(cycleEntries))
+      ), closeQuestionThenContinue)
+    }
+  })
 }
 
 // Saves changed readings together with what they mean for the cycle's periods.
 // Flow that may be a period but does not fit the pattern is saved first; then
 // the user is asked about it. After a period was added, the user may be asked
-// whether the cycle leading up to it was unusual.
-function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEntries, savedFlowEntry }, continueAfterSave) {
+// about estimated ones before it, or whether the cycle leading up to it was unusual.
+function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEntries, savedFlowEntry, markWasTakenOff }, continueAfterSave) {
   let bleedingToAskAbout = null
   let cycleToAskAbout = null
+  let missedPeriodsToAskAbout = null
   let periodsAfterSave = []
   return saveUserDataChangeThenContinue(context, (latestUserData) => {
-    const cycleEntries = changeCycleEntries(readArrayOrEmpty(latestUserData.cycleEntries))
+    let cycleEntries = changeCycleEntries(readArrayOrEmpty(latestUserData.cycleEntries))
     const userCycles = readArrayOrEmpty(latestUserData.userCycles).map((oneUserCycle) => {
       if (oneUserCycle.id !== cycleIdentifier) return oneUserCycle
-      const flowResult = applyLoggedFlowToPeriods(oneUserCycle, cycleEntries, savedFlowEntry)
+      const flowResult = applyLoggedFlowToPeriods(oneUserCycle, cycleEntries, savedFlowEntry, { markWasTakenOff })
+      cycleEntries = flowResult.cycleEntries
       bleedingToAskAbout = flowResult.bleedingToAskAbout
       cycleToAskAbout = flowResult.cycleToAskAbout
+      missedPeriodsToAskAbout = flowResult.missedPeriodsToAskAbout
       periodsAfterSave = flowResult.periods
       return { ...oneUserCycle, periods: flowResult.periods, breaks: flowResult.breaks }
     })
     return { cycleEntries, userCycles }
   }, function askOrContinue() {
     if (!bleedingToAskAbout) {
-      askAboutUnusualCycleOrContinue()
+      askAboutAddedPeriod()
       return
     }
     const removeWizard = context.renderFunctions.renderPeriodQuestionWizard(context.mountElement, {
@@ -156,25 +193,29 @@ function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEnt
     }, {
       onPeriodConfirmed(startDate) {
         saveAnswer((latestCycle) => {
-          const { periods, breaks, cycleToAskAbout: foundCycle } = confirmBleedingAsPeriod(latestCycle, bleedingToAskAbout, startDate)
-          cycleToAskAbout = foundCycle
+          const { periods, breaks, ...questions } = confirmBleedingAsPeriod(latestCycle, bleedingToAskAbout, startDate)
+          cycleToAskAbout = questions.cycleToAskAbout
+          missedPeriodsToAskAbout = questions.missedPeriodsToAskAbout
           return { periods, breaks }
         })
       },
       onPeriodDenied() {
-        saveAnswer((latestCycle) => ({
-          notPeriods: readArrayOrEmpty(latestCycle.notPeriods)
-            .concat([{ ...bleedingToAskAbout, startIsSetByUser: false, endIsSetByUser: false }])
+        saveAnswer((latestCycle, { cycleEntries }) => ({
+          cycleEntries: markFlowAsNotPartOfPeriod(cycleEntries, cycleIdentifier, bleedingToAskAbout, true)
         }))
       }
     })
     function saveAnswer(buildCycleFields) {
       saveCycleChangeThenContinue(context, cycleIdentifier, buildCycleFields, function closeWizardThenContinue() {
         removeWizard()
-        askAboutUnusualCycleOrContinue()
+        askAboutAddedPeriod()
       })
     }
   })
+
+  function askAboutAddedPeriod() {
+    askAboutMissedPeriodsOrContinue(context, cycleIdentifier, missedPeriodsToAskAbout, askAboutUnusualCycleOrContinue)
+  }
 
   function askAboutUnusualCycleOrContinue() {
     if (!cycleToAskAbout) {
@@ -344,7 +385,7 @@ async function reloadApplicationStateFromIndexedDbAfterMerge(applicationState) {
     if (readSessionPasscodeState() !== sessionPasscode) return
     populateApplicationStateWithDecryptedUserData(applicationState, storedUserData)
   } catch (reloadError) {
-    console.error('Reload after merge failed:', reloadError)
+    logProblem('Reading the data again after a merge failed', reloadError)
   }
 }
 
@@ -542,8 +583,9 @@ const SCREEN_DISPATCH_TABLE = {
       onUserRequestedBack() { context.transitionToScreen('intro', {}) },
       // v1 parity: WelcomeBack is the post-import passcode prompt. Submitted
       // passcode is the imported file's passcode -- on success we populate
-      // applicationState and route to home; on failure we surface the same
-      // wrong-pin treatment the LoginScreen does.
+      // applicationState and route to home. A wrong one can be tried again on the
+      // same screen. It does not count toward erasing the data: whoever gets here
+      // has the file from Google Drive anyway.
       async onUserSubmittedPasscode(typedPasscode) {
         try {
           const decryptedUserData = await loginWithPasscodeAndLoadDecryptedUserData(typedPasscode)
@@ -555,7 +597,7 @@ const SCREEN_DISPATCH_TABLE = {
           populateApplicationStateWithDecryptedUserData(context.applicationState, decryptedUserData)
           context.transitionToScreen('home', { decryptedUserData })
         } catch (decryptionError) {
-          void decryptionError
+          if (decryptionError.code === 'WRONG_PIN') return { passcodeIsWrong: true }
           context.transitionToScreen('login', {})
         }
       }
@@ -674,6 +716,7 @@ const SCREEN_DISPATCH_TABLE = {
   appOptions: function dispatchAppOptions(context) {
     context.renderFunctions.renderAppOptionsScreen(context.mountElement, context.applicationState, {
       async onOptionChangeRequested(changedSettings) {
+        logStep('A setting was changed', { 'setting': Object.keys(changedSettings)[0] })
         await saveDeviceSpecificUserSettings({
           ...(await getDeviceSpecificUserSettings() || createDefaultDeviceSpecificUserSettings()), ...changedSettings
         })
@@ -807,9 +850,12 @@ const SCREEN_DISPATCH_TABLE = {
           readingTiming: onePickedReading.timing,
           whenIsoTimestamp: onePickedReading.when || savedAtIsoTimestamp,
           untilIsoTimestamp: onePickedReading.until,
+          isNotPartOfPeriod: onePickedReading.isNotPartOfPeriod,
           recordedAtIsoTimestamp: savedAtIsoTimestamp
         }))
+        const formerEntry = allCycleEntries.find((oneCycleEntry) => oneCycleEntry.id === editedEntryIdentifier)
         saveCycleEntriesThenContinue(context, requestedCycleIdentifier, {
+          markWasTakenOff: Boolean(formerEntry && formerEntry.isNotPartOfPeriod && !builtCycleEntries[0].isNotPartOfPeriod),
           savedFlowEntry: builtCycleEntries.find((oneCycleEntry) => oneCycleEntry.item === 'flow') || null,
           changeCycleEntries: (latestCycleEntries) => (editedEntryIdentifier
             ? latestCycleEntries.map((oneCycleEntry) => (oneCycleEntry.id === editedEntryIdentifier
@@ -860,12 +906,15 @@ const SCREEN_DISPATCH_TABLE = {
           context.transitionToScreen('cycleOverview', { cycleId: requestedCycleIdentifier, ...shownPlace })
         })
       },
-      onCycleChangeRequested(changedCycleFields, dateToShow, roundStartDateToOpen) {
-        saveCycleChangeThenContinue(context, requestedCycleIdentifier, changedCycleFields, function reshowOverview() {
+      onCycleChangeRequested({ missedPeriodsToAskAbout, ...changedCycleFields }, dateToShow, roundStartDateToOpen) {
+        function reshowOverview() {
           context.transitionToScreen('cycleOverview', {
             cycleId: requestedCycleIdentifier, shownDate: dateToShow, openedRoundStartDate: roundStartDateToOpen
           })
-        })
+        }
+        saveCycleChangeThenContinue(context, requestedCycleIdentifier, changedCycleFields, () => (
+          askAboutMissedPeriodsOrContinue(context, requestedCycleIdentifier, missedPeriodsToAskAbout, reshowOverview)
+        ))
       },
       // Today means now; a past day the user picked means that day.
       onAddSymptomsRequested(calendarDate) {
@@ -950,7 +999,7 @@ const SCREEN_DISPATCH_TABLE = {
           const lastPeriodFields = setLastPeriodStartFromSetup(answeredCycle, lastPeriodStartDate, cycleEntries)
           return {
             ...answeredFields,
-            ...addEarlierPeriodStartsFromSetup({ ...answeredCycle, ...lastPeriodFields }, earlierPeriodStartDates, cycleEntries)
+            ...addEarlierPeriodStartsFromSetup({ ...answeredCycle, ...lastPeriodFields }, earlierPeriodStartDates, lastPeriodFields.cycleEntries)
           }
         }, leaveScreen)
       },

@@ -5,6 +5,8 @@
 //   - no jitter; any thrown error retries; last error rethrown.
 // `sleep` is injectable for deterministic tests.
 
+import { logProblem } from '../logging/logProblem.js'
+
 const MAX_RETRIES = 3
 const RETRY_DELAY_MS = 1000
 
@@ -24,6 +26,7 @@ export async function retryGoogleDriveFetchCallWithExponentialBackoff(
       return await fn()
     } catch (error) {
       lastError = error
+      logProblem('Asking Google Drive failed', error, { 'try': attempt + 1, 'tries again': attempt < maxRetries })
       if (attempt < maxRetries) {
         await sleep(delayMs * Math.pow(2, attempt))
       }

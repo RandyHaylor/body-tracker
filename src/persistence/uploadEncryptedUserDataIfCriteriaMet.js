@@ -27,6 +27,7 @@ import { uploadEncryptedUserDataBlobToGoogleDriveFolder } from '../googleDrive/u
 import { serializeEncryptedUserDataForGoogleDriveJsonBlob } from '../googleDrive/serializeEncryptedUserDataForGoogleDriveJsonBlob.js'
 import { buildEncryptedUserDataBackupFileName } from '../googleDrive/buildEncryptedUserDataBackupFileName.js'
 import { detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload } from './detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload.js'
+import { logStep } from '../logging/logStep.js'
 
 const ENCRYPTED_USER_DATA_INDEXED_DB_KEY = 'user-data-encrypted'
 
@@ -41,8 +42,10 @@ export async function uploadEncryptedUserDataIfCriteriaMet(userData, options = {
     if (!unsavedChangesReport.hasUnsavedChangesForGoogleDriveExport) return { status: 'already_backed_up' }
   }
 
+  logStep('Looking for a newer backup before uploading')
   // v1 skipped the upload after a merge; here the combined data goes up too.
   const newerFileCheckResult = await detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload(options)
+  logStep('Looked for a newer backup', { 'result': newerFileCheckResult.status })
   if (newerFileCheckResult.status === 'passcode_mismatch') return { status: 'passcode_mismatch' }
 
   // Taken before reading, so a save made during the upload still counts as
@@ -65,6 +68,7 @@ export async function uploadEncryptedUserDataIfCriteriaMet(userData, options = {
       googleDriveSyncCurrentFileName: fileName
     })
   }
+  logStep('The backup is on Google Drive', { 'noted on this device': Boolean(latestDeviceSettings) })
 
   return { status: 'uploaded', fileName }
 }

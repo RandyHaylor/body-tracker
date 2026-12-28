@@ -12,6 +12,7 @@
 //   { salt: number[], iv: number[], ciphertext: number[], version: number }
 
 import { changeValuesInOneTransaction } from '../indexedDbKeyValueStore/changeValuesInOneTransaction.js'
+import { logStep } from '../logging/logStep.js'
 
 const USER_SALT_KEY = 'user-salt'
 const ENCRYPTED_DATA_KEY = 'user-data-encrypted'
@@ -30,4 +31,5 @@ export async function saveImportedEncryptedUserDataToIndexedDb(encryptedData, ch
     { key: ENCRYPTED_DATA_KEY, value: storedRecord },
     ...changesWithIt
   ])
+  logStep('The data of the file is stored on this device', { 'size in KB': Math.ceil(storedRecord.ciphertext.byteLength / 1024) })
 }

@@ -4,10 +4,14 @@
 // (JavaScript cannot overwrite the old values; dropping every reference lets
 // the browser discard them.)
 
+import { setWhetherAppIsUnlockedForLog } from '../logging/applicationLogEntryStoreState.js'
 import { clearEncryptedUserDataSessionPasscode } from '../persistence/clearEncryptedUserDataSessionPasscode.js'
+import { logStep } from '../logging/logStep.js'
 
 export function endUserSession(applicationState, options = {}) {
   clearEncryptedUserDataSessionPasscode()
+  setWhetherAppIsUnlockedForLog(false)
+  logStep('Logged out: the passcode and the opened data are out of memory')
   applicationState.userData = null
   applicationState.rootTopics = []
   if (options.storedDataWasWiped) applicationState.deviceSpecificSettings = null

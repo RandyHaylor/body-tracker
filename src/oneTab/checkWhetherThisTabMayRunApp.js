@@ -8,12 +8,15 @@ import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificU
 import { renderOtherTabScreen } from '../ui/views/otherTabScreen/renderOtherTabScreen.js'
 import { claimAppPlace } from './claimAppPlace.js'
 import { lockThisTab } from './lockThisTab.js'
+import { logProblem } from '../logging/logProblem.js'
+import { logStep } from '../logging/logStep.js'
 
 export async function checkWhetherThisTabMayRunApp(rootElement, { dropSession, reloadPage = () => location.reload(), waitMilliseconds }) {
   let isLocking = false
   function onPlaceLost() {
     if (isLocking) return
     isLocking = true
+    logStep('Another tab took over, so this one closes')
     lockThisTab(rootElement, { dropSession, reloadPage })
   }
 
@@ -23,7 +26,11 @@ export async function checkWhetherThisTabMayRunApp(rootElement, { dropSession, r
   const { appPlaceWasLost = false, changeWasRefused = false } = history.state || {}
   history.replaceState(null, '')
   const browserHasLocks = Boolean(navigator.locks)
-  if (browserHasLocks && !appPlaceWasLost && await claimAppPlace({ onPlaceLost, waitMilliseconds })) return true
+  if (browserHasLocks && !appPlaceWasLost && await claimAppPlace({ onPlaceLost, waitMilliseconds })) {
+    logStep('This tab is the one in use')
+    return true
+  }
+  logStep('The app is not started in this tab', { 'browser can tell tabs apart': browserHasLocks, 'another tab took over before': appPlaceWasLost })
 
   applyAppearance(document, await getDeviceSpecificUserSettings())
   function showOtherTabScreen(isWaiting) {
@@ -31,10 +38,11 @@ export async function checkWhetherThisTabMayRunApp(rootElement, { dropSession, r
       // Opened anew afterwards: maybe the other tab has just updated the app.
       async onUseHereRequested() {
         showOtherTabScreen(true)
+        logStep('Taking over from the other tab')
         try {
           if (await claimAppPlace({ takesPlace: true, onPlaceLost })) reloadPage()
         } catch (claimError) {
-          console.error('Taking the place of the other tab failed:', claimError)
+          logProblem('Taking over from the other tab failed', claimError)
           showOtherTabScreen(false)
         }
       }

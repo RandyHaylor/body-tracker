@@ -8,18 +8,22 @@
 //     has no value yet; Save needs a value for each. ✕ removes it again.
 //   - Only what belongs to the cycle. Everything else is a topic, logged from its
 //     own bubble on home (user, 2026-12-27).
+//   - Flow can be marked "Not part of a period"; off unless the user turns it on.
 //   - Editing shows only the edited reading, with Delete.
 // No native inputs: everything is buttons, per the secure-input rules.
 //
 // Signature: renderCycleSymptomEntryScreen(rootElement, applicationState, eventCallbacks)
 //   applicationState: { cycle, startOnDate?, editedEntry? }
-//   eventCallbacks:   { onSaveRequested(readings[{item, value, timing, when, until?}]),
+//   eventCallbacks:   { onSaveRequested(readings[{item, value, timing, when, until?,
+//                         isNotPartOfPeriod?}]),
 //                       onDeleteRequested(), onCancelled() }
 
 import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
 import { prependSmallMoon } from '../../widgets/cycleWordmark/prependSmallMoon.js'
 import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
 import { renderDateAndTimeEntry } from '../../widgets/dateAndTimeEntry/renderDateAndTimeEntry.js'
+
+const NOT_PART_OF_PERIOD_TEXT = 'Not part of a period'
 
 // The same clock time on another local calendar date, as an ISO timestamp.
 function moveToCalendarDate(clockTime, calendarDateString) {
@@ -38,9 +42,10 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
     .map((oneSetting) => oneSetting.item)
     .filter((oneName) => CYCLE_ITEM_DEFINITIONS[oneName])
 
-  // What is on the screen, in the order it was added: { symptomName, value }.
+  // What is on the screen, in the order it was added:
+  // { symptomName, value, isNotPartOfPeriod? }.
   let addedSymptoms = []
-  if (editedEntry) addedSymptoms = [{ symptomName: editedEntry.item, value: editedEntry.value }]
+  if (editedEntry) addedSymptoms = [{ symptomName: editedEntry.item, value: editedEntry.value, isNotPartOfPeriod: editedEntry.isNotPartOfPeriod }]
 
   // One time, or two for a range (see renderDateAndTimeEntry).
   let chosenTimes = { startedAt: null, endedAt: undefined }
@@ -97,6 +102,21 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
     }
   }
 
+  // There from the start, so nothing moves when a value is picked.
+  function appendNotPartOfPeriodSwitch(symptomCard, addedSymptom) {
+    const switchRow = appendElement(symptomCard, 'div', 'bt-cycle-settings-row')
+    appendElement(switchRow, 'span', '', NOT_PART_OF_PERIOD_TEXT)
+    const markSwitch = appendElement(switchRow, 'button', 'bt-cycle-settings-switch')
+    markSwitch.setAttribute('role', 'switch')
+    markSwitch.setAttribute('aria-label', NOT_PART_OF_PERIOD_TEXT)
+    markSwitch.setAttribute('aria-checked', String(Boolean(addedSymptom.isNotPartOfPeriod)))
+    markSwitch.disabled = addedSymptom.value === CYCLE_ITEM_DEFINITIONS.flow.absentValue
+    markSwitch.addEventListener('click', function toggleMark() {
+      addedSymptom.isNotPartOfPeriod = !addedSymptom.isNotPartOfPeriod
+      markSwitch.setAttribute('aria-checked', String(addedSymptom.isNotPartOfPeriod))
+    })
+  }
+
   function appendSymptomCard(addedSymptom) {
     const { label, choices } = CYCLE_ITEM_DEFINITIONS[addedSymptom.symptomName]
     const symptomCard = appendElement(symptomsElement, 'div', 'bt-cycle-symptom-entry-card bt-cycle-symptom-entry-item-card')
@@ -112,6 +132,7 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
       })
     }
     appendChoiceRow(symptomCard, choices, addedSymptom.value, (pickedValue) => { addedSymptom.value = pickedValue })
+    if (addedSymptom.symptomName === 'flow') appendNotPartOfPeriodSwitch(symptomCard, addedSymptom)
   }
 
   // --- What can be added
@@ -182,8 +203,9 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
     }
     const startTime = readStartTime()
     const endTime = chosenTimes.endedAt || null
-    eventCallbacks.onSaveRequested(addedSymptoms.map(({ symptomName, value }) => ({
-      item: symptomName, value, timing: endTime ? 'range' : 'specific', when: startTime, ...(endTime ? { until: endTime } : {})
+    eventCallbacks.onSaveRequested(addedSymptoms.map(({ symptomName, value, isNotPartOfPeriod }) => ({
+      item: symptomName, value, timing: endTime ? 'range' : 'specific', when: startTime, ...(endTime ? { until: endTime } : {}),
+      ...(isNotPartOfPeriod && value !== CYCLE_ITEM_DEFINITIONS[symptomName].absentValue ? { isNotPartOfPeriod } : {})
     })))
   })
 

@@ -21,7 +21,7 @@ export function estimateMenstrualCycleStatusForDate(cycleEntries, cycle, todayDa
     daysUntilNextPeriod: null
   }
   const currentPhase = listCyclePhases(cycleEntries, cycle, todayDate).find((onePhase) => onePhase.state === 'current')
-  if (!currentPhase || !currentPhase.cycleStartDate) return cycleStatus
+  if (!currentPhase || !currentPhase.cycleStartDate || currentPhase.isBreak) return cycleStatus
 
   cycleStatus.dayOfCycle = countCalendarDaysBetweenDateStrings(currentPhase.cycleStartDate, todayDate) + 1
   cycleStatus.dayIsEstimated = currentPhase.cycleStartIsPredicted

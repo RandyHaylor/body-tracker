@@ -2,8 +2,8 @@
 // cycleEntries).
 //   - A cycle matches by id, or by preset (only one Menstrual Cycle exists per
 //     user). Existing wins; from the incoming copy only periods are taken.
-//   - Incoming periods, and bleeding marked as not a period, are added unless
-//     the existing cycle already says something about those days.
+//   - Incoming periods are added unless the existing cycle already says something
+//     about those days: a period, or bleeding that is not part of one.
 //   - Incoming readings are re-pointed at the matched existing cycle, since
 //     each device generated its own cycle id.
 //   - Whether a matched cycle is tracked or removed is decided here, not by the
@@ -16,16 +16,15 @@ import { adjustPeriodsToLoggedFlow } from '../cycles/adjustPeriodsToLoggedFlow.j
 import { checkWhetherDateSpansTouch } from '../cycles/checkWhetherDateSpansTouch.js'
 import { countCalendarDaysBetweenDateStrings } from '../cycles/countCalendarDaysBetweenDateStrings.js'
 import { listFlowDatesFromCycleEntries } from '../cycles/listFlowDatesFromCycleEntries.js'
+import { listNotPeriodSpans } from '../cycles/listNotPeriodSpans.js'
 
-function mergePeriodsOfCycle(existingCycle, incomingCycle, mergedCycleEntries) {
+function mergePeriodsOfCycle(existingCycle, incomingCycle, existingCycleEntries, mergedCycleEntries) {
   const incomingPeriods = incomingCycle.periods || []
-  const incomingNotPeriods = incomingCycle.notPeriods || []
   const incomingRemovedPredictions = incomingCycle.removedPredictions || []
   const incomingBreaks = incomingCycle.breaks || []
-  if (incomingBreaks.length + incomingPeriods.length + incomingNotPeriods.length + incomingRemovedPredictions.length === 0) return existingCycle
+  if (incomingBreaks.length + incomingPeriods.length + incomingRemovedPredictions.length === 0) return existingCycle
   const existingPeriods = existingCycle.periods || []
-  const existingNotPeriods = existingCycle.notPeriods || []
-  const existingSpans = existingPeriods.concat(existingNotPeriods)
+  const existingSpans = existingPeriods.concat(listNotPeriodSpans(existingCycleEntries, existingCycle.id))
   const minimumDaysBetweenStarts =
     loadMenstrualCyclePolicyRuleValuesById('menstrual.period.minimumDaysBetweenStarts').days
   const isNew = (incomingSpan) => !existingSpans.some((oneSpan) => checkWhetherDateSpansTouch(oneSpan, incomingSpan))
@@ -40,7 +39,6 @@ function mergePeriodsOfCycle(existingCycle, incomingCycle, mergedCycleEntries) {
       (existingCycle.setupAnswers || {}).usualPeriodLengthDays
     ),
     breaks: (existingCycle.breaks || []).length > 0 ? existingCycle.breaks : incomingBreaks,
-    notPeriods: existingNotPeriods.concat(incomingNotPeriods.filter(isNew)),
     removedPredictions: [...new Set((existingCycle.removedPredictions || []).concat(incomingRemovedPredictions))].sort()
   }
 }
@@ -81,7 +79,7 @@ export function mergeIncomingCycleDataIntoExistingCycleData(existing, incoming) 
 
   for (const [matchingCycle, incomingCycle] of matchedCyclePairs) {
     const cycleIndex = mergedCycles.findIndex((oneCycle) => oneCycle.id === matchingCycle.id)
-    mergedCycles[cycleIndex] = mergePeriodsOfCycle(mergedCycles[cycleIndex], incomingCycle, mergedCycleEntries)
+    mergedCycles[cycleIndex] = mergePeriodsOfCycle(mergedCycles[cycleIndex], incomingCycle, existing.cycleEntries, mergedCycleEntries)
   }
 
   return {

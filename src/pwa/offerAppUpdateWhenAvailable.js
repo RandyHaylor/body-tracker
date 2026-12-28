@@ -4,6 +4,7 @@
 //   reloadApp(): opens the app again, in the new version
 
 import { renderAppUpdateQuestion } from '../ui/widgets/appUpdateQuestion/renderAppUpdateQuestion.js'
+import { logStep } from '../logging/logStep.js'
 
 function askServiceWorker(serviceWorker, message) {
   return new Promise((resolve) => {
@@ -21,13 +22,18 @@ export async function offerAppUpdateWhenAvailable(rootElement, reloadApp) {
   const serviceWorker = navigator.serviceWorker && navigator.serviceWorker.controller
   if (!serviceWorker) return
   const { newVersion } = await askServiceWorker(serviceWorker, { request: 'checkForUpdate' })
+  logStep('Looked for a new version of the app', { 'found': Boolean(newVersion) })
   if (!newVersion) return
   const removeQuestion = renderAppUpdateQuestion(rootElement, {
     async onUpdateRequested() {
       const { isInstalled } = await askServiceWorker(serviceWorker, { request: 'installUpdate', version: newVersion })
+      logStep('Installing the new version', { 'worked': Boolean(isInstalled) })
       if (isInstalled) reloadApp()
       return isInstalled
     },
-    onDeclined() { removeQuestion() }
+    onDeclined() {
+      logStep('The new version was not wanted now')
+      removeQuestion()
+    }
   })
 }

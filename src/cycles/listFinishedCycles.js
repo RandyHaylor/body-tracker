@@ -5,6 +5,8 @@
 //     hasPrediction: a period at either end was only predicted,
 //     isInterrupted: not one cycle but a break: outside the accepted lengths,
 //                    or the user was not having periods during it,
+//     isBreak: no cycle is reported for it: longer than a cycle can be, or a
+//              time without periods in it,
 //     countsInAverage }
 //   periods: the cycle's stored periods, oldest first.
 
@@ -21,13 +23,14 @@ export function listFinishedCycles(periods, cycle) {
     const containsBreak = (cycle.breaks || []).some(
       (oneBreak) => oneBreak.startDate > period.startDate && oneBreak.startDate <= nextPeriod.startDate
     )
-    const isInterrupted = containsBreak || (!hasPrediction && (lengthDays < minimumDays || lengthDays > maximumDays))
+    const isBreak = containsBreak || (!hasPrediction && lengthDays > maximumDays)
+    const isInterrupted = isBreak || (!hasPrediction && lengthDays < minimumDays)
     const isLeftOut = Boolean(nextPeriod.isOutlier)
     return {
       startDate: period.startDate,
       endDate: addCalendarDaysToDateString(nextPeriod.startDate, -1),
       nextStartDate: nextPeriod.startDate,
-      lengthDays, isLeftOut, hasPrediction, isInterrupted,
+      lengthDays, isLeftOut, hasPrediction, isInterrupted, isBreak,
       countsInAverage: !isLeftOut && !hasPrediction && !isInterrupted
     }
   })

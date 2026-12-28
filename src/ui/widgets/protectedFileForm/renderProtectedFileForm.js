@@ -13,6 +13,8 @@
 import { describeFilePasswordProblem } from '../../../report/describeFilePasswordProblem.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
+import { logProblem } from '../../../logging/logProblem.js'
+import { logStep } from '../../../logging/logStep.js'
 
 export function renderProtectedFileForm(parentElement, formOptions, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
@@ -61,13 +63,15 @@ export function renderProtectedFileForm(parentElement, formOptions, eventCallbac
     isCreating = true
     createButton.disabled = true
     messageElement.textContent = 'Creating the file…'
+    logStep('Creating a password-protected file', { 'kind': chosenName })
     try {
       eventCallbacks.onFileReady(await eventCallbacks.createFile(chosenName, password))
       passwordField.clearBuffer()
       repeatedPasswordField.clearBuffer()
       messageElement.textContent = formOptions.createdText
+      logStep('The file is ready to be saved')
     } catch (creationError) {
-      console.error('Creating the file failed:', creationError)
+      logProblem('The file could not be created', creationError)
       messageElement.textContent = 'The file could not be created. Nothing was saved.'
     }
     isCreating = false

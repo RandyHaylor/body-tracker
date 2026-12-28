@@ -1,8 +1,7 @@
 // The periods the app predicts after the last known one, oldest first:
 //   { startDate, endDate, earliestDate, latestDate }
-// Worked out every time, as many days ahead as the setting says. One becomes a
-// stored period, still marked predicted, only when the next real period fits
-// after it (see addConfirmedPeriod).
+// Worked out every time, as many days ahead as the setting says, and never
+// stored. Those between two known periods are (see estimatePeriodsInGap).
 // Predictions the user removed (cycle.removedPredictions) are left out, even if
 // their dates have shifted a little since. None while the user is not having
 // periods.
@@ -13,15 +12,7 @@ import { countCalendarDaysBetweenDateStrings } from './countCalendarDaysBetweenD
 import { findOpenBreak } from './findOpenBreak.js'
 import { predictNextPeriodRange } from './predictNextPeriodRange.js'
 import { readPredictAheadDays } from './readPredictAheadDays.js'
-
-function findPeriodLengthDays(periods, cycle) {
-  const usualPeriodLengthDays = (cycle.setupAnswers || {}).usualPeriodLengthDays
-  if (usualPeriodLengthDays) return usualPeriodLengthDays
-  const knownLengths = periods
-    .filter((onePeriod) => !onePeriod.isPredicted)
-    .map((onePeriod) => countCalendarDaysBetweenDateStrings(onePeriod.startDate, onePeriod.endDate) + 1)
-  return Math.round(knownLengths.reduce((lengthSum, oneLength) => lengthSum + oneLength, 0) / knownLengths.length)
-}
+import { readUsualPeriodLengthDays } from './readUsualPeriodLengthDays.js'
 
 export function predictPeriodsAhead(periods, cycle) {
   if (cycle.predictionsAreShown === false || periods.length === 0) return []
@@ -31,7 +22,7 @@ export function predictPeriodsAhead(periods, cycle) {
   const lastStartDate = periods[periods.length - 1].startDate
   const countDaysAhead = (oneDate) => countCalendarDaysBetweenDateStrings(lastStartDate, oneDate)
   const cycleLengthDays = countDaysAhead(nextPrediction.expectedDate)
-  const periodLengthDays = findPeriodLengthDays(periods, cycle)
+  const periodLengthDays = readUsualPeriodLengthDays(periods, cycle)
   const predictAheadDays = readPredictAheadDays(cycle)
   const openBreak = findOpenBreak(cycle)
   const minimumDaysBetweenStarts = loadMenstrualCyclePolicyRuleValuesById('menstrual.period.minimumDaysBetweenStarts').days

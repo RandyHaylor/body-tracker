@@ -12,6 +12,8 @@
 import { describeFilePasswordProblem } from '../../../report/describeFilePasswordProblem.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
+import { logProblem } from '../../../logging/logProblem.js'
+import { logStep } from '../../../logging/logStep.js'
 
 const CREATION_FAILED_TEXT = 'The file could not be created. Nothing was saved.'
 
@@ -52,12 +54,14 @@ export function renderExportDataHelpScreen(rootElement, applicationState, eventC
         return
       }
       fileButton.disabled = true
+      logStep('Creating a file to save')
       statusElement.textContent = 'Creating the file…'
       try {
         await createFile()
         statusElement.textContent = createdText
+        logStep('The file is ready to be saved')
       } catch (creationError) {
-        console.error('Creating the file failed:', creationError)
+        logProblem('The file could not be created', creationError)
         statusElement.textContent = CREATION_FAILED_TEXT
       }
       fileButton.disabled = false

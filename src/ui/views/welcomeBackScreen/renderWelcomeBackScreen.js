@@ -6,10 +6,13 @@
 // This view does NOT validate the passcode against stored data — that is
 // the host's responsibility (LoginScreen / loginWithPasscodeAndLoadDecryptedUserData).
 // It only enforces non-empty input and forwards the buffered content.
+// onUserSubmittedPasscode(passcode) may resolve to { passcodeIsWrong: true }: then
+// the user is told and can try again here.
 
 import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
 import { setActiveSecureFieldRegistration, subscribeToActiveSecureFieldChanges } from '../../../secureInput/secureInputActiveFieldRegistry.js'
+import { createWrongPasscodeAnnouncer } from '../../widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js'
 
 const SCREEN_TITLE_TEXT = 'Welcome Back!'
 const PASSCODE_FIELD_PLACEHOLDER_TEXT = 'Tap to enter passcode'
@@ -18,11 +21,13 @@ const LOGIN_BUTTON_LABEL_TEXT = 'Log in'
 const OTHER_WAYS_BUTTON_LABEL_TEXT = 'Other ways to log in'
 const BACK_BUTTON_LABEL_TEXT = 'Back'
 const EMPTY_PASSCODE_VALIDATION_MESSAGE_TEXT = 'Enter your passcode to continue'
+const WRONG_PASSCODE_VALIDATION_MESSAGE_TEXT = 'Incorrect passcode. Please try again.'
 
 export function renderWelcomeBackScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
   rootElement.replaceChildren()
   rootElement.classList.add('bt-welcome-back-screen-shell')
+  const { announceMessage } = createWrongPasscodeAnnouncer(ownerDocument)
 
   const screenContainer = ownerDocument.createElement('div')
   screenContainer.className = 'bt-welcome-back-screen-container'
@@ -91,24 +96,31 @@ export function renderWelcomeBackScreen(rootElement, applicationState, eventCall
     }
   })
 
-  function showEmptyPasscodeValidationMessage() {
-    validationErrorElement.textContent = EMPTY_PASSCODE_VALIDATION_MESSAGE_TEXT
+  function showValidationMessage(messageText) {
+    validationErrorElement.textContent = messageText
     validationErrorElement.style.display = ''
   }
 
-  function handleLoginButtonClick() {
+  async function handleLoginButtonClick() {
     const enteredPasscodeText = passcodeField.readBufferedContent()
     if (!enteredPasscodeText.trim()) {
-      showEmptyPasscodeValidationMessage()
+      showValidationMessage(EMPTY_PASSCODE_VALIDATION_MESSAGE_TEXT)
       return
     }
     validationErrorElement.style.display = 'none'
     validationErrorElement.textContent = ''
     // v1 clears the selected secure field after submit.
     setActiveSecureFieldRegistration(null)
-    if (eventCallbacks && typeof eventCallbacks.onUserSubmittedPasscode === 'function') {
-      eventCallbacks.onUserSubmittedPasscode(enteredPasscodeText)
-    }
+    loginButtonElement.disabled = true
+    // The same text twice in a row would not be said again.
+    announceMessage('')
+    const submissionResult = await eventCallbacks.onUserSubmittedPasscode(enteredPasscodeText)
+    loginButtonElement.disabled = false
+    // The user may have left the screen meanwhile.
+    if (!submissionResult?.passcodeIsWrong || !screenContainer.isConnected) return
+    passcodeField.clearBuffer()
+    showValidationMessage(WRONG_PASSCODE_VALIDATION_MESSAGE_TEXT)
+    announceMessage(WRONG_PASSCODE_VALIDATION_MESSAGE_TEXT)
   }
   loginButtonElement.addEventListener('click', handleLoginButtonClick)
 

@@ -20,9 +20,13 @@
 import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
 import { countCalendarDaysBetweenDateStrings } from '../../../cycles/countCalendarDaysBetweenDateStrings.js'
 import { listCycleRoundsFromPhases } from '../../../cycles/listCycleRoundsFromPhases.js'
+import { listFinishedCycles } from '../../../cycles/listFinishedCycles.js'
+import { listFlowDatesFromCycleEntries } from '../../../cycles/listFlowDatesFromCycleEntries.js'
+import { listNotPeriodSpans } from '../../../cycles/listNotPeriodSpans.js'
 import { addConfirmedPeriod } from '../../../cycles/addConfirmedPeriod.js'
 import { checkWhetherDateSpansTouch } from '../../../cycles/checkWhetherDateSpansTouch.js'
 import { findOpenBreak } from '../../../cycles/findOpenBreak.js'
+import { markFlowAsNotPartOfPeriod } from '../../../cycles/markFlowAsNotPartOfPeriod.js'
 import { markPeriodAsOutlier } from '../../../cycles/markPeriodAsOutlier.js'
 import { pickNextPeriodExplanationId } from '../../../cycles/pickNextPeriodExplanationId.js'
 import { pickPhaseExplanationId } from '../../../cycles/pickPhaseExplanationId.js'
@@ -38,6 +42,7 @@ import { renderPhaseStatistics } from '../../widgets/phaseStatistics/renderPhase
 import { createSourceNumbers } from '../../widgets/sourceNumbers/createSourceNumbers.js'
 
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const NO_CYCLE_TEXT = 'no cycle counted'
 const PHASE_DISPLAY_NAMES = { menstrual: 'Menstrual', follicular: 'Follicular', luteal: 'Luteal' }
 
 function findWeekdayIndex(calendarDate) {
@@ -70,9 +75,8 @@ function listStatusParts(cycle, cycleStatus) {
 
 export function renderCycleDaysTab(parentElement, applicationState, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
-  const { cycle, cyclePhases, cycleStatus, listedItems, hiddenItems, topicNames, hiddenTopicNames, todayDate } = applicationState
+  const { cycle, cycleEntries, cyclePhases, cycleStatus, listedItems, hiddenItems, topicNames, hiddenTopicNames, todayDate } = applicationState
   const periods = cycle.periods || []
-  const notPeriods = cycle.notPeriods || []
   const removedPredictions = cycle.removedPredictions || []
   const cycleRounds = listCycleRoundsFromPhases(cyclePhases, periods)
   let { shownDate, pickedPhaseType } = applicationState
@@ -212,6 +216,12 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
   }
 
   function describeRound(cycleRound) {
+    if (cycleRound.endDate === null && cycleRound.isInterrupted) {
+      return {
+        titleText: 'Since ' + formatShortCalendarDate(cycleRound.startDate), firstDate: cycleRound.startDate, lastDate: todayDate, cycleRound,
+        detailText: NO_CYCLE_TEXT, isBreak: true
+      }
+    }
     if (cycleRound.endDate === null) {
       const dayOfRound = countCalendarDaysBetweenDateStrings(cycleRound.startDate, todayDate) + 1
       return {
@@ -220,8 +230,9 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
       }
     }
     let remarkText = ''
+    const isBreak = listFinishedCycles(periods, cycle).some((oneCycle) => oneCycle.startDate === cycleRound.startDate && oneCycle.isBreak)
     const breakInside = (cycle.breaks || []).find(
-      (oneBreak) => oneBreak.startDate > cycleRound.startDate && oneBreak.startDate <= cycleRound.endDate
+      (oneBreak) => !oneBreak.isMissedPeriod && oneBreak.startDate > cycleRound.startDate && oneBreak.startDate <= cycleRound.endDate
     )
     if (breakInside) remarkText = ' · not having periods from ' + formatShortCalendarDate(breakInside.startDate)
     else if (cycleRound.isLeftOut) remarkText = ' · left out'
@@ -229,7 +240,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     return {
       titleText: formatShortCalendarDate(cycleRound.startDate) + ' – ' + formatShortCalendarDate(cycleRound.endDate),
       firstDate: cycleRound.startDate, lastDate: cycleRound.endDate, cycleRound,
-      detailText: cycleRound.lengthDays + ' days' + remarkText
+      detailText: (isBreak ? NO_CYCLE_TEXT : cycleRound.lengthDays + ' days') + remarkText, isBreak
     }
   }
 
@@ -268,15 +279,16 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
   }
 
   function appendNotPeriodNotes(roundsCard) {
-    for (const oneBleeding of notPeriods) {
+    for (const oneBleeding of listNotPeriodSpans(cycleEntries, cycle.id)) {
       const noteRow = appendElement(roundsCard, 'div', 'bt-cycle-overview-note-row')
       appendElement(noteRow, 'span', 'bt-cycle-overview-note',
         'Bleeding on ' + formatShortCalendarDate(oneBleeding.startDate) + ' is not counted as a period.')
       appendElement(noteRow, 'button', 'bt-cycle-overview-text-button', 'Undo').addEventListener('click', () => {
         const daysAreTaken = periods.some((onePeriod) => checkWhetherDateSpansTouch(onePeriod, oneBleeding))
+        const foundPeriod = { ...oneBleeding, startIsSetByUser: false, endIsSetByUser: false }
         eventCallbacks.onCycleChangeRequested({
-          ...(daysAreTaken ? { periods, breaks: cycle.breaks || [] } : addConfirmedPeriod(cycle, oneBleeding)),
-          notPeriods: notPeriods.filter((otherBleeding) => otherBleeding !== oneBleeding)
+          ...(daysAreTaken ? { periods, breaks: cycle.breaks || [] } : addConfirmedPeriod(cycle, foundPeriod)),
+          cycleEntries: markFlowAsNotPartOfPeriod(cycleEntries, cycle.id, oneBleeding, false)
         }, shownDate, null)
       })
     }
@@ -348,7 +360,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     }, {
       onSaveRequested(chosenDates) {
         eventCallbacks.onCycleChangeRequested(
-          setPeriodDatesByUser(cycle, editedPeriod && editedPeriod.startDate, chosenDates, applicationState.cycleEntries),
+          setPeriodDatesByUser(cycle, editedPeriod && editedPeriod.startDate, chosenDates, cycleEntries),
           shownDate, chosenDates.startDate
         )
       },
@@ -360,15 +372,15 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
   }
 
   // Corrections change how the cycle is worked out, never the symptoms.
-  function appendCorrections(roundCard, cycleRound) {
+  function appendCorrections(roundCard, { cycleRound, isBreak }) {
     const { startDate, endDate, isLeftOut, isPredicted } = cycleRound
     const foundPeriod = findPeriodOfRound(cycleRound)
     if (isLeftOut) {
       appendElement(roundCard, 'p', 'bt-cycle-overview-note', 'Left out of averages and estimates.')
     }
     const correctionRow = appendElement(roundCard, 'div', 'bt-cycle-overview-correction-row')
-    // Cycles with a prediction in them never count in the averages.
-    if (endDate !== null && (isLeftOut || !isPredicted)) {
+    // Breaks, and cycles with a prediction in them, never count in the averages.
+    if (endDate !== null && (isLeftOut || (!isPredicted && !isBreak))) {
       appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', isLeftOut ? 'Count it again' : 'Leave out of averages')
         .addEventListener('click', function changeLeftOut() {
           // The mark is on the period after it: the cycle led up to that one.
@@ -388,16 +400,19 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
       appendNotHavingPeriodsButton(correctionRow, startDate)
       return
     }
+    const hasFlow = listFlowDatesFromCycleEntries(cycleEntries, cycle.id)
+      .some((oneDate) => oneDate >= periodOfRound.startDate && oneDate <= periodOfRound.endDate)
     appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', 'This wasn’t a period')
       .addEventListener('click', function askBeforeMarking() {
         const removeOverlay = renderConfirmationOverlay(tabElement, {
-          message: 'Don’t count the bleeding on ' + formatShortCalendarDate(startDate)
-            + ' as a period? What you logged stays as it is. You can undo this.',
+          message: hasFlow
+            ? 'Don’t count the bleeding on ' + formatShortCalendarDate(startDate) + ' as a period? What you logged stays as it is. You can undo this.'
+            : 'Remove the period on ' + formatShortCalendarDate(startDate) + '? No flow is logged for it.',
           positive: true
         }, {
           onConfirmed() {
             removeOverlay()
-            eventCallbacks.onCycleChangeRequested(rejectPeriod(cycle, periodOfRound), shownDate, null)
+            eventCallbacks.onCycleChangeRequested(rejectPeriod(cycle, periodOfRound, cycleEntries), shownDate, null)
           },
           onCancelled() { removeOverlay() }
         })
@@ -431,7 +446,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     appendItems(roundCard, listItemsBetween(openedRound.firstDate, openedRound.lastDate),
       describeNothing(openedRound.firstDate, openedRound.lastDate, 'in these dates'),
       (oneItem) => oneItem.firstDate)
-    if (openedRound.cycleRound) appendCorrections(roundCard, openedRound.cycleRound)
+    if (openedRound.cycleRound) appendCorrections(roundCard, openedRound)
   }
 
   function rerenderTab() {

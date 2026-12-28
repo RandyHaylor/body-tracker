@@ -6,6 +6,8 @@
 // gives v1's `selectedSecureField` shallowRef its safety. Treating the
 // registry as one coherent state cell is the simplest faithful port.
 
+import { logProblem } from '../logging/logProblem.js'
+
 let activeSecureFieldRegistration = null
 const activeFieldChangeSubscribers = new Set()
 
@@ -16,7 +18,7 @@ function notifyAllActiveFieldChangeSubscribers() {
     } catch (subscriberError) {
       // Swallow subscriber errors so one bad subscriber cannot break the rest.
       // eslint-disable-next-line no-console
-      console.error('secure-input subscriber threw:', subscriberError)
+      logProblem('Something failed when the active field changed', subscriberError)
     }
   }
 }

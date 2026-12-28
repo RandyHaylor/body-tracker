@@ -3,15 +3,19 @@
 // counter (handleLockScreenUnlock restarts monitoring; the failed-attempts
 // state lives only across consecutive wrongs).
 
+import { logStep } from '../logging/logStep.js';
+
 const MAX_FAILED_ATTEMPTS_BEFORE_WIPE = 10;
 
 let failedAttemptCount = 0;
 
 export function recordWrongPasscodeAttemptAndCheckForWipeThreshold() {
   failedAttemptCount += 1;
+  const remainingAttemptCount = Math.max(0, MAX_FAILED_ATTEMPTS_BEFORE_WIPE - failedAttemptCount);
+  logStep('A wrong passcode was counted', { 'tries left': remainingAttemptCount });
   return {
     shouldWipeAllUserData: failedAttemptCount >= MAX_FAILED_ATTEMPTS_BEFORE_WIPE,
-    remainingAttemptCount: Math.max(0, MAX_FAILED_ATTEMPTS_BEFORE_WIPE - failedAttemptCount),
+    remainingAttemptCount,
   };
 }
 

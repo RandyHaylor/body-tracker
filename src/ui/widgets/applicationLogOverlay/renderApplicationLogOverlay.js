@@ -1,12 +1,10 @@
 import {
-  getAllApplicationLogEntriesNewestFirst,
+  getShownApplicationLogEntriesNewestFirst,
   subscribeToApplicationLogEntryChanges
 } from '../../../logging/applicationLogEntryStoreState.js'
 
 const levelToCssColorMap = {
   error: 'var(--color-log-error)',
-  warn: 'var(--color-log-warning)',
-  info: 'var(--color-log-information)',
   log: 'var(--color-log-other)'
 }
 
@@ -39,7 +37,7 @@ export function renderApplicationLogOverlay(overlayOptions) {
 
   function rebuildEntriesContainerFromStore() {
     entriesContainerElement.textContent = ''
-    const allEntriesNewestFirst = getAllApplicationLogEntriesNewestFirst()
+    const allEntriesNewestFirst = getShownApplicationLogEntriesNewestFirst()
     for (const oneLogEntry of allEntriesNewestFirst) {
       const rowElement = document.createElement('div')
       rowElement.className = 'bt-application-log-overlay-entry-row'
@@ -58,10 +56,7 @@ export function renderApplicationLogOverlay(overlayOptions) {
 
       const messageElement = document.createElement('span')
       messageElement.className = 'bt-application-log-overlay-entry-message'
-      const formattedTrailingArguments = oneLogEntry.formattedArguments
-        ? ' ' + oneLogEntry.formattedArguments
-        : ''
-      messageElement.textContent = oneLogEntry.message + formattedTrailingArguments
+      messageElement.textContent = oneLogEntry.message
       rowElement.appendChild(messageElement)
 
       entriesContainerElement.appendChild(rowElement)

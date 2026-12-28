@@ -6,10 +6,12 @@
 
 import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js';
 import { saveDeviceSpecificUserSettings } from '../persistence/saveDeviceSpecificUserSettings.js';
+import { logStep } from '../logging/logStep.js';
 
 export async function copyImportContextAccessTokenIntoSyncContext() {
   const settings = await getDeviceSpecificUserSettings();
   if (!settings) return;
   settings.googleDriveAutoSyncAccessToken = settings.googleDriveFileImportAccessToken;
   await saveDeviceSpecificUserSettings(settings);
+  logStep('The access Google gave for the import is used for sync too');
 }
