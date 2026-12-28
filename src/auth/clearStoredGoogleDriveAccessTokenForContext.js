@@ -13,8 +13,10 @@ export async function clearStoredGoogleDriveAccessTokenForContext(context) {
   if (!settings) return;
   if (context === 'importingNewUser') {
     settings.googleDriveFileImportAccessToken = null;
+    settings.googleDriveFileImportAccessTokenRunsOutAt = null;
   } else if (context === 'enablingDriveSync') {
     settings.googleDriveAutoSyncAccessToken = null;
+    settings.googleDriveAutoSyncAccessTokenRunsOutAt = null;
   }
   await saveDeviceSpecificUserSettings(settings);
   logStep('The access Google gave was deleted', { 'for': context });

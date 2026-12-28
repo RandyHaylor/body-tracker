@@ -12,7 +12,8 @@ export async function disableGoogleDriveSync() {
   await saveDeviceSpecificUserSettings({
     ...deviceSettings,
     googleDriveSyncEnabled: false,
-    googleDriveAutoSyncAccessToken: null
+    googleDriveAutoSyncAccessToken: null,
+    googleDriveAutoSyncAccessTokenRunsOutAt: null
   })
   logStep('Google Drive sync is off')
 }

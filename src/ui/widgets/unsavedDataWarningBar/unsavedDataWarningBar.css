@@ -30,6 +30,15 @@
   user-select: none;
 }
 
+button.bt-unsaved-data-warning-bar-google-drive-sync-state {
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
 .bt-unsaved-data-warning-bar-google-drive-sync-state--enabled {
   color: var(--color-success);
 }
@@ -42,7 +51,7 @@
   color: var(--color-text-status-label);
 }
 
-.bt-unsaved-data-warning-bar-google-drive-sync-state--problem {
+button.bt-unsaved-data-warning-bar-google-drive-sync-state--problem {
   max-width: 7rem;
   /* The space around the words takes no height in the row. */
   margin: calc(-0.2rem - 1px) 0;
@@ -51,8 +60,7 @@
   border-radius: 2rem;
   background: none;
   color: var(--color-danger-light);
-  cursor: pointer;
-  touch-action: manipulation;
+  text-align: center;
 }
 
 .bt-unsaved-data-warning-bar-status {

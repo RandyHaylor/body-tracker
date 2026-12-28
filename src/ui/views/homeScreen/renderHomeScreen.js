@@ -15,8 +15,8 @@
 //     onAppMenuOpenRequested?: () => void,
 //     onDataStatusTapped?: () => void,
 //     onGoogleSignInRequested?: () => void, the sign-in for Drive ran out
-//     onBackupRetryRequested?: () => void, the latest Drive backup failed
-//     onBackupProblemTapped?: (backupStatus) => void, any other status that can be tapped
+//     onSyncRequested?: () => void, a tap on the sync status: sync now
+//     onBackupProblemTapped?: (backupStatus) => void, a status with something to explain or ask
 //   }
 
 import { renderBouncingBubble } from '../../widgets/bouncingBubble/renderBouncingBubble.js'
@@ -30,6 +30,7 @@ import { renderFloatingMenuButton } from '../../widgets/floatingMenuButton/rende
 import { renderCycleHomeWidget } from '../../widgets/cycleHomeWidget/renderCycleHomeWidget.js'
 import { renderTrackingChoice } from '../../widgets/trackingChoice/renderTrackingChoice.js'
 
+const STATUSES_TO_EXPLAIN = ['storage_full', 'question_waiting', 'file_of_other_version']
 const ADD_BUTTON_LABEL_TEXT = 'Add something to track'
 const EMPTY_STATE_LINE_ONE_TEXT = 'Log TOPICS like headaches, sleep or mood, or track your cycle.'
 const EMPTY_STATE_LINE_TWO_TEXT = 'You can export and import TOPIC configuration strings!'
@@ -73,8 +74,8 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
     }, {
       onBackupProblemTapped(backupStatus) {
         if (backupStatus === 'sign_in_needed') eventCallbacks?.onGoogleSignInRequested?.()
-        else if (backupStatus === 'failed') eventCallbacks?.onBackupRetryRequested?.()
-        else eventCallbacks?.onBackupProblemTapped?.(backupStatus)
+        else if (STATUSES_TO_EXPLAIN.includes(backupStatus)) eventCallbacks?.onBackupProblemTapped?.(backupStatus)
+        else eventCallbacks?.onSyncRequested?.()
       },
       onDataStatusTapped() {
         if (eventCallbacks && typeof eventCallbacks.onDataStatusTapped === 'function') eventCallbacks.onDataStatusTapped()

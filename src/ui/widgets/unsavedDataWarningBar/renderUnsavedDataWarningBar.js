@@ -1,8 +1,8 @@
 // Persistent top-right status pill summarising Google Drive sync state and the
 // most-recent export status. Mirrors v1 UnsavedDataWarningBar.vue, plus (v2)
-// a tappable notice when the latest automatic Drive backup did not work
-// (applicationState.googleDriveBackupStatus); a tap on it calls
-// eventCallbacks.onBackupProblemTapped(status). When all is well it shows when this
+// a notice when the latest automatic Drive backup did not work
+// (applicationState.googleDriveBackupStatus). With sync on, a tap on the status calls
+// eventCallbacks.onBackupProblemTapped(status), except while it is checking. When all is well it shows when this
 // device last synced (applicationState.lastDriveSyncTimestamp). Until that is
 // known, or while changes wait, it says so. A tap on the export status calls
 // eventCallbacks.onDataStatusTapped. The render is async because it reads
@@ -100,7 +100,8 @@ export async function renderUnsavedDataWarningBar(rootElement, applicationState,
   const notKnownLabelText = googleDriveSyncEnabled
     ? NOT_KNOWN_LABEL_TEXTS[stateToUse.googleDriveBackupStatus]
     : undefined
-  const syncStateElement = ownerDocument.createElement(backupProblemLabelText ? 'button' : 'span')
+  const canBeTapped = googleDriveSyncEnabled && stateToUse.googleDriveBackupStatus !== 'checking'
+  const syncStateElement = ownerDocument.createElement(canBeTapped ? 'button' : 'span')
   syncStateElement.className =
     'bt-unsaved-data-warning-bar-google-drive-sync-state ' +
     (backupProblemLabelText
@@ -111,7 +112,7 @@ export async function renderUnsavedDataWarningBar(rootElement, applicationState,
       ? 'bt-unsaved-data-warning-bar-google-drive-sync-state--enabled'
       : 'bt-unsaved-data-warning-bar-google-drive-sync-state--disabled')
   syncStateElement.textContent = backupProblemLabelText || notKnownLabelText || (googleDriveSyncEnabled ? describeLastSync(stateToUse.lastDriveSyncTimestamp) : 'DISABLED')
-  if (backupProblemLabelText) {
+  if (canBeTapped) {
     syncStateElement.type = 'button'
     syncStateElement.addEventListener('click', function handleBackupProblemTapped() {
       if (eventCallbacks && typeof eventCallbacks.onBackupProblemTapped === 'function') eventCallbacks.onBackupProblemTapped(stateToUse.googleDriveBackupStatus)

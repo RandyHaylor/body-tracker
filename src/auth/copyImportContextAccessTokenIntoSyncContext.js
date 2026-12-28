@@ -12,6 +12,7 @@ export async function copyImportContextAccessTokenIntoSyncContext() {
   const settings = await getDeviceSpecificUserSettings();
   if (!settings) return;
   settings.googleDriveAutoSyncAccessToken = settings.googleDriveFileImportAccessToken;
+  settings.googleDriveAutoSyncAccessTokenRunsOutAt = settings.googleDriveFileImportAccessTokenRunsOutAt;
   await saveDeviceSpecificUserSettings(settings);
   logStep('The access Google gave for the import is used for sync too');
 }

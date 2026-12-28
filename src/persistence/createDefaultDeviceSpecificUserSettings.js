@@ -3,8 +3,11 @@ import appOptions from '../options/appOptions.json' with { type: 'json' }
 export function createDefaultDeviceSpecificUserSettings() {
   return {
     googleDriveSyncEnabled: false,
+    googleDriveReconnectsAutomatically: true,
     googleDriveFileImportAccessToken: null,
+    googleDriveFileImportAccessTokenRunsOutAt: null,
     googleDriveAutoSyncAccessToken: null,
+    googleDriveAutoSyncAccessTokenRunsOutAt: null,
     lastLocalFileExportTimestamp: null,
     lastCsvExportTimestamp: null,
     lastGoogleDriveExportTimestamp: null,

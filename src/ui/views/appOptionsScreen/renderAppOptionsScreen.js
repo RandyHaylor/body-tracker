@@ -1,5 +1,5 @@
 // "App settings", for the whole app: when it locks, the temperature
-// unit, the keyboard, and its colors. The choices are in
+// unit, the keyboard, signing in to Google again, and its colors. The choices are in
 // src/options/appOptions.json, those of the keyboard in src/secureInput/. Every tap is saved and used right away.
 //
 // Signature: renderAppOptionsScreen(rootElement, applicationState, eventCallbacks)
@@ -18,9 +18,11 @@ const OWN_COLOR_ROLES = [
   ['secondary', 'Secondary', 'Outlines, switches and links.']
 ]
 
+const RECONNECT_NOTE = 'Google ends the sign-in after a while. The app then signs in again when you log in, unlock or save, and Google’s window opens for a moment. If this is off, tap the sync status at the top of Home instead.'
+
 export function renderAppOptionsScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
-  const { lockAfterMinutes, temperatureUnit, colorMode, colorPaletteId, customColors } = { ...createDefaultDeviceSpecificUserSettings(), ...applicationState.deviceSpecificSettings }
+  const { lockAfterMinutes, temperatureUnit, colorMode, colorPaletteId, customColors, googleDriveReconnectsAutomatically } = { ...createDefaultDeviceSpecificUserSettings(), ...applicationState.deviceSpecificSettings }
   let removeColorPicker = () => {}
   rootElement.replaceChildren()
   rootElement.classList.add('bt-app-options-shell')
@@ -64,6 +66,17 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
   const keyboardCard = appendElement(contentElement, 'section', 'bt-app-options-card bt-app-options-keyboard')
   appendElement(keyboardCard, 'h3', 'bt-app-options-card-title', 'Keyboard settings')
   const cleanupKeyboardSwitches = renderSecureKeyboardSwitches(keyboardCard, rootElement)
+
+  const driveCard = appendElement(contentElement, 'section', 'bt-app-options-card')
+  appendElement(driveCard, 'h3', 'bt-app-options-card-title', 'Google Drive sync')
+  const reconnectSwitch = appendElement(driveCard, 'button', 'secure-keyboard-settings-switch')
+  reconnectSwitch.setAttribute('role', 'switch')
+  reconnectSwitch.setAttribute('aria-checked', String(googleDriveReconnectsAutomatically))
+  const reconnectText = appendElement(reconnectSwitch, 'span', 'secure-keyboard-settings-text')
+  appendElement(reconnectText, 'strong', '', 'Automatically reconnect to Google for sync')
+  appendElement(reconnectText, 'span', 'secure-keyboard-settings-note', RECONNECT_NOTE)
+  appendElement(reconnectSwitch, 'span', 'secure-keyboard-settings-knob')
+  reconnectSwitch.addEventListener('click', () => eventCallbacks.onOptionChangeRequested({ googleDriveReconnectsAutomatically: !googleDriveReconnectsAutomatically }))
 
   // Older browsers can only show the dark mode.
   if (checkWhetherLightModeIsSupported()) {

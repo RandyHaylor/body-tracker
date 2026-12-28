@@ -1,5 +1,5 @@
 {
- "version": "1fa5ce4799e8",
+ "version": "73a85ef83217",
  "files": [
   [
    "./",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "9Ir3DXqd8XqhEZr8bGNqKQwQAqpsrsSyrp9tJ6EOfg0="
+   "OyHxOCMOchJytxKitGYLqvvVUTPhpcp8Yxlp3tyOutU="
   ],
   [
    "./src/app/askAboutDriveData.js",
@@ -66,6 +66,10 @@
    "5ivzoHY16zHgUrb6RaFjr8Wki9sSRcMsfBt2IqPmmoQ="
   ],
   [
+   "./src/app/renewGoogleSignInDuringTap.js",
+   "ztS5fTiqr4g2o06gn1v0ZS1V3YS5LaQhDxwX0IEshps="
+  ],
+  [
    "./src/app/restoreDriveBackup.js",
    "9+vEScLGsgxzP8wOqGx4EgY9OtpINMMFdV+GAL9I43g="
   ],
@@ -75,11 +79,11 @@
   ],
   [
    "./src/auth/clearStoredGoogleDriveAccessTokenForContext.js",
-   "81q+IVTzlZ49PYZFyFbDElQfy+PdhjlLDoOEQjDOYws="
+   "BM2AgaA0PS9p6tLi1RnfaJOPupLQtu2Icc1mGvLgKwE="
   ],
   [
    "./src/auth/copyImportContextAccessTokenIntoSyncContext.js",
-   "uUNDyYvpV0EW64wVs2L0l4CxWDF1CNbZsslYbz8B9L8="
+   "2V4FhTIUca9DbdfwwSjNWt2gxdpGpzuHl8kDtf/pUsU="
   ],
   [
    "./src/auth/googleOAuthClientConfiguration.js",
@@ -90,16 +94,20 @@
    "2oU5ywQNYIaKFeU+9Ryw4d/7Y3SfxsKiZv8nSA/HgKM="
   ],
   [
+   "./src/auth/readAccessRunsOutTime.js",
+   "lzMBZ+z8eZBh3IuXokG9ctXY+QxwtfXWHFEC9E00VmQ="
+  ],
+  [
    "./src/auth/readGoogleSignInProblem.js",
    "ZkrefiHv0T0TdV1BFRXM2/fbC/cjpuXy6122DEQJrIg="
   ],
   [
    "./src/auth/signInWithGoogleForEnablingDriveSyncContext.js",
-   "gq2BtfQwRQ1xNbgLF278xJ4pbDJYhZI9JvTbmwgy6bM="
+   "D7rQwvBrPEO2+ZEY26Dw2QUVbfgnRnZNjYViRhShqkU="
   ],
   [
    "./src/auth/signInWithGoogleForImportingNewUserContext.js",
-   "EZPZ32QHGWhY+bSmKpq7LFx/ZqySzU6haHHl+xVGTI8="
+   "Vlpz73qUMOfMINqoGp0Nmf6fBdNETw+YwKfSsEAYgSs="
   ],
   [
    "./src/auth/signOutOfGoogleDriveSession.js",
@@ -1051,7 +1059,7 @@
   ],
   [
    "./src/persistence/createDefaultDeviceSpecificUserSettings.js",
-   "Nj/DaLh4DTJFfP/ffjOzGxI4rx7siAVQR2712sNPW74="
+   "UDQsJKOm6Ia0FaBHANO34QhZwDyjrxt207tPPmPzfxY="
   ],
   [
    "./src/persistence/createEncryptedUserDataFile.js",
@@ -1063,7 +1071,7 @@
   ],
   [
    "./src/persistence/disableGoogleDriveSync.js",
-   "AmcEqWoF5xP/ZxC2gibozoBbOxSvdUN2aiG3XiRx3cg="
+   "DQj51oQB+ZHPe8BhGgs9tuZzZAU5FsI484osURQaXZQ="
   ],
   [
    "./src/persistence/driveSyncStateKey.js",
@@ -1635,7 +1643,7 @@
   ],
   [
    "./src/ui/views/appOptionsScreen/renderAppOptionsScreen.js",
-   "JA+Lyq4Fo8n2NixIRRSGHPx2DVUbZ33UylpUYEOpcbY="
+   "a/emjkWGo33wxAkKQ2OLTf3VBl9JIjdqCBjP0/gr5Xs="
   ],
   [
    "./src/ui/views/backupsScreen/backupsScreen.css",
@@ -1807,7 +1815,7 @@
   ],
   [
    "./src/ui/views/homeScreen/renderHomeScreen.js",
-   "msMNq7dcmiVejWs8fDXLdx3SeDx+xypUNwh5r4WWvY4="
+   "EZbQSD6NZ9UmNmmU4QHOKwIh1B6dt/CRacKS1dJLme4="
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/importEncryptedFileScreen.css",
@@ -2335,11 +2343,11 @@
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/renderUnsavedDataWarningBar.js",
-   "X1mOTTwHf88OgM7myUQqkoR74tElfMFzicE3zz6xtPU="
+   "qoAXLtFynpdyio2JolE1wApv3ZWTXgcR1PbarMWJ5bM="
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/unsavedDataWarningBar.css",
-   "fyfVH7dPyqNXxiZh3QscHhktv8gEE4CYKVQcck7zycE="
+   "BbrWcK8oPlRMBy8Lu5wiRsOQCeZT0YnYL6gQZ67ZLV4="
   ],
   [
    "./src/ui/widgets/unusualCycleQuestion/renderUnusualCycleQuestion.js",

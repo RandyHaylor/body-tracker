@@ -12,6 +12,7 @@ import {
   GOOGLE_OAUTH_CLIENT_ID,
   GOOGLE_OAUTH_DRIVE_FILE_SCOPE
 } from './googleOAuthClientConfiguration.js';
+import { readAccessRunsOutTime } from './readAccessRunsOutTime.js';
 import { readGoogleSignInProblem } from './readGoogleSignInProblem.js';
 import { saveDeviceSpecificUserSettings } from '../persistence/saveDeviceSpecificUserSettings.js';
 import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js';
@@ -38,6 +39,7 @@ export function signInWithGoogleForImportingNewUserContext() {
           const existing = await getDeviceSpecificUserSettings();
           const settings = existing || createDefaultDeviceSpecificUserSettings();
           settings.googleDriveFileImportAccessToken = tokenResponse.access_token;
+          settings.googleDriveFileImportAccessTokenRunsOutAt = readAccessRunsOutTime(tokenResponse);
           await saveDeviceSpecificUserSettings(settings);
           resolve(true);
         } else {

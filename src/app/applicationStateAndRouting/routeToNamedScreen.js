@@ -41,6 +41,7 @@ import { writeAppSettingsIntoDeviceSettings } from '../../options/writeAppSettin
 import { changePasscode } from '../../persistence/changePasscode.js'
 import { readDriveSyncState } from '../../persistence/readDriveSyncState.js'
 import { checkGoogleDriveSignIn } from '../checkGoogleDriveSignIn.js'
+import { renewGoogleSignInDuringTap } from '../renewGoogleSignInDuringTap.js'
 import { setGoogleDriveBackupStatus } from '../../googleDrive/googleDriveBackupStatusState.js'
 import { signInWithGoogleForEnablingDriveSyncContext } from '../../auth/signInWithGoogleForEnablingDriveSyncContext.js'
 import { renderSignInAgainOverlay } from '../../ui/widgets/signInAgainOverlay/renderSignInAgainOverlay.js'
@@ -118,7 +119,8 @@ function askThenDisableGoogleDriveSync(context, continueWhenDisabled) {
 // latest user data and returns the fields to replace. What changed is noted with
 // it (see noteChangesInUserData). After a save, a sync
 // with Google Drive starts in the background. If the save fails, nothing changes in
-// memory, the user stays on the screen and is told.
+// memory, the user stays on the screen and is told. The tap that saves also renews
+// Google's sign-in if it has run out.
 function saveUserDataChangeThenContinue(context, buildPartialUpdate, continueAfterSave, continueAfterFailure) {
   return saveUserDataThenContinue(context, (latestUserData) => noteChangesInUserData(
     latestUserData, { ...latestUserData, ...buildPartialUpdate(latestUserData) },
@@ -136,7 +138,7 @@ async function saveUserDataThenContinue(context, buildUserData, continueAfterSav
   }
   let sessionEndedMeanwhile = false
   try {
-    await runUserDataStorageTaskExclusively(async function saveChangedUserData() {
+    const savingChange = runUserDataStorageTaskExclusively(async function saveChangedUserData() {
       const sessionPasscode = getEncryptedUserDataSessionPasscode()
       const updatedUserData = buildUserData(applicationState.userData)
       await saveDecryptedUserDataToIndexedDbWithPasscode(updatedUserData, sessionPasscode)
@@ -144,6 +146,8 @@ async function saveUserDataThenContinue(context, buildUserData, continueAfterSav
       sessionEndedMeanwhile = readSessionPasscodeState() !== sessionPasscode
       if (!sessionEndedMeanwhile) populateApplicationStateWithDecryptedUserData(applicationState, updatedUserData)
     })
+    renewGoogleSignInThenSync(context)
+    await savingChange
   } catch (saveError) {
     logProblem('The change was not saved', saveError)
     continueAfterFailure()
@@ -469,6 +473,15 @@ function askMergeQuestionsAgain(applicationState) {
   if (!applicationState) return
   applicationState.mergeQuestionsPutOff = []
   applicationState.driveQuestionIsPutOff = false
+  applicationState.driveSignInIsPutOff = false
+}
+
+// Within a tap that needs a sync. Without it, or if it does not work, everything goes on
+// as usual: the sync that follows then finds out that a sign-in is needed.
+function renewGoogleSignInThenSync(context, { userAsksForSync = false } = {}) {
+  renewGoogleSignInDuringTap(context.applicationState, {
+    userAsksForSync, onSignedIn() { if (context.applicationState.userData) startSyncInBackground(context) }
+  })
 }
 
 // Asked for on Home. Sync stays on, whatever comes of it.
@@ -483,6 +496,7 @@ function signInToGoogleAgainThenSync(context) {
     requestSignIn: () => signInWithGoogleForEnablingDriveSyncContext({ isSigningInAgain: true })
   }, {
     async onSignedIn() {
+      context.applicationState.driveSignInIsPutOff = false
       await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
       syncNow(context)
     }
@@ -591,6 +605,7 @@ async function takeOverTravelingSettings(applicationState) {
 // After the passcode opened the data.
 async function openHomeWithData(context, decryptedUserData) {
   populateApplicationStateWithDecryptedUserData(context.applicationState, decryptedUserData)
+  renewGoogleSignInThenSync(context)
   await takeOverTravelingSettings(context.applicationState)
   context.applicationState.lastDriveSyncTimestamp = (await readDriveSyncState()).lastSyncTimestamp
   startSyncInBackground(context)
@@ -769,6 +784,7 @@ const SCREEN_DISPATCH_TABLE = {
     askMergeQuestionsAgain(context.applicationState)
     context.renderFunctions.renderLockScreen(context.mountElement, context.applicationState, {
       onUnlockSucceeded() {
+        renewGoogleSignInThenSync(context)
         startSyncInBackground(context)
         const { returnTo = { screenName: 'home', transitionParameters: {} } } = context.transitionParameters
         context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters)
@@ -901,6 +917,7 @@ const SCREEN_DISPATCH_TABLE = {
           logProblem('The passcode could not be changed', changeError)
           return 'failed'
         }
+        renewGoogleSignInThenSync(context)
         startSyncInBackground(context)
         context.transitionToScreen('home', {})
         return undefined
@@ -1449,7 +1466,10 @@ const SCREEN_DISPATCH_TABLE = {
       onAppMenuOpenRequested() { context.transitionToScreen('appMenu', { menuWasJustOpened: true }) },
       onUserChoseToConfigureGoogleDriveBackup() { context.transitionToScreen('enableGoogleDriveSync', {}) },
       onGoogleSignInRequested() { signInToGoogleAgainThenSync(context) },
-      onBackupRetryRequested() { syncNow(context) },
+      onSyncRequested() {
+        renewGoogleSignInThenSync(context, { userAsksForSync: true })
+        syncNow(context)
+      },
       onBackupProblemTapped(backupStatus) { showDriveStatusQuestion(context, backupStatus, checkWhetherHomeIsOpen) },
       onDataStatusTapped() {
         context.transitionToScreen('exportDataHelp', { returnTo: { screenName: 'home', transitionParameters: {} } })
