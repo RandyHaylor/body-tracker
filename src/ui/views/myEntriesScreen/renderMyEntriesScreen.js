@@ -15,6 +15,7 @@
 import { buildReadableTopicColor } from '../../../options/buildReadableTopicColor.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
+import { describeMissingEnd } from '../../formatting/describeMissingEnd.js'
 import { describeAutomaticEnd } from '../../formatting/describeAutomaticEnd.js'
 import { describeNumbersOfDetails } from '../../formatting/describeNumbersOfDetails.js'
 import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
@@ -111,7 +112,7 @@ export function renderMyEntriesScreen(rootElement, applicationState, eventCallba
   }
 
   function describeEnd({ endedAt, isOpen }) {
-    if (isOpen) return ' – ?'
+    if (isOpen) return describeMissingEnd()
     return endedAt ? ' – ' + formatEntryDateTime(endedAt) : ''
   }
 

@@ -1,7 +1,8 @@
 // Renders the reviewingTopic parent screen: secure name field, "Allow a time
 // range" checkbox with the auto-end time, color button (opens picker), Cancel / Next. Mirrors v1.
 // explainsTopics: also show how topics work, for people without entries.
-// onColorButtonClicked and onNextRequested get what was changed.
+// isEditing: for a topic that already exists.
+// Every event handler gets what was changed.
 
 import { pickReadableTextColor } from '../../../colors/pickReadableTextColor.js'
 import { defaultTopicColor } from '../../../colors/topicColorPalette.js'
@@ -11,6 +12,7 @@ import topicTimeRange from '../../../topics/topicTimeRange.json' with { type: 'j
 import { renderDurationStepper } from '../../widgets/durationStepper/renderDurationStepper.js'
 
 const PARENT_SCREEN_HEADER_TEXT = 'Set Up New Topic'
+const EDITING_HEADER_TEXT = 'Edit Topic'
 const TOPIC_NAME_LABEL_TEXT = 'Topic Name'
 const DURATION_CHECKBOX_LABEL_TEXT = 'Allow a time range'
 const DURATION_HINT_TEXT = 'For something that lasts a while, like a migraine. An entry then has a start and an end, and you can fill in the end later.'
@@ -26,13 +28,13 @@ const COLOR_BUTTON_LABEL_TEXT = 'Topic Color'
 const CANCEL_BUTTON_LABEL_TEXT = 'Cancel'
 const NEXT_BUTTON_LABEL_TEXT = 'Next'
 
-export function buildReviewParentStageContent(ownerDocument, currentTemplate, stageEventHandlers, { explainsTopics, cancelLeadsHome }) {
+export function buildReviewParentStageContent(ownerDocument, currentTemplate, stageEventHandlers, { explainsTopics, cancelLeadsHome, isEditing }) {
   const stageContainer = ownerDocument.createElement('div')
   stageContainer.className = 'bt-create-import-topic-screen-review-parent-container'
 
   const stageHeading = ownerDocument.createElement('h2')
   stageHeading.className = 'bt-create-import-topic-screen-review-parent-header'
-  stageHeading.textContent = PARENT_SCREEN_HEADER_TEXT
+  stageHeading.textContent = isEditing ? EDITING_HEADER_TEXT : PARENT_SCREEN_HEADER_TEXT
   stageContainer.appendChild(stageHeading)
 
   const topicNameLabelElement = ownerDocument.createElement('p')
@@ -118,7 +120,7 @@ export function buildReviewParentStageContent(ownerDocument, currentTemplate, st
   cancelButton.type = 'button'
   cancelButton.className = 'bt-create-import-topic-screen-review-parent-cancel-button'
   cancelButton.textContent = CANCEL_BUTTON_LABEL_TEXT
-  cancelButton.addEventListener('click', stageEventHandlers.onCancelRequested)
+  cancelButton.addEventListener('click', () => stageEventHandlers.onCancelRequested(readEditedTopic()))
   actionButtonsContainer.appendChild(cancelButton)
 
   const nextButton = ownerDocument.createElement('button')

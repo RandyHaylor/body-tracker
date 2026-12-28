@@ -23,6 +23,7 @@ import { renderUnlockMergeScreen } from '../ui/views/unlockMergeScreen/renderUnl
 import { renderDeleteLocalFilesScreen } from '../ui/views/deleteLocalFilesScreen/renderDeleteLocalFilesScreen.js'
 import { renderAppMenuScreen } from '../ui/views/appMenuScreen/renderAppMenuScreen.js'
 import { renderAppOptionsScreen } from '../ui/views/appOptionsScreen/renderAppOptionsScreen.js'
+import { renderTopicSettingsScreen } from '../ui/views/topicSettingsScreen/renderTopicSettingsScreen.js'
 import { renderRemoveTopicsScreen } from '../ui/views/removeTopicsScreen/renderRemoveTopicsScreen.js'
 import { renderCreateImportTopicScreen } from '../ui/views/createImportTopicScreen/renderCreateImportTopicScreen.js'
 import { renderExportTopicTemplateScreen } from '../ui/views/exportTopicTemplateScreen/renderExportTopicTemplateScreen.js'
@@ -69,6 +70,7 @@ const SCREEN_RENDER_FUNCTIONS = {
   renderDeleteLocalFilesScreen: renderDeleteLocalFilesScreen,
   renderAppMenuScreen: renderAppMenuScreen,
   renderAppOptionsScreen: renderAppOptionsScreen,
+  renderTopicSettingsScreen: renderTopicSettingsScreen,
   renderRemoveTopicsScreen: renderRemoveTopicsScreen,
   renderCreateImportTopicScreen: renderCreateImportTopicScreen,
   renderExportTopicTemplateScreen: renderExportTopicTemplateScreen,
@@ -117,7 +119,7 @@ export async function bootApplication() {
   // no session yet to lock back to). Re-armed on every screen transition.
   const SCREEN_NAMES_THAT_REQUIRE_INACTIVITY_LOCK_TRACKING = new Set([
     'home', 'appMenu', 'entryCreation', 'myEntries', 'entryEditOverlay',
-    'createImportTopic', 'removeTopics', 'exportTopicTemplate', 'exportDataHelp',
+    'createImportTopic', 'topicSettings', 'removeTopics', 'exportTopicTemplate', 'exportDataHelp',
     'enableGoogleDriveSync', 'connectViaGoogleDrive', 'unlockMerge',
     'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'cycleTour', 'cycleSetup',
     'cycleOverview', 'cycleSettings', 'appOptions', 'reports', 'importUserDataFile'

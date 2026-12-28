@@ -38,6 +38,7 @@ import { estimateMenstrualCycleStatusForDate } from '../../cycles/estimateMenstr
 import { addEarlierPeriodStartsFromSetup } from '../../cycles/addEarlierPeriodStartsFromSetup.js'
 import { applyLoggedFlowToPeriods } from '../../cycles/applyLoggedFlowToPeriods.js'
 import { confirmBleedingAsPeriod } from '../../cycles/confirmBleedingAsPeriod.js'
+import { applyTopicChangesToUserData } from '../../topics/applyTopicChangesToUserData.js'
 import { listOpenEntriesOfTopic } from '../../topics/listOpenEntriesOfTopic.js'
 import { readTemperatureUnit } from '../../temperature/readTemperatureUnit.js'
 import { offerFileForDownload } from '../../report/offerFileForDownload.js'
@@ -607,6 +608,7 @@ const SCREEN_DISPATCH_TABLE = {
       cycleIsTracked: readUserCyclesFromApplicationState(context.applicationState).length > 0
     }, {
       onUserChoseNewTopic() { context.transitionToScreen('createImportTopic', {}) },
+      onUserChoseTopicSettings() { context.transitionToScreen('topicSettings', {}) },
       onUserChoseImportTopic() { context.transitionToScreen('createImportTopic', { startsWithImport: true }) },
       onUserChoseExportTopicTemplate() { context.transitionToScreen('exportTopicTemplate', {}) },
       onUserChoseRemoveTopics() { context.transitionToScreen('removeTopics', {}) },
@@ -661,10 +663,22 @@ const SCREEN_DISPATCH_TABLE = {
       onUserRequestedBack() { context.transitionToScreen('appMenu', {}) }
     })
   },
+  // Changing a topic, on the screens that create one.
+  topicSettings: function dispatchTopicSettings(context) {
+    context.renderFunctions.renderTopicSettingsScreen(context.mountElement, {
+      userTopics: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)
+    }, {
+      onTopicChosen(editedTopicId) {
+        context.transitionToScreen('createImportTopic', { editedTopicId, postCompletionTransitionTarget: 'topicSettings' })
+      },
+      onBackRequested() { context.transitionToScreen('appMenu', {}) }
+    })
+  },
   removeTopics: function dispatchRemoveTopics(context) {
-    // The screen reads applicationState.userTopics; topics live under userData.
+    // The screen reads these two directly; they live under userData.
     const removeTopicsScreenState = Object.assign({}, context.applicationState, {
-      userTopics: (context.applicationState.userData && context.applicationState.userData.userTopics) || []
+      userTopics: (context.applicationState.userData && context.applicationState.userData.userTopics) || [],
+      userEntries: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userEntries)
     })
     context.renderFunctions.renderRemoveTopicsScreen(context.mountElement, removeTopicsScreenState, {
       onTopicRemovalRequested(rootTopicIdentifierToRemove) {
@@ -697,6 +711,7 @@ const SCREEN_DISPATCH_TABLE = {
         startsWithImport: Boolean(transitionParametersForCreateImportTopic.startsWithImport),
         startsWithDefaultTemplates: Boolean(transitionParametersForCreateImportTopic.startsWithDefaultTemplates),
         preselectedDefaultTemplateName: transitionParametersForCreateImportTopic.preselectedDefaultTemplateName || null,
+        editedTopicId: transitionParametersForCreateImportTopic.editedTopicId,
         // A person has one menstrual cycle, the only type for now.
         cycleCanBeAdded: readUserCyclesFromApplicationState(context.applicationState).length === 0,
         temperatureCanBeAdded: !readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)
@@ -721,6 +736,12 @@ const SCREEN_DISPATCH_TABLE = {
           }), function transitionAfterSave() {
             context.transitionToScreen(postCompletionTransitionTargetScreenName, postCompletionTransitionParameters)
           })
+        },
+        onTopicEditCompleted(editedTopic) {
+          saveUserDataChangeThenContinue(context, (latestUserData) => applyTopicChangesToUserData(
+            latestUserData, transitionParametersForCreateImportTopic.editedTopicId, editedTopic,
+            { currentTime: new Date().toISOString(), generateIdentifier: () => globalThis.crypto.randomUUID() }
+          ), () => context.transitionToScreen(postCompletionTransitionTargetScreenName, postCompletionTransitionParameters))
         },
         onCancelled() { context.transitionToScreen(postCompletionTransitionTargetScreenName, postCompletionTransitionParameters) },
         // Home shows the cycle with a Set up button.

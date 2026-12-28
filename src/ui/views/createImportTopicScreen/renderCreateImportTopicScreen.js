@@ -1,5 +1,5 @@
 // Top-level multi-stage view for creating a new topic from scratch or
-// importing one from pasted JSON. Drives the topic-flow state machine via
+// importing one from pasted JSON, and for changing an existing one. Drives the topic-flow state machine via
 // transitionTopicFlow. Mirrors v1: migrane-tracker_t_stitch/src/components/
 // CreateImportTopic.vue.
 //
@@ -10,9 +10,12 @@
 //                     startsWithImport?: opens the import page directly,
 //                     startsWithDefaultTemplates?: opens the default templates directly,
 //                     preselectedDefaultTemplateName?: opens the review of that one,
-//                     cancelLeadsHome?: false during the tutorial }
+//                     cancelLeadsHome?: false during the tutorial,
+//                     editedTopicId?: changes that topic. The overview then follows
+//                     the first screen, and leads to each detail and back }
 // eventCallbacks: {
 //   onTopicSaveCompleted(flattenedTopicDefinitionList),
+//   onTopicEditCompleted(editedTopic), see applyTopicChangesToUserData,
 //   onCancelled()
 // }
 // Returns a cleanup function.
@@ -26,6 +29,11 @@ import { transitionTopicFlow, createIdleState } from '../../../topics/transition
 import { validateTopicTemplateAgainstEventConfigDefinitionSchema } from '../../../topics/validateTopicTemplateAgainstEventConfigDefinitionSchema.js'
 import { flattenNestedTopicTemplateIntoTrackedPropertyDefinitionList } from '../../../topics/flattenNestedTopicTemplateIntoTrackedPropertyDefinitionList.js'
 import { generateRandomPropertyIdentifierForTrackedProperty } from '../../../topics/generateRandomPropertyIdentifierForTrackedProperty.js'
+import { listMissingTopicDetails } from '../../../topics/listMissingTopicDetails.js'
+import { listTopicChangeEffects } from '../../../topics/listTopicChangeEffects.js'
+import { readEditableTopic } from '../../../topics/readEditableTopic.js'
+import { describeTopicChangeEffects } from '../../formatting/describeTopicChangeEffects.js'
+import { describeTopicDetailProblem } from '../../formatting/describeTopicDetailProblem.js'
 import { createTemperatureTopicTemplate } from '../../../temperature/createTemperatureTopicTemplate.js'
 import { buildDefaultTemplatesStageContent } from './buildDefaultTemplatesStageContent.js'
 import { buildIdleStageContent } from './buildIdleStageContent.js'
@@ -40,6 +48,8 @@ import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/ren
 import { renderErrorBubbleOverlay } from '../../widgets/errorBubbleOverlay/renderErrorBubbleOverlay.js'
 import { renderColorPickerOverlay } from '../../widgets/colorPickerOverlay/renderColorPickerOverlay.js'
 import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
+
+const SAVE_QUESTION_TEXT = 'Are you sure you want to save this topic with the current settings?'
 
 function attemptToParseJsonStringAndValidate(sourceJsonText) {
   let parsedValue
@@ -98,6 +108,10 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
     if (preselectedTemplate) startWithTemplate(preselectedTemplate.template)
   }
 
+  const editedTopicId = applicationState && applicationState.editedTopicId
+  const formerTopic = editedTopicId ? readEditableTopic(editedTopicId, applicationState.userTopics) : null
+  if (formerTopic) startWithTemplate(structuredClone(formerTopic))
+
   if (applicationState && applicationState.startsWithImport) {
     currentFlowState = transitionTopicFlow(currentFlowState, { type: 'IMPORT_TOPIC' })
   }
@@ -117,7 +131,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
   }
 
   function applyEditedDetail(childTemplate, detailEditPayload) {
-    childTemplate.name = detailEditPayload.editedDetailName
+    childTemplate.name = detailEditPayload.editedDetailName.trim()
     childTemplate.enabledFields.numeric.enabled = detailEditPayload.editedNumericEnabled
     childTemplate.enabledFields.text.enabled = detailEditPayload.editedTextEnabled
     childTemplate.enabledFields.numeric.defaultValue = detailEditPayload.editedNumericDefaultValue
@@ -125,9 +139,72 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
   }
 
   function applyEditedTopic(topicEditPayload) {
-    currentTemplateBeingReviewed.name = topicEditPayload.editedTopicName
+    currentTemplateBeingReviewed.name = topicEditPayload.editedTopicName.trim()
     currentTemplateBeingReviewed.eventWithDuration = topicEditPayload.editedEventWithDurationFlag
     currentTemplateBeingReviewed.autoEndMinutes = topicEditPayload.editedAutoEndMinutes
+  }
+
+  const listOtherTopicNames = () => ((applicationState && applicationState.userTopics) || [])
+    .filter((oneTopic) => oneTopic.depth === 0 && oneTopic.id !== editedTopicId).map((oneTopic) => oneTopic.name)
+
+  function describeTopicNameProblem() {
+    const topicName = currentTemplateBeingReviewed.name
+    if (!topicName) return 'Enter a name.'
+    if (formerTopic && listOtherTopicNames().includes(topicName)) return `There is already a topic called ${topicName}.`
+    return null
+  }
+
+  function describeDetailProblem(detailIndex) {
+    const allDetails = currentTemplateBeingReviewed.children
+    return describeTopicDetailProblem(allDetails[detailIndex], allDetails.filter((oneDetail, otherIndex) => otherIndex !== detailIndex))
+  }
+
+  // Leaving a topic that exists loses nothing that was logged, only the changes.
+  function askThenLeaveChanges() {
+    if (JSON.stringify(currentTemplateBeingReviewed) === JSON.stringify(formerTopic)) eventCallbacks.onCancelled()
+    else askThenContinue({ message: 'Are you sure you want to cancel? Your changes to this topic will be lost.' }, () => eventCallbacks.onCancelled())
+  }
+
+  function askThenSaveChanges() {
+    const effectsQuestion = describeTopicChangeEffects(
+      listTopicChangeEffects(applicationState, editedTopicId, currentTemplateBeingReviewed, new Date().toISOString())
+    )
+    askThenContinue(
+      effectsQuestion ? { message: effectsQuestion } : { message: SAVE_QUESTION_TEXT, positive: true },
+      () => eventCallbacks.onTopicEditCompleted(currentTemplateBeingReviewed)
+    )
+  }
+
+  const listMissingDetails = () => listMissingTopicDetails(applicationState.userEntries || [], formerTopic.name, currentTemplateBeingReviewed)
+
+  // Once something was restored, the section keeps its height until the overview
+  // is left. Otherwise "Cancel Changes" would move up, under the finger.
+  let restoreSectionHeight = 0
+
+  // One removed just now comes back as it was, not as its entries describe it.
+  function restoreDetail(missingDetail) {
+    const removedDetail = formerTopic.children.find((oneDetail) => oneDetail.formerName === missingDetail.formerName)
+    currentTemplateBeingReviewed.children.push(structuredClone(removedDetail || missingDetail))
+    restoreSectionHeight = scrollableContentRegionElement.querySelector('.bt-create-import-topic-screen-restore').getBoundingClientRect().height
+    const { scrollTop } = scrollableContentRegionElement
+    rerenderForCurrentState()
+    scrollableContentRegionElement.scrollTop = scrollTop
+  }
+
+  function showOverview() {
+    currentReviewingChildIndex = null
+    isShowingFinalSummaryStage = true
+    restoreSectionHeight = 0
+    rerenderForCurrentState()
+    scrollableContentRegionElement.scrollTop = 0
+  }
+
+  function describeRemovalQuestion({ name, formerName }) {
+    if (!formerTopic) return "Are you sure you want to remove this detail from the topic you're creating?"
+    const entryCount = (applicationState.userEntries || []).filter((oneEntry) => oneEntry.topicName === formerTopic.name
+      && (oneEntry.details || []).some((oneDetail) => oneDetail.detailName === formerName)).length
+    return `Remove ${name} from this topic?` + (entryCount === 0 ? '' : ' It stays in the '
+      + (entryCount === 1 ? '1 entry that has it.' : entryCount + ' entries that have it.') + ' You can bring it back under Restore missing.')
   }
 
   function dispatchFlowEvent(flowEvent) {
@@ -265,21 +342,37 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
           onBackRequested() {
             isShowingFinalSummaryStage = false
             const childCount = (currentTemplateBeingReviewed.children || []).length
-            currentReviewingChildIndex = childCount > 0 ? childCount - 1 : null
+            currentReviewingChildIndex = childCount > 0 && !formerTopic ? childCount - 1 : null
             rerenderForCurrentState()
           },
           onSaveRequested() {
+            // Back keeps what was entered without checking it.
+            const problemIndex = (currentTemplateBeingReviewed.children || []).findIndex((oneDetail, detailIndex) => describeDetailProblem(detailIndex))
+            if (problemIndex !== -1) {
+              currentReviewingChildIndex = problemIndex
+              isShowingFinalSummaryStage = false
+              rerenderForCurrentState()
+              showError(describeDetailProblem(problemIndex))
+              return
+            }
+            if (formerTopic) {
+              askThenSaveChanges()
+              return
+            }
             const topicName = currentTemplateBeingReviewed.name
-            const existingTopics = (applicationState && applicationState.userTopics) || []
-            if (existingTopics.some((oneTopic) => oneTopic.depth === 0 && oneTopic.name === topicName)) {
+            if (listOtherTopicNames().includes(topicName)) {
               showError(`Cannot create Topic with duplicate name "${topicName}"`)
               return
             }
-            askThenContinue(
-              { message: 'Are you sure you want to save this topic with the current settings?', positive: true },
-              performFlatteningAndCompleteSave
-            )
+            askThenContinue({ message: SAVE_QUESTION_TEXT, positive: true }, performFlatteningAndCompleteSave)
           },
+          onDetailRequested(detailIndex) {
+            currentReviewingChildIndex = detailIndex
+            isShowingFinalSummaryStage = false
+            rerenderForCurrentState()
+            scrollableContentRegionElement.scrollTop = 0
+          },
+          onRestoreRequested: restoreDetail,
           onAddDetailRequested() {
             currentTemplateBeingReviewed.children = (currentTemplateBeingReviewed.children || []).concat([{
               name: 'New Detail',
@@ -290,6 +383,10 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
             rerenderForCurrentState()
           },
           onCancelRequested() {
+            if (formerTopic) {
+              askThenLeaveChanges()
+              return
+            }
             askThenContinue({ message: 'Are you sure you want to cancel adding this topic? All progress will be lost.' }, function cancelTopic() {
               dispatchFlowEvent({ type: 'CANCEL' })
               if (eventCallbacks && typeof eventCallbacks.onCancelled === 'function') {
@@ -297,14 +394,19 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
               }
             })
           }
-        })
+        }, formerTopic ? { missingDetails: listMissingDetails(), restoreSectionHeight } : undefined)
         screenContainer.appendChild(summaryBundle.stageContainer)
       } else if (currentReviewingChildIndex === null) {
         const reviewParentBundle = buildReviewParentStageContent(
           ownerDocument,
           currentTemplateBeingReviewed,
           {
-            onCancelRequested() {
+            onCancelRequested(reviewEditPayload) {
+              if (formerTopic) {
+                applyEditedTopic(reviewEditPayload)
+                askThenLeaveChanges()
+                return
+              }
               dispatchFlowEvent({ type: 'CANCEL' })
               if (eventCallbacks && typeof eventCallbacks.onCancelled === 'function') {
                 eventCallbacks.onCancelled()
@@ -338,17 +440,24 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
             },
             onNextRequested(reviewEditPayload) {
               applyEditedTopic(reviewEditPayload)
+              const topicNameProblem = describeTopicNameProblem()
+              if (topicNameProblem) {
+                showError(topicNameProblem)
+                return
+              }
               const childCount = (currentTemplateBeingReviewed.children || []).length
-              if (childCount > 0) {
+              if (childCount > 0 && !formerTopic) {
                 currentReviewingChildIndex = 0
               } else {
-                isShowingFinalSummaryStage = true
+                showOverview()
+                return
               }
               rerenderForCurrentState()
             }
           },
           {
-            explainsTopics: !applicationState || (applicationState.userEntries || []).length === 0,
+            isEditing: Boolean(formerTopic),
+            explainsTopics: !formerTopic && (!applicationState || (applicationState.userEntries || []).length === 0),
             cancelLeadsHome: Boolean(applicationState && applicationState.cancelLeadsHome)
           }
         )
@@ -361,10 +470,15 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
           currentDetail: currentChildTemplate,
           isOnlyDetail: childTemplateList.length === 1,
           detailDisplayIndex: currentReviewingChildIndex + 1,
-          totalDetailCount: childTemplateList.length
+          totalDetailCount: childTemplateList.length,
+          isEditing: Boolean(formerTopic)
         }, {
           onBackRequested(detailEditPayload) {
             applyEditedDetail(currentChildTemplate, detailEditPayload)
+            if (formerTopic) {
+              showOverview()
+              return
+            }
             if (currentReviewingChildIndex === 0) {
               currentReviewingChildIndex = null
             } else {
@@ -373,29 +487,26 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
             rerenderForCurrentState()
           },
           onNextRequested(detailEditPayload) {
-            if (!detailEditPayload.editedNumericEnabled && !detailEditPayload.editedTextEnabled) {
-              showError('Enable at least one data type: numeric or text')
+            applyEditedDetail(currentChildTemplate, detailEditPayload)
+            const detailProblem = describeDetailProblem(currentReviewingChildIndex)
+            if (detailProblem) {
+              showError(detailProblem)
               return
             }
-            applyEditedDetail(currentChildTemplate, detailEditPayload)
             const nextChildIndex = currentReviewingChildIndex + 1
-            if (nextChildIndex < childTemplateList.length) {
-              currentReviewingChildIndex = nextChildIndex
-            } else {
-              currentReviewingChildIndex = null
-              isShowingFinalSummaryStage = true
+            if (nextChildIndex >= childTemplateList.length || formerTopic) {
+              showOverview()
+              return
             }
+            currentReviewingChildIndex = nextChildIndex
             rerenderForCurrentState()
           },
           onRemoveDetailRequested() {
             if (childTemplateList.length <= 1) return
-            askThenContinue({ message: "Are you sure you want to remove this detail from the topic you're creating?" }, function removeDetail() {
+            askThenContinue({ message: describeRemovalQuestion(currentChildTemplate) }, function removeDetail() {
               childTemplateList.splice(currentReviewingChildIndex, 1)
-              if (currentReviewingChildIndex >= childTemplateList.length) {
-                currentReviewingChildIndex = null
-                isShowingFinalSummaryStage = true
-              }
-              rerenderForCurrentState()
+              if (currentReviewingChildIndex >= childTemplateList.length || formerTopic) showOverview()
+              else rerenderForCurrentState()
             })
           }
         })

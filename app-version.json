@@ -1,5 +1,5 @@
 {
- "version": "85235f7e9d12",
+ "version": "e1949715fbe7",
  "files": [
   [
    "./",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "ub7mcDVtszTr0P4GS3nz2C6hjmdhEftbXSogEcODitU="
+   "9oZXPKJvILDltdFYLZKnXQcRnZGt+WGdWXeC2aTmMoI="
   ],
   [
    "./src/app/backUpUserDataToGoogleDriveInBackground.js",
@@ -39,7 +39,7 @@
   ],
   [
    "./src/app/bootApplication.js",
-   "YtbUHC3Ck+HhQlIQvAlV1zJF2UG8tU08UcfVIvSo2Ws="
+   "eR5o34FjuAwD06sARHksjPJRg8iqjubuqBlalx5AwGo="
   ],
   [
    "./src/app/endUserSession.js",
@@ -495,7 +495,7 @@
   ],
   [
    "./src/persistence/buildMergeReportFromUserDataMergeOperation.js",
-   "nkmQZVng4PrK/PgWCENXea7PT6WkeowtXwSEGB4wf7U="
+   "FVZ0RPjrrnHKvf1jH2j6eD3/6VByrXtUnVbCt2uUfVM="
   ],
   [
    "./src/persistence/checkWhetherEncryptedUserDataSessionIsLoggedIn.js",
@@ -898,6 +898,10 @@
    "eNQRySJiNTiXPXpgzHFKglNxbqTM3IvvaYNuFGfCYPo="
   ],
   [
+   "./src/topics/listMissingTopicDetails.js",
+   "1h/wYCAvq6sNBL6LrdW18gHxUWKmG0ocspkcANtYb80="
+  ],
+  [
    "./src/topics/listOpenEntriesOfTopic.js",
    "GqR6WCQxCiwXEmuLd5LXSl6SasNB/Z37H10o4uUaYGs="
   ],
@@ -962,12 +966,20 @@
    "cVqK2V4TkkILo6hazyoGZ2g8zA2hNv1xFQuD2uWc1Sw="
   ],
   [
+   "./src/ui/formatting/describeMissingEnd.js",
+   "L2lRdVv9Yv9BAJkgXij8JA30/NMe4OC3hRnr+hVMm5w="
+  ],
+  [
    "./src/ui/formatting/describeNumbersOfDetails.js",
    "N2ThByUy4t/CdYypepYSbJGeKCoQC+KEX6ppR4rXnK8="
   ],
   [
    "./src/ui/formatting/describeTopicChangeEffects.js",
    "EBO2JvlhnmTq3iI0+33WXdcKOEfkLbip3H+w4Lj3IyA="
+  ],
+  [
+   "./src/ui/formatting/describeTopicDetailProblem.js",
+   "2GaHtqMxlpE66PNRolKe8SXYqPaMPUO8zXfBL3Wp2zQ="
   ],
   [
    "./src/ui/formatting/formatCalendarDateRange.js",
@@ -1019,7 +1031,7 @@
   ],
   [
    "./src/ui/views/appMenuScreen/renderAppMenuScreen.js",
-   "k2UFxPGI1KYy3uHT8s5Q/giPMyRWTrIlmFNuigYZWcw="
+   "NyV5EVE/6iK7cSgngH+PJQdYiHt2RhvWZkZDkZFvFuU="
   ],
   [
    "./src/ui/views/appOptionsScreen/appOptionsScreen.css",
@@ -1051,15 +1063,15 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewDetailStageContent.js",
-   "vQ6Yi2Hng08B7Lb7RTWHbNwHJU3/x4Q/GGCgmvSyyHA="
+   "LXDN29FLV/lCAKSNe11tGYkbwb116JN1s6wogujWPcU="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewParentStageContent.js",
-   "AaH2RHGr8j3wMWN/UrihuSVVg3pCIsGY7+Hq9fP2Mes="
+   "D9aD5XU/ZoWr7lg63Nf4iGYEr/1r0Cis979ggeWmINo="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildSummaryStageContent.js",
-   "ztVzCmdugvXiBXPQ07UlI5GypGv1blHM/Xv4sDckdqM="
+   "HDvytgmolC6kBfqfGHDTyv5ApC4i3CADJkozkBinwY8="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildValidationFailedStageContent.js",
@@ -1067,11 +1079,11 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/createImportTopicScreen.css",
-   "NmTS8Q5+CJeB8NDeVtupe/ALcU0Phd1B638phsERX+o="
+   "KgovDIN2+ezpjJbiB0+iaFAwAlDGnIIdeHDoHHGGXDU="
   ],
   [
    "./src/ui/views/createImportTopicScreen/renderCreateImportTopicScreen.js",
-   "GIrkkJlS+/1fzvk+E8C8SkMPd0AHW0m6OF/TUE7qDfA="
+   "Zq0v9JlmUIN+57NQT3HIm06r5vCFG+9rLDIEULINS/U="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
@@ -1079,7 +1091,7 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/listOverviewItems.js",
-   "+E2+YPWT93JU7ytQD7h0YW6RC54yD5vIv1xzM5E0ZpE="
+   "CuJs6p4X6rRWsJUohHqpix/vVm35FAUX0ySz4KWN9CE="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleCalendarTab.js",
@@ -1219,7 +1231,7 @@
   ],
   [
    "./src/ui/views/myEntriesScreen/renderMyEntriesScreen.js",
-   "euNV6zp6+GuYtmwU4iWO244GVuA6UGt1kLKbJAdPhAA="
+   "0pfGvGNIFFH4FHlv0Ri77af4c6sMgG7YVUcZhaGZkpE="
   ],
   [
    "./src/ui/views/passcodeCreationScreen/passcodeCreationScreen.css",
@@ -1243,7 +1255,7 @@
   ],
   [
    "./src/ui/views/removeTopicsScreen/renderRemoveTopicsScreen.js",
-   "Xf/0O4vqKRzrLKlVb4MWrBZ50X0C5Eg8IKRIQKAEpNg="
+   "wwyJERkJFOf7uIp8KEuuLS4veE4lj4bj+xxB0uKlQOY="
   ],
   [
    "./src/ui/views/reportsScreen/renderCycleLengthsReport.js",
@@ -1272,6 +1284,10 @@
   [
    "./src/ui/views/reportsScreen/reportsScreen.css",
    "ZxroAIaqi3xovEPQ6Qo5oZpesDtQ7s0nzssRHQtnh9M="
+  ],
+  [
+   "./src/ui/views/topicSettingsScreen/renderTopicSettingsScreen.js",
+   "JWe84KAZIhUM+A45EX/Chvl/8iG/lSvmza97mjJHIXU="
   ],
   [
    "./src/ui/views/tutorialScreen/renderTutorialScreen.js",
@@ -1335,7 +1351,7 @@
   ],
   [
    "./src/ui/widgets/confirmationOverlay/confirmationOverlay.css",
-   "UvfH4W8lB7RxtMHvnDzsowY/a83ZSpHoh5+KgL78S+Q="
+   "D6vLRgyGfGsnXQreW6ijHn+7D9bKSGgAEhvlp7EDKgk="
   ],
   [
    "./src/ui/widgets/confirmationOverlay/renderConfirmationOverlay.js",
@@ -1495,7 +1511,7 @@
   ],
   [
    "./src/ui/widgets/openEntriesPopOver/renderOpenEntriesPopOver.js",
-   "qC6a/qNSLqpRldiY8Y6hmKj6UDOcGd/OcK8Eq+/nZFo="
+   "+9I6/PacynpHFQSXAiVm2AglHhDRRi8xzu2bygrAA6A="
   ],
   [
    "./src/ui/widgets/overwriteWarningOverlay/renderOverwriteExistingLocalUserDataWarningOverlay.js",

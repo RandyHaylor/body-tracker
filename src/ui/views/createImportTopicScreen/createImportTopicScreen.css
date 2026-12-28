@@ -333,6 +333,51 @@
   text-align: center;
 }
 
+/* Of a topic that already exists: tapping a detail opens it. */
+.bt-create-import-topic-screen-summary-detail-row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+button.bt-create-import-topic-screen-summary-detail-item {
+  min-height: 44px;
+  max-width: 100%;
+  border-color: var(--color-outline);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.bt-create-import-topic-screen-restore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bt-create-import-topic-screen-restore-hint {
+  margin: 0 0 0.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.bt-create-import-topic-screen-restore-button {
+  min-width: 60%;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 2px dashed var(--color-outline);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
 .bt-create-import-topic-screen-summary-cancel-button {
   align-self: center;
   margin: 1rem 0 0.5rem 0;

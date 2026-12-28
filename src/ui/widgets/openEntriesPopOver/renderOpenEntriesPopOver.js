@@ -11,6 +11,7 @@
 import { buildReadableTopicColor } from '../../../options/buildReadableTopicColor.js'
 import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
 import { describeAutomaticEnd } from '../../formatting/describeAutomaticEnd.js'
+import { describeMissingEnd } from '../../formatting/describeMissingEnd.js'
 import { describeNumbersOfDetails } from '../../formatting/describeNumbersOfDetails.js'
 import { formatDateAndTime } from '../../formatting/formatDateAndTime.js'
 import { renderConfirmationOverlay } from '../confirmationOverlay/renderConfirmationOverlay.js'
@@ -62,7 +63,7 @@ export function renderOpenEntriesPopOver(rootElement, { topic, openEntries, temp
     const rowElement = appendElement(listElement, 'div', 'bt-open-entries-row')
     rowElement.setAttribute('role', 'listitem')
     const openButton = appendElement(rowElement, 'button', 'bt-open-entries-open-button')
-    appendElement(openButton, 'span', 'bt-open-entries-start', startText + ' to --/--, --:--')
+    appendElement(openButton, 'span', 'bt-open-entries-start', startText + describeMissingEnd())
     const entryTimes = readTopicEntryTimes(oneEntry)
     if (entryTimes.endIsAutomatic) appendElement(openButton, 'span', 'bt-open-entries-automatic-end', describeAutomaticEnd(oneEntry.autoEndMinutes))
     const details = [...entryTimes.details].sort((leftDetail, rightDetail) => new Date(leftDetail.startedAt) - new Date(rightDetail.startedAt))

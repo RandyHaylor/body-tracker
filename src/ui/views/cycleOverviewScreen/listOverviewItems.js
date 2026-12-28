@@ -17,6 +17,7 @@ import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type
 import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
 import { formatTemperature } from '../../../temperature/formatTemperature.js'
 import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
+import { describeMissingEnd } from '../../formatting/describeMissingEnd.js'
 import { describeNumbersOfDetails } from '../../formatting/describeNumbersOfDetails.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
 import { formatClockTime } from '../../formatting/formatClockTime.js'
@@ -67,7 +68,7 @@ function describeDetailTime({ timing, startedAt, endedAt, until }, entryTimes) {
   if (timing === 'time') return ' (' + formatStart(startedAt) + ')'
   const detailDates = readDates({ startedAt, endedAt })
   const formatEnd = detailDates.firstDate === detailDates.lastDate ? formatClockTime : formatDateAndTime
-  return ' (' + formatStart(startedAt) + ' – ' + (entryTimes.isOpen && until === null ? '?' : formatEnd(endedAt)) + ')'
+  return ' (' + formatStart(startedAt) + (entryTimes.isOpen && until === null ? describeMissingEnd() : ' – ' + formatEnd(endedAt)) + ')'
 }
 
 function describeEveryDetail(topicName, entryTimes, temperatureUnit) {
@@ -114,7 +115,7 @@ function describeTopicEntry(userEntry, temperatureUnit, currentTime) {
 }
 
 function describeTime({ startedAt, endedAt, isOpen, endIsAutomatic }, { firstDate, lastDate }) {
-  if (isOpen) return formatDateAndTime(startedAt) + ' – ?'
+  if (isOpen) return formatDateAndTime(startedAt) + describeMissingEnd()
   if (!endedAt) return formatDateAndTime(startedAt)
   return (firstDate === lastDate
     ? formatDateAndTime(startedAt) + ' – ' + formatClockTime(endedAt)

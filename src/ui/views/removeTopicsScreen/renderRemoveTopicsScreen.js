@@ -3,7 +3,7 @@
 // migrane-tracker_t_stitch/src/components/RemoveTopicsScreen.vue.
 //
 // Signature: renderRemoveTopicsScreen(rootElement, applicationState, eventCallbacks)
-// applicationState: { userTopics: TrackedPropertyDefinition[] }
+// applicationState: { userTopics: TrackedPropertyDefinition[], userEntries: UserEntry[] }
 // eventCallbacks: { onTopicRemovalRequested(topicId), onAllRemovalsCompleted() }
 // Returns a cleanup function.
 
@@ -13,7 +13,10 @@ const BACK_BUTTON_LABEL_TEXT = 'Back'
 const CONFIRM_YES_BUTTON_LABEL_TEXT = 'Yes, Remove'
 const CONFIRM_NO_BUTTON_LABEL_TEXT = 'Cancel'
 
-function buildConfirmationMessageForTopicName(topicName) {
+function buildConfirmationMessageForTopicName(topicName, entryCount) {
+  if (entryCount > 0) {
+    return `${topicName} has ${entryCount === 1 ? '1 entry' : entryCount + ' entries'}. If you remove the topic, ${entryCount === 1 ? 'it stays' : 'they stay'} in My Entries, graphs and reports, but you can't add new ones. Remove it?`
+  }
   return `Are you sure you want to permanently remove the topic '${topicName}'? This action cannot be undone.`
 }
 
@@ -96,7 +99,9 @@ export function renderRemoveTopicsScreen(rootElement, applicationState, eventCal
 
     const confirmationMessageElement = ownerDocument.createElement('p')
     confirmationMessageElement.className = 'bt-remove-topics-screen-confirmation-message'
-    confirmationMessageElement.textContent = buildConfirmationMessageForTopicName(targetTopic.name)
+    confirmationMessageElement.textContent = buildConfirmationMessageForTopicName(
+      targetTopic.name, (applicationState.userEntries || []).filter((oneEntry) => oneEntry.topicName === targetTopic.name).length
+    )
     confirmationContainer.appendChild(confirmationMessageElement)
 
     const confirmYesButton = ownerDocument.createElement('button')

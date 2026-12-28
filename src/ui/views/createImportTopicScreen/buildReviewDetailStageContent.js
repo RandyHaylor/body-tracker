@@ -4,7 +4,8 @@
 // screen.
 //
 // Signature: buildReviewDetailStageContent(ownerDocument, stageData, stageEventHandlers)
-//   stageData: { parentTopicName, currentDetail, isOnlyDetail, detailDisplayIndex, totalDetailCount }
+//   stageData: { parentTopicName, currentDetail, isOnlyDetail, detailDisplayIndex, totalDetailCount,
+//                isEditing: the topic already exists }
 //   stageEventHandlers: { onBackRequested(payload), onNextRequested(payload), onRemoveDetailRequested }
 
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
@@ -26,9 +27,11 @@ export function buildReviewDetailStageContent(ownerDocument, stageData, stageEve
 
   const parentTopicCaption = ownerDocument.createElement('p')
   parentTopicCaption.className = 'bt-create-import-topic-screen-review-detail-parent-caption'
-  parentTopicCaption.textContent =
-    'Adding detail ' + stageData.detailDisplayIndex + ' of ' + stageData.totalDetailCount +
-    ' for new ' + (stageData.parentTopicName || '').toUpperCase() + ' topic'
+  const topicNameText = (stageData.parentTopicName || '').toUpperCase()
+  const positionText = stageData.detailDisplayIndex + ' of ' + stageData.totalDetailCount
+  parentTopicCaption.textContent = stageData.isEditing
+    ? 'Detail ' + positionText + ' of ' + topicNameText
+    : 'Adding detail ' + positionText + ' for new ' + topicNameText + ' topic'
   stageContainer.appendChild(parentTopicCaption)
 
   const detailNameLabel = ownerDocument.createElement('p')

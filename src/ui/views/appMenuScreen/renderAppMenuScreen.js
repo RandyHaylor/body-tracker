@@ -37,6 +37,7 @@ function listMenuGroups({ cycleIsTracked, isGoogleDriveSyncEnabled }) {
       heading: 'Topic Management',
       items: [
         { name: 'new-topic-button', label: 'New Topic', icon: 'add', callbackName: 'onUserChoseNewTopic' },
+        { name: 'topic-settings-button', label: 'Topic settings', icon: 'settings', callbackName: 'onUserChoseTopicSettings' },
         { name: 'import-topic-button', label: 'Import Topic', icon: 'import', callbackName: 'onUserChoseImportTopic' },
         { name: 'export-topic-template-button', label: 'Export Topic Template', icon: 'export', callbackName: 'onUserChoseExportTopicTemplate' },
         { name: 'remove-topics-button', label: 'Remove Topics', icon: 'remove', isDanger: true, callbackName: 'onUserChoseRemoveTopics' },
