@@ -1,0 +1,164 @@
+.bt-date-and-time-entry [hidden] { display: none; }
+
+/* Keeps its room, so nothing below it moves. */
+.bt-date-and-time-entry--unseen { visibility: hidden; }
+
+.bt-date-and-time-entry-times {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* High enough for two lines, so another year does not make it grow. */
+.bt-date-and-time-entry-button {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  padding: 7px 6px;
+  border: none;
+  border-radius: 13px;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-date-and-time-entry-button > span { white-space: nowrap; }
+
+.bt-date-and-time-entry-times--one .bt-date-and-time-entry-button {
+  flex: 0 1 auto;
+  padding-inline: 16px;
+}
+
+.bt-date-and-time-entry-button[aria-expanded="true"] { outline: 2px solid var(--color-accent-bright); }
+
+/* The problem takes the place of the sentence. Without a sentence, the room for
+   the longest problem is kept by a text that is not seen. */
+.bt-date-and-time-entry-line {
+  display: grid;
+  margin-top: 11px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.bt-date-and-time-entry-line::before {
+  content: attr(data-longest-text);
+  visibility: hidden;
+  font-weight: 600;
+}
+
+.bt-date-and-time-entry-line::before,
+.bt-date-and-time-entry-line > p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.bt-date-and-time-entry-problem {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.bt-date-and-time-entry-hint {
+  color: var(--color-text-muted);
+  font-style: italic;
+  font-weight: 700;
+}
+
+.bt-date-and-time-entry-empty-time { white-space: nowrap; }
+
+.bt-date-and-time-entry-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+/* Both notes have the same place, so it is always as high as the longer one. */
+.bt-date-and-time-entry-notes {
+  display: grid;
+  min-width: 0;
+}
+
+.bt-date-and-time-entry-note {
+  grid-area: 1 / 1;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.bt-date-and-time-entry-note--ended { color: var(--color-warning); }
+
+.bt-date-and-time-entry-switch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font-size: 0.88rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-date-and-time-entry-switch::after {
+  content: '';
+  flex: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 12px 50%, var(--color-switch-knob) 8.5px, transparent 9px) var(--color-switch-off);
+}
+
+.bt-date-and-time-entry-switch[aria-checked="true"]::after {
+  background: radial-gradient(circle at 30px 50%, var(--color-on-switch) 8.5px, transparent 9px) var(--color-switch-on);
+}
+
+.bt-date-and-time-entry-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+  container-type: inline-size;
+}
+
+/* Three fields, or two on a phone with 24 hours. */
+.bt-date-and-time-entry-fields {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+.bt-date-and-time-entry-fields + .bt-date-and-time-entry-fields { margin-top: 10px; }
+
+.bt-date-and-time-entry-last-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.bt-date-and-time-entry-last-button {
+  flex: 1;
+  padding: 10px 4px;
+  border: none;
+  border-radius: 13px;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-date-and-time-entry-last-button--main {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}

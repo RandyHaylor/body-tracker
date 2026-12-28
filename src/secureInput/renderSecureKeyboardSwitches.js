@@ -26,9 +26,10 @@ const SETTINGS = [
     settingName: 'secureKeyboardEnabled',
     switchIsOnWhen: false,
     labelText: 'Use my device’s keyboard',
-    noteText: 'Type in normal text fields, with your own keyboard.',
+    dangerNoteText: 'Less secure: this turns off the app’s secure keyboard.',
+    noteText: 'You type in normal text fields with your own keyboard. Your keyboard app, your browser and its extensions can then read and keep what you type.',
     importantNoteText: '*The passcode and file password fields will still use the secure keyboard.',
-    warningText: 'Meant for use on a computer. Less secure: your browser or keyboard may keep what you type, and keyloggers can read it. This includes notes. Others, including law enforcement, could use what was kept. Your passcode and the passwords of files always stay on the secure keyboard. Use your device’s keyboard for everything else?'
+    warningText: 'Less secure: this turns off the app’s secure keyboard. Your keyboard app, your browser and its extensions can read and keep what you type, and so can keyloggers. This includes notes. Others, including law enforcement, could use what was kept. Your passcode and the passwords of files always stay on the secure keyboard. Meant for use on a computer. Turn the secure keyboard off for everything else?'
   }
 ]
 
@@ -59,6 +60,7 @@ export function renderSecureKeyboardSwitches(parentElement, questionParentElemen
     switchButton.setAttribute('role', 'switch')
     const textElement = appendElement(switchButton, 'span', 'secure-keyboard-settings-text')
     appendElement(textElement, 'strong', '', oneSetting.labelText)
+    if (oneSetting.dangerNoteText) appendElement(textElement, 'span', 'secure-keyboard-settings-important-note', oneSetting.dangerNoteText)
     appendElement(textElement, 'span', 'secure-keyboard-settings-note', oneSetting.noteText)
     if (oneSetting.importantNoteText) appendElement(textElement, 'span', 'secure-keyboard-settings-important-note', oneSetting.importantNoteText)
     appendElement(switchButton, 'span', 'secure-keyboard-settings-knob')

@@ -19,7 +19,7 @@
 import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
 import { prependSmallMoon } from '../../widgets/cycleWordmark/prependSmallMoon.js'
 import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
-import { renderDateAndTimeRows } from '../../widgets/dateAndTimeRows/renderDateAndTimeRows.js'
+import { renderDateAndTimeEntry } from '../../widgets/dateAndTimeEntry/renderDateAndTimeEntry.js'
 
 // The same clock time on another local calendar date, as an ISO timestamp.
 function moveToCalendarDate(clockTime, calendarDateString) {
@@ -42,7 +42,7 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
   let addedSymptoms = []
   if (editedEntry) addedSymptoms = [{ symptomName: editedEntry.item, value: editedEntry.value }]
 
-  // One time, or two for a range (see renderDateAndTimeRows).
+  // One time, or two for a range (see renderDateAndTimeEntry).
   let chosenTimes = { startedAt: null, endedAt: undefined }
   if (editedEntry) chosenTimes = { startedAt: editedEntry.when, endedAt: editedEntry.until }
   else if (startOnDate) chosenTimes.startedAt = moveToCalendarDate(new Date(), startOnDate)
@@ -171,17 +171,11 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
 
   // --- Saving
 
-  function findProblem() {
-    const currentTime = new Date()
-    if (!timeRows.confirmTypedTime()) return 'Check the time.'
-    if ([chosenTimes.startedAt, chosenTimes.endedAt].some((oneTime) => oneTime && new Date(oneTime) > currentTime)) return 'This time has not come yet.'
-    if (chosenTimes.endedAt && new Date(chosenTimes.endedAt) <= new Date(readStartTime())) return 'The second time must be later than the first.'
-    return null
-  }
-
   saveButton.addEventListener('click', function saveUnlessThereIsProblem() {
-    const problemText = findProblem()
+    const problemText = timeEntry.settleTimes()
     if (problemText) {
+      // With a range it is said beside the times.
+      if (chosenTimes.endedAt) return
       messageElement.textContent = problemText
       if (typeof messageElement.scrollIntoView === 'function') messageElement.scrollIntoView({ block: 'nearest' })
       return
@@ -197,7 +191,9 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
   const timeCard = appendElement(screenContainer, 'div', 'bt-cycle-symptom-entry-card')
   screenContainer.appendChild(messageElement)
   const symptomsElement = appendElement(screenContainer, 'div', 'bt-cycle-symptom-entry-symptoms')
-  const timeRows = renderDateAndTimeRows(timeCard, { times: chosenTimes, canHaveRange: true, endCanBeEmpty: false }, {
+  const timeEntry = renderDateAndTimeEntry(timeCard, {
+    times: chosenTimes, canHaveRange: true, endCanBeEmpty: false, rangeNotes: null, popOverParentElement: rootElement
+  }, {
     onTimesChanged(changedTimes) {
       chosenTimes = changedTimes
       messageElement.textContent = ''

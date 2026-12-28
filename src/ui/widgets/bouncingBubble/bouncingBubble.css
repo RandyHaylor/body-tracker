@@ -26,6 +26,10 @@
 }
 
 .bt-bouncing-bubble-surface {
+  display: block;
+  padding: 0;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
   width: var(--bubble-size, 200px);
   height: var(--bubble-size, 200px);
   border-radius: 50%;

@@ -3,13 +3,15 @@
 //
 // Signature: renderCalendarDayPicker(rootElement, pickerOptions, eventCallbacks)
 //   pickerOptions:  { selectedDate|null, minimumDate, maximumDate,
-//                     firstShownDate? (its month opens first) } 'YYYY-MM-DD'
+//                     firstShownDate? (its month opens first),
+//                     hasOnlyOneMonth?: no title and no arrows } 'YYYY-MM-DD'
 //   eventCallbacks: { onDaySelected(calendarDateString) }
 
 import { formatMonthAndYear } from '../../formatting/formatMonthAndYear.js'
 import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
 
 const WEEKDAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+const WEEKDAY_SHORT_NAMES = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
 
 function formatCalendarDateString(yearNumber, monthIndex, dayNumber) {
   return new Date(Date.UTC(yearNumber, monthIndex, dayNumber)).toISOString().slice(0, 10)
@@ -17,7 +19,7 @@ function formatCalendarDateString(yearNumber, monthIndex, dayNumber) {
 
 export function renderCalendarDayPicker(rootElement, pickerOptions, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
-  const { minimumDate, maximumDate } = pickerOptions
+  const { minimumDate, maximumDate, hasOnlyOneMonth } = pickerOptions
   let selectedDate = pickerOptions.selectedDate || null
   // Any date in the shown month; only its year and month are used.
   let shownMonthDate = selectedDate || pickerOptions.firstShownDate || maximumDate
@@ -46,20 +48,22 @@ export function renderCalendarDayPicker(rootElement, pickerOptions, eventCallbac
     const [yearNumber, monthNumber] = shownMonthDate.split('-').map(Number)
     const shownMonthText = shownMonthDate.slice(0, 7)
 
-    const headerRow = ownerDocument.createElement('div')
-    headerRow.className = 'bt-calendar-day-picker-header'
-    pickerElement.appendChild(headerRow)
-    appendMonthArrow(headerRow, '‹', 'Previous month', -1, shownMonthText <= minimumDate.slice(0, 7))
-    const monthTitle = ownerDocument.createElement('span')
-    monthTitle.className = 'bt-calendar-day-picker-month-title'
-    monthTitle.textContent = formatMonthAndYear(shownMonthDate)
-    headerRow.appendChild(monthTitle)
-    appendMonthArrow(headerRow, '›', 'Next month', 1, shownMonthText >= maximumDate.slice(0, 7))
+    if (!hasOnlyOneMonth) {
+      const headerRow = ownerDocument.createElement('div')
+      headerRow.className = 'bt-calendar-day-picker-header'
+      pickerElement.appendChild(headerRow)
+      appendMonthArrow(headerRow, '‹', 'Previous month', -1, shownMonthText <= minimumDate.slice(0, 7))
+      const monthTitle = ownerDocument.createElement('span')
+      monthTitle.className = 'bt-calendar-day-picker-month-title'
+      monthTitle.textContent = formatMonthAndYear(shownMonthDate)
+      headerRow.appendChild(monthTitle)
+      appendMonthArrow(headerRow, '›', 'Next month', 1, shownMonthText >= maximumDate.slice(0, 7))
+    }
 
     const dayGrid = ownerDocument.createElement('div')
     dayGrid.className = 'bt-calendar-day-picker-grid'
     pickerElement.appendChild(dayGrid)
-    for (const oneInitial of WEEKDAY_INITIALS) {
+    for (const oneInitial of hasOnlyOneMonth ? WEEKDAY_SHORT_NAMES : WEEKDAY_INITIALS) {
       const weekdayLabel = ownerDocument.createElement('span')
       weekdayLabel.className = 'bt-calendar-day-picker-weekday'
       weekdayLabel.textContent = oneInitial

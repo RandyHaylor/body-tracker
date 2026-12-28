@@ -11,9 +11,13 @@
 //
 // Timers stand still while a phone sleeps or the app is in the background. So
 // the time since the last activity is also checked on return, and by the first
-// touch, before that counts as new activity.
+// touch, before that counts as new activity. A clock that was set back would hide
+// that time, so it locks as well.
 
 const DEFAULT_INACTIVITY_TIMEOUT_DURATION_MS = 10 * 60 * 1000;
+
+// Phones correct their clock by a little now and then. That must not lock.
+const ALLOWED_CLOCK_CORRECTION_MS = 60 * 1000;
 
 const RESET_EVENT_NAMES = [
   'pointerdown',
@@ -49,7 +53,8 @@ export function startTrackingUserActivityForInactivityLock(
   }
 
   function checkWhetherTimeHasPassed() {
-    return Date.now() - lastActivityAtMs >= timeoutDurationMs;
+    const passedMs = Date.now() - lastActivityAtMs;
+    return passedMs >= timeoutDurationMs || passedMs < -ALLOWED_CLOCK_CORRECTION_MS;
   }
 
   function handleUserActivity() {

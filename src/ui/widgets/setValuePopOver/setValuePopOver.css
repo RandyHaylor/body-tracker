@@ -1,0 +1,125 @@
+.bt-set-value-pop-over {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--color-backdrop);
+}
+
+.bt-set-value-pop-over-sheet {
+  width: 100%;
+  max-width: 350px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  outline: none;
+}
+
+.bt-set-value-pop-over-title {
+  margin: 0;
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.bt-set-value-pop-over-note {
+  margin: 2px 0 12px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.bt-set-value-pop-over-note--value {
+  margin-top: 6px;
+  color: var(--color-text);
+  font-size: 2.1rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.bt-set-value-pop-over-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bt-set-value-pop-over-key,
+.bt-set-value-pop-over-button {
+  border: none;
+  border-radius: 13px;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-set-value-pop-over-key {
+  height: 44px;
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+.bt-set-value-pop-over-key .secure-key-picture { margin: 0 auto; }
+
+/* 0 stands in the middle, as on a phone. */
+.bt-set-value-pop-over-key:nth-child(10) { grid-column: 2; }
+
+.bt-set-value-pop-over-last-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.bt-set-value-pop-over-button {
+  flex: 1;
+  padding: 10px 4px;
+  font-size: 1rem;
+}
+
+.bt-set-value-pop-over-button--main {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* The month: the names before and after it fade out. */
+.bt-set-value-pop-over-wheel {
+  position: relative;
+  height: 220px;
+}
+
+.bt-set-value-pop-over-wheel::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 20px) 0;
+  border: 1px solid var(--color-line);
+  border-radius: 11px;
+  background: var(--color-background);
+}
+
+.bt-set-value-pop-over-wheel .bt-spinning-field {
+  -webkit-mask: linear-gradient(transparent, var(--color-shade) 34%, var(--color-shade) 66%, transparent);
+  mask: linear-gradient(transparent, var(--color-shade) 34%, var(--color-shade) 66%, transparent);
+}
+
+.bt-set-value-pop-over-wheel .bt-spinning-field-value { font-size: 1.35rem; }
+
+.bt-set-value-pop-over .bt-calendar-day-picker-weekday {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.bt-set-value-pop-over .bt-calendar-day-picker-day {
+  aspect-ratio: auto;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.bt-set-value-pop-over .bt-calendar-day-picker-day:not([aria-pressed="true"]) { background: none; }

@@ -31,13 +31,12 @@ export function renderAppUpdateQuestion(rootElement, eventCallbacks) {
   const declineButton = appendElement(buttonGroupElement, 'button', 'bt-refresh-app-overlay-cancel-button', 'Not now')
 
   updateButton.addEventListener('click', async function updateApp() {
-    updateButton.disabled = true
-    declineButton.disabled = true
+    // Hidden, not removed: the window keeps its size.
+    buttonGroupElement.style.visibility = 'hidden'
     messageElement.textContent = UPDATING_TEXT
     if (await eventCallbacks.onUpdateRequested()) return
     messageElement.textContent = UPDATE_FAILED_TEXT
-    updateButton.disabled = false
-    declineButton.disabled = false
+    buttonGroupElement.style.visibility = ''
   })
   declineButton.addEventListener('click', () => eventCallbacks.onDeclined())
 

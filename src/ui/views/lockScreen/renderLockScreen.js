@@ -17,6 +17,7 @@ import { computeUnlockResultByComparingProvidedPasscodeAgainstSessionPasscode } 
 import { recordWrongPasscodeAttemptAndCheckForWipeThreshold, recordCorrectPasscodeAttemptToResetWipeCounter } from '../../../security/recordWrongPasscodeAttemptAndCheckForWipeThreshold.js'
 import { wipeAllLocallyStoredUserData } from '../../../persistence/wipeAllLocallyStoredUserData.js'
 import { getEncryptedUserDataSessionPasscode } from '../../../persistence/getEncryptedUserDataSessionPasscode.js'
+import { createWrongPasscodeAnnouncer } from '../../widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js'
 
 const SCREEN_TITLE_TEXT = 'Unlock Your Data'
 const PASSCODE_FIELD_PLACEHOLDER_TEXT = 'Enter passcode'
@@ -29,6 +30,7 @@ export function renderLockScreen(rootElement, applicationState, eventCallbacks) 
   const ownerDocument = rootElement.ownerDocument || globalThis.document
   rootElement.replaceChildren()
   rootElement.classList.add('bt-lock-screen-shell')
+  const { announceWrongPasscode, announceErasedData } = createWrongPasscodeAnnouncer(ownerDocument)
 
   let localFailedAttemptCount = 0
   let isWipedLatched = false
@@ -123,6 +125,7 @@ export function renderLockScreen(rootElement, applicationState, eventCallbacks) 
     passcodeField.clearBuffer()
     if (wipeThresholdResult.shouldWipeAllUserData) {
       await wipeAllLocallyStoredUserData()
+      announceErasedData()
       latchWipedUiState()
       if (eventCallbacks && typeof eventCallbacks.onAllAttemptsExhaustedAndDataWiped === 'function') {
         eventCallbacks.onAllAttemptsExhaustedAndDataWiped()
@@ -130,6 +133,7 @@ export function renderLockScreen(rootElement, applicationState, eventCallbacks) 
       return
     }
     updateAttemptsRemainingText()
+    announceWrongPasscode(wipeThresholdResult.remainingAttemptCount)
   }
   unlockButtonElement.addEventListener('click', handleUnlockButtonClick)
 

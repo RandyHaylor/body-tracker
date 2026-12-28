@@ -75,10 +75,7 @@ export function renderSecureOnScreenKeyboard(hostElement) {
 
   function handlePressKey(character) {
     appendCharacterToActiveSecureField(character)
-    if (isShiftActive) {
-      isShiftActive = false
-      rerenderKeyboard()
-    }
+    if (isShiftActive) handleToggleShift()
   }
 
   function handlePressBackspace() {
@@ -91,7 +88,13 @@ export function renderSecureOnScreenKeyboard(hostElement) {
 
   function handleToggleShift() {
     isShiftActive = !isShiftActive
-    rerenderKeyboard()
+    pictureKeys.changeCharacters((character) => (isShiftActive ? character.toUpperCase() : character.toLowerCase()))
+    showShiftState(keyboardRoot.querySelector('.secure-keyboard-shift'))
+  }
+
+  function showShiftState(shiftButton) {
+    shiftButton.setAttribute('aria-pressed', String(isShiftActive))
+    shiftButton.classList.toggle('secure-keyboard-action--shift-active', isShiftActive)
   }
 
   function handleToggleLetterSymbolMode() {
@@ -138,12 +141,12 @@ export function renderSecureOnScreenKeyboard(hostElement) {
       return buildActionButton('secure-keyboard-row3-action', computeSymbolSubsetToggleLabel(), 'More symbols', handleToggleSymbolSubset)
     }
     const shiftButton = buildActionButton('secure-keyboard-row3-action secure-keyboard-shift', '⬆', 'Shift', handleToggleShift)
-    shiftButton.setAttribute('aria-pressed', String(isShiftActive))
-    if (isShiftActive) shiftButton.classList.add('secure-keyboard-action--shift-active')
+    showShiftState(shiftButton)
     return shiftButton
   }
 
-  // Keys get new names every time.
+  // Builds all keys anew, with new names. Shift gives new names too, but to the
+  // keys that are there, so a screen reader keeps its place.
   function rerenderKeyboard() {
     pictureKeys.forgetKeys()
     const rowsContainer = ownerDocument.createElement('div')

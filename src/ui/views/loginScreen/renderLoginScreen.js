@@ -26,6 +26,7 @@ import { recordWrongPasscodeAttemptAndCheckForWipeThreshold, recordCorrectPassco
 import { wipeAllLocallyStoredUserData } from '../../../persistence/wipeAllLocallyStoredUserData.js'
 import { checkWhetherLocalEncryptedUserDataExists } from '../../../persistence/checkWhetherLocalEncryptedUserDataExists.js'
 import { renderOverwriteExistingLocalUserDataWarningOverlay } from '../../widgets/overwriteWarningOverlay/renderOverwriteExistingLocalUserDataWarningOverlay.js'
+import { createWrongPasscodeAnnouncer } from '../../widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js'
 import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
 
 const NEW_LOCAL_USER_TITLE_TEXT = 'New Local User'
@@ -67,6 +68,7 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
   const ownerDocument = rootElement.ownerDocument || globalThis.document
   rootElement.replaceChildren()
   rootElement.classList.add('bt-login-screen-shell')
+  const { announceWrongPasscode, announceErasedData } = createWrongPasscodeAnnouncer(ownerDocument)
 
   const hasLocalEncryptedUserData = !!(applicationState && applicationState.hasLocalEncryptedUserData)
 
@@ -203,6 +205,7 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
       const wipeThresholdResult = recordWrongPasscodeAttemptAndCheckForWipeThreshold()
       if (wipeThresholdResult.shouldWipeAllUserData) {
         await wipeAllLocallyStoredUserData()
+        announceErasedData()
         passcodeField.clearBuffer()
         if (eventCallbacks && typeof eventCallbacks.onAllAttemptsExhaustedAndDataWiped === 'function') {
           eventCallbacks.onAllAttemptsExhaustedAndDataWiped()
@@ -210,6 +213,7 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
         return
       }
       showValidationMessage(WRONG_PASSCODE_VALIDATION_MESSAGE_TEXT)
+      announceWrongPasscode(wipeThresholdResult.remainingAttemptCount)
       passcodeField.clearBuffer()
       localLoginButton.disabled = false
     }

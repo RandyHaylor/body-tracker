@@ -19,7 +19,7 @@ import { buildReadableTopicColor } from '../../../options/buildReadableTopicColo
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { clampAutoEndMinutes } from '../../../topics/clampAutoEndMinutes.js'
 import { unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate } from '../../../topics/unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate.js'
-import { readCurrentMinute } from '../../widgets/dateAndTimeRows/readCurrentMinute.js'
+import { readCurrentMinute } from '../../widgets/dateAndTimeEntry/readCurrentMinute.js'
 import { renderTopicEntryForm } from '../../widgets/topicEntryForm/renderTopicEntryForm.js'
 
 const FALLBACK_TOPIC_COLOR_HEX = '#764ba2'

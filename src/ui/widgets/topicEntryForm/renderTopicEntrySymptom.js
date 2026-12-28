@@ -5,10 +5,12 @@
 //   symptomOptions: { detail (as stored, see readTopicEntryTimes; from the topic's
 //                     values for a new one), enabledFields (undefined: only the
 //                     stored value is kept), temperatureUnit,
-//                     suggestTime(): the time a new "Specify time" starts at }
+//                     suggestTime(): the time a new "Specify time" starts at,
+//                     popOverParentElement: the screen }
 //   eventCallbacks: { onRemoveRequested(), onChanged() }
 // Returns { symptomElement, textField|null, setTimes(detail): shows other times,
-//           and no choice of them without detail.timing, confirmTypedTime(),
+//           and no choice of them without detail.timing,
+//           settleTimes(): takes over an open panel; what is wrong with the times, or null,
 //           readDetail(): as stored, or null if nothing was entered,
 //           describeProblem(), removeSymptom() }.
 
@@ -16,14 +18,14 @@ import { clearActiveSecureFieldRegistration, getActiveSecureFieldRegistration } 
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
 import { convertTemperature } from '../../../temperature/convertTemperature.js'
 import { describeTemperatureProblem } from '../../../temperature/describeTemperatureProblem.js'
-import { readCurrentMinute } from '../dateAndTimeRows/readCurrentMinute.js'
-import { renderDateAndTimeRows } from '../dateAndTimeRows/renderDateAndTimeRows.js'
+import { readCurrentMinute } from '../dateAndTimeEntry/readCurrentMinute.js'
+import { renderDateAndTimeEntry } from '../dateAndTimeEntry/renderDateAndTimeEntry.js'
 import { renderNumericDial } from '../numericDial/renderNumericDial.js'
 import { renderTemperaturePad } from '../temperaturePad/renderTemperaturePad.js'
 
 const TIMING_NAMES = { whole: 'Whole time', time: 'Specify time', range: 'Time range' }
 
-export function renderTopicEntrySymptom(parentElement, { detail, enabledFields, temperatureUnit, suggestTime }, eventCallbacks) {
+export function renderTopicEntrySymptom(parentElement, { detail, enabledFields, temperatureUnit, suggestTime, popOverParentElement }, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
   const { detailName } = detail
   const hasText = Boolean(enabledFields?.text?.enabled)
@@ -35,7 +37,7 @@ export function renderTopicEntrySymptom(parentElement, { detail, enabledFields, 
   // Only what goes with it: { timing, from?, until? }, or {} without a range.
   let shownTiming = {}
   let choicesAreOpen = false
-  let timeRows = null
+  let timeEntry = null
 
   function appendElement(containerElement, tagName, className, textContent) {
     const createdElement = ownerDocument.createElement(tagName)
@@ -67,7 +69,7 @@ export function renderTopicEntrySymptom(parentElement, { detail, enabledFields, 
 
   function rerenderTiming() {
     timingElement.replaceChildren()
-    timeRows = null
+    timeEntry = null
     timingButton.hidden = !shownTiming.timing
     if (!shownTiming.timing) return
     timingButton.textContent = TIMING_NAMES[shownTiming.timing] + ' ▾'
@@ -81,9 +83,9 @@ export function renderTopicEntrySymptom(parentElement, { detail, enabledFields, 
       }
     }
     if (shownTiming.timing === 'whole') return
-    timeRows = renderDateAndTimeRows(timingElement, {
+    timeEntry = renderDateAndTimeEntry(timingElement, {
       times: { startedAt: shownTiming.from, endedAt: shownTiming.timing === 'range' ? shownTiming.until : undefined },
-      canHaveRange: false, endCanBeEmpty: true, accessibleName: detailName
+      canHaveRange: false, endCanBeEmpty: true, rangeNotes: null, accessibleName: detailName, popOverParentElement
     }, {
       onTimesChanged({ startedAt, endedAt }) {
         // null: "Now".
@@ -93,7 +95,9 @@ export function renderTopicEntrySymptom(parentElement, { detail, enabledFields, 
       }
     })
   }
+  const settleTimes = () => (timeEntry ? timeEntry.settleTimes() : null)
   timingButton.addEventListener('click', function toggleChoices() {
+    settleTimes()
     choicesAreOpen = !choicesAreOpen
     rerenderTiming()
   })
@@ -131,7 +135,7 @@ export function renderTopicEntrySymptom(parentElement, { detail, enabledFields, 
     symptomElement,
     textField,
     setTimes,
-    confirmTypedTime: () => !timeRows || timeRows.confirmTypedTime(),
+    settleTimes,
     describeProblem: () => (isTemperature && temperatureWasTyped ? describeTemperatureProblem(temperatureText, temperatureUnit) : null),
     readDetail() {
       const textValue = textField ? textField.readBufferedContent() : detail.textValue

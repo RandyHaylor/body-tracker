@@ -11,6 +11,7 @@ export function recordWrongPasscodeAttemptAndCheckForWipeThreshold() {
   failedAttemptCount += 1;
   return {
     shouldWipeAllUserData: failedAttemptCount >= MAX_FAILED_ATTEMPTS_BEFORE_WIPE,
+    remainingAttemptCount: Math.max(0, MAX_FAILED_ATTEMPTS_BEFORE_WIPE - failedAttemptCount),
   };
 }
 

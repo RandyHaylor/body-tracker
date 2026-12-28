@@ -3,7 +3,8 @@
 // in docs/future-work/unlock-merge-with-passcode-and-conflict-handling.md
 // (Directive 3): such collisions are NOT supported and are NOT merged.
 // They are collected into a list for surfacing to the user. Other entries
-// merge normally via the existing pure merger.
+// merge normally via the existing pure merger. Before all that, incoming topics
+// get the names they have on this device (matchIncomingTopicsToExistingTopics.js).
 //
 // Returns:
 //   {
@@ -18,6 +19,7 @@
 //     }
 //   }
 
+import { matchIncomingTopicsToExistingTopics } from './matchIncomingTopicsToExistingTopics.js'
 import { mergeIncomingUserDataIntoExistingUserData } from './mergeIncomingUserDataIntoExistingUserData.js'
 
 function summarizeEntryForCollisionReport(entry) {
@@ -27,8 +29,9 @@ function summarizeEntryForCollisionReport(entry) {
   }
 }
 
-export function buildMergeReportFromUserDataMergeOperation(existing, incoming) {
-  const incomingEntries = Array.isArray(incoming.userEntries) ? incoming.userEntries : []
+export function buildMergeReportFromUserDataMergeOperation(existing, incomingUserData) {
+  const incoming = matchIncomingTopicsToExistingTopics(existing, incomingUserData)
+  const incomingEntries = incoming.userEntries
 
   // Index existing entries by timestamp for collision detection.
   const existingByTimestamp = new Map()

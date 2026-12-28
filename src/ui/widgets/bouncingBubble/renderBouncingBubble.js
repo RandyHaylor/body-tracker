@@ -5,6 +5,8 @@
 //   - pop animation duration: 300ms (no screen transition path)
 //   - exposes onBubbleTapped (fired immediately on pointerup-as-tap) and
 //     onBubblePopped (fired after pop animation completes)
+// It is a button, so that screen readers and the Enter and Space keys pop it too:
+// they send only a click.
 //
 // Signature: renderBouncingBubble(rootElement, applicationState, eventCallbacks).
 //   applicationState: {
@@ -64,8 +66,10 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
   }
   rootElement.appendChild(bubbleWrapperElement)
 
-  const bubbleSurfaceElement = ownerDocument.createElement('div')
+  const bubbleSurfaceElement = ownerDocument.createElement('button')
+  bubbleSurfaceElement.type = 'button'
   bubbleSurfaceElement.className = 'bt-bouncing-bubble-surface'
+  bubbleSurfaceElement.setAttribute('aria-label', greetingTextValue)
   if (lockVerticalDrag) {
     bubbleSurfaceElement.style.touchAction = 'pan-y'
   }
@@ -77,6 +81,8 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
     greetingTextElement.classList.add('bt-bouncing-bubble-greeting-text--compact')
   }
   greetingTextElement.textContent = greetingTextValue
+  // The button already says it.
+  greetingTextElement.setAttribute('aria-hidden', 'true')
   bubbleWrapperElement.appendChild(greetingTextElement)
 
   let isDragging = false
@@ -84,10 +90,13 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
   let pointerStartClientY = 0
   let maximumPointerDragDistancePx = 0
   let pendingPopTimeoutId = null
+  // A touch or the mouse was just lifted: a click that comes now belongs to it.
+  let gestureEndTimeoutId = null
 
   bubbleSurfaceElement.addEventListener('pointerdown', handlePointerDown)
   bubbleSurfaceElement.addEventListener('pointermove', handlePointerMove)
   bubbleSurfaceElement.addEventListener('pointerup', handlePointerUp)
+  bubbleSurfaceElement.addEventListener('click', handleClick)
 
   function handlePointerDown(domEvent) {
     isDragging = true
@@ -124,9 +133,22 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
     globalThis.setTimeout(stopListening, SAME_TAP_DURATION_MS)
   }
 
+  function forgetGesture() {
+    globalThis.clearTimeout(gestureEndTimeoutId)
+    gestureEndTimeoutId = null
+  }
+
+  function handleClick() {
+    const belongsToGesture = gestureEndTimeoutId !== null
+    forgetGesture()
+    if (!belongsToGesture && pendingPopTimeoutId === null) popBubble()
+  }
+
   function handlePointerUp(domEvent) {
     if (!isDragging) return
     isDragging = false
+    forgetGesture()
+    gestureEndTimeoutId = globalThis.setTimeout(forgetGesture, SAME_TAP_DURATION_MS)
     const horizontalSwipeDistancePx = domEvent.clientX - pointerStartClientX
     const verticalSwipeDistancePx = domEvent.clientY - pointerStartClientY
     void verticalSwipeDistancePx
@@ -136,6 +158,10 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
       : Math.abs(horizontalSwipeDistancePx) >= MINIMUM_HORIZONTAL_SWIPE_DISTANCE_PX
     if (!shouldPopBubble) return
     ignoreClickOfThisTap(domEvent)
+    popBubble()
+  }
+
+  function popBubble() {
     if (eventCallbacks && typeof eventCallbacks.onBubbleTapped === 'function') {
       eventCallbacks.onBubbleTapped()
     }
@@ -159,6 +185,8 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
     bubbleSurfaceElement.removeEventListener('pointerdown', handlePointerDown)
     bubbleSurfaceElement.removeEventListener('pointermove', handlePointerMove)
     bubbleSurfaceElement.removeEventListener('pointerup', handlePointerUp)
+    bubbleSurfaceElement.removeEventListener('click', handleClick)
+    forgetGesture()
     if (pendingPopTimeoutId !== null) {
       globalThis.clearTimeout(pendingPopTimeoutId)
       pendingPopTimeoutId = null

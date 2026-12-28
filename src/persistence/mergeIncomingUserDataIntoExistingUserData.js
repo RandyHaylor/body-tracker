@@ -1,7 +1,7 @@
 // Pure function: merge incoming UserData into existing UserData.
 // Rules (see docs/persistence/user-data-merger-rules.md):
 //   - Entries dedup by full JSON.stringify equality.
-//   - Topics dedup by `name` field only.
+//   - Topics dedup by `name` field only. A detail comes with its topic or not at all.
 //   - Existing always wins; no newest-wins; no field-level merge.
 //   - Output assembly spreads from existing first, then incoming additions.
 //   - Defensive Array.isArray on incoming.userEntries / incoming.userTopics only.
@@ -9,6 +9,8 @@
 //     mergeIncomingCycleDataIntoExistingCycleData.js.
 
 import { mergeIncomingCycleDataIntoExistingCycleData } from './mergeIncomingCycleDataIntoExistingCycleData.js'
+
+const checkWhetherIsDetail = (topicDefinition) => topicDefinition.depth > 0
 
 export function mergeIncomingUserDataIntoExistingUserData(existing, incoming) {
   const incomingEntries = Array.isArray(incoming.userEntries) ? incoming.userEntries : []
@@ -32,9 +34,9 @@ export function mergeIncomingUserDataIntoExistingUserData(existing, incoming) {
     }
   }
 
-  const existingTopicNames = new Set(
-    existing.userTopics.map(t => t.name)
-  )
+  const existingTopicNameList = existing.userTopics.filter(t => !checkWhetherIsDetail(t)).map(t => t.name)
+  const existingTopicNames = new Set(existingTopicNameList)
+  const addedDetailIds = new Set()
 
   const mergedTopics = [...existing.userTopics]
   let addedTopics = 0
@@ -42,9 +44,10 @@ export function mergeIncomingUserDataIntoExistingUserData(existing, incoming) {
   const addedTopicsList = []
   const ignoredTopicsList = []
 
-  for (const topic of incomingTopics) {
+  for (const topic of incomingTopics.filter(t => !checkWhetherIsDetail(t))) {
     if (!existingTopicNames.has(topic.name)) {
       mergedTopics.push(topic)
+      for (const detailId of topic.childPropertyIds || []) addedDetailIds.add(detailId)
       addedTopics++
       addedTopicsList.push(topic.name)
     } else {
@@ -52,6 +55,8 @@ export function mergeIncomingUserDataIntoExistingUserData(existing, incoming) {
       ignoredTopicsList.push(topic.name)
     }
   }
+
+  mergedTopics.push(...incomingTopics.filter(t => checkWhetherIsDetail(t) && addedDetailIds.has(t.id)))
 
   console.log('[Merge] Data merge completed:')
   console.log(`  - Topics: ${addedTopics} added, ${skippedSameNamedTopics} skipped (same name)`)
@@ -71,7 +76,7 @@ export function mergeIncomingUserDataIntoExistingUserData(existing, incoming) {
     topicsSkipped: skippedSameNamedTopics,
     entriesAdded: addedEntries,
     entriesDuplicatesSkipped: skippedIdenticalEntries,
-    existingTopics: existing.userTopics.map(t => t.name),
+    existingTopics: existingTopicNameList,
     addedTopics: addedTopicsList,
     ignoredTopics: ignoredTopicsList
   }
