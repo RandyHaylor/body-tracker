@@ -54,7 +54,6 @@ export function renderEntryEditOverlay(rootElement, applicationState, eventCallb
     const readableColor = buildReadableTopicColor(editedEntry.topicColor)
     topicNameHeading.classList.add('bt-topic-colored-text')
     topicNameHeading.style.setProperty('--topic-color', readableColor)
-    contentElement.style.setProperty('--bt-entry-topic-color', readableColor)
   }
 
   const { readEntryFields, cleanupTopicEntryForm } = renderTopicEntryForm(appendElement(contentElement, 'div', 'bt-topic-entry-form'), {

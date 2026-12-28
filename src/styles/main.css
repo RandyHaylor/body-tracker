@@ -18,9 +18,8 @@
 
   /* Text and icons on the two above. */
   --color-on-accent: #ffffff;
-  /* Shine and shade on a round accent area, as strong as that text can take. */
-  --color-accent-shine: #ffffff26;
-  --color-accent-shade: #0000003a;
+  /* The shade on a bubble in the primary color, as strong as that text can take. */
+  --color-accent-shade: #00000051;
 
   /* The primary color as text. */
   --color-accent-text: #b49ccc;
@@ -117,6 +116,24 @@
   --color-log-information: #5aa9e6;
   --color-log-other: #cccccc;
 
+  /* The round menu button, and the menu above it. */
+  --menu-button-right: 1.1rem;
+
+  /* Raised buttons, lit from above, and the round keys, lit from the upper left:
+     a thin light line, light at the top, shade at the bottom, a drop shadow. All
+     of it is near the edge, so the middle keeps its color and the text on it its
+     contrast. */
+  --button-shading:
+    inset 0 1px 0 color-mix(in srgb, var(--color-gloss) 30%, transparent),
+    inset 0 10px 12px -7px color-mix(in srgb, var(--color-gloss) 20%, transparent),
+    inset 0 -10px 12px -7px color-mix(in srgb, var(--color-shade) 27%, transparent),
+    0 3px 6px -2px var(--color-shadow);
+  --key-shading:
+    inset 0 1px 0 color-mix(in srgb, var(--color-gloss) 34%, transparent),
+    inset 1px 5px 4px -3px color-mix(in srgb, var(--color-gloss) 38%, transparent),
+    inset -1px -5px 5px -3px color-mix(in srgb, var(--color-shade) 42%, transparent),
+    0 2px 4px -1px var(--color-shadow);
+
   --hover-fade-duration: 150ms;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
@@ -204,6 +221,50 @@ body {
 
 button {
   font-family: inherit;
+  box-shadow: var(--button-shading);
+}
+
+/* Not raised: text and icons to tap, rows of a list, days of a calendar,
+   switches, and what is not chosen in a group on a common background. */
+.application-top-menu-expand-toggle,
+.secure-field-focus-overlay,
+.secure-field-gear,
+.secure-keyboard-settings-switch,
+.bt-app-menu-screen-item,
+.bt-application-log-overlay-close-button,
+.bt-calendar-day-picker-day,
+.bt-connect-via-google-drive-screen-file-item,
+.bt-cycle-calendar-day,
+.bt-cycle-overview-item,
+.bt-cycle-overview-strip-day,
+.bt-cycle-overview-tab:not(.bt-cycle-overview-tab--selected),
+.bt-cycle-overview-text-button,
+.bt-cycle-settings-switch,
+.bt-cycle-setup-listed-date-remove,
+.bt-cycle-symptom-entry-choice-button:not([aria-pressed="true"]),
+.bt-cycle-symptom-entry-more-item,
+.bt-cycle-symptom-entry-remove-button,
+.bt-date-and-time-rows-switch,
+.bt-enable-google-drive-sync-screen-file-item,
+.bt-graph-panel-add,
+.bt-graph-panel-chip,
+.bt-graph-panel-legend-name,
+.bt-graph-panel-remove,
+.bt-graph-panel-swatch,
+.bt-guided-tour-back-button,
+.bt-guided-tour-skip-button,
+.bt-home-screen-add-button,
+.bt-intro-screen-start-fresh-link,
+.bt-my-entries-screen-entry-row,
+.bt-open-entries-icon-button,
+.bt-open-entries-open-button,
+.bt-reports-list-button,
+.bt-source-number,
+.bt-topic-entry-form-remove-button,
+.bt-topic-entry-form-timing-choice:not([aria-pressed="true"]),
+.bt-unsaved-data-warning-bar-google-drive-sync-state,
+.bt-unsaved-data-warning-bar-status {
+  box-shadow: none;
 }
 
 input[type="checkbox"] { accent-color: var(--color-accent); }
@@ -317,6 +378,8 @@ body {
    Containment makes everything with a fixed position stay inside it too. */
 @media (min-width: 481px) {
   html { overflow: hidden; }
+  /* Still over the corner of the cycle panel, which is further in here. */
+  :root { --menu-button-right: 2.9rem; }
   body {
     width: 480px;
     margin: 0 auto;

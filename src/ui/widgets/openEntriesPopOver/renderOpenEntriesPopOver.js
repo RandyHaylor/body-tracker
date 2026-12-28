@@ -1,6 +1,6 @@
-// The entries of a topic that still have no end, over the home screen: start a
-// new one, or tap one to change it. ✕ takes one off this list, the trash deletes
-// it; both ask first (user, 2026-12-27).
+// Over the home screen, when a topic is tapped that has entries without an end: a
+// new entry, or the list of the active ones. Tapping one changes it. ✕ hides it
+// from the list, the trash deletes it; both ask first (user, 2026-12-27).
 //
 // Signature: renderOpenEntriesPopOver(rootElement, { topic, openEntries (see
 //              listOpenEntriesOfTopic), temperatureUnit }, eventCallbacks)
@@ -10,6 +10,7 @@
 
 import { buildReadableTopicColor } from '../../../options/buildReadableTopicColor.js'
 import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
+import { describeAutomaticEnd } from '../../formatting/describeAutomaticEnd.js'
 import { describeNumbersOfDetails } from '../../formatting/describeNumbersOfDetails.js'
 import { formatDateAndTime } from '../../formatting/formatDateAndTime.js'
 import { renderConfirmationOverlay } from '../confirmationOverlay/renderConfirmationOverlay.js'
@@ -39,8 +40,7 @@ export function renderOpenEntriesPopOver(rootElement, { topic, openEntries, temp
   cardElement.setAttribute('aria-label', topic.name)
   if (topic.color?.hex) cardElement.style.setProperty('--bt-entry-topic-color', buildReadableTopicColor(topic.color.hex))
   appendElement(cardElement, 'h2', 'bt-open-entries-title', topic.name)
-  appendElement(cardElement, 'button', 'bt-open-entries-new-button', '+ New').addEventListener('click', () => eventCallbacks.onNewRequested())
-  appendElement(cardElement, 'p', 'bt-open-entries-note', 'Still going on. Tap one to change it or to give it an end.')
+  appendElement(cardElement, 'button', 'bt-open-entries-new-button', '+ New entry').addEventListener('click', () => eventCallbacks.onNewRequested())
 
   function askThenContinue(questionText, continueAfterYes) {
     const removeQuestion = renderConfirmationOverlay(rootElement, { message: questionText }, {
@@ -52,29 +52,41 @@ export function renderOpenEntriesPopOver(rootElement, { topic, openEntries, temp
     })
   }
 
-  const listElement = appendElement(cardElement, 'div', 'bt-open-entries-list')
+  const boxElement = appendElement(cardElement, 'section', 'bt-open-entries-box')
+  appendElement(boxElement, 'h3', 'bt-open-entries-heading', 'ACTIVE ENTRIES')
+  appendElement(boxElement, 'p', 'bt-open-entries-note', 'Tap an entry to update it or set its end.')
+  const listElement = appendElement(boxElement, 'div', 'bt-open-entries-list')
+  listElement.setAttribute('role', 'list')
   for (const oneEntry of openEntries) {
     const startText = formatDateAndTime(oneEntry.timestamp)
     const rowElement = appendElement(listElement, 'div', 'bt-open-entries-row')
+    rowElement.setAttribute('role', 'listitem')
     const openButton = appendElement(rowElement, 'button', 'bt-open-entries-open-button')
-    appendElement(openButton, 'span', 'bt-open-entries-start', 'Since ' + startText)
-    const details = [...readTopicEntryTimes(oneEntry).details].sort((leftDetail, rightDetail) => new Date(leftDetail.startedAt) - new Date(rightDetail.startedAt))
+    appendElement(openButton, 'span', 'bt-open-entries-start', 'Started ' + startText)
+    const entryTimes = readTopicEntryTimes(oneEntry)
+    if (entryTimes.endIsAutomatic) appendElement(openButton, 'span', 'bt-open-entries-automatic-end', describeAutomaticEnd(oneEntry.autoEndMinutes))
+    const details = [...entryTimes.details].sort((leftDetail, rightDetail) => new Date(leftDetail.startedAt) - new Date(rightDetail.startedAt))
     const numbersText = describeNumbersOfDetails(oneEntry.topicName, details, temperatureUnit)
     if (numbersText) appendElement(openButton, 'span', 'bt-open-entries-numbers', numbersText)
     openButton.addEventListener('click', () => eventCallbacks.onEntryRequested(oneEntry))
 
     const hideButton = appendElement(rowElement, 'button', 'bt-open-entries-icon-button', '✕')
-    hideButton.setAttribute('aria-label', 'Hide the one since ' + startText)
+    hideButton.setAttribute('aria-label', 'Hide the one started ' + startText)
     hideButton.addEventListener('click', () => askThenContinue(
-      'Hide this from the list? The entry stays in My Entries.', () => eventCallbacks.onHideRequested(oneEntry)
+      'Hide this ' + topic.name + ' entry from the list? It stays in My Entries.', () => eventCallbacks.onHideRequested(oneEntry)
     ))
     const deleteButton = appendElement(rowElement, 'button', 'bt-open-entries-icon-button')
-    deleteButton.setAttribute('aria-label', 'Delete the one since ' + startText)
+    deleteButton.setAttribute('aria-label', 'Delete the one started ' + startText)
     deleteButton.innerHTML = TRASH_ICON_SVG_MARKUP
     deleteButton.addEventListener('click', () => askThenContinue(
-      'Are you sure you want to delete this entry permanently?', () => eventCallbacks.onDeleteRequested(oneEntry)
+      'Permanently delete this ' + topic.name + ' entry from ' + startText + '? The topic itself stays.', () => eventCallbacks.onDeleteRequested(oneEntry)
     ))
   }
+  const legendElement = appendElement(boxElement, 'p', 'bt-open-entries-legend')
+  appendElement(legendElement, 'span', 'bt-open-entries-legend-icon', '✕')
+  legendElement.append('Hide')
+  appendElement(legendElement, 'span', 'bt-open-entries-legend-icon').innerHTML = TRASH_ICON_SVG_MARKUP
+  legendElement.append('Delete')
   appendElement(cardElement, 'button', 'bt-open-entries-cancel-button bt-themed-back-button', 'Cancel').addEventListener('click', removePopOver)
   return removePopOver
 }

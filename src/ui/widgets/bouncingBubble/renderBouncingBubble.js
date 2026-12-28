@@ -13,6 +13,7 @@
 //     bubbleSizePx?: number,
 //     fillsItsPlace?: boolean, as large as rootElement instead of bubbleSizePx
 //     lockVerticalDrag?: boolean,
+//     comesBackAfterPop?: boolean, for a screen that can stay open after a tap
 //     bubbleColorHex?: string, a hex color or 'var(--color-accent)'
 //   }
 //   eventCallbacks: {
@@ -51,15 +52,14 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
   bubbleWrapperElement.className = 'bt-bouncing-bubble-wrapper'
   bubbleWrapperElement.style.setProperty('--bubble-size', applicationState?.fillsItsPlace ? '100%' : `${bubbleSizePx}px`)
   if (bubbleColorHex) {
+    bubbleWrapperElement.classList.add('bt-bouncing-bubble-wrapper--colored')
     bubbleWrapperElement.style.setProperty('--bubble-color-hex', bubbleColorHex)
     if (bubbleColorHex === ACCENT_COLOR) {
       bubbleWrapperElement.classList.add('bt-bouncing-bubble-wrapper--accent')
     } else {
       const textColor = pickBubbleTextColor(bubbleColorHex)
-      const textIsWhite = textColor === '#ffffff'
-      bubbleWrapperElement.classList.toggle('bt-bouncing-bubble-wrapper--white-text', textIsWhite)
       bubbleWrapperElement.style.setProperty('--bubble-text-color', textColor)
-      bubbleWrapperElement.style.setProperty('--bubble-text-shadow-color', textIsWhite ? '#000000' : '#ffffff')
+      bubbleWrapperElement.style.setProperty('--bubble-text-shadow-color', textColor === '#ffffff' ? '#000000' : '#ffffff')
     }
   }
   rootElement.appendChild(bubbleWrapperElement)
@@ -143,7 +143,12 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
     bubbleSurfaceElement.classList.add('bt-bouncing-bubble-surface--popping')
     pendingPopTimeoutId = globalThis.setTimeout(() => {
       pendingPopTimeoutId = null
-      bubbleWrapperElement.style.display = 'none'
+      if (applicationState?.comesBackAfterPop) {
+        bubbleWrapperElement.classList.remove('bt-bouncing-bubble-wrapper--popping')
+        bubbleSurfaceElement.classList.remove('bt-bouncing-bubble-surface--popping')
+      } else {
+        bubbleWrapperElement.style.display = 'none'
+      }
       if (eventCallbacks && typeof eventCallbacks.onBubblePopped === 'function') {
         eventCallbacks.onBubblePopped()
       }

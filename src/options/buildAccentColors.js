@@ -9,7 +9,7 @@ import { calculateColorContrast } from '../colors/calculateColorContrast.js'
 import { darkenHexColor } from '../colors/darkenHexColor.js'
 import { lightenHexColor } from '../colors/lightenHexColor.js'
 import { moveColorToContrast } from '../colors/moveColorToContrast.js'
-import { pickAreaShading } from '../colors/pickAreaShading.js'
+import { pickAreaShadeColor } from '../colors/pickAreaShadeColor.js'
 import { pickReadableTextColor } from '../colors/pickReadableTextColor.js'
 
 const TEXT_CONTRAST = 4.5
@@ -30,14 +30,12 @@ function buildColorsForMode({ primary, secondary }, surfacesByName) {
   const everySurface = Object.values(surfacesByName)
   const accentColor = moveColorToContrast(primary, [surfacesByName.background, surfacesByName.surface], VISIBLE_AREA_CONTRAST)
   const textOnAccent = pickReadableTextColor(accentColor)
-  const { shineColor, shadeColor } = pickAreaShading(accentColor, textOnAccent)
   const outlineColor = moveColorToContrast(secondary, everySurface, OUTLINE_CONTRAST)
   return {
     '--color-accent': accentColor,
     '--color-accent-hover': pickHoverColor(accentColor, textOnAccent),
     '--color-on-accent': textOnAccent,
-    '--color-accent-shine': shineColor,
-    '--color-accent-shade': shadeColor,
+    '--color-accent-shade': pickAreaShadeColor(accentColor, textOnAccent),
     '--color-accent-text': moveColorToContrast(primary, everySurface, TEXT_CONTRAST),
     '--color-accent-light': moveColorToContrast(secondary, everySurface, TEXT_CONTRAST),
     '--color-accent-bright': outlineColor,

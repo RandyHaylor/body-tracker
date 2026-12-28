@@ -7,18 +7,20 @@
   position: relative;
 }
 
-/* White text: the shine stays above it, and the middle is darker. */
-.bt-bouncing-bubble-wrapper--white-text {
-  --bubble-shading:
-    radial-gradient(circle at 36% 12%, color-mix(in srgb, var(--color-gloss) 20%, transparent) 0%, transparent 42%),
-    radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--color-shade) 14%, transparent) 0% 45%, transparent 90%);
+/* A bubble with a color, lit from the upper left. The light ends before the
+   name, so white is as readable there as on the color itself. */
+.bt-bouncing-bubble-wrapper--colored {
+  --bubble-shade-color: color-mix(in srgb, var(--color-shade) 32%, transparent);
+  --bubble-shading: linear-gradient(155deg, color-mix(in srgb, var(--color-gloss) 26%, transparent) 0%, transparent 30%, transparent 45%, var(--bubble-shade-color) 100%);
+  --bubble-shadow:
+    0 8px 18px -6px color-mix(in srgb, var(--color-shade) 55%, transparent),
+    inset 0 1.5px 0 color-mix(in srgb, var(--color-gloss) 32%, transparent),
+    inset 0 -10px 20px -10px color-mix(in srgb, var(--color-shade) 55%, transparent);
 }
 
-/* A bubble in the user's primary color. */
+/* In the user's primary color. */
 .bt-bouncing-bubble-wrapper--accent {
-  --bubble-shading:
-    radial-gradient(circle at 35% 30%, var(--color-accent-shine) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 80%, var(--color-accent-shade) 0%, transparent 70%);
+  --bubble-shade-color: var(--color-accent-shade);
   --bubble-text-color: var(--color-on-accent);
   --bubble-text-shadow-color: var(--color-accent);
 }
@@ -38,7 +40,7 @@
     bt-bouncing-bubble-heartbeat 3.5s cubic-bezier(0.455, 0.03, 0.515, 0.955) 0.3s infinite;
   position: relative;
   z-index: 1;
-  box-shadow: 0 6px 18px var(--color-shadow), 0 0 0 1px color-mix(in srgb, var(--color-gloss) 5%, transparent) inset;
+  box-shadow: var(--bubble-shadow, 0 6px 18px var(--color-shadow), 0 0 0 1px color-mix(in srgb, var(--color-gloss) 5%, transparent) inset);
 }
 
 .bt-bouncing-bubble-surface:hover { filter: brightness(1.18); }

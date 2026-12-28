@@ -8,7 +8,7 @@
 /* Right above the floating menu button, lined up with its right edge. */
 .bt-app-menu-screen-panel {
   position: fixed;
-  right: calc(1.1rem + env(safe-area-inset-right));
+  right: calc(var(--menu-button-right) + env(safe-area-inset-right));
   bottom: calc(1.1rem + 58px + 0.7rem + env(safe-area-inset-bottom));
   z-index: 16;
   width: min(18.5rem, calc(100vw - 2.2rem));

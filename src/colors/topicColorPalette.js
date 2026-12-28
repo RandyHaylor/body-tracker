@@ -1,19 +1,18 @@
-// The 11 colors to pick from for a topic. The names are those of v1; the colors
-// are soft and muted, and all dark enough for a white name on a bubble (user,
-// 2026-12-27: "softer not so bold and kid's crayon-like").
+// The colors to pick from for a topic: step 8 of the dark colors of Radix, a
+// published palette (@radix-ui/colors 3.0.0), with a brighter yellow (user,
+// 2026-12-27).
 
 export const topicColorPalette = [
-  { name: 'Purple',  hex: '#8f7cb5' },
-  { name: 'Red',     hex: '#b5677a' },
-  { name: 'Orange',  hex: '#b97058' },
-  { name: 'Yellow',  hex: '#a5854f' },
-  { name: 'Green',   hex: '#5c8c78' },
-  { name: 'Teal',    hex: '#4a8b94' },
-  { name: 'Cyan',    hex: '#5f8ba3' },
-  { name: 'Blue',    hex: '#6485ad' },
-  { name: 'Indigo',  hex: '#7b80b3' },
-  { name: 'Magenta', hex: '#a3759f' },
-  { name: 'Pink',    hex: '#b8708f' }
+  { name: 'Purple',  hex: '#8457aa' },
+  { name: 'Red',     hex: '#b54548' },
+  { name: 'Orange',  hex: '#a35829' },
+  { name: 'Yellow',  hex: '#d1a919' },
+  { name: 'Lime',    hex: '#577538' },
+  { name: 'Teal',    hex: '#207e73' },
+  { name: 'Cyan',    hex: '#11809c' },
+  { name: 'Blue',    hex: '#2870bd' },
+  { name: 'Brown',   hex: '#7c5f46' },
+  { name: 'Slate',   hex: '#5a6169' }
 ]
 
 export const defaultTopicColor = topicColorPalette[0]

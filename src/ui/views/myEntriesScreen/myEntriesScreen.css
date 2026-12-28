@@ -100,6 +100,11 @@
   font-weight: 600;
 }
 
+.bt-my-entries-screen-entry-row-automatic-end {
+  color: var(--color-warning);
+  font-size: 0.8rem;
+}
+
 .bt-my-entries-screen-entry-row-topic {
   max-width: 100%;
   overflow: hidden;

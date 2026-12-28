@@ -2,6 +2,7 @@
 // cycle's own symptoms, and entries from the user's topics. Each item knows the
 // dates it covers and how to open itself.
 //   { sourceType 'cycle' | 'topic', startedAt, endedAt|null, isOpen (still going on),
+//     endIsAutomatic (it ended by itself, see readTopicEntryTimes),
 //     firstDate, lastDate, titleText, timeText, openItem(shownDate),
 //     reportText (the value alone, with every detail and its own time),
 //     symptomKey, symptomName, numericValue|null, choiceLabel|null, isAbsent,
@@ -38,6 +39,7 @@ function describeReading(cycleEntry) {
     sourceType: 'cycle',
     ...readingTimes,
     isOpen: false,
+    endIsAutomatic: false,
     titleText: itemDefinition.label + ' · ' + valueText,
     reportText: valueText,
     symptomKey: 'cycle ' + cycleEntry.item,
@@ -89,7 +91,7 @@ function describeTopicEntry(userEntry, temperatureUnit, currentTime) {
   const readTimes = readTopicEntryTimes(userEntry, currentTime)
   const details = [...readTimes.details].sort((leftDetail, rightDetail) => new Date(leftDetail.startedAt) - new Date(rightDetail.startedAt))
   const entryTimes = { ...readTimes, details }
-  const { startedAt, endedAt, isOpen } = entryTimes
+  const { startedAt, endedAt, isOpen, endIsAutomatic } = entryTimes
   const temperatures = details.filter((oneDetail) => oneDetail.unit)
   const measurements = details
     .filter((oneDetail) => checkWhetherHasNumber(oneDetail) && !oneDetail.unit)
@@ -99,7 +101,7 @@ function describeTopicEntry(userEntry, temperatureUnit, currentTime) {
     && temperatures.length === 0 && !details.some((oneDetail) => oneDetail.textValue)
   return {
     sourceType: 'topic',
-    startedAt, endedAt, isOpen,
+    startedAt, endedAt, isOpen, endIsAutomatic,
     titleText: [topicName, describeNumbersOfDetails(topicName, details, temperatureUnit)].filter(Boolean).join(' · '),
     reportText: describeEveryDetail(topicName, entryTimes, temperatureUnit),
     symptomKey: 'topic ' + topicName,
@@ -111,12 +113,12 @@ function describeTopicEntry(userEntry, temperatureUnit, currentTime) {
   }
 }
 
-function describeTime({ startedAt, endedAt, isOpen }, { firstDate, lastDate }) {
+function describeTime({ startedAt, endedAt, isOpen, endIsAutomatic }, { firstDate, lastDate }) {
   if (isOpen) return formatDateAndTime(startedAt) + ' – ?'
   if (!endedAt) return formatDateAndTime(startedAt)
-  return firstDate === lastDate
+  return (firstDate === lastDate
     ? formatDateAndTime(startedAt) + ' – ' + formatClockTime(endedAt)
-    : formatCalendarDateRange(firstDate, lastDate)
+    : formatCalendarDateRange(firstDate, lastDate)) + (endIsAutomatic ? ' (ended automatically)' : '')
 }
 
 function buildItem(describedEntry, openItem) {

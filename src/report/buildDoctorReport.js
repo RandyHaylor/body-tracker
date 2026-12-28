@@ -22,7 +22,7 @@ const formatDayCount = (dayCount) => dayCount + (dayCount === 1 ? ' day' : ' day
 function describeItem(listedItem) {
   if (listedItem.sourceType === 'topic' && listedItem.endedAt) {
     const startText = formatDateAndTime(listedItem.startedAt)
-    return listedItem.reportText + (listedItem.isOpen ? ', since ' + startText + ', no end yet' : ', from ' + startText + ' to ' + formatDateAndTime(listedItem.endedAt))
+    return listedItem.reportText + (listedItem.isOpen ? ', since ' + startText + ', no end yet' : ', from ' + startText + ' to ' + formatDateAndTime(listedItem.endedAt) + (listedItem.endIsAutomatic ? ' (ended automatically)' : ''))
   }
   if (listedItem.firstDate !== listedItem.lastDate) return listedItem.reportText
   const clockTime = new Date(listedItem.startedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
@@ -98,7 +98,7 @@ export function buildDoctorReport({ cycle, cyclePhases, listedItems, includedKey
     const isCycleSymptom = oneItem.symptomKey.startsWith('cycle ')
     tableRows.push([
       oneItem.firstDate === oneItem.lastDate ? oneItem.firstDate : oneItem.firstDate + ' to ' + oneItem.lastDate,
-      isCycleSymptom ? 'Cycle symptom' : 'General symptom', oneItem.symptomName, oneItem.reportText
+      isCycleSymptom ? 'Cycle symptom' : 'General symptom', oneItem.symptomName, oneItem.reportText + (oneItem.endIsAutomatic ? ' (ended automatically)' : '')
     ])
   }
   for (const sameKindItems of itemsByKey.values()) {

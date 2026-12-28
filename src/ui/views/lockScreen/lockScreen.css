@@ -10,8 +10,8 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 320px;
-  padding: 0 20px;
+  /* As wide as the passcode field on the other login screens. */
+  padding: 0 26px;
   flex: 1;
   min-height: 0;
 }

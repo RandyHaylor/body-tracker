@@ -1,5 +1,5 @@
 {
- "version": "677ce89c131f",
+ "version": "ea6ae09a2587",
  "files": [
   [
    "./",
@@ -102,12 +102,12 @@
    "rzjcwxagl5peVWkjMIk1oZAARe9+ogqltHO45cKp0Rc="
   ],
   [
-   "./src/colors/pickAreaShading.js",
-   "5hLvoe6TeSPEkTb9lY/I2Q83t2lKqJO/D3D81Nlto04="
+   "./src/colors/pickAreaShadeColor.js",
+   "IiHh3YNfruOpWFufyREP4CPIlxDfv12XJe6huKP6q9Q="
   ],
   [
    "./src/colors/pickBubbleTextColor.js",
-   "PDQivA3RA6e9puFZMROPx0oak3dciyctF9UaGytKS4A="
+   "ye96g3r5njMk0GI5YRBhw6TMsu7CAqon1sZirHwRAwk="
   ],
   [
    "./src/colors/pickReadableTextColor.js",
@@ -115,7 +115,7 @@
   ],
   [
    "./src/colors/topicColorPalette.js",
-   "JOBRUQfrp92+8saDu4MOZP2HydpkdZIcOXnu9Zkiq6s="
+   "2Bqkvg4vkTnTBA5WazSDzc4zRfLBfIWBNRtGYZGhXm0="
   ],
   [
    "./src/constants/topicTemplateAccessor/loadAllDefaultTopicTemplates.js",
@@ -127,7 +127,7 @@
   ],
   [
    "./src/constants/topicTemplates.json",
-   "cUM5TRsue1bVjSExXgHikAPBsMaCEwu07tE/bqe8jMA="
+   "CHmuVEEZFNbkOqeQ+Yo3enw78vGKL+cU+52FVO6Botk="
   ],
   [
    "./src/csv/createCsvArchiveFile.js",
@@ -139,7 +139,7 @@
   ],
   [
    "./src/csv/serializeUserDataIntoCsvText.js",
-   "2qJ0LKf4TtM6K301xqPM+TUrUly9BN2ozlB7AFQDhaA="
+   "fzF8ORrhjMyTqKFlSTTQe9MyhoF1IBcVzkS4oObeWRo="
   ],
   [
    "./src/cycles/addCalendarDaysToDateString.js",
@@ -471,7 +471,7 @@
   ],
   [
    "./src/options/buildAccentColors.js",
-   "eXLvCMg3TQGwJ02LBTBBKOqNsJO/0+eSD+rrV9cwbsU="
+   "vWWFddY0ooLOMpxHliBikqOzHoraLW30JarqS+2QHY8="
   ],
   [
    "./src/options/buildReadableTopicColor.js",
@@ -675,7 +675,7 @@
   ],
   [
    "./src/report/buildDoctorReport.js",
-   "BYcrAzHclmBujJNgOPs9ynluwJ+tlO8G3Sub71olinU="
+   "YexfHvvn6C67ICjqCRXQB18vnoQQnMf0UxgcTlp08Ik="
   ],
   [
    "./src/report/buildGraphReport.js",
@@ -775,7 +775,7 @@
   ],
   [
    "./src/secureInput/renderSecureKeyboardSettings.js",
-   "gTHG5oCDq+hrsIOAxk4NYE7sPi6RkrWotIPSj9Tj9l8="
+   "udTz+8J58OxyBkg8ehoOpdS8wNAVb1CZdyzdRiw9u7E="
   ],
   [
    "./src/secureInput/renderSecureMaskedPasswordField.js",
@@ -807,7 +807,7 @@
   ],
   [
    "./src/secureInput/styles/secureInput.css",
-   "AcqIU+AEIlod66ydBFyQWA8XPXctPaTh+3ea0Zkncj0="
+   "cDzO/A5O6PGtWa7EUxDx15Vy1p9ds5Iqh+BmDLGX+sU="
   ],
   [
    "./src/security/commonPasscodeParts.json",
@@ -831,7 +831,7 @@
   ],
   [
    "./src/styles/main.css",
-   "rDRoZu8Zxynk2a19IPV6u5iX2FXe/De5jAReqrfVqiU="
+   "kcVvmukKiDlJpy7zE/IfZIPrAiGdYbASloImu6n6O64="
   ],
   [
    "./src/temperature/convertTemperature.js",
@@ -859,7 +859,7 @@
   ],
   [
    "./src/temperature/temperature.json",
-   "FS+BBAg/2MtzU+7sY5Y1Bvs6einGWEcYoK8JwkxysHI="
+   "qxClJzeKj5L5DMcD0cDGmpJu0wYrjxudb6O2v2TMjnE="
   ],
   [
    "./src/topics/clampAutoEndMinutes.js",
@@ -883,7 +883,7 @@
   ],
   [
    "./src/topics/listOpenEntriesOfTopic.js",
-   "OLg+OkB6dqYQK+ao6tc55AbDeZZ9qNuOC9LEp0dPRzQ="
+   "GqR6WCQxCiwXEmuLd5LXSl6SasNB/Z37H10o4uUaYGs="
   ],
   [
    "./src/topics/listTopicNamesWithEntries.js",
@@ -891,7 +891,7 @@
   ],
   [
    "./src/topics/readTopicEntryTimes.js",
-   "/i8JqesNjD30jQ56lrKKLuRpBDyMUzT9+qQe170B8UQ="
+   "suXs+K9cMLN1jPzrT6ObaIdtbtx59+S3a0TWRW1qYSo="
   ],
   [
    "./src/topics/removeDetailTimes.js",
@@ -928,6 +928,10 @@
   [
    "./src/ui/applicationShell/renderApplicationShellWithThreeRegions.js",
    "nc9Gai5FDpWgdfjWGf5s35Q4nMdcEUks+UWMQpQTco4="
+  ],
+  [
+   "./src/ui/formatting/describeAutomaticEnd.js",
+   "cVqK2V4TkkILo6hazyoGZ2g8zA2hNv1xFQuD2uWc1Sw="
   ],
   [
    "./src/ui/formatting/describeNumbersOfDetails.js",
@@ -979,7 +983,7 @@
   ],
   [
    "./src/ui/views/appMenuScreen/appMenuScreen.css",
-   "v8wPxcqdq7wyzWJXpxrDbhnLhVqDFEuPn6UYfRou3qQ="
+   "neU2FExvNP+4uvGyTJzYJLivfGbzHQDc/j9RxT7r0os="
   ],
   [
    "./src/ui/views/appMenuScreen/renderAppMenuScreen.js",
@@ -1019,7 +1023,7 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewParentStageContent.js",
-   "xfObC6ppJC6OnBxeSFPUIda4LLWGoJh3pnBZd+mlkBI="
+   "AaH2RHGr8j3wMWN/UrihuSVVg3pCIsGY7+Hq9fP2Mes="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildSummaryStageContent.js",
@@ -1043,7 +1047,7 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/listOverviewItems.js",
-   "0YJfwfj0+FWrdNWSaKIqXcpXlMIVgxEUNAaF8L8Rl3c="
+   "+E2+YPWT93JU7ytQD7h0YW6RC54yD5vIv1xzM5E0ZpE="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleCalendarTab.js",
@@ -1119,7 +1123,7 @@
   ],
   [
    "./src/ui/views/entryEditOverlay/renderEntryEditOverlay.js",
-   "25Y6a5C+roeCssr6G0TUZIEOkV1oevUoixXyxDdLTU4="
+   "q64ct1BJ/tW0sRXokDfcEGQQvWUE+jvsliI1W5hEu8Q="
   ],
   [
    "./src/ui/views/exportDataHelpScreen/exportDataHelpScreen.css",
@@ -1139,11 +1143,11 @@
   ],
   [
    "./src/ui/views/homeScreen/homeScreen.css",
-   "hpnFD4c/ZwEoQiKC1T0zX/VWebADXxIdkAIVWX/m1XE="
+   "EOHSvla16QSAsWytbMsPiB6xME94aZM7ZHG0UQF1uBM="
   ],
   [
    "./src/ui/views/homeScreen/renderHomeScreen.js",
-   "2+lprMIElc7s+bnpmingiE9M7LUkbOzNxlEurtXMmf4="
+   "iTAOhzylPxBueAjhxX0WjyeTsg6rnn8KQs0sIh0LNaE="
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/importEncryptedFileScreen.css",
@@ -1163,7 +1167,7 @@
   ],
   [
    "./src/ui/views/lockScreen/lockScreen.css",
-   "FPWnfKeIQ9tmTLxH+hcVv1WbEHF16gHNXyTIi5vFKlE="
+   "KNJHufFe9mJyS/bpsebsv6kJduy9b+1kIbiC1HbO2NI="
   ],
   [
    "./src/ui/views/lockScreen/renderLockScreen.js",
@@ -1179,11 +1183,11 @@
   ],
   [
    "./src/ui/views/myEntriesScreen/myEntriesScreen.css",
-   "+/eoA2RwroUH8P6lYOp2T+nPG3yxYQlohwM9IQMfQFs="
+   "uWWbAP7URJjkKb13MfuQ61KJsrQ8Ks5eCldHGAZnNdc="
   ],
   [
    "./src/ui/views/myEntriesScreen/renderMyEntriesScreen.js",
-   "sy80wzK2P6mZ3FunY5bLMcmsB+biO28G0mfHbzUFFMI="
+   "euNV6zp6+GuYtmwU4iWO244GVuA6UGt1kLKbJAdPhAA="
   ],
   [
    "./src/ui/views/passcodeCreationScreen/passcodeCreationScreen.css",
@@ -1275,11 +1279,11 @@
   ],
   [
    "./src/ui/widgets/bouncingBubble/bouncingBubble.css",
-   "70xlzYdeUFdMK1mDQ1nTd0DXWpnsdR4hy5d25swX+hw="
+   "Ei2Rq2sxbALOwZ5iWJA1hGvzceIYP4D9TaPoGKKYfRQ="
   ],
   [
    "./src/ui/widgets/bouncingBubble/renderBouncingBubble.js",
-   "X4U9Z8nRm8i20hk08gb57c07Cv1o/5XkaUdeXYYPNrE="
+   "Ddkmzt2YdHV9GLadonHijor95ZnuUz4BI99IBLgNIfA="
   ],
   [
    "./src/ui/widgets/calendarDayPicker/calendarDayPicker.css",
@@ -1379,7 +1383,7 @@
   ],
   [
    "./src/ui/widgets/floatingMenuButton/floatingMenuButton.css",
-   "1YmLcIPM4q1wbWOYeT/kOPd7NABYdnJ0yTXmJfo8bxI="
+   "t0udymTKXJLCrWDpM0bvJcVoc/NxgrBvqC26SY+Eqss="
   ],
   [
    "./src/ui/widgets/floatingMenuButton/renderFloatingMenuButton.js",
@@ -1431,11 +1435,11 @@
   ],
   [
    "./src/ui/widgets/openEntriesPopOver/openEntriesPopOver.css",
-   "aZUNb+pM9pnKf6G/eujzxUmoavmoWCeP8sAa+4C5Gz0="
+   "w8GWYqDaC07J8du4YprzL6dmYepZBT0WbturwxxF0dU="
   ],
   [
    "./src/ui/widgets/openEntriesPopOver/renderOpenEntriesPopOver.js",
-   "oMD87muN3u0+bMRQx/KkJ2F9KhZq3KZBBO7oqsvQ+LE="
+   "2rdnQy3h4YOX4umrrsAAt+9AF4Nfu4wIA5c7Q9oiGiw="
   ],
   [
    "./src/ui/widgets/overwriteWarningOverlay/renderOverwriteExistingLocalUserDataWarningOverlay.js",
@@ -1519,7 +1523,7 @@
   ],
   [
    "./src/ui/widgets/topicEntryForm/renderTopicEntryForm.js",
-   "+6C3vp0Jpj90nz6jtpbptgH+A90Hy/YojoRMDUplpeM="
+   "z3/rCCn9In3ed+Ai++J6emAgDcklj25Hxkhz65MWZmI="
   ],
   [
    "./src/ui/widgets/topicEntryForm/renderTopicEntrySymptom.js",
@@ -1527,7 +1531,7 @@
   ],
   [
    "./src/ui/widgets/topicEntryForm/topicEntryForm.css",
-   "xD/8ZmX0FKrnY5G+2OXFjOi/5sqVJ4ikI058iUoeTQ4="
+   "c2Ut6jnmCN4RBQBluz+8ctwM3maKJCjwnEMLtb3ykhY="
   ],
   [
    "./src/ui/widgets/topicSelection/renderTopicSelection.js",

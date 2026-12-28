@@ -20,6 +20,7 @@
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { fitDetailsIntoEntryTimes } from '../../../topics/fitDetailsIntoEntryTimes.js'
 import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
+import { describeAutomaticEnd } from '../../formatting/describeAutomaticEnd.js'
 import { renderConfirmationOverlay } from '../confirmationOverlay/renderConfirmationOverlay.js'
 import { readCurrentMinute } from '../dateAndTimeRows/readCurrentMinute.js'
 import { renderDateAndTimeRows } from '../dateAndTimeRows/renderDateAndTimeRows.js'
@@ -55,6 +56,8 @@ export function renderTopicEntryForm(formElement, { entry, detailTemplates, canH
 
   const contentElement = appendElement(formElement, 'div', 'bt-topic-entry-form-content')
   const timesElement = appendElement(contentElement, 'div', 'bt-topic-entry-form-times')
+  const rowsHostElement = appendElement(timesElement, 'div', '')
+  const automaticEndElement = appendElement(timesElement, 'p', 'bt-topic-entry-form-automatic-end')
   const messageElement = appendElement(contentElement, 'p', 'bt-topic-entry-form-message', '')
   messageElement.setAttribute('role', 'status')
   const symptomsElement = appendElement(contentElement, 'div', 'bt-topic-entry-form-symptoms')
@@ -62,10 +65,14 @@ export function renderTopicEntryForm(formElement, { entry, detailTemplates, canH
 
   const isRange = () => acceptedTimes.until !== undefined
   const readSpan = (times) => readTopicEntryTimes({ ...times, autoEndMinutes, details: [] })
-  // An end the entry got by itself is shown like any other.
+  // An end the entry got by itself is shown like any other, with a note.
   function listShownTimes(times) {
     const { endedAt, isOpen } = readSpan(times)
     return { startedAt: times.timestamp, endedAt: times.until === null && !isOpen ? endedAt : times.until }
+  }
+  function showWhetherEndIsAutomatic() {
+    automaticEndElement.hidden = !readSpan(acceptedTimes).endIsAutomatic
+    automaticEndElement.textContent = describeAutomaticEnd(autoEndMinutes) + '. Change the end if it was another time.'
   }
   // A symptom gets the time it is now, or for an entry in the past its start.
   const suggestTime = () => (readSpan(acceptedTimes).isOpen ? readCurrentMinute() : acceptedTimes.timestamp)
@@ -151,6 +158,7 @@ export function renderTopicEntryForm(formElement, { entry, detailTemplates, canH
   function acceptTimes(changedTimes) {
     acceptedTimes = changedTimes
     timeRows.showTimes(listShownTimes(acceptedTimes))
+    showWhetherEndIsAutomatic()
     rerenderAddBlock()
   }
   const showFormerTimes = () => timeRows.showTimes(listShownTimes(acceptedTimes))
@@ -185,7 +193,7 @@ export function renderTopicEntryForm(formElement, { entry, detailTemplates, canH
     else askThenContinue(describeTimeChanges(changes), applyChange, showFormerTimes)
   }
 
-  const timeRows = renderDateAndTimeRows(timesElement, {
+  const timeRows = renderDateAndTimeRows(rowsHostElement, {
     times: listShownTimes(acceptedTimes), canHaveRange, endCanBeEmpty: true
   }, {
     onTimesChanged({ startedAt, endedAt }) {
@@ -201,6 +209,8 @@ export function renderTopicEntryForm(formElement, { entry, detailTemplates, canH
       } else changeRange(changedTimes)
     }
   })
+
+  showWhetherEndIsAutomatic()
 
   // --- Saving
 

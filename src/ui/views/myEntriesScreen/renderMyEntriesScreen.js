@@ -15,6 +15,7 @@
 import { buildReadableTopicColor } from '../../../options/buildReadableTopicColor.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
+import { describeAutomaticEnd } from '../../formatting/describeAutomaticEnd.js'
 import { describeNumbersOfDetails } from '../../formatting/describeNumbersOfDetails.js'
 import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
 
@@ -142,6 +143,12 @@ export function renderMyEntriesScreen(rootElement, applicationState, eventCallba
       dateSpan.className = 'bt-my-entries-screen-entry-row-date'
       dateSpan.textContent = formatEntryDateTime(userEntry.timestamp) + describeEnd(entryTimes)
       rowButtonElement.appendChild(dateSpan)
+      if (entryTimes.endIsAutomatic) {
+        const automaticEndSpan = ownerDocument.createElement('span')
+        automaticEndSpan.className = 'bt-my-entries-screen-entry-row-automatic-end'
+        automaticEndSpan.textContent = describeAutomaticEnd(userEntry.autoEndMinutes)
+        rowButtonElement.appendChild(automaticEndSpan)
+      }
       const topicSpan = ownerDocument.createElement('span')
       topicSpan.className = 'bt-my-entries-screen-entry-row-topic'
       topicSpan.textContent = userEntry.topicName

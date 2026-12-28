@@ -21,7 +21,7 @@ function splitIntoLocalDateAndTime(isoTimestamp) {
 }
 
 function buildRowsOfTopicEntry(userEntry, currentTime) {
-  const { startedAt, endedAt, isOpen, details } = readTopicEntryTimes(userEntry, currentTime)
+  const { startedAt, endedAt, isOpen, endIsAutomatic, details } = readTopicEntryTimes(userEntry, currentTime)
   const buildRow = (rowStart, rowEnd, detailName, numberValue, textValue) => (
     [...splitIntoLocalDateAndTime(rowStart), rowEnd ? splitIntoLocalDateAndTime(rowEnd).join(' ') : '', userEntry.topicName, detailName, numberValue, textValue]
   )
@@ -31,7 +31,8 @@ function buildRowsOfTopicEntry(userEntry, currentTime) {
     oneDetail.startedAt, readEnd(oneDetail.endedAt), oneDetail.detailName, oneDetail.numericValue,
     [oneDetail.unit && '°' + oneDetail.unit, oneDetail.textValue].filter(Boolean).join(' ')
   ))
-  if (endedAt !== null || rows.length === 0) rows.unshift(buildRow(startedAt, readEnd(endedAt), '', '', isOpen ? 'No end yet' : ''))
+  const describeEnd = () => (isOpen ? 'No end yet' : endIsAutomatic ? 'Ended automatically' : '')
+  if (endedAt !== null || rows.length === 0) rows.unshift(buildRow(startedAt, readEnd(endedAt), '', '', describeEnd()))
   return rows
 }
 

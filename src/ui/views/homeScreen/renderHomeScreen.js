@@ -138,6 +138,8 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
           useCompactLayout: true,
           fillsItsPlace: true,
           lockVerticalDrag: true,
+          // The list of open entries opens over Home, which then stays.
+          comesBackAfterPop: true,
           bubbleColorHex: rootTopic.color?.hex
         },
         {

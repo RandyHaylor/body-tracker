@@ -1,5 +1,6 @@
 // From when to when a topic entry and each of its symptoms lasted. Everything
-// that needs these times gets them here; nothing else reads `until`.
+// that needs these times gets them here. Whether an end was given at all is also
+// read by listOpenEntriesOfTopic.js.
 //   An entry is stored as:
 //     timestamp            when it was, or when it started
 //     until                only with a time range: its end, or null for none given
@@ -10,6 +11,7 @@
 // The auto-end is worked out here and never stored, so it follows the start.
 //
 // Returns { startedAt, endedAt (null: one moment), isOpen (still going on),
+//           endIsAutomatic (it ended by itself; gone once the user gives an end),
 //           details: [{ ...detail, startedAt, endedAt (null: one moment) }] }.
 
 import { clampAutoEndMinutes } from './clampAutoEndMinutes.js'
@@ -21,7 +23,7 @@ export function readTopicEntryTimes(userEntry, currentTime = new Date().toISOStr
   const { timestamp: startedAt, until, autoEndMinutes } = userEntry
   const storedDetails = userEntry.details || []
   if (until === undefined) {
-    return { startedAt, endedAt: null, isOpen: false, details: storedDetails.map((oneDetail) => ({ ...oneDetail, startedAt, endedAt: null })) }
+    return { startedAt, endedAt: null, isOpen: false, endIsAutomatic: false, details: storedDetails.map((oneDetail) => ({ ...oneDetail, startedAt, endedAt: null })) }
   }
 
   let endedAt = until
@@ -40,7 +42,7 @@ export function readTopicEntryTimes(userEntry, currentTime = new Date().toISOStr
     return { startedAt, endedAt }
   }
   return {
-    startedAt, endedAt, isOpen,
+    startedAt, endedAt, isOpen, endIsAutomatic: until === null && !isOpen,
     details: fitDetailsIntoEntryTimes(storedDetails, { startedAt, endedAt }).details
       .map((oneDetail) => ({ ...oneDetail, ...readDetailSpan(oneDetail) }))
   }

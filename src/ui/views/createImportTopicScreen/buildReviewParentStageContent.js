@@ -4,6 +4,7 @@
 // onColorButtonClicked and onNextRequested get what was changed.
 
 import { pickReadableTextColor } from '../../../colors/pickReadableTextColor.js'
+import { defaultTopicColor } from '../../../colors/topicColorPalette.js'
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
 import { clampAutoEndMinutes } from '../../../topics/clampAutoEndMinutes.js'
 import topicTimeRange from '../../../topics/topicTimeRange.json' with { type: 'json' }
@@ -92,7 +93,7 @@ export function buildReviewParentStageContent(ownerDocument, currentTemplate, st
   colorButton.type = 'button'
   colorButton.className = 'bt-create-import-topic-screen-color-button'
   colorButton.textContent = COLOR_BUTTON_LABEL_TEXT
-  const initialColorHex = (currentTemplate.color && currentTemplate.color.hex) || '#8f7cb5'
+  const initialColorHex = (currentTemplate.color && currentTemplate.color.hex) || defaultTopicColor.hex
   colorButton.style.backgroundColor = initialColorHex
   colorButton.style.setProperty('--topic-text-color', pickReadableTextColor(initialColorHex))
   colorButton.addEventListener('click', () => stageEventHandlers.onColorButtonClicked(readEditedTopic()))
