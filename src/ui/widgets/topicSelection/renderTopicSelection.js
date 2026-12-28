@@ -17,15 +17,15 @@ export function renderTopicSelection(rootElement, { topicNames, hiddenTopicNames
     return createdElement
   }
 
-  const selectionElement = appendElement(rootElement, 'div', 'bt-topic-selection')
-  const cardElement = appendElement(selectionElement, 'div', 'bt-topic-selection-card')
+  const selectionElement = appendElement(rootElement, 'div', 'bt-topic-selection bt-pop-up')
+  const cardElement = appendElement(selectionElement, 'div', 'bt-topic-selection-card bt-pop-up-card')
   cardElement.setAttribute('role', 'dialog')
   cardElement.setAttribute('aria-modal', 'true')
   cardElement.setAttribute('aria-label', 'Topics to show')
   appendElement(cardElement, 'h3', 'bt-topic-selection-title', 'Topics to show')
   appendElement(cardElement, 'p', 'bt-topic-selection-note', 'In My Cycle: for each day, each cycle and each phase. Your entries stay as they are.')
 
-  const listElement = appendElement(cardElement, 'div', 'bt-topic-selection-list')
+  const listElement = appendElement(cardElement, 'div', 'bt-topic-selection-list bt-scrolling-content')
   for (const oneName of topicNames) {
     const topicRow = appendElement(listElement, 'div', 'bt-topic-selection-row')
     appendElement(topicRow, 'span', 'bt-topic-selection-name', oneName)
@@ -43,7 +43,8 @@ export function renderTopicSelection(rootElement, { topicNames, hiddenTopicNames
     selectionElement.remove()
     eventCallbacks.onDone([...hiddenNames].sort())
   }
-  const doneButton = appendElement(cardElement, 'button', 'bt-topic-selection-done-button', 'Done')
+  const actionBar = appendElement(cardElement, 'div', 'bt-fixed-bottom-action-bar')
+  const doneButton = appendElement(actionBar, 'button', 'bt-topic-selection-done-button', 'Done')
   doneButton.addEventListener('click', finishSelection)
   selectionElement.addEventListener('click', (clickEvent) => {
     if (clickEvent.target === selectionElement) finishSelection()

@@ -21,7 +21,7 @@ export function renderPeriodQuestionWizard(rootElement, applicationState, eventC
   let chosenStartDate = null
 
   const wizardElement = ownerDocument.createElement('div')
-  wizardElement.className = 'bt-period-question-wizard'
+  wizardElement.className = 'bt-period-question-wizard bt-pop-up'
   wizardElement.setAttribute('role', 'dialog')
   wizardElement.setAttribute('aria-modal', 'true')
   rootElement.appendChild(wizardElement)
@@ -38,17 +38,18 @@ export function renderPeriodQuestionWizard(rootElement, applicationState, eventC
   function appendCardWithTitle(titleText, helpText) {
     wizardElement.replaceChildren()
     wizardElement.setAttribute('aria-label', titleText)
-    const cardElement = appendElement(wizardElement, 'div', 'bt-period-question-wizard-card')
-    appendElement(cardElement, 'h2', 'bt-cycle-setup-question-title', titleText)
-    appendElement(cardElement, 'p', 'bt-cycle-setup-help', helpText)
-    return cardElement
+    const cardElement = appendElement(wizardElement, 'div', 'bt-period-question-wizard-card bt-pop-up-card')
+    const contentElement = appendElement(cardElement, 'div', 'bt-period-question-wizard-content bt-scrolling-content')
+    appendElement(contentElement, 'h2', 'bt-cycle-setup-question-title', titleText)
+    appendElement(contentElement, 'p', 'bt-cycle-setup-help', helpText)
+    return { cardElement, contentElement }
   }
 
   function showPeriodQuestion() {
-    const cardElement = appendCardWithTitle(
+    const { cardElement } = appendCardWithTitle(
       isNotHavingPeriods ? 'Did “Not having periods” end, or is this not a period?' : 'Is this your period?', 'You logged flow on ' + formatCalendarDateRange(bleeding.startDate, bleeding.endDate) + '.'
     )
-    const buttonRow = appendElement(cardElement, 'div', 'bt-period-question-wizard-button-row' + (isNotHavingPeriods ? ' bt-period-question-wizard-button-row--long' : ''))
+    const buttonRow = appendElement(cardElement, 'div', 'bt-fixed-bottom-action-bar bt-period-question-wizard-button-row' + (isNotHavingPeriods ? ' bt-period-question-wizard-button-row--long' : ''))
     appendElement(buttonRow, 'button', 'bt-cycle-setup-not-sure-button', isNotHavingPeriods ? 'This is not a period' : 'No')
       .addEventListener('click', () => eventCallbacks.onPeriodDenied())
     appendElement(buttonRow, 'button', 'bt-cycle-setup-forward-button', isNotHavingPeriods ? 'It ended, this is my period' : 'Yes').addEventListener('click', showStartQuestion)
@@ -65,8 +66,8 @@ export function renderPeriodQuestionWizard(rootElement, applicationState, eventC
 
   function showStartQuestion() {
     chosenStartDate = null
-    const cardElement = appendCardWithTitle('What day did it start?', 'You can change these dates later in My Cycle.')
-    renderCalendarDayPicker(cardElement, {
+    const { cardElement, contentElement } = appendCardWithTitle('What day did it start?', 'You can change these dates later in My Cycle.')
+    renderCalendarDayPicker(contentElement, {
       selectedDate: null,
       firstShownDate: bleeding.startDate,
       minimumDate: findEarliestStartDate(),
@@ -77,7 +78,7 @@ export function renderPeriodQuestionWizard(rootElement, applicationState, eventC
         saveButton.disabled = false
       }
     })
-    const buttonRow = appendElement(cardElement, 'div', 'bt-period-question-wizard-button-row')
+    const buttonRow = appendElement(cardElement, 'div', 'bt-fixed-bottom-action-bar bt-period-question-wizard-button-row')
     appendElement(buttonRow, 'button', 'bt-cycle-setup-not-sure-button', 'Back').addEventListener('click', showPeriodQuestion)
     const saveButton = appendElement(buttonRow, 'button', 'bt-cycle-setup-forward-button', 'Save')
     saveButton.disabled = true

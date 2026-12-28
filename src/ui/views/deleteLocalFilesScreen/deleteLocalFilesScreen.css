@@ -10,13 +10,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 1rem;
   width: 100%;
   padding: 2rem 0;
-  flex: 1;
-  min-height: 0;
 }
+
+.bt-delete-local-files-screen-container > * { flex: none; }
 
 .bt-delete-local-files-screen-heading {
   font-size: 2rem;
@@ -88,6 +88,7 @@
   padding: 1rem 0;
   width: 100%;
   max-width: 280px;
+  margin: 0 auto;
 }
 
 .bt-delete-local-files-screen-back-button {

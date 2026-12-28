@@ -30,7 +30,7 @@ export function renderExportDataHelpScreen(rootElement, applicationState, eventC
     return createdElement
   }
 
-  const screenContainer = appendElement(rootElement, 'div', 'bt-export-data-help-screen-container')
+  const screenContainer = appendElement(rootElement, 'div', 'bt-export-data-help-screen-container bt-scrolling-content')
   appendElement(screenContainer, 'h2', 'bt-export-data-help-screen-heading', 'Export Your Data')
 
   function appendSection(sectionName, titleText, bodyText) {
@@ -109,7 +109,8 @@ export function renderExportDataHelpScreen(rootElement, applicationState, eventC
     createdText: 'Archive created. If you share it, give the password separately, never in the same email.'
   })
 
-  appendElement(screenContainer, 'button', 'bt-export-data-help-screen-close-button', 'Close')
+  const actionBar = appendElement(rootElement, 'div', 'bt-fixed-bottom-action-bar')
+  appendElement(actionBar, 'button', 'bt-export-data-help-screen-close-button', 'Close')
     .addEventListener('click', () => eventCallbacks.onDone())
   const cleanupKeyboard = renderSecureKeyboardForFields(rootElement, [passwordField, repeatedPasswordField])
 

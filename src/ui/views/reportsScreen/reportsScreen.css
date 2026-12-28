@@ -3,7 +3,6 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  height: 100%;
 }
 
 .bt-reports-content {
@@ -17,6 +16,10 @@
 }
 
 .bt-reports-content > * { flex: none; }
+
+/* Create report, next to Back: on one line, also on a small phone. */
+.bt-reports-shell .bt-cycle-overview-add-button { white-space: nowrap; }
+.bt-reports-shell > .bt-fixed-bottom-action-bar > .bt-cycle-overview-add-button { flex: 1 0 auto; }
 .bt-reports-content[hidden] { display: none; }
 
 .bt-reports-title {

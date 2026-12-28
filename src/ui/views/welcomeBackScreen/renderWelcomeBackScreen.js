@@ -9,6 +9,7 @@
 // onUserSubmittedPasscode(passcode) may resolve to { passcodeIsWrong: true }: then
 // the user is told and can try again here.
 
+import { keepElementInViewWhileTyping } from '../../../secureInput/keepElementInViewWhileTyping.js'
 import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
 import { setActiveSecureFieldRegistration, subscribeToActiveSecureFieldChanges } from '../../../secureInput/secureInputActiveFieldRegistry.js'
@@ -30,7 +31,7 @@ export function renderWelcomeBackScreen(rootElement, applicationState, eventCall
   const { announceMessage } = createWrongPasscodeAnnouncer(ownerDocument)
 
   const screenContainer = ownerDocument.createElement('div')
-  screenContainer.className = 'bt-welcome-back-screen-container'
+  screenContainer.className = 'bt-welcome-back-screen-container bt-scrolling-content'
   rootElement.appendChild(screenContainer)
 
   const titleHeading = ownerDocument.createElement('h2')
@@ -67,7 +68,7 @@ export function renderWelcomeBackScreen(rootElement, applicationState, eventCall
 
   const actionButtonsContainer = ownerDocument.createElement('div')
   actionButtonsContainer.className = 'bt-welcome-back-screen-action-buttons bt-fixed-bottom-action-bar'
-  screenContainer.appendChild(actionButtonsContainer)
+  rootElement.appendChild(actionButtonsContainer)
 
   const otherWaysButtonElement = ownerDocument.createElement('button')
   otherWaysButtonElement.type = 'button'
@@ -87,6 +88,7 @@ export function renderWelcomeBackScreen(rootElement, applicationState, eventCall
   keyboardHostElement.className = 'bt-welcome-back-screen-keyboard-host'
   rootElement.appendChild(keyboardHostElement)
   const keyboardInstance = renderSecureOnScreenKeyboard(keyboardHostElement)
+  const stopKeepingCardInView = keepElementInViewWhileTyping(passcodeField, localLoginBlock)
 
   // Per v1: switching the active secure field clears any active validation error.
   const unsubscribeFromActiveFieldChanges = subscribeToActiveSecureFieldChanges(function clearValidationOnFieldFocusChange() {
@@ -144,6 +146,7 @@ export function renderWelcomeBackScreen(rootElement, applicationState, eventCall
     backButtonElement.removeEventListener('click', handleBackButtonClick)
     unsubscribeFromActiveFieldChanges()
     passcodeField.destroy()
+    stopKeepingCardInView()
     keyboardInstance.destroy()
     keyboardHostElement.remove()
     rootElement.classList.remove('bt-welcome-back-screen-shell')

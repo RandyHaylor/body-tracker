@@ -29,21 +29,18 @@
 }
 
 .bt-source-panel {
-  position: fixed;
-  inset: 0;
   z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
   background: var(--color-backdrop);
 }
 
-.bt-source-panel-card {
+.bt-source-panel-content {
   display: grid;
   gap: 0.8rem;
+}
+
+.bt-source-panel-card {
+  gap: 0.8rem;
   width: min(100%, 26rem);
-  max-height: 100%;
-  overflow-y: auto;
   box-sizing: border-box;
   padding: 1.1rem 1rem 1rem;
   border-radius: 20px;
@@ -105,10 +102,7 @@
   text-decoration: none;
 }
 
-/* Always in sight, however long the sources are. */
 .bt-source-panel-close-button {
-  position: sticky;
-  bottom: 0;
   padding: 0.8rem;
   border: none;
   border-radius: 999px;

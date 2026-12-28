@@ -9,7 +9,7 @@ import oneTabTexts from '../../../oneTab/oneTabTexts.json' with { type: 'json' }
 export function renderOtherTabScreen(rootElement, { browserHasLocks = true, placeWasLost, changeWasRefused, isWaiting }, eventCallbacks = {}) {
   const ownerDocument = rootElement.ownerDocument
   const screenElement = ownerDocument.createElement('main')
-  screenElement.className = 'bt-other-tab-screen'
+  screenElement.className = 'bt-other-tab-screen bt-pop-up'
 
   function appendElement(tagName, className, textContent) {
     const createdElement = ownerDocument.createElement(tagName)

@@ -4,9 +4,9 @@
   gap: 1.5rem;
   padding: 1rem;
   width: 100%;
-  /* As tall as its content, so the keyboard comes after it, not over it. */
-  flex: 1 0 auto;
 }
+
+.bt-export-data-help-screen-container > * { flex: none; }
 
 .bt-export-data-help-screen-heading {
   font-size: 1.3rem;

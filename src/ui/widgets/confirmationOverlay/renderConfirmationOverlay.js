@@ -15,18 +15,18 @@ export function renderConfirmationOverlay(rootElement, overlayOptions, eventCall
   const isPositive = Boolean(optionsToUse.positive)
 
   const overlayRoot = ownerDocument.createElement('div')
-  overlayRoot.className = 'bt-confirmation-overlay-root'
+  overlayRoot.className = 'bt-confirmation-overlay-root bt-pop-up'
 
   const backdropElement = ownerDocument.createElement('div')
   backdropElement.className = 'bt-confirmation-overlay-backdrop'
   overlayRoot.appendChild(backdropElement)
 
   const contentElement = ownerDocument.createElement('div')
-  contentElement.className = 'bt-confirmation-overlay-content'
+  contentElement.className = 'bt-confirmation-overlay-content bt-pop-up-card'
   overlayRoot.appendChild(contentElement)
 
   const messageElement = ownerDocument.createElement('p')
-  messageElement.className = 'bt-confirmation-overlay-message'
+  messageElement.className = 'bt-confirmation-overlay-message bt-scrolling-content'
   messageElement.textContent = messageText
   contentElement.appendChild(messageElement)
 
@@ -45,7 +45,7 @@ export function renderConfirmationOverlay(rootElement, overlayOptions, eventCall
   const checkWhetherTextIsTyped = () => !textField || textField.readBufferedContent().trim().toLowerCase() === textToType.toLowerCase()
 
   const buttonRowElement = ownerDocument.createElement('div')
-  buttonRowElement.className = 'bt-confirmation-overlay-button-row'
+  buttonRowElement.className = 'bt-confirmation-overlay-button-row bt-fixed-bottom-action-bar'
   contentElement.appendChild(buttonRowElement)
 
   const noButtonElement = ownerDocument.createElement('button')

@@ -29,7 +29,7 @@ export function renderExportTopicTemplateScreen(rootElement, applicationState, e
   let currentlySelectedRootTopicId = null
 
   const screenContainer = ownerDocument.createElement('div')
-  screenContainer.className = 'bt-export-topic-template-screen-container'
+  screenContainer.className = 'bt-export-topic-template-screen-container bt-screen-column'
 
   const screenHeading = ownerDocument.createElement('h2')
   screenHeading.className = 'bt-export-topic-template-screen-header'
@@ -37,7 +37,7 @@ export function renderExportTopicTemplateScreen(rootElement, applicationState, e
   screenContainer.appendChild(screenHeading)
 
   const viewBodyContainer = ownerDocument.createElement('div')
-  viewBodyContainer.className = 'bt-export-topic-template-screen-body'
+  viewBodyContainer.className = 'bt-export-topic-template-screen-body bt-scrolling-content'
   screenContainer.appendChild(viewBodyContainer)
 
   const actionButtonsContainer = ownerDocument.createElement('div')

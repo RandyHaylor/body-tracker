@@ -1,9 +1,6 @@
 .bt-refresh-app-overlay-root {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  --pop-up-space: 0rem;
+  justify-content: flex-start;
   z-index: 1000;
 }
 
@@ -24,9 +21,7 @@
   padding: 1.5rem;
   max-width: 320px;
   width: calc(100% - 2.5rem);
-  margin: 5rem auto 0;
-  display: flex;
-  flex-direction: column;
+  margin: 5rem auto 1rem;
   gap: 1.5rem;
 }
 
@@ -39,10 +34,11 @@
 }
 
 .bt-refresh-app-overlay-button-group {
-  display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
+
+.bt-refresh-app-overlay-button-group > button { flex: none; }
 
 .bt-refresh-app-overlay-refresh-button,
 .bt-refresh-app-overlay-cancel-button {

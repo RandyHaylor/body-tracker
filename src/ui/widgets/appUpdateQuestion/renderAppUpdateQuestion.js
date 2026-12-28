@@ -20,13 +20,13 @@ export function renderAppUpdateQuestion(rootElement, eventCallbacks) {
     return createdElement
   }
 
-  const overlayElement = appendElement(rootElement, 'div', 'bt-refresh-app-overlay-root')
+  const overlayElement = appendElement(rootElement, 'div', 'bt-refresh-app-overlay-root bt-pop-up')
   appendElement(overlayElement, 'div', 'bt-refresh-app-overlay-backdrop')
-  const dialogElement = appendElement(overlayElement, 'div', 'bt-refresh-app-overlay-dialog')
+  const dialogElement = appendElement(overlayElement, 'div', 'bt-refresh-app-overlay-dialog bt-pop-up-card')
   dialogElement.setAttribute('role', 'dialog')
-  const messageElement = appendElement(dialogElement, 'p', 'bt-refresh-app-overlay-message', QUESTION_TEXT)
+  const messageElement = appendElement(dialogElement, 'p', 'bt-refresh-app-overlay-message bt-scrolling-content', QUESTION_TEXT)
   messageElement.setAttribute('role', 'status')
-  const buttonGroupElement = appendElement(dialogElement, 'div', 'bt-refresh-app-overlay-button-group')
+  const buttonGroupElement = appendElement(dialogElement, 'div', 'bt-refresh-app-overlay-button-group bt-fixed-bottom-action-bar')
   const updateButton = appendElement(buttonGroupElement, 'button', 'bt-refresh-app-overlay-refresh-button', 'Update')
   const declineButton = appendElement(buttonGroupElement, 'button', 'bt-refresh-app-overlay-cancel-button', 'Not now')
 

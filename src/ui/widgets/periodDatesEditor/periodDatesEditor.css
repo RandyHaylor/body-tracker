@@ -2,3 +2,14 @@
   display: grid;
   gap: 0.7rem;
 }
+
+.bt-period-dates-editor-buttons {
+  display: grid;
+  gap: 0.7rem;
+  /* What scrolls under it ends a little above the buttons. */
+  margin: -0.6rem 0;
+  padding: 0.6rem 0;
+  /* Over the space at the lower edge of the page too. */
+  bottom: -0.5rem;
+  background: var(--color-surface);
+}

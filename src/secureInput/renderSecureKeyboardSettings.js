@@ -17,15 +17,17 @@ export function renderSecureKeyboardSettings(ownerDocument, eventCallbacks) {
     return createdElement
   }
 
-  const popUpElement = appendElement(ownerDocument.body, 'div', 'secure-keyboard-settings')
+  const popUpElement = appendElement(ownerDocument.body, 'div', 'secure-keyboard-settings bt-pop-up')
   popUpElement.setAttribute('role', 'dialog')
   popUpElement.setAttribute('aria-label', 'Keyboard settings')
-  const panelElement = appendElement(popUpElement, 'div', 'secure-keyboard-settings-panel')
-  appendElement(panelElement, 'h2', 'secure-keyboard-settings-title', 'Keyboard settings')
+  const panelElement = appendElement(popUpElement, 'div', 'secure-keyboard-settings-panel bt-pop-up-card')
+  const contentElement = appendElement(panelElement, 'div', 'secure-keyboard-settings-content bt-scrolling-content')
+  appendElement(contentElement, 'h2', 'secure-keyboard-settings-title', 'Keyboard settings')
 
-  const cleanupSwitches = renderSecureKeyboardSwitches(panelElement, popUpElement)
+  const cleanupSwitches = renderSecureKeyboardSwitches(contentElement, popUpElement)
 
-  const doneButton = appendElement(panelElement, 'button', 'secure-keyboard-settings-done bt-themed-back-button', 'Done')
+  const actionBar = appendElement(panelElement, 'div', 'bt-fixed-bottom-action-bar')
+  const doneButton = appendElement(actionBar, 'button', 'secure-keyboard-settings-done bt-themed-back-button', 'Done')
   doneButton.addEventListener('click', () => eventCallbacks.onCloseRequested())
   doneButton.focus()
 

@@ -1,16 +1,15 @@
 .bt-period-question-wizard {
-  position: fixed;
-  inset: 0;
   z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  overflow-y: auto;
   background: color-mix(in srgb, var(--color-shade) 75%, transparent);
 }
 
-.bt-period-question-wizard-card {
+/* In it: what scrolls, then the buttons. */
+.bt-period-question-wizard-content {
   display: grid;
+  gap: 0.9rem;
+}
+
+.bt-period-question-wizard-card {
   gap: 0.9rem;
   width: 100%;
   max-width: 24rem;
@@ -30,7 +29,6 @@
   display: grid;
   gap: 1rem;
   max-height: 55dvh;
-  overflow-y: auto;
 }
 
 .bt-missed-periods-question-row {

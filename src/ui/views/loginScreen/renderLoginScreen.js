@@ -18,6 +18,7 @@
 // passcode label text and disables the delete button when there is no
 // local data to act on (mirrors v1's hasLocalData prop).
 
+import { keepElementInViewWhileTyping } from '../../../secureInput/keepElementInViewWhileTyping.js'
 import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
 import { setActiveSecureFieldRegistration, subscribeToActiveSecureFieldChanges } from '../../../secureInput/secureInputActiveFieldRegistry.js'
@@ -166,6 +167,7 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
   keyboardHostElement.className = 'bt-login-screen-keyboard-host'
   rootElement.appendChild(keyboardHostElement)
   const keyboardInstance = renderSecureOnScreenKeyboard(keyboardHostElement)
+  const stopKeepingCardInView = keepElementInViewWhileTyping(passcodeField, localLoginBlock)
 
   // Per v1: switching the active secure field clears any active validation error.
   const unsubscribeFromActiveFieldChanges = subscribeToActiveSecureFieldChanges(function clearValidationOnFieldFocusChange() {
@@ -329,6 +331,7 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
     dismissActiveOverwriteWarningOverlayIfMounted()
     unsubscribeFromActiveFieldChanges()
     passcodeField.destroy()
+    stopKeepingCardInView()
     keyboardInstance.destroy()
     keyboardHostElement.remove()
     rootElement.classList.remove('bt-login-screen-shell')

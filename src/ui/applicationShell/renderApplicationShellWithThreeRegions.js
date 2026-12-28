@@ -6,6 +6,8 @@
 
 import { renderApplicationGlobalMenuBar } from '../applicationGlobalMenuBar/renderApplicationGlobalMenuBar.js'
 
+const MAIN_CONTENT_REGION_CLASS_NAME = 'application-main-content-region'
+
 export function renderApplicationShellWithThreeRegions(shellOptions) {
   const optionsToUse = shellOptions || {}
   const hostElement = optionsToUse.hostElement || document.body
@@ -17,7 +19,7 @@ export function renderApplicationShellWithThreeRegions(shellOptions) {
   topMenuRegionElement.className = 'application-top-menu-region'
 
   const mainContentRegionElement = document.createElement('main')
-  mainContentRegionElement.className = 'application-main-content-region'
+  mainContentRegionElement.className = MAIN_CONTENT_REGION_CLASS_NAME
 
   const bottomKeyboardRegionElement = document.createElement('footer')
   bottomKeyboardRegionElement.className = 'application-bottom-keyboard-region'
@@ -33,6 +35,8 @@ export function renderApplicationShellWithThreeRegions(shellOptions) {
 
   function replaceCurrentScreenInMainRegionWith(renderFunctionForScreen) {
     mainContentRegionElement.replaceChildren()
+    // Without the layout of the screen before.
+    mainContentRegionElement.className = MAIN_CONTENT_REGION_CLASS_NAME
     if (typeof renderFunctionForScreen === 'function') {
       renderFunctionForScreen(mainContentRegionElement)
     }

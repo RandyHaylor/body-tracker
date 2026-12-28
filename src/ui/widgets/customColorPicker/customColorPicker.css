@@ -1,16 +1,20 @@
 .bt-custom-color-picker {
-  position: fixed;
-  inset: 0;
   z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  overflow-y: auto;
   background: var(--color-backdrop);
 }
 
-.bt-custom-color-picker-card {
+.bt-custom-color-picker-content {
   display: grid;
+  gap: 1rem;
+}
+
+/* The handles reach over the edges of the square and the bar. */
+.bt-custom-color-picker-card > .bt-custom-color-picker-content {
+  margin: -4px -14px;
+  padding: 4px 14px;
+}
+
+.bt-custom-color-picker-card {
   gap: 1rem;
   width: 100%;
   max-width: 340px;

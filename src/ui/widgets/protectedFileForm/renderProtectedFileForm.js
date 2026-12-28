@@ -4,6 +4,7 @@
 //
 // Signature: renderProtectedFileForm(parentElement, formOptions, eventCallbacks)
 //   formOptions:    { titleText, choices: [{ choiceName, label, helpText }],
+//                     actionBar (the button goes there, so it is always visible),
 //                     firstChoiceName, buttonText, passwordPlaceholder, createdText }
 //   eventCallbacks: { findProblem(): text for the user or null,
 //                     createFile(choiceName, password): Promise of the file,
@@ -50,29 +51,34 @@ export function renderProtectedFileForm(parentElement, formOptions, eventCallbac
   const messageElement = appendElement(cardElement, 'p', 'bt-cycle-overview-note')
   messageElement.setAttribute('role', 'status')
 
-  const createButton = appendElement(cardElement, 'button', 'bt-cycle-overview-add-button', formOptions.buttonText)
+  const createButton = appendElement(formOptions.actionBar, 'button', 'bt-cycle-overview-add-button', formOptions.buttonText)
+  // The button is seen when the message is not.
+  function showMessage(messageText) {
+    messageElement.textContent = messageText
+    if (typeof messageElement.scrollIntoView === 'function') messageElement.scrollIntoView({ block: 'nearest' })
+  }
   createButton.addEventListener('click', async function createChosenFile() {
     if (isCreating) return
     const password = passwordField.readBufferedContent()
     const problemText = eventCallbacks.findProblem()
       || describeFilePasswordProblem(password, repeatedPasswordField.readBufferedContent(), eventCallbacks.checkWhetherIsAppPasscode)
     if (problemText) {
-      messageElement.textContent = problemText
+      showMessage(problemText)
       return
     }
     isCreating = true
     createButton.disabled = true
-    messageElement.textContent = 'Creating the file…'
+    showMessage('Creating the file…')
     logStep('Creating a password-protected file', { 'kind': chosenName })
     try {
       eventCallbacks.onFileReady(await eventCallbacks.createFile(chosenName, password))
       passwordField.clearBuffer()
       repeatedPasswordField.clearBuffer()
-      messageElement.textContent = formOptions.createdText
+      showMessage(formOptions.createdText)
       logStep('The file is ready to be saved')
     } catch (creationError) {
       logProblem('The file could not be created', creationError)
-      messageElement.textContent = 'The file could not be created. Nothing was saved.'
+      showMessage('The file could not be created. Nothing was saved.')
     }
     isCreating = false
     createButton.disabled = false
@@ -84,5 +90,6 @@ export function renderProtectedFileForm(parentElement, formOptions, eventCallbac
     passwordField.destroy()
     repeatedPasswordField.destroy()
     cardElement.remove()
+    createButton.remove()
   }
 }

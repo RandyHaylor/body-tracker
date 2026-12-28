@@ -16,6 +16,22 @@
   padding: 2rem 0;
 }
 
+.bt-tutorial-screen-container.bt-scrolling-content {
+  justify-content: safe center;
+  flex: 1 1 auto;
+}
+
+.bt-tutorial-screen-container > * { flex: none; }
+
+.bt-tutorial-screen-choices {
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 0.75rem 0;
+}
+
 .bt-tutorial-screen-bubble-host {
   display: flex;
   flex-direction: column;

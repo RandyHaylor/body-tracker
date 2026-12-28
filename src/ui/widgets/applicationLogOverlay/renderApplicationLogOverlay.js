@@ -22,18 +22,20 @@ export function renderApplicationLogOverlay(overlayOptions) {
   const onCloseClickedCallback = optionsToUse.onCloseClicked
 
   const rootOverlayElement = document.createElement('div')
-  rootOverlayElement.className = 'bt-application-log-overlay-root'
-
-  const closeButtonElement = document.createElement('button')
-  closeButtonElement.type = 'button'
-  closeButtonElement.className = 'bt-application-log-overlay-close-button'
-  closeButtonElement.setAttribute('aria-label', 'Close application log overlay')
-  closeButtonElement.textContent = '×'
-  rootOverlayElement.appendChild(closeButtonElement)
+  rootOverlayElement.className = 'bt-application-log-overlay-root bt-pop-up'
 
   const entriesContainerElement = document.createElement('div')
-  entriesContainerElement.className = 'bt-application-log-overlay-entries-container'
+  entriesContainerElement.className = 'bt-application-log-overlay-entries-container bt-scrolling-content'
   rootOverlayElement.appendChild(entriesContainerElement)
+
+  const actionBarElement = document.createElement('div')
+  actionBarElement.className = 'bt-application-log-overlay-action-bar bt-fixed-bottom-action-bar'
+  rootOverlayElement.appendChild(actionBarElement)
+  const closeButtonElement = document.createElement('button')
+  closeButtonElement.type = 'button'
+  closeButtonElement.className = 'bt-application-log-overlay-close-button bt-themed-back-button'
+  closeButtonElement.textContent = 'Close'
+  actionBarElement.appendChild(closeButtonElement)
 
   function rebuildEntriesContainerFromStore() {
     entriesContainerElement.textContent = ''

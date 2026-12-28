@@ -1,7 +1,7 @@
 // "Export this graph": as a picture, as data, or both, in a password-protected file.
 //
 // Signature: renderGraphExportForm(parentElement, graphState, eventCallbacks)
-//   graphState:     see buildGraphReport
+//   graphState:     see buildGraphReport; and actionBar, for Create file
 //   eventCallbacks: { onFileReady(file), checkWhetherIsAppPasscode(password) }
 // Returns a cleanup function.
 
@@ -29,7 +29,7 @@ export function renderGraphExportForm(parentElement, graphState, eventCallbacks)
     headerCard.appendChild(lineElement)
   }
   const cleanupFileForm = renderProtectedFileForm(parentElement, {
-    titleText: 'What to export', choices: CONTENT_CHOICES, firstChoiceName: 'both', buttonText: 'Create file', passwordPlaceholder: 'Password for this file',
+    titleText: 'What to export', choices: CONTENT_CHOICES, firstChoiceName: 'both', buttonText: 'Create file', actionBar: graphState.actionBar, passwordPlaceholder: 'Password for this file',
     createdText: 'File created. If you share it, give the password separately, never in the same email.'
   }, {
     findProblem: () => null,

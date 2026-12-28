@@ -33,7 +33,7 @@ export function renderCustomColorPicker(rootElement, { titleText, startColor }, 
 
   // onMoved(shareFromLeft, shareFromBottom) after a touch, onKeyMoved(-1 to 1, -1 to 1) after an arrow key.
   function appendSlider(className, sliderLabel, onMoved, onKeyMoved) {
-    const sliderElement = appendElement(cardElement, 'div', className)
+    const sliderElement = appendElement(contentElement, 'div', className)
     sliderElement.setAttribute('role', 'slider')
     sliderElement.setAttribute('aria-label', sliderLabel)
     sliderElement.tabIndex = 0
@@ -61,11 +61,12 @@ export function renderCustomColorPicker(rootElement, { titleText, startColor }, 
     return sliderElement
   }
 
-  const overlayElement = appendElement(rootElement, 'div', 'bt-custom-color-picker')
-  const cardElement = appendElement(overlayElement, 'div', 'bt-custom-color-picker-card')
+  const overlayElement = appendElement(rootElement, 'div', 'bt-custom-color-picker bt-pop-up')
+  const cardElement = appendElement(overlayElement, 'div', 'bt-custom-color-picker-card bt-pop-up-card')
+  const contentElement = appendElement(cardElement, 'div', 'bt-custom-color-picker-content bt-scrolling-content')
   cardElement.setAttribute('role', 'dialog')
   cardElement.setAttribute('aria-label', titleText)
-  appendElement(cardElement, 'h3', 'bt-custom-color-picker-title', titleText)
+  appendElement(contentElement, 'h3', 'bt-custom-color-picker-title', titleText)
   const squareElement = appendSlider('bt-custom-color-picker-square', 'Strength and brightness', function moveInSquare(fromLeft, fromBottom) {
     saturation = fromLeft
     brightness = fromBottom
@@ -80,8 +81,8 @@ export function renderCustomColorPicker(rootElement, { titleText, startColor }, 
   })
   hueElement.setAttribute('aria-valuemin', '0')
   hueElement.setAttribute('aria-valuemax', '360')
-  const sampleElement = appendElement(cardElement, 'p', 'bt-custom-color-picker-sample', 'Sample')
-  const buttonRow = appendElement(cardElement, 'div', 'bt-custom-color-picker-buttons')
+  const sampleElement = appendElement(contentElement, 'p', 'bt-custom-color-picker-sample', 'Sample')
+  const buttonRow = appendElement(cardElement, 'div', 'bt-custom-color-picker-buttons bt-fixed-bottom-action-bar')
   appendElement(buttonRow, 'button', 'bt-themed-back-button', 'Cancel').addEventListener('click', () => eventCallbacks.onCancelled())
   appendElement(buttonRow, 'button', 'bt-custom-color-picker-use-button', 'Use this color')
     .addEventListener('click', () => eventCallbacks.onColorChosen(readColor()))

@@ -166,10 +166,10 @@ export function renderConnectViaGoogleDriveScreen(rootElement, applicationState,
 
   function showOlderFileWarningOverlay() {
     olderFileOverlayElement = ownerDocument.createElement('div')
-    olderFileOverlayElement.className = 'bt-connect-via-google-drive-screen-older-file-overlay'
+    olderFileOverlayElement.className = 'bt-connect-via-google-drive-screen-older-file-overlay bt-pop-up'
 
     const dialogElement = ownerDocument.createElement('div')
-    dialogElement.className = 'bt-connect-via-google-drive-screen-older-file-dialog'
+    dialogElement.className = 'bt-connect-via-google-drive-screen-older-file-dialog bt-pop-up-card'
     olderFileOverlayElement.appendChild(dialogElement)
 
     const titleElement = ownerDocument.createElement('h3')
@@ -178,7 +178,7 @@ export function renderConnectViaGoogleDriveScreen(rootElement, applicationState,
     dialogElement.appendChild(titleElement)
 
     const messageElement = ownerDocument.createElement('p')
-    messageElement.className = 'bt-connect-via-google-drive-screen-older-file-message'
+    messageElement.className = 'bt-connect-via-google-drive-screen-older-file-message bt-scrolling-content'
     messageElement.textContent = OLDER_FILE_WARNING_MESSAGE_TEXT
     dialogElement.appendChild(messageElement)
 
@@ -187,14 +187,17 @@ export function renderConnectViaGoogleDriveScreen(rootElement, applicationState,
     confirmButton.className = 'bt-connect-via-google-drive-screen-older-file-confirm-button'
     confirmButton.textContent = OLDER_FILE_CONFIRM_BUTTON_LABEL_TEXT
     confirmButton.addEventListener('click', handleOlderFileConfirmed)
-    dialogElement.appendChild(confirmButton)
+    const actionBar = ownerDocument.createElement('div')
+    actionBar.className = 'bt-connect-via-google-drive-screen-older-file-buttons bt-fixed-bottom-action-bar'
+    actionBar.appendChild(confirmButton)
 
     const cancelButton = ownerDocument.createElement('button')
     cancelButton.type = 'button'
     cancelButton.className = 'bt-connect-via-google-drive-screen-older-file-cancel-button'
     cancelButton.textContent = OLDER_FILE_CANCEL_BUTTON_LABEL_TEXT
     cancelButton.addEventListener('click', handleOlderFileCancelled)
-    dialogElement.appendChild(cancelButton)
+    actionBar.appendChild(cancelButton)
+    dialogElement.appendChild(actionBar)
 
     rootElement.appendChild(olderFileOverlayElement)
   }

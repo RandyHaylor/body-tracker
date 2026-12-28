@@ -65,14 +65,10 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
   const ownerDocument = rootElement.ownerDocument || globalThis.document
   rootElement.classList.add('bt-create-import-topic-screen-shell')
 
-  // Three-region split-layout (mirrors the keyboard-aware shell pattern
-  // used by passcodeCreation/loginScreen): a scrollable content region
-  // takes the available height; the secure on-screen keyboard host sits
-  // in document flow below it (never overlaps content). Stage content is
-  // re-rendered into the scrollable-content-region across step transitions
-  // while the keyboard host stays mounted.
+  // What scrolls, then the buttons of the shown step, then the keyboard. A new
+  // step replaces the first two; the keyboard stays mounted.
   const scrollableContentRegionElement = ownerDocument.createElement('div')
-  scrollableContentRegionElement.className = 'bt-create-import-topic-screen-scrollable-content-region'
+  scrollableContentRegionElement.className = 'bt-create-import-topic-screen-scrollable-content-region bt-scrolling-content'
   rootElement.appendChild(scrollableContentRegionElement)
 
   const keyboardHostElement = ownerDocument.createElement('div')
@@ -178,7 +174,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
   const listMissingDetails = () => listMissingTopicDetails(applicationState.userEntries || [], formerTopic.name, currentTemplateBeingReviewed)
 
   // Once something was restored, the section keeps its height until the overview
-  // is left. Otherwise "Cancel Changes" would move up, under the finger.
+  // is left. Otherwise "Add Another Detail" would move up, under the finger.
   let restoreSectionHeight = 0
 
   // One removed just now comes back as it was, not as its entries describe it.
@@ -225,16 +221,26 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
     }
   }
 
+  let shownActionBar = null
+
   function rerenderForCurrentState() {
-    // Clear only the scrollable-content-region; the sibling keyboard host
-    // stays mounted so secure fields in the new stage stay wired up.
+    // The keyboard host stays mounted so secure fields in the new stage stay
+    // wired up.
     scrollableContentRegionElement.replaceChildren()
+    if (shownActionBar) shownActionBar.remove()
+    shownActionBar = null
 
     const screenContainer = ownerDocument.createElement('div')
     screenContainer.className = 'bt-create-import-topic-screen-container'
 
+    function showStage({ stageContainer, actionBar }) {
+      screenContainer.appendChild(stageContainer)
+      shownActionBar = actionBar
+      rootElement.insertBefore(actionBar, keyboardHostElement)
+    }
+
     if (isChoosingDefaultTemplate) {
-      screenContainer.appendChild(buildDefaultTemplatesStageContent(ownerDocument, loadAllDefaultTopicTemplates(), {
+      showStage(buildDefaultTemplatesStageContent(ownerDocument, loadAllDefaultTopicTemplates(), {
         onTemplateChosen(template) {
           isChoosingDefaultTemplate = false
           startWithTemplate(template)
@@ -250,7 +256,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
         }
       }))
     } else if (currentFlowState.step === 'idle') {
-      const idleStageElement = buildIdleStageContent(ownerDocument, {
+      showStage(buildIdleStageContent(ownerDocument, {
         onBackRequested() {
           if (eventCallbacks && typeof eventCallbacks.onCancelled === 'function') {
             eventCallbacks.onCancelled()
@@ -292,8 +298,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
       }, {
         cycleCanBeAdded: Boolean(applicationState && applicationState.cycleCanBeAdded),
         temperatureCanBeAdded: Boolean(applicationState && applicationState.temperatureCanBeAdded)
-      })
-      screenContainer.appendChild(idleStageElement)
+      }))
     } else if (currentFlowState.step === 'waitingForImportFile') {
       const importStageBundle = buildImportStageContent(ownerDocument, {
         onSubmitImportRequested(effectiveJsonString) {
@@ -318,9 +323,9 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
           rerenderForCurrentState()
         }
       })
-      screenContainer.appendChild(importStageBundle.stageContainer)
+      showStage(importStageBundle)
     } else if (currentFlowState.step === 'validationFailed') {
-      const validationFailedElement = buildValidationFailedStageContent(
+      const validationFailedStage = buildValidationFailedStageContent(
         ownerDocument,
         currentFlowState.errors,
         {
@@ -335,7 +340,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
           }
         }
       )
-      screenContainer.appendChild(validationFailedElement)
+      showStage(validationFailedStage)
     } else if (currentFlowState.step === 'reviewingTopic') {
       if (isShowingFinalSummaryStage) {
         const summaryBundle = buildSummaryStageContent(ownerDocument, currentTemplateBeingReviewed, {
@@ -395,7 +400,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
             })
           }
         }, formerTopic ? { missingDetails: listMissingDetails(), restoreSectionHeight } : undefined)
-        screenContainer.appendChild(summaryBundle.stageContainer)
+        showStage(summaryBundle)
       } else if (currentReviewingChildIndex === null) {
         const reviewParentBundle = buildReviewParentStageContent(
           ownerDocument,
@@ -461,7 +466,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
             cancelLeadsHome: Boolean(applicationState && applicationState.cancelLeadsHome)
           }
         )
-        screenContainer.appendChild(reviewParentBundle.stageContainer)
+        showStage(reviewParentBundle)
       } else {
         const childTemplateList = currentTemplateBeingReviewed.children || []
         const currentChildTemplate = childTemplateList[currentReviewingChildIndex]
@@ -510,7 +515,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
             })
           }
         })
-        screenContainer.appendChild(reviewDetailBundle.stageContainer)
+        showStage(reviewDetailBundle)
       }
     } else {
       // Transient pass-through stages (loadingDefaultTemplate, validatingTemplate,

@@ -1,4 +1,4 @@
-// Lists root topics; tapping one opens an inline confirmation that, on
+// Lists root topics; tapping one opens a confirmation above Back that, on
 // confirm, fires onTopicRemovalRequested(topicId). Mirrors v1:
 // migrane-tracker_t_stitch/src/components/RemoveTopicsScreen.vue.
 //
@@ -29,7 +29,7 @@ export function renderRemoveTopicsScreen(rootElement, applicationState, eventCal
   rootElement.replaceChildren()
 
   const screenContainer = ownerDocument.createElement('div')
-  screenContainer.className = 'bt-remove-topics-screen-container'
+  screenContainer.className = 'bt-remove-topics-screen-container bt-screen-column'
 
   const screenHeading = ownerDocument.createElement('h2')
   screenHeading.className = 'bt-remove-topics-screen-header'
@@ -37,7 +37,7 @@ export function renderRemoveTopicsScreen(rootElement, applicationState, eventCal
   screenContainer.appendChild(screenHeading)
 
   const topicListContainer = ownerDocument.createElement('div')
-  topicListContainer.className = 'bt-remove-topics-screen-topic-list'
+  topicListContainer.className = 'bt-remove-topics-screen-topic-list bt-scrolling-content'
   screenContainer.appendChild(topicListContainer)
 
   const rootTopicList = filterRootTopicsFromUserTopics(applicationState && applicationState.userTopics)
@@ -95,7 +95,7 @@ export function renderRemoveTopicsScreen(rootElement, applicationState, eventCal
   function openConfirmationForTopic(targetTopic) {
     closeActiveConfirmation()
     const confirmationContainer = ownerDocument.createElement('div')
-    confirmationContainer.className = 'bt-remove-topics-screen-confirmation'
+    confirmationContainer.className = 'bt-remove-topics-screen-confirmation bt-fixed-bottom-action-bar'
 
     const confirmationMessageElement = ownerDocument.createElement('p')
     confirmationMessageElement.className = 'bt-remove-topics-screen-confirmation-message'
@@ -123,7 +123,7 @@ export function renderRemoveTopicsScreen(rootElement, applicationState, eventCal
     confirmNoButton.addEventListener('click', closeActiveConfirmation)
     confirmationContainer.appendChild(confirmNoButton)
 
-    screenContainer.appendChild(confirmationContainer)
+    screenContainer.insertBefore(confirmationContainer, actionButtonsContainer)
     activeConfirmationContainer = confirmationContainer
   }
 

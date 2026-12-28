@@ -18,12 +18,12 @@ export function renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSig
     return createdElement
   }
 
-  const overlayElement = appendElement(rootElement, 'div', 'bt-confirmation-overlay-root')
+  const overlayElement = appendElement(rootElement, 'div', 'bt-confirmation-overlay-root bt-pop-up')
   overlayElement.setAttribute('role', 'dialog')
   overlayElement.setAttribute('aria-modal', 'true')
   appendElement(overlayElement, 'div', 'bt-confirmation-overlay-backdrop')
-  const contentElement = appendElement(overlayElement, 'div', 'bt-confirmation-overlay-content')
-  const statusElement = appendElement(contentElement, 'p', 'bt-confirmation-overlay-message')
+  const contentElement = appendElement(overlayElement, 'div', 'bt-confirmation-overlay-content bt-pop-up-card')
+  const statusElement = appendElement(contentElement, 'p', 'bt-confirmation-overlay-message bt-scrolling-content')
   statusElement.setAttribute('role', 'status')
 
   const removeSignInStep = renderGoogleSignInStep(contentElement, { requestSignIn }, {
@@ -34,7 +34,7 @@ export function renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSig
     }
   })
 
-  const buttonRowElement = appendElement(contentElement, 'div', 'bt-confirmation-overlay-button-row')
+  const buttonRowElement = appendElement(contentElement, 'div', 'bt-confirmation-overlay-button-row bt-fixed-bottom-action-bar')
   const cancelButton = appendElement(buttonRowElement, 'button', 'bt-confirmation-overlay-no-button')
   cancelButton.type = 'button'
   cancelButton.textContent = CANCEL_BUTTON_TEXT

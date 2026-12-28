@@ -1,11 +1,7 @@
 .bt-export-topic-template-screen-container {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
   max-width: 320px;
   margin: 0 auto;
   padding: 0 20px;
-  flex: 1;
 }
 
 .bt-export-topic-template-screen-header {
@@ -19,9 +15,12 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  flex: 1;
-  min-height: 0;
+  /* Room for shadows and focus rings, and still as wide as Back. */
+  margin: -4px -4px 0;
+  padding: 4px;
 }
+
+.bt-export-topic-template-screen-body > button { flex: none; }
 
 .bt-export-topic-template-screen-topic-button {
   width: 100%;

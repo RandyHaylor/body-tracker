@@ -49,10 +49,12 @@ export function renderPeriodDatesEditor(rootElement, applicationState, eventCall
     })
     editorElement.appendChild(messageElement)
     if (showsOutlierSwitch) appendOutlierSwitch(editorElement)
+    // They stick to the lower edge: the calendar is higher than a small screen.
+    const actionBar = appendElement(editorElement, 'div', 'bt-period-dates-editor-buttons bt-fixed-bottom-action-bar bt-fixed-bottom-action-bar--in-page')
     if (handleNotSure) {
-      appendElement(editorElement, 'button', 'bt-cycle-setup-not-sure-button', 'Not sure').addEventListener('click', handleNotSure)
+      appendElement(actionBar, 'button', 'bt-cycle-setup-not-sure-button', 'Not sure').addEventListener('click', handleNotSure)
     }
-    const buttonRow = appendElement(editorElement, 'div', 'bt-period-question-wizard-button-row')
+    const buttonRow = appendElement(actionBar, 'div', 'bt-period-question-wizard-button-row')
     appendElement(buttonRow, 'button', 'bt-cycle-setup-not-sure-button', backText).addEventListener('click', handleBack)
     const forwardButton = appendElement(buttonRow, 'button', 'bt-cycle-setup-forward-button', forwardText)
     forwardButton.disabled = pickerOptions.selectedDate === null

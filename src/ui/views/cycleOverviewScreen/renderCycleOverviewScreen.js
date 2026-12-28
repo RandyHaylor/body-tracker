@@ -130,7 +130,7 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     const titleElement = appendElement(rootElement, 'h2', 'bt-cycle-overview-title')
     titleElement.setAttribute('aria-label', 'My Cycle')
     titleElement.innerHTML = 'My ' + buildMoonAsLetterCSvgMarkup() + '<span>ycle</span>'
-    const contentElement = appendElement(rootElement, 'div', 'bt-cycle-overview-content')
+    const contentElement = appendElement(rootElement, 'div', 'bt-cycle-overview-content bt-scrolling-content')
     if (shownTabName === 'Calendar') {
       renderCycleCalendarTab(contentElement, applicationState, {
         onDayRequested(calendarDate) {
@@ -153,7 +153,7 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
         onNotHavingPeriodsRequested: (startDate) => requestNotHavingPeriods(startDate, shownDate, 'Cycle')
       })
     }
-    const footerElement = appendElement(rootElement, 'div', 'bt-cycle-overview-footer')
+    const footerElement = appendElement(rootElement, 'div', 'bt-cycle-overview-footer bt-fixed-bottom-action-bar')
     appendNavigationRow(footerElement)
   }
   rerenderScreen()

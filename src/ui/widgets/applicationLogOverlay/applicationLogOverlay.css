@@ -1,48 +1,25 @@
 .bt-application-log-overlay-root {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  --pop-up-space: 0rem;
   background: var(--color-log-background);
   color: var(--color-text);
   z-index: 9999;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  /* Clear of the clock, the notch and the home bar; only the background is there. */
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
-.bt-application-log-overlay-close-button {
-  position: absolute;
-  top: calc(0.5rem + env(safe-area-inset-top));
-  right: calc(0.5rem + env(safe-area-inset-right));
-  background: transparent;
-  border: none;
-  font-size: 2rem;
-  line-height: 1;
-  width: 2.5rem;
-  height: 2.5rem;
-  cursor: pointer;
-  /* Inline style sets color: #e74c3c — duplicated here as the source of truth
-     for non-jsdom rendering. */
-  color: var(--color-danger);
-  z-index: 1;
+/* The buttons have the letters of the app, not of the log. */
+.bt-application-log-overlay-action-bar {
+  width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-.bt-application-log-overlay-close-button:hover {
-  background: color-mix(in srgb, var(--color-danger) 15%, transparent);
-  border-radius: 0.25rem;
+.bt-pop-up .bt-application-log-overlay-action-bar {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--color-line);
 }
 
 .bt-application-log-overlay-entries-container {
-  margin-top: 3rem;
+  width: 100%;
   padding: 0.75rem 1rem 1rem 1rem;
-  overflow-y: auto;
-  flex: 1 1 auto;
-  min-height: 0;
 }
 
 .bt-application-log-overlay-entry-row {

@@ -23,19 +23,22 @@ export function buildValidationFailedStageContent(ownerDocument, validationError
   }
   stageContainer.appendChild(errorListContainer)
 
+  const actionBar = ownerDocument.createElement('div')
+  actionBar.className = 'bt-create-import-topic-screen-action-bar bt-fixed-bottom-action-bar bt-create-import-topic-screen-action-bar--stacked'
+
   const cancelButton = ownerDocument.createElement('button')
   cancelButton.type = 'button'
   cancelButton.className = 'bt-create-import-topic-screen-validation-cancel-button'
   cancelButton.textContent = CANCEL_BUTTON_LABEL_TEXT
   cancelButton.addEventListener('click', stageEventHandlers.onCancelRequested)
-  stageContainer.appendChild(cancelButton)
+  actionBar.appendChild(cancelButton)
 
   const tryAgainButton = ownerDocument.createElement('button')
   tryAgainButton.type = 'button'
   tryAgainButton.className = 'bt-create-import-topic-screen-validation-try-again-button'
   tryAgainButton.textContent = TRY_AGAIN_BUTTON_LABEL_TEXT
   tryAgainButton.addEventListener('click', stageEventHandlers.onTryAgainRequested)
-  stageContainer.appendChild(tryAgainButton)
+  actionBar.appendChild(tryAgainButton)
 
-  return stageContainer
+  return { stageContainer, actionBar }
 }

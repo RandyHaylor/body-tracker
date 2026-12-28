@@ -120,8 +120,7 @@ export function buildReviewDetailStageContent(ownerDocument, stageData, stageEve
   stageContainer.appendChild(removeDetailButton)
 
   const actionButtonsContainer = ownerDocument.createElement('div')
-  actionButtonsContainer.className = 'bt-create-import-topic-screen-review-detail-action-buttons'
-  stageContainer.appendChild(actionButtonsContainer)
+  actionButtonsContainer.className = 'bt-create-import-topic-screen-action-bar bt-fixed-bottom-action-bar bt-create-import-topic-screen-action-buttons'
 
   const backButton = ownerDocument.createElement('button')
   backButton.type = 'button'
@@ -149,6 +148,7 @@ export function buildReviewDetailStageContent(ownerDocument, stageData, stageEve
 
   return {
     stageContainer,
+    actionBar: actionButtonsContainer,
     detailNameField,
     detailNumericEnabledCheckbox,
     detailTextEnabledCheckbox,

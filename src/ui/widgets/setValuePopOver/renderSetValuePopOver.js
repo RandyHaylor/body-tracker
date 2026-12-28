@@ -22,17 +22,18 @@ export function renderSetValuePopOver(rootElement, { titleText, hasOkButton }, e
     return createdElement
   }
 
-  const popOverElement = appendElement(rootElement, 'div', 'bt-set-value-pop-over')
-  const sheetElement = appendElement(popOverElement, 'div', 'bt-set-value-pop-over-sheet')
+  const popOverElement = appendElement(rootElement, 'div', 'bt-set-value-pop-over bt-pop-up')
+  const sheetElement = appendElement(popOverElement, 'div', 'bt-set-value-pop-over-sheet bt-pop-up-card')
+  const contentElement = appendElement(sheetElement, 'div', 'bt-scrolling-content')
   sheetElement.setAttribute('role', 'dialog')
   sheetElement.setAttribute('aria-modal', 'true')
   sheetElement.setAttribute('aria-label', titleText)
   sheetElement.tabIndex = -1
-  appendElement(sheetElement, 'h2', 'bt-set-value-pop-over-title', titleText)
-  const noteElement = appendElement(sheetElement, 'p', 'bt-set-value-pop-over-note', '')
+  appendElement(contentElement, 'h2', 'bt-set-value-pop-over-title', titleText)
+  const noteElement = appendElement(contentElement, 'p', 'bt-set-value-pop-over-note', '')
   noteElement.setAttribute('role', 'status')
-  const bodyElement = appendElement(sheetElement, 'div', '')
-  const lastRow = appendElement(sheetElement, 'div', 'bt-set-value-pop-over-last-row')
+  const bodyElement = appendElement(contentElement, 'div', '')
+  const lastRow = appendElement(sheetElement, 'div', 'bt-set-value-pop-over-last-row bt-fixed-bottom-action-bar')
 
   function closePopOver() {
     ownerDocument.removeEventListener('keydown', closeOnEscape)

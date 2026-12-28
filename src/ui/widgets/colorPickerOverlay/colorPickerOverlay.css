@@ -1,10 +1,6 @@
 .bt-color-picker-overlay-root {
-  position: fixed;
-  inset: 0;
+  --pop-up-space: 0rem;
   z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .bt-color-picker-overlay-backdrop {

@@ -48,7 +48,7 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
     return choiceButton
   }
 
-  const contentElement = appendElement(rootElement, 'div', 'bt-app-options-content')
+  const contentElement = appendElement(rootElement, 'div', 'bt-app-options-content bt-scrolling-content')
   appendElement(contentElement, 'h2', 'bt-app-options-title', 'App settings')
 
   const lockChoices = appendCard('Lock after', 'How long the app can be left alone before it locks and asks for your passcode.')

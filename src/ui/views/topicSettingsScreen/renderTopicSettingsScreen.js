@@ -32,9 +32,9 @@ export function renderTopicSettingsScreen(rootElement, applicationState, eventCa
     return createdElement
   }
 
-  const screenContainer = appendElement(rootElement, 'div', 'bt-remove-topics-screen-container bt-topic-settings-screen-container')
+  const screenContainer = appendElement(rootElement, 'div', 'bt-remove-topics-screen-container bt-screen-column')
   appendElement(screenContainer, 'h2', 'bt-remove-topics-screen-header', SCREEN_HEADER_TEXT)
-  const listElement = appendElement(screenContainer, 'div', 'bt-remove-topics-screen-topic-list')
+  const listElement = appendElement(screenContainer, 'div', 'bt-remove-topics-screen-topic-list bt-scrolling-content')
   const rootTopics = filterRootTopicsFromUserTopicList(applicationState.userTopics)
   if (rootTopics.length === 0) appendElement(listElement, 'p', 'bt-remove-topics-screen-empty-message', EMPTY_STATE_MESSAGE_TEXT)
   const { missingTopics = [], restored } = applicationState

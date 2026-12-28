@@ -10,23 +10,23 @@ export function renderRefreshAppOverlay(rootElement, overlayOptions, eventCallba
   const messageText = optionsToUse.message || ''
 
   const overlayContainer = ownerDocument.createElement('div')
-  overlayContainer.className = 'bt-refresh-app-overlay-root'
+  overlayContainer.className = 'bt-refresh-app-overlay-root bt-pop-up'
 
   const backdropElement = ownerDocument.createElement('div')
   backdropElement.className = 'bt-refresh-app-overlay-backdrop'
   overlayContainer.appendChild(backdropElement)
 
   const dialogElement = ownerDocument.createElement('div')
-  dialogElement.className = 'bt-refresh-app-overlay-dialog'
+  dialogElement.className = 'bt-refresh-app-overlay-dialog bt-pop-up-card'
   overlayContainer.appendChild(dialogElement)
 
   const messageElement = ownerDocument.createElement('p')
-  messageElement.className = 'bt-refresh-app-overlay-message'
+  messageElement.className = 'bt-refresh-app-overlay-message bt-scrolling-content'
   messageElement.textContent = messageText
   dialogElement.appendChild(messageElement)
 
   const buttonGroupElement = ownerDocument.createElement('div')
-  buttonGroupElement.className = 'bt-refresh-app-overlay-button-group'
+  buttonGroupElement.className = 'bt-refresh-app-overlay-button-group bt-fixed-bottom-action-bar'
   dialogElement.appendChild(buttonGroupElement)
 
   const refreshButtonElement = ownerDocument.createElement('button')

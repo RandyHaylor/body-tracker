@@ -4,7 +4,6 @@
 }
 
 .bt-app-options-content {
-  flex: 1 0 auto;
   display: grid;
   align-content: start;
   gap: 1rem;

@@ -69,8 +69,12 @@ export function renderGuidedTour(rootElement, { steps, finishButtonText }, event
   tipElement.setAttribute('aria-live', 'polite')
   const arrowElement = appendElement(tourElement, 'div', 'bt-guided-tour-arrow')
 
+  const tourStyle = ownerDocument.defaultView.getComputedStyle(tourElement)
+
   function placeTip() {
     const { left: tourLeft, width: screenWidth, height: screenHeight } = tourElement.getBoundingClientRect()
+    // The clock, the notch and the home bar.
+    const [spaceAbove, spaceUnder] = [tourStyle.paddingTop, tourStyle.paddingBottom].map((oneSpace) => parseFloat(oneSpace) || 0)
     const { width: tipWidth, height: tipHeight } = tipElement.getBoundingClientRect()
     if (targetElements.length === 0) {
       tipElement.style.top = (screenHeight - tipHeight) / 2 + 'px'
@@ -90,7 +94,7 @@ export function renderGuidedTour(rootElement, { steps, finishButtonText }, event
     const tipLeft = limitTo(targetCenter - tipWidth / 2, SPACE_TO_SCREEN_EDGE_PX, screenWidth - tipWidth - SPACE_TO_SCREEN_EDGE_PX)
     const tipTop = limitTo(
       isBelow ? target.bottom + SPACE_TO_TIP_PX : target.top - SPACE_TO_TIP_PX - tipHeight,
-      SPACE_TO_SCREEN_EDGE_PX, screenHeight - tipHeight - SPACE_TO_SCREEN_EDGE_PX
+      spaceAbove + SPACE_TO_SCREEN_EDGE_PX, screenHeight - spaceUnder - tipHeight - SPACE_TO_SCREEN_EDGE_PX
     )
     tipElement.style.top = tipTop + 'px'
     tipElement.style.left = tipLeft + 'px'

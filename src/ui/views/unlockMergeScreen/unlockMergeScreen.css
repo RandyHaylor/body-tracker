@@ -1,7 +1,6 @@
 .bt-unlock-merge-screen-shell {
   display: flex;
   flex-direction: column;
-  height: 100%;
 }
 
 .bt-unlock-merge-screen-container {
@@ -11,6 +10,10 @@
   gap: 1rem;
   padding: 1rem;
 }
+
+.bt-unlock-merge-screen-container > * { flex: none; }
+
+.bt-unlock-merge-screen-fixed-action-bar-region { justify-content: center; }
 
 .bt-unlock-merge-screen-header {
   font-size: 1.5rem;
@@ -44,4 +47,9 @@
 
 .bt-unlock-merge-screen-keyboard-host {
   width: 100%;
+}
+
+.bt-unlock-merge-screen-fixed-action-bar-region > .bt-unlock-merge-screen-cancel-button {
+  flex: none;
+  width: auto;
 }

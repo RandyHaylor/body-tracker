@@ -36,15 +36,16 @@ export function renderImportChoiceQuestion(rootElement, { passcodeIsDifferent },
     })
   }
 
-  const questionElement = appendElement(rootElement, 'div', 'bt-period-question-wizard')
+  const questionElement = appendElement(rootElement, 'div', 'bt-period-question-wizard bt-pop-up')
   questionElement.setAttribute('role', 'dialog')
   questionElement.setAttribute('aria-modal', 'true')
   questionElement.setAttribute('aria-label', TITLE_TEXT)
-  const cardElement = appendElement(questionElement, 'div', 'bt-period-question-wizard-card')
-  appendElement(cardElement, 'h2', 'bt-cycle-setup-question-title', TITLE_TEXT)
+  const cardElement = appendElement(questionElement, 'div', 'bt-period-question-wizard-card bt-pop-up-card')
+  const contentElement = appendElement(cardElement, 'div', 'bt-period-question-wizard-content bt-scrolling-content')
+  appendElement(contentElement, 'h2', 'bt-cycle-setup-question-title', TITLE_TEXT)
 
   function appendChoice(buttonText, extraClassName, noteText, handleTap) {
-    const choiceElement = appendElement(cardElement, 'div', 'bt-import-choice-question-choice')
+    const choiceElement = appendElement(contentElement, 'div', 'bt-import-choice-question-choice')
     appendElement(choiceElement, 'button', 'bt-cycle-setup-forward-button' + extraClassName, buttonText).addEventListener('click', handleTap)
     appendElement(choiceElement, 'p', 'bt-cycle-setup-help', noteText)
   }
@@ -53,7 +54,8 @@ export function renderImportChoiceQuestion(rootElement, { passcodeIsDifferent },
     () => eventCallbacks.onMergeChosen())
   appendChoice('Replace my data', ' bt-import-choice-question-replace-button',
     'Deletes everything in the app and puts the file\u2019s data in its place.', warnThenReplace)
-  appendElement(cardElement, 'button', 'bt-cycle-setup-not-sure-button', 'Cancel')
+  const actionBar = appendElement(cardElement, 'div', 'bt-fixed-bottom-action-bar')
+  appendElement(actionBar, 'button', 'bt-cycle-setup-not-sure-button', 'Cancel')
     .addEventListener('click', () => eventCallbacks.onCancelled())
 
   return function cleanupImportChoiceQuestion() {

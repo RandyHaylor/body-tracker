@@ -56,8 +56,11 @@ export function renderTutorialScreen(rootElement, applicationState, eventCallbac
       const pointList = appendElement(cardElement, 'ul', 'bt-tutorial-screen-question-points')
       for (const onePoint of step.points) appendElement(pointList, 'li', '', onePoint)
     }
+    // Long questions scroll; the answers stay where they are.
+    containerElement.classList.add('bt-scrolling-content')
+    const actionBar = appendElement(rootElement, 'div', 'bt-tutorial-screen-choices bt-fixed-bottom-action-bar')
     step.choices.forEach(({ label, goTo, action }, choiceIndex) => {
-      const choiceButton = appendElement(cardElement, 'button',
+      const choiceButton = appendElement(actionBar, 'button',
         'bt-tutorial-screen-choice-button' + (choiceIndex === 0 ? ' bt-tutorial-screen-choice-button--main' : ''), label)
       choiceButton.addEventListener('click', function answerQuestion() {
         if (goTo) showStep(steps.findIndex((oneStep) => oneStep.id === goTo))

@@ -30,12 +30,12 @@ export function renderOpenEntriesPopOver(rootElement, { topic, openEntries, temp
     return createdElement
   }
 
-  const popOverElement = appendElement(rootElement, 'div', 'bt-open-entries')
+  const popOverElement = appendElement(rootElement, 'div', 'bt-open-entries bt-pop-up')
   const removePopOver = () => popOverElement.remove()
   popOverElement.addEventListener('click', function closeOnTapOutside(clickEvent) {
     if (clickEvent.target === popOverElement) removePopOver()
   })
-  const cardElement = appendElement(popOverElement, 'div', 'bt-open-entries-card')
+  const cardElement = appendElement(popOverElement, 'div', 'bt-open-entries-card bt-pop-up-card')
   cardElement.setAttribute('role', 'dialog')
   cardElement.setAttribute('aria-modal', 'true')
   cardElement.setAttribute('aria-label', topic.name)
@@ -56,7 +56,7 @@ export function renderOpenEntriesPopOver(rootElement, { topic, openEntries, temp
   const boxElement = appendElement(cardElement, 'section', 'bt-open-entries-box')
   appendElement(boxElement, 'h3', 'bt-open-entries-heading', 'ACTIVE ENTRIES')
   appendElement(boxElement, 'p', 'bt-open-entries-note', 'Tap an entry to update it or set its end.')
-  const listElement = appendElement(boxElement, 'div', 'bt-open-entries-list')
+  const listElement = appendElement(boxElement, 'div', 'bt-open-entries-list bt-scrolling-content')
   listElement.setAttribute('role', 'list')
   for (const oneEntry of openEntries) {
     const startText = formatDateAndTime(oneEntry.timestamp)
@@ -88,6 +88,7 @@ export function renderOpenEntriesPopOver(rootElement, { topic, openEntries, temp
   legendElement.append('Hide')
   appendElement(legendElement, 'span', 'bt-open-entries-legend-icon').innerHTML = TRASH_ICON_SVG_MARKUP
   legendElement.append('Delete')
-  appendElement(cardElement, 'button', 'bt-open-entries-cancel-button bt-themed-back-button', 'Cancel').addEventListener('click', removePopOver)
+  const actionBar = appendElement(cardElement, 'div', 'bt-fixed-bottom-action-bar')
+  appendElement(actionBar, 'button', 'bt-open-entries-cancel-button bt-themed-back-button', 'Cancel').addEventListener('click', removePopOver)
   return removePopOver
 }

@@ -20,7 +20,7 @@ export function renderMissedPeriodsQuestion(rootElement, applicationState, event
   const titleText = estimates.length === 1 ? 'Estimated period in between' : 'Estimated periods in between'
 
   const questionElement = ownerDocument.createElement('div')
-  questionElement.className = 'bt-period-question-wizard'
+  questionElement.className = 'bt-period-question-wizard bt-pop-up'
   questionElement.setAttribute('role', 'dialog')
   questionElement.setAttribute('aria-modal', 'true')
   questionElement.setAttribute('aria-label', titleText)
@@ -92,14 +92,15 @@ export function renderMissedPeriodsQuestion(rootElement, applicationState, event
     showAnswer()
   }
 
-  const cardElement = appendElement(questionElement, 'div', 'bt-period-question-wizard-card')
+  const cardElement = appendElement(questionElement, 'div', 'bt-period-question-wizard-card bt-pop-up-card')
   appendElement(cardElement, 'h2', 'bt-cycle-setup-question-title', titleText)
   appendElement(cardElement, 'p', 'bt-cycle-setup-help',
     'You logged periods on ' + formatShortCalendarDate(earlierStartDate) + ' and ' + formatShortCalendarDate(laterStartDate) + '. The app estimates '
       + (estimates.length === 1 ? 'one around ' + formatShortCalendarDate(estimates[0].startDate) : estimates.length + ' in between') + '.')
-  const listElement = appendElement(cardElement, 'div', 'bt-missed-periods-question-list')
+  const listElement = appendElement(cardElement, 'div', 'bt-missed-periods-question-list bt-scrolling-content')
   estimates.forEach((oneEstimate, answerIndex) => appendEstimate(listElement, oneEstimate, answerIndex))
-  appendElement(cardElement, 'button', 'bt-cycle-setup-forward-button', 'Save').addEventListener('click', () => eventCallbacks.onAnswered(answers))
+  const actionBar = appendElement(cardElement, 'div', 'bt-fixed-bottom-action-bar')
+  appendElement(actionBar, 'button', 'bt-cycle-setup-forward-button', 'Save').addEventListener('click', () => eventCallbacks.onAnswered(answers))
 
   return function cleanupMissedPeriodsQuestion() {
     questionElement.remove()

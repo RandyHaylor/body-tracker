@@ -12,12 +12,12 @@ export function buildDefaultTemplatesStageContent(ownerDocument, defaultTemplate
   const stageContainer = ownerDocument.createElement('div')
   stageContainer.className = 'bt-create-import-topic-screen-default-templates-container'
 
-  function appendElement(tagName, className, textContent) {
+  function appendElement(tagName, className, textContent, parentElement = stageContainer) {
     const createdElement = ownerDocument.createElement(tagName)
     createdElement.className = className
     createdElement.textContent = textContent
     if (tagName === 'button') createdElement.type = 'button'
-    stageContainer.appendChild(createdElement)
+    parentElement.appendChild(createdElement)
     return createdElement
   }
 
@@ -27,7 +27,9 @@ export function buildDefaultTemplatesStageContent(ownerDocument, defaultTemplate
     appendElement('button', 'bt-create-import-topic-screen-default-template-button', templateName)
       .addEventListener('click', () => stageEventHandlers.onTemplateChosen(template))
   }
-  appendElement('button', 'bt-themed-back-button', BACK_BUTTON_LABEL_TEXT)
+  const actionBar = ownerDocument.createElement('div')
+  actionBar.className = 'bt-create-import-topic-screen-action-bar bt-fixed-bottom-action-bar'
+  appendElement('button', 'bt-themed-back-button', BACK_BUTTON_LABEL_TEXT, actionBar)
     .addEventListener('click', () => stageEventHandlers.onBackRequested())
-  return stageContainer
+  return { stageContainer, actionBar }
 }

@@ -1,21 +1,12 @@
 .bt-open-entries {
-  position: fixed;
-  inset: 0;
   z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
   background: var(--color-backdrop);
 }
 
 .bt-open-entries-card {
-  display: flex;
-  flex-direction: column;
   gap: 0.75rem;
   width: 100%;
   max-width: 380px;
-  max-height: 100%;
   padding: 1rem;
   border: 1px solid var(--bt-entry-topic-color, var(--color-outline));
   border-radius: 18px;
@@ -73,8 +64,7 @@
 .bt-open-entries-list {
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  overflow-y: auto;
+  flex: 0 1 auto;
 }
 
 .bt-open-entries-row {
@@ -152,5 +142,3 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-
-.bt-open-entries-cancel-button { flex: none; }

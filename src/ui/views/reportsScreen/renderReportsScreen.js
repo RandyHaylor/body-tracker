@@ -52,7 +52,7 @@ export function renderReportsScreen(rootElement, applicationState, eventCallback
 
   rootElement.replaceChildren()
   rootElement.classList.add('bt-reports-shell')
-  const mainElement = appendElement(rootElement, 'div', 'bt-reports-content')
+  const mainElement = appendElement(rootElement, 'div', 'bt-reports-content bt-scrolling-content')
   const actionBar = appendElement(rootElement, 'div', 'bt-fixed-bottom-action-bar')
   appendElement(actionBar, 'button', 'bt-themed-back-button', 'Back').addEventListener('click', function goBack() {
     if (leaveOpenedReport) leaveOpenedReport()
@@ -60,11 +60,12 @@ export function renderReportsScreen(rootElement, applicationState, eventCallback
   })
 
   // renderReport(parentElement, state, eventCallbacks) may return a cleanup function.
+  // state.actionBar: where Back is, for a button of its own.
   function openReport(renderReport, openedState, reportCallbacks = eventCallbacks) {
     mainElement.hidden = true
-    const openedElement = appendElement(rootElement, 'div', 'bt-reports-content')
+    const openedElement = appendElement(rootElement, 'div', 'bt-reports-content bt-scrolling-content')
     rootElement.insertBefore(openedElement, actionBar)
-    const cleanupReport = renderReport(openedElement, openedState, reportCallbacks)
+    const cleanupReport = renderReport(openedElement, { ...openedState, actionBar }, reportCallbacks)
     leaveOpenedReport = function closeOpenedReport() {
       if (cleanupReport) cleanupReport()
       openedElement.remove()

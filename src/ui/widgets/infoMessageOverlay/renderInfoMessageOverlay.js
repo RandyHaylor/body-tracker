@@ -15,14 +15,15 @@ export function renderInfoMessageOverlay(rootElement, { title, message }) {
     return createdElement
   }
 
-  const overlayElement = appendElement(rootElement, 'div', 'bt-info-message-overlay')
+  const overlayElement = appendElement(rootElement, 'div', 'bt-info-message-overlay bt-pop-up')
   overlayElement.setAttribute('role', 'dialog')
   overlayElement.setAttribute('aria-modal', 'true')
   overlayElement.setAttribute('aria-label', title)
-  const contentElement = appendElement(overlayElement, 'div', 'bt-info-message-overlay-content')
+  const contentElement = appendElement(overlayElement, 'div', 'bt-info-message-overlay-content bt-scrolling-content')
   appendElement(contentElement, 'h2', 'bt-info-message-overlay-title', title)
   appendElement(contentElement, 'div', 'bt-info-message-overlay-message', message)
-  const closeButton = appendElement(overlayElement, 'button', 'bt-info-message-overlay-close-button bt-themed-back-button', 'Close')
+  const actionBar = appendElement(overlayElement, 'div', 'bt-fixed-bottom-action-bar')
+  const closeButton = appendElement(actionBar, 'button', 'bt-info-message-overlay-close-button bt-themed-back-button', 'Close')
   closeButton.type = 'button'
 
   function removeOverlay() { overlayElement.remove() }

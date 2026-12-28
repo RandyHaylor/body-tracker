@@ -3,6 +3,8 @@
   position: fixed;
   inset: 0;
   z-index: 900;
+  /* The tip keeps clear of them (see placeTip). */
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
 
 .bt-guided-tour--about-everything {

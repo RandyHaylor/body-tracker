@@ -7,9 +7,6 @@
 }
 
 .bt-create-import-topic-screen-scrollable-content-region {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -27,9 +24,18 @@
   max-width: 380px;
   margin: 0 auto;
   padding: 1rem 1rem 1.25rem 1rem;
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 1 0 auto;
 }
+
+.bt-create-import-topic-screen-action-bar {
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+/* Buttons below each other. */
+.bt-create-import-topic-screen-action-bar--stacked { flex-direction: column; }
+.bt-create-import-topic-screen-action-bar--stacked > button { flex: none; }
 
 .bt-create-import-topic-screen-idle-container {
   display: flex;
@@ -183,10 +189,10 @@
   cursor: pointer;
 }
 
+/* Two buttons next to each other. */
 .bt-create-import-topic-screen-action-buttons {
   display: flex;
   gap: 1rem;
-  padding: 1rem 0;
 }
 
 .bt-create-import-topic-screen-transient-notice {
@@ -257,13 +263,6 @@
   cursor: not-allowed;
 }
 
-.bt-create-import-topic-screen-review-detail-action-buttons {
-  display: flex;
-  gap: 1rem;
-  padding: 1rem 0 0 0;
-  margin-top: auto;
-}
-
 .bt-create-import-topic-screen-review-detail-back-button,
 .bt-create-import-topic-screen-review-detail-next-button {
   flex: 1;
@@ -288,8 +287,6 @@
   flex-direction: column;
   gap: 0.5rem;
   color: var(--color-text);
-  flex: 1 1 auto;
-  min-height: 0;
 }
 
 .bt-create-import-topic-screen-summary-section-label {
@@ -355,22 +352,6 @@ button.bt-create-import-topic-screen-summary-detail-item {
   gap: 0.4rem;
 }
 
-/* In Topic settings only the list scrolls, so Back is always visible. */
-.bt-topic-settings-screen-container {
-  overflow: hidden;
-}
-
-.bt-topic-settings-screen-container .bt-remove-topics-screen-topic-list {
-  min-height: 0;
-  overflow-y: auto;
-  margin: 0 -4px;
-  padding: 4px;
-}
-
-.bt-topic-settings-screen-container .bt-remove-topics-screen-topic-list > * {
-  flex-shrink: 0;
-}
-
 /* The topic that was just brought back. */
 .bt-create-import-topic-screen-restored-topic {
   background: var(--color-accent);
@@ -402,7 +383,6 @@ button.bt-create-import-topic-screen-summary-detail-item {
 
 .bt-create-import-topic-screen-summary-cancel-button {
   align-self: center;
-  margin: 1rem 0 0.5rem 0;
   padding: 0.5rem 1rem;
   border-radius: 2rem;
   border: 2px solid var(--color-danger);
@@ -411,13 +391,6 @@ button.bt-create-import-topic-screen-summary-detail-item {
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-}
-
-.bt-create-import-topic-screen-summary-action-buttons {
-  display: flex;
-  gap: 1rem;
-  padding: 1rem 0 0 0;
-  margin-top: auto;
 }
 
 .bt-create-import-topic-screen-summary-back-button,

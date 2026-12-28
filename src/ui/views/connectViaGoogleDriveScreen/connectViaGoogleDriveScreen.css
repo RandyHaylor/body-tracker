@@ -144,14 +144,8 @@
 }
 
 .bt-connect-via-google-drive-screen-older-file-overlay {
-  position: fixed;
-  inset: 0;
   background: var(--color-backdrop);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 1000;
-  padding: 1rem;
 }
 
 .bt-connect-via-google-drive-screen-older-file-dialog {
@@ -160,10 +154,16 @@
   border-radius: 1rem;
   padding: 1.5rem;
   max-width: 320px;
-  display: flex;
+  gap: 1rem;
+}
+
+/* Below each other. */
+.bt-connect-via-google-drive-screen-older-file-buttons {
   flex-direction: column;
   gap: 1rem;
 }
+
+.bt-connect-via-google-drive-screen-older-file-buttons > button { flex: none; }
 
 .bt-connect-via-google-drive-screen-older-file-title {
   margin: 0;

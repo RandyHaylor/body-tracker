@@ -12,7 +12,7 @@ export function renderColorPickerOverlay(rootElement, applicationState, eventCal
   rootElement.replaceChildren()
 
   const overlayRootElement = ownerDocument.createElement('div')
-  overlayRootElement.className = 'bt-color-picker-overlay-root'
+  overlayRootElement.className = 'bt-color-picker-overlay-root bt-pop-up'
 
   const backdropElement = ownerDocument.createElement('div')
   backdropElement.className = 'bt-color-picker-overlay-backdrop'

@@ -28,7 +28,7 @@ export function renderUnlockMergeScreen(rootElement, applicationState, eventCall
   rootElement.classList.add('bt-unlock-merge-screen-shell')
 
   const screenContainer = ownerDocument.createElement('div')
-  screenContainer.className = 'bt-unlock-merge-screen-container'
+  screenContainer.className = 'bt-unlock-merge-screen-container bt-scrolling-content'
   rootElement.appendChild(screenContainer)
 
   const screenHeaderElement = ownerDocument.createElement('h2')
@@ -58,7 +58,7 @@ export function renderUnlockMergeScreen(rootElement, applicationState, eventCall
 
   const fixedActionBarRegionElement = ownerDocument.createElement('div')
   fixedActionBarRegionElement.className = 'bt-unlock-merge-screen-fixed-action-bar-region bt-fixed-bottom-action-bar'
-  screenContainer.appendChild(fixedActionBarRegionElement)
+  rootElement.appendChild(fixedActionBarRegionElement)
 
   const cancelButtonElement = ownerDocument.createElement('button')
   cancelButtonElement.type = 'button'

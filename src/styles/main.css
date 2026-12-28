@@ -227,7 +227,6 @@ button {
 .secure-field-gear,
 .secure-keyboard-settings-switch,
 .bt-app-menu-screen-item,
-.bt-application-log-overlay-close-button,
 .bt-calendar-day-picker-day,
 .bt-connect-via-google-drive-screen-file-item,
 .bt-cycle-calendar-day,
@@ -314,11 +313,33 @@ input[type="checkbox"] { accent-color: var(--color-accent); }
   display: none;
 }
 
-/* Shared fixed-bottom action-bar pattern. Apply `bt-fixed-bottom-action-bar`
-   class to any container holding bottom navigation (Back / Cancel / submit
-   buttons) to pin it at the bottom of its flex-column parent without
-   overlapping content. Pair with `bt-non-displacing-scrollbar` on the
-   sibling content region above. */
+/* Buttons at the bottom: Back, Close, Cancel, Next, Save and the like are always
+   visible, and only the content above them scrolls (user, 2026-12-27).
+   tests/ui/bottomButtonsAreAlwaysVisible.test.js checks every screen.
+
+   On a screen, from top to bottom:
+     .bt-scrolling-content           what scrolls
+     .bt-fixed-bottom-action-bar     the buttons, never inside what scrolls
+     the keyboard, if there is one
+   <main> is a column already. A container between it and these needs
+   .bt-screen-column.
+
+   In a window over the screen: .bt-pop-up covers the screen, .bt-pop-up-card is
+   the window, with the same two parts in it. */
+.bt-screen-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.bt-scrolling-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .bt-fixed-bottom-action-bar {
   flex: 0 0 auto;
   padding: 0.75rem 1rem;
@@ -330,6 +351,51 @@ input[type="checkbox"] { accent-color: var(--color-accent); }
 
 .bt-fixed-bottom-action-bar > button {
   flex: 1;
+}
+
+/* For what opens in the middle of a page: its buttons stick to the lower edge
+   while it is in view. Only the dates of a period do that. */
+.bt-fixed-bottom-action-bar--in-page {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+
+/* Keeps clear of the clock, the notch and the home bar of an installed app. */
+.bt-pop-up {
+  --pop-up-space: 1rem;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding:
+    calc(var(--pop-up-space) + env(safe-area-inset-top))
+    calc(var(--pop-up-space) + env(safe-area-inset-right))
+    calc(var(--pop-up-space) + env(safe-area-inset-bottom))
+    calc(var(--pop-up-space) + env(safe-area-inset-left));
+}
+
+.bt-pop-up-card {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 100%;
+}
+
+/* Wider than the card's content by as much as shadows and focus rings need. */
+.bt-pop-up-card > .bt-scrolling-content {
+  flex: 0 1 auto;
+  margin: -4px;
+  padding: 4px;
+}
+
+.bt-pop-up .bt-fixed-bottom-action-bar {
+  padding: 0;
+  border-top: none;
+  background: none;
 }
 
 /* Shared themed Back/Cancel button styling. Apply `bt-themed-back-button`
@@ -451,6 +517,8 @@ header.application-top-menu-region.is-expanded .application-top-menu-expanded-pa
 }
 
 main.application-main-content-region {
+  display: flex;
+  flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;

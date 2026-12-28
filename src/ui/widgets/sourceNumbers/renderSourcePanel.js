@@ -17,8 +17,9 @@ export function renderSourcePanel(rootElement, policyExplanation, eventCallbacks
     return createdElement
   }
 
-  const panelElement = appendElement(rootElement, 'div', 'bt-source-panel')
-  const cardElement = appendElement(panelElement, 'div', 'bt-source-panel-card')
+  const panelElement = appendElement(rootElement, 'div', 'bt-source-panel bt-pop-up')
+  const cardElement = appendElement(panelElement, 'div', 'bt-source-panel-card bt-pop-up-card')
+  const contentElement = appendElement(cardElement, 'div', 'bt-source-panel-content bt-scrolling-content')
   cardElement.setAttribute('role', 'dialog')
   cardElement.setAttribute('aria-modal', 'true')
   cardElement.setAttribute('aria-label', 'Where this comes from')
@@ -28,10 +29,10 @@ export function renderSourcePanel(rootElement, policyExplanation, eventCallbacks
     eventCallbacks.onClosed()
   }
 
-  appendElement(cardElement, 'h3', 'bt-source-panel-title', 'Where this comes from')
-  appendElement(cardElement, 'p', 'bt-source-panel-text', policyExplanation.text)
+  appendElement(contentElement, 'h3', 'bt-source-panel-title', 'Where this comes from')
+  appendElement(contentElement, 'p', 'bt-source-panel-text', policyExplanation.text)
   for (const { title, organization, url, quote } of policyExplanation.sources) {
-    const sourceElement = appendElement(cardElement, 'section', 'bt-source-panel-source')
+    const sourceElement = appendElement(contentElement, 'section', 'bt-source-panel-source')
     appendElement(sourceElement, 'p', 'bt-source-panel-source-title', title)
     appendElement(sourceElement, 'p', 'bt-source-panel-detail', organization)
     appendElement(sourceElement, 'blockquote', 'bt-source-panel-quote', '“' + quote + '”')
@@ -42,7 +43,8 @@ export function renderSourcePanel(rootElement, policyExplanation, eventCallbacks
     appendElement(sourceElement, 'p', 'bt-source-panel-detail',
       'Opens ' + new URL(url).hostname + ' in your browser. That website will see your visit.')
   }
-  const closeButton = appendElement(cardElement, 'button', 'bt-source-panel-close-button', 'Close')
+  const actionBar = appendElement(cardElement, 'div', 'bt-fixed-bottom-action-bar')
+  const closeButton = appendElement(actionBar, 'button', 'bt-source-panel-close-button', 'Close')
   closeButton.type = 'button'
   closeButton.addEventListener('click', closePanel)
 

@@ -11,7 +11,7 @@ export function renderUnusualCycleQuestion(rootElement, applicationState, eventC
   const questionText = 'This cycle was ' + lengthDays + ' days. Was that an unusual length for you?'
 
   const questionElement = ownerDocument.createElement('div')
-  questionElement.className = 'bt-period-question-wizard'
+  questionElement.className = 'bt-period-question-wizard bt-pop-up'
   questionElement.setAttribute('role', 'dialog')
   questionElement.setAttribute('aria-modal', 'true')
   questionElement.setAttribute('aria-label', questionText)
@@ -26,10 +26,11 @@ export function renderUnusualCycleQuestion(rootElement, applicationState, eventC
     return createdElement
   }
 
-  const cardElement = appendElement(questionElement, 'div', 'bt-period-question-wizard-card')
-  appendElement(cardElement, 'h2', 'bt-cycle-setup-question-title', questionText)
-  appendElement(cardElement, 'p', 'bt-cycle-setup-help', '(Yes will exclude this cycle length from your estimates)')
-  const buttonRow = appendElement(cardElement, 'div', 'bt-period-question-wizard-button-row')
+  const cardElement = appendElement(questionElement, 'div', 'bt-period-question-wizard-card bt-pop-up-card')
+  const contentElement = appendElement(cardElement, 'div', 'bt-period-question-wizard-content bt-scrolling-content')
+  appendElement(contentElement, 'h2', 'bt-cycle-setup-question-title', questionText)
+  appendElement(contentElement, 'p', 'bt-cycle-setup-help', '(Yes will exclude this cycle length from your estimates)')
+  const buttonRow = appendElement(cardElement, 'div', 'bt-fixed-bottom-action-bar bt-period-question-wizard-button-row')
   appendElement(buttonRow, 'button', 'bt-cycle-setup-not-sure-button', 'No').addEventListener('click', () => eventCallbacks.onAnswered(false))
   appendElement(buttonRow, 'button', 'bt-cycle-setup-forward-button', 'Yes').addEventListener('click', () => eventCallbacks.onAnswered(true))
 

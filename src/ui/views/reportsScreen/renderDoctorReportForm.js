@@ -7,7 +7,7 @@
 //   applicationState: { cycle|null, cyclePhases, listedItems, todayDate,
 //                       temperatureSources (graph sources, see listGraphSources),
 //                       temperatureReadings (see listTemperatureReadings), temperatureUnit,
-//                       reportKeysLeftOut? }
+//                       reportKeysLeftOut?, actionBar (for Create report) }
 //   eventCallbacks:   { onFileReady({ fileName, mimeType, fileBytes }),
 //                       onReportChoicesUsed(reportKeysLeftOut): a report was made,
 //                       checkWhetherIsAppPasscode(password) }
@@ -36,7 +36,7 @@ const TOPICS_GROUP_NAME = 'Your topics'
 
 export function renderDoctorReportForm(parentElement, applicationState, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
-  const { cycle, cyclePhases, listedItems, temperatureSources, temperatureReadings, temperatureUnit, todayDate, reportKeysLeftOut = [] } = applicationState
+  const { cycle, cyclePhases, listedItems, temperatureSources, temperatureReadings, temperatureUnit, todayDate, actionBar, reportKeysLeftOut = [] } = applicationState
   const knownDates = listedItems.map((oneItem) => oneItem.firstDate).concat(((cycle && cycle.periods) || []).map((onePeriod) => onePeriod.startDate)).sort()
   const chosenDates = { Start: knownDates[0] || todayDate, End: todayDate }
   let openedDateName = null
@@ -142,7 +142,7 @@ export function renderDoctorReportForm(parentElement, applicationState, eventCal
   }
 
   const cleanupFileForm = renderProtectedFileForm(formElement, {
-    titleText: 'Password-protected file', choices: FILE_FORMATS, firstChoiceName: 'pdf',
+    titleText: 'Password-protected file', choices: FILE_FORMATS, firstChoiceName: 'pdf', actionBar,
     buttonText: 'Create report', passwordPlaceholder: 'Password for this report',
     createdText: 'Report created. Give the password separately from the file, for example by phone, never in the same email.'
   }, {

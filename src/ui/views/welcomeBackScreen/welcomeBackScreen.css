@@ -8,10 +8,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 2rem;
   width: 100%;
 }
+
+.bt-welcome-back-screen-container > * { flex: none; }
 
 .bt-welcome-back-screen-title {
   font-size: 2rem;

@@ -113,8 +113,7 @@ export function buildReviewParentStageContent(ownerDocument, currentTemplate, st
   }
 
   const actionButtonsContainer = ownerDocument.createElement('div')
-  actionButtonsContainer.className = 'bt-create-import-topic-screen-action-buttons'
-  stageContainer.appendChild(actionButtonsContainer)
+  actionButtonsContainer.className = 'bt-create-import-topic-screen-action-bar bt-fixed-bottom-action-bar bt-create-import-topic-screen-action-buttons'
 
   const cancelButton = ownerDocument.createElement('button')
   cancelButton.type = 'button'
@@ -138,5 +137,5 @@ export function buildReviewParentStageContent(ownerDocument, currentTemplate, st
     }
   }
 
-  return { stageContainer, topicNameField, durationCheckboxInput, colorButton }
+  return { stageContainer, actionBar: actionButtonsContainer, topicNameField, durationCheckboxInput, colorButton }
 }

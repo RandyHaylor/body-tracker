@@ -69,7 +69,6 @@
   background: var(--color-background);
   color: var(--color-text);
   transition: background var(--hover-fade-duration) ease;
-  margin-top: 0.5rem;
 }
 
 .bt-passcode-creation-screen-back-button:hover,
@@ -110,20 +109,11 @@
   cursor: not-allowed;
 }
 
-/* Flex-column shell: content above, keyboard host below. The keyboard host
-   sits in normal document flow and never overlaps the content. */
-.bt-passcode-creation-screen-shell {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
+.bt-passcode-creation-screen-action-bar {
+  display: block;
   width: 100%;
-}
-
-.bt-passcode-creation-screen-shell .bt-passcode-creation-screen-container {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  min-height: 0;
+  max-width: 320px;
+  margin: 0 auto;
 }
 
 .bt-passcode-creation-screen-keyboard-host {

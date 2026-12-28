@@ -11,7 +11,7 @@ export function renderErrorBubbleOverlay(rootElement, overlayOptions, eventCallb
   const errorMessageText = optionsToUse.errorMessage || ''
 
   const overlayContainer = ownerDocument.createElement('div')
-  overlayContainer.className = 'bt-error-bubble-overlay-root'
+  overlayContainer.className = 'bt-error-bubble-overlay-root bt-pop-up'
 
   const backdropElement = ownerDocument.createElement('div')
   backdropElement.className = 'bt-error-bubble-overlay-backdrop'

@@ -78,12 +78,16 @@ export function buildSummaryStageContent(ownerDocument, assembledTopicTemplate, 
     stageContainer.appendChild(restoreElement)
   }
 
+  // The cancel button above Back and Finish: all three always visible (user, 2026-12-27).
+  const actionBar = ownerDocument.createElement('div')
+  actionBar.className = 'bt-create-import-topic-screen-action-bar bt-fixed-bottom-action-bar bt-create-import-topic-screen-action-bar--stacked'
+
   const cancelAddingButton = ownerDocument.createElement('button')
   cancelAddingButton.type = 'button'
   cancelAddingButton.className = 'bt-create-import-topic-screen-summary-cancel-button'
   cancelAddingButton.textContent = editingOptions ? CANCEL_CHANGES_BUTTON_LABEL_TEXT : CANCEL_BUTTON_LABEL_TEXT
   cancelAddingButton.addEventListener('click', stageEventHandlers.onCancelRequested)
-  stageContainer.appendChild(cancelAddingButton)
+  actionBar.appendChild(cancelAddingButton)
 
   const addDetailButton = ownerDocument.createElement('button')
   addDetailButton.type = 'button'
@@ -93,8 +97,8 @@ export function buildSummaryStageContent(ownerDocument, assembledTopicTemplate, 
   stageContainer.appendChild(addDetailButton)
 
   const actionButtonsContainer = ownerDocument.createElement('div')
-  actionButtonsContainer.className = 'bt-create-import-topic-screen-summary-action-buttons'
-  stageContainer.appendChild(actionButtonsContainer)
+  actionButtonsContainer.className = 'bt-create-import-topic-screen-action-buttons'
+  actionBar.appendChild(actionButtonsContainer)
 
   const backButton = ownerDocument.createElement('button')
   backButton.type = 'button'
@@ -110,5 +114,5 @@ export function buildSummaryStageContent(ownerDocument, assembledTopicTemplate, 
   saveButton.addEventListener('click', stageEventHandlers.onSaveRequested)
   actionButtonsContainer.appendChild(saveButton)
 
-  return { stageContainer, saveButton, backButton, cancelAddingButton }
+  return { stageContainer, actionBar, saveButton, backButton, cancelAddingButton }
 }

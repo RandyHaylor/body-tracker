@@ -19,7 +19,7 @@ export function renderTrackingChoice(rootElement, eventCallbacks) {
     return createdElement
   }
 
-  const choiceElement = appendElement(rootElement, 'div', 'bt-period-question-wizard')
+  const choiceElement = appendElement(rootElement, 'div', 'bt-period-question-wizard bt-pop-up')
   choiceElement.setAttribute('role', 'dialog')
   choiceElement.setAttribute('aria-modal', 'true')
   choiceElement.setAttribute('aria-label', TITLE_TEXT)
@@ -27,17 +27,19 @@ export function renderTrackingChoice(rootElement, eventCallbacks) {
     if (tapEvent.target === choiceElement) eventCallbacks.onCancelled()
   })
 
-  const cardElement = appendElement(choiceElement, 'div', 'bt-period-question-wizard-card')
-  appendElement(cardElement, 'h2', 'bt-cycle-setup-question-title', TITLE_TEXT)
-  appendElement(cardElement, 'p', 'bt-cycle-setup-help', 'A topic is anything you want to log, like headaches, sleep or mood.')
-  appendElement(cardElement, 'button', 'bt-cycle-setup-forward-button', 'New topic')
+  const cardElement = appendElement(choiceElement, 'div', 'bt-period-question-wizard-card bt-pop-up-card')
+  const contentElement = appendElement(cardElement, 'div', 'bt-period-question-wizard-content bt-scrolling-content')
+  appendElement(contentElement, 'h2', 'bt-cycle-setup-question-title', TITLE_TEXT)
+  appendElement(contentElement, 'p', 'bt-cycle-setup-help', 'A topic is anything you want to log, like headaches, sleep or mood.')
+  appendElement(contentElement, 'button', 'bt-cycle-setup-forward-button', 'New topic')
     .addEventListener('click', () => eventCallbacks.onNewTopicChosen())
-  appendElement(cardElement, 'button', 'bt-cycle-setup-forward-button', 'Add from a default template')
+  appendElement(contentElement, 'button', 'bt-cycle-setup-forward-button', 'Add from a default template')
     .addEventListener('click', () => eventCallbacks.onDefaultTemplateChosen())
-  appendElement(cardElement, 'p', 'bt-cycle-setup-help', 'Your cycle is your periods and the symptoms that belong to them.')
-  appendElement(cardElement, 'button', 'bt-cycle-setup-forward-button', 'Your cycle')
+  appendElement(contentElement, 'p', 'bt-cycle-setup-help', 'Your cycle is your periods and the symptoms that belong to them.')
+  appendElement(contentElement, 'button', 'bt-cycle-setup-forward-button', 'Your cycle')
     .addEventListener('click', () => eventCallbacks.onCycleChosen())
-  appendElement(cardElement, 'button', 'bt-cycle-setup-not-sure-button', 'Cancel')
+  const actionBar = appendElement(cardElement, 'div', 'bt-fixed-bottom-action-bar')
+  appendElement(actionBar, 'button', 'bt-cycle-setup-not-sure-button', 'Cancel')
     .addEventListener('click', () => eventCallbacks.onCancelled())
 
   return function removeTrackingChoice() {

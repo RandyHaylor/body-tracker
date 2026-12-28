@@ -9,6 +9,7 @@
 // On confirm: invoke wipeAllLocallyStoredUserData and then
 // eventCallbacks.onDeletionCompleted. On back: eventCallbacks.onCancelled.
 
+import { keepElementInViewWhileTyping } from '../../../secureInput/keepElementInViewWhileTyping.js'
 import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
 import { wipeAllLocallyStoredUserData } from '../../../persistence/wipeAllLocallyStoredUserData.js'
@@ -31,7 +32,7 @@ export function renderDeleteLocalFilesScreen(rootElement, applicationState, even
   rootElement.classList.add('bt-delete-local-files-screen-shell')
 
   const screenContainer = ownerDocument.createElement('div')
-  screenContainer.className = 'bt-delete-local-files-screen-container'
+  screenContainer.className = 'bt-delete-local-files-screen-container bt-scrolling-content'
   rootElement.appendChild(screenContainer)
 
   const headingElement = ownerDocument.createElement('h2')
@@ -73,7 +74,7 @@ export function renderDeleteLocalFilesScreen(rootElement, applicationState, even
 
   const actionButtonsRowElement = ownerDocument.createElement('div')
   actionButtonsRowElement.className = 'bt-delete-local-files-screen-action-buttons bt-fixed-bottom-action-bar'
-  screenContainer.appendChild(actionButtonsRowElement)
+  rootElement.appendChild(actionButtonsRowElement)
 
   const backButtonElement = ownerDocument.createElement('button')
   backButtonElement.type = 'button'
@@ -85,6 +86,7 @@ export function renderDeleteLocalFilesScreen(rootElement, applicationState, even
   keyboardHostElement.className = 'bt-delete-local-files-screen-keyboard-host'
   rootElement.appendChild(keyboardHostElement)
   const keyboardInstance = renderSecureOnScreenKeyboard(keyboardHostElement)
+  const stopKeepingFieldInView = keepElementInViewWhileTyping(confirmationField, confirmButtonElement)
 
   function recomputeConfirmButtonEnabledState() {
     const typedTextValue = confirmationField.readBufferedContent()
@@ -108,6 +110,7 @@ export function renderDeleteLocalFilesScreen(rootElement, applicationState, even
     confirmButtonElement.removeEventListener('click', handleConfirmButtonClick)
     backButtonElement.removeEventListener('click', handleBackButtonClick)
     confirmationField.destroy()
+    stopKeepingFieldInView()
     keyboardInstance.destroy()
     keyboardHostElement.remove()
     rootElement.classList.remove('bt-delete-local-files-screen-shell')

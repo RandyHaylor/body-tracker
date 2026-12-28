@@ -1,5 +1,5 @@
 {
- "version": "4f815d0a6cff",
+ "version": "e84b123b114a",
  "files": [
   [
    "./",
@@ -870,6 +870,10 @@
    "GO/KpnGEFOJqAzPGQIoHxZv95LWfGX/OVi00QICjJ4c="
   ],
   [
+   "./src/secureInput/keepElementInViewWhileTyping.js",
+   "J704O9l5Hkw0CrqTzX68EWUhdbEdKxTKVjw93B7k8WQ="
+  ],
+  [
    "./src/secureInput/keyLabels.json",
    "osy5+IE4eD4kVp6aGg2RcL9n5LWm6t3XCm9+63A0d0M="
   ],
@@ -887,7 +891,7 @@
   ],
   [
    "./src/secureInput/renderSecureKeyboardSettings.js",
-   "4R5htlRTbylssS1ih04zEXg0fXqIsDo48aSZGgqqL1Q="
+   "0Gh28WjI8d3Qxi1Clki8ygCKb9OAOAwRE41Yop/jlwI="
   ],
   [
    "./src/secureInput/renderSecureKeyboardSwitches.js",
@@ -923,7 +927,7 @@
   ],
   [
    "./src/secureInput/styles/secureInput.css",
-   "ThAwHz8bsysjixgzKs5w0/XgS+eyK9X6/O5MMFc0jaA="
+   "e5930+c13xoj8AswmNJvGx+kyflOa/FpitcSkLnWb68="
   ],
   [
    "./src/security/commonPasscodeParts.json",
@@ -947,7 +951,7 @@
   ],
   [
    "./src/styles/main.css",
-   "Xi2AeKc88sdLhBILxG1gjjwEc3E7d+1S92Rd+7DfoFc="
+   "1/upjxf0TeBypJ4m8uYwUymXTRx1E/dlljUeMAa3ywc="
   ],
   [
    "./src/temperature/convertTemperature.js",
@@ -1083,7 +1087,7 @@
   ],
   [
    "./src/ui/applicationShell/renderApplicationShellWithThreeRegions.js",
-   "nc9Gai5FDpWgdfjWGf5s35Q4nMdcEUks+UWMQpQTco4="
+   "UBbfV3J2frvPcgObIFnOxWbNy8xJnsSYz3A3Pvpmdps="
   ],
   [
    "./src/ui/formatting/describeAutomaticEnd.js",
@@ -1163,59 +1167,59 @@
   ],
   [
    "./src/ui/views/appOptionsScreen/appOptionsScreen.css",
-   "oNRCXdMa+UhrruQV6sXTOc7Ada/lmsBYuWFa7V9qR/g="
+   "AEQSpwUGO9u5y+keOPoSWaEhf75S4dKLm4SHFTEd3UY="
   ],
   [
    "./src/ui/views/appOptionsScreen/renderAppOptionsScreen.js",
-   "2Cs/Z7WMk8FZlK6tqoi49F+nxFb7i1FMvumqcKrZcAA="
+   "81nwjjTBsqKmTGH7TyrGrnpDfvK7OUD4PEoC37fRqoo="
   ],
   [
    "./src/ui/views/connectViaGoogleDriveScreen/connectViaGoogleDriveScreen.css",
-   "l4R+ucjW9FwBjogqWegL2EeKVPdt2gWlAl9LW2fTLsE="
+   "FCNzzup2NQfJWkmue2ZFcyiO8eHvKH77MSpsvoXR4Oc="
   ],
   [
    "./src/ui/views/connectViaGoogleDriveScreen/renderConnectViaGoogleDriveScreen.js",
-   "0G+20XBd+xFHtL6fQCO5W/ynLSM2t31VkrBDQ5DlL04="
+   "Fwo06Eeil75GVUOWIgEBJUxgQls3dwn9iaNY7ZvMAUc="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildDefaultTemplatesStageContent.js",
-   "mpU8mA5wW5vl8umTGtnDt2bdOYCT8bv7l+PBHcv/sFw="
+   "UUbVK4XUX7+n4JHmmyqEB9POZ2Mr2je5K+X/HTs24IY="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildIdleStageContent.js",
-   "8wv3wgovvMkhDlpAaiv2sLrbh/PxwfeP3xX8QOT5lLg="
+   "4R13aeo5S9pynzr0W3ZrOu2Q5A28rP8O1tlYssd4wYA="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildImportStageContent.js",
-   "AqqtaVBIWz3fX9tEmjBIZDyh2IrzFyXka3Ily4i9l/c="
+   "tuIOD8xB0WpoUBmCcJMC6jh0qoYvPg3QvLWHESorTL0="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewDetailStageContent.js",
-   "LXDN29FLV/lCAKSNe11tGYkbwb116JN1s6wogujWPcU="
+   "OJ4xbBOsbE3hZDFVdNsQDvYBwemHuPsRXtzmGYIMkZA="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewParentStageContent.js",
-   "D9aD5XU/ZoWr7lg63Nf4iGYEr/1r0Cis979ggeWmINo="
+   "QvZ3BWykiyA9VJ2ojZnj0tuvIGWEcokA5ms6pEJSXMw="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildSummaryStageContent.js",
-   "HDvytgmolC6kBfqfGHDTyv5ApC4i3CADJkozkBinwY8="
+   "tiLNJH81HL/7EfedDTiZKB+te/Q5azwzcMTj5li/hd8="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildValidationFailedStageContent.js",
-   "YKptg869lYkQfRPCrM3pZNqPzSMlx7bbKS9R+Gjo270="
+   "hjQiguiCasbsddl76TxlVyZ9HGzRHO+lX+p260DbqF4="
   ],
   [
    "./src/ui/views/createImportTopicScreen/createImportTopicScreen.css",
-   "SXuj44EjiUHiZyTovPyHW1ZT49Gh9eZxrBOa/1/L42Q="
+   "fvS1aLNdnYZUlSjpVpOkg6E+MVKinrg4FIVaUkv8lmk="
   ],
   [
    "./src/ui/views/createImportTopicScreen/renderCreateImportTopicScreen.js",
-   "Zq0v9JlmUIN+57NQT3HIm06r5vCFG+9rLDIEULINS/U="
+   "5Bvi/EFnkZ1TuDSpMdus1MRwstW5BpWvy/huUFOU3i0="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
-   "CzMV7RiWJDNS54fO/HCR/wKqq9YySdYbiKbsQREK9Fg="
+   "UgH7I6h/GRh6DA2GlV8dwW/HfpI0WRqczuRZUdJoru4="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/listOverviewItems.js",
@@ -1231,7 +1235,7 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js",
-   "Vzrv5SXEpz7v1RrQ4LpPpVnY4voyhqdDN9Div6XE7Io="
+   "rzvZRBHsSmltFLKf6DUJTy0BlSAsW90oMvrWdwwKe5s="
   ],
   [
    "./src/ui/views/cycleSettingsScreen/cycleSettingsScreen.css",
@@ -1267,19 +1271,19 @@
   ],
   [
    "./src/ui/views/deleteLocalFilesScreen/deleteLocalFilesScreen.css",
-   "LZ7O0AA2iltbKowFRDT/SRH3fU3A5ttgcDfT4ZWqRHY="
+   "9PRVesrhOE8ipPHQNHCuF/MEb61qcEfMwbduMtmgCnA="
   ],
   [
    "./src/ui/views/deleteLocalFilesScreen/renderDeleteLocalFilesScreen.js",
-   "Lku/k6g/ZQsbFVQQtDVzAyagMhL0sKcjT5Bv8AEq9Rs="
+   "yGNb51DaQr+uTZEO5Un20wMauRF6TFA77VHR6kQuXh4="
   ],
   [
    "./src/ui/views/enableGoogleDriveSyncScreen/enableGoogleDriveSyncScreen.css",
-   "DeGApT4OMDeyWrW/H+1fFlfDZxM9DVMiHiuqIbRIosc="
+   "fA7TRglG/xv9rTJQQ4DpWj8wWI50ZhTZJqCLppv1IZA="
   ],
   [
    "./src/ui/views/enableGoogleDriveSyncScreen/renderEnableGoogleDriveSyncScreen.js",
-   "h6MF+ENJe8nuPpCiH2SSJhn0/Z8c91sOA97kqlF2sTM="
+   "ysr230w0e281zP+7Av0sFQsBLrvN+wJdqNF6gl7hfQA="
   ],
   [
    "./src/ui/views/entryCreationScreen/entryCreationScreen.css",
@@ -1299,19 +1303,19 @@
   ],
   [
    "./src/ui/views/exportDataHelpScreen/exportDataHelpScreen.css",
-   "VYZ8nK3oTmuu/yUsC27s21M3sNKomoaSQn9Ly68fhto="
+   "pSCNHyzcAVwo4IvsDjLJ10hvEk1Q5x3WtJoQzGgp8aA="
   ],
   [
    "./src/ui/views/exportDataHelpScreen/renderExportDataHelpScreen.js",
-   "s+bE0011wuqMMB3tvUyLVp820ReRsdz5rVZA2jU3kMs="
+   "9xtD0nGo8jOvUh329xJe/euJ9diV2SNfl9U32oSPr5c="
   ],
   [
    "./src/ui/views/exportTopicTemplateScreen/exportTopicTemplateScreen.css",
-   "KAlJafk1PFkypmIdkKKfwWIvwibvdl0aJzfx445XrKU="
+   "9ms1SsA1AgCepYn7uw2rAf6EFFHUIK3ffvyMHv1w+D8="
   ],
   [
    "./src/ui/views/exportTopicTemplateScreen/renderExportTopicTemplateScreen.js",
-   "o2gxlKXZMdM7BvSzJySWLCiTr0V9qPuvlj3iLeI4eTU="
+   "oQ2HZ9l84yfzC3VQ5fdRm61uUlVix8okkq+lF0I8ArQ="
   ],
   [
    "./src/ui/views/homeScreen/homeScreen.css",
@@ -1351,7 +1355,7 @@
   ],
   [
    "./src/ui/views/loginScreen/renderLoginScreen.js",
-   "edA2Gm+ZUn4qNNPLrvVEN1TReAoYJ5VFiTwhHDZMYr0="
+   "YfKCU0wZnzwFNx2r02d9o5QN0RtNRU2H34pa2RPra0o="
   ],
   [
    "./src/ui/views/myEntriesScreen/myEntriesScreen.css",
@@ -1367,19 +1371,19 @@
   ],
   [
    "./src/ui/views/otherTabScreen/otherTabScreen.css",
-   "p7DtHth9iJU3gVr26sUCPCCESq0NqNoZ7HUPeTYczak="
+   "2v1EgMLCfms8uiKOJm/5LV5YMqXwuocE3L5Fr+MrCuI="
   ],
   [
    "./src/ui/views/otherTabScreen/renderOtherTabScreen.js",
-   "WGaOGYZBb8eqUvnkxWRdKCXgcj50Ja3VuFCjmNN6PmM="
+   "7km3nzF/1MkxoNifVzKFNb0hso2JWmxSnOqPbRUERO4="
   ],
   [
    "./src/ui/views/passcodeCreationScreen/passcodeCreationScreen.css",
-   "AoqWsO61D7QVH+IWnl3NiE0EbTWk1Jmi4AI4mQBMgbQ="
+   "Db2+YYs3oB8BgWvWG8M2vvygtOSzrEEKQtFQQETp5t4="
   ],
   [
    "./src/ui/views/passcodeCreationScreen/renderPasscodeCreationScreen.js",
-   "jIMCKmESFGWfto4C4taWXkX4lvn/exYFOMsBiv9TEQ4="
+   "tiGEvaZAfMSknkv2tJrA1Q6MQ+qrvfXXzDNiX65c4s0="
   ],
   [
    "./src/ui/views/privacyPolicyScreen/privacyPolicyScreen.css",
@@ -1391,11 +1395,11 @@
   ],
   [
    "./src/ui/views/removeTopicsScreen/removeTopicsScreen.css",
-   "Aj2BU95r7LfLuLfLIpg9K0JFC2yeRl0U3N25u3AzHwg="
+   "bMVfP1xFsADAhPFrxP0K+SJnDopxbrlg5SO+9O4twfM="
   ],
   [
    "./src/ui/views/removeTopicsScreen/renderRemoveTopicsScreen.js",
-   "1kERkDdqNQvW2VcXqAblzl7Cl0wyls1uPQEPWdNT5+Q="
+   "5TNUYUdY5OGYMa3l4Bg0TnSOgVeO9rqsnSFgdXEkLQU="
   ],
   [
    "./src/ui/views/reportsScreen/renderCycleLengthsReport.js",
@@ -1403,11 +1407,11 @@
   ],
   [
    "./src/ui/views/reportsScreen/renderDoctorReportForm.js",
-   "ieQ0PM2BYg59XT99V9Ps6WAIlb0i08eCX6IDnFCjd5s="
+   "364Y1WSeepLwLhFBOVzsXAZsKAqvon4Fes2fIGn/8Xg="
   ],
   [
    "./src/ui/views/reportsScreen/renderGraphExportForm.js",
-   "vy7uussuHHkoYKUZ8jghbkL6eAqNhUyxshYeMv6HZL0="
+   "5efoO9Df0U4DE0736hMK8LPFrbHMIZnzPJlPZGel/fI="
   ],
   [
    "./src/ui/views/reportsScreen/renderGraphPanel.js",
@@ -1419,51 +1423,51 @@
   ],
   [
    "./src/ui/views/reportsScreen/renderReportsScreen.js",
-   "fUAvtYHvpF6jggxasJmDNzfN5OgVeHcLzNy80No/e2M="
+   "PfSXaWOjY/jxc/oKKyHB7ZBygIe/OeyLugdCENA8CzU="
   ],
   [
    "./src/ui/views/reportsScreen/reportsScreen.css",
-   "ZxroAIaqi3xovEPQ6Qo5oZpesDtQ7s0nzssRHQtnh9M="
+   "+Toxh3VJMHEXYU+KG5iUqKxqhep+d6dlGuo+TCrOkQ0="
   ],
   [
    "./src/ui/views/topicSettingsScreen/renderTopicSettingsScreen.js",
-   "9q91VtbAAO0Y7dCZbtQO+q3G3ufkQhrsUMWxYVkFTSo="
+   "U7+UvWaSxyHWk485050KtXxI97XGamDglHJG2s4RIxQ="
   ],
   [
    "./src/ui/views/tutorialScreen/renderTutorialScreen.js",
-   "7LMJKWJu0c2N0TWMUDPThz72P2FD7AivR22QBvF+Evg="
+   "6HUlJPA/vKSj3ukc3uAGwOSwTgh/MvDliSn9UA26hFc="
   ],
   [
    "./src/ui/views/tutorialScreen/tutorialScreen.css",
-   "/RXrzh4WILyrXgsDcJCiR69Um7K+Ey/6GEXj5JkuCkc="
+   "+Tw5KU8nfj6cEJj62KUAE/Sm65QO31O1QL/mzU7Kumg="
   ],
   [
    "./src/ui/views/unlockMergeScreen/renderUnlockMergeScreen.js",
-   "wCz/ow6tmirU7TSqMsTO4TMfCXW2MQxL4Kh/2bEqMD4="
+   "Gt+NatXLRRypyFl2fg7IOL+7pJKWv/3DuCHnnakHFes="
   ],
   [
    "./src/ui/views/unlockMergeScreen/unlockMergeScreen.css",
-   "8whpoAqDyyamP/dS4hOjbhb3qEGBTNW17W7wJYNok2M="
+   "2WpFiqaS72TGhLlzvkh99LE/SKPXJPr35eYkKR3B2U0="
   ],
   [
    "./src/ui/views/welcomeBackScreen/renderWelcomeBackScreen.js",
-   "zR/JtxSBlCZI28tJ5xu5fkOsj94D7d3TPYoiG+dysKQ="
+   "5NVtjI2Ta8/42RIkrCvAAnC+cl+xEfwa2IynWci2z2Y="
   ],
   [
    "./src/ui/views/welcomeBackScreen/welcomeBackScreen.css",
-   "+TGzwwsN+YAd/PZOb5uCfTnFJCTygFwETJqAkoDo+Ng="
+   "q9c/TvDyZs1FzpKV5n4SZePaSD+9tq1qRBQAI8MiVLc="
   ],
   [
    "./src/ui/widgets/appUpdateQuestion/renderAppUpdateQuestion.js",
-   "F+yQ9utAY09/zyeNzNPV9C/8DU8sRQsIdVVh/TwE+NA="
+   "auhadlFKY7sSpJy2nGBcomJnEyGW2mcEjvHjP7K+8nI="
   ],
   [
    "./src/ui/widgets/applicationLogOverlay/applicationLogOverlay.css",
-   "eAXz3u08WmendDqbSx7Lb8Z2LIRpcywQzaLrNeGN8cw="
+   "bb2mCFcpZe2mkJCtEBcN9HiMm8fzKOai+1HpU7UbXPs="
   ],
   [
    "./src/ui/widgets/applicationLogOverlay/renderApplicationLogOverlay.js",
-   "gKvUiGyy6Y8UPMTNDO45FyzAMZqPJOBbT50CM57cKk8="
+   "wjUV2zmDB62E3nxyfvad9ayapXHFKnz5WxQnR6DVszQ="
   ],
   [
    "./src/ui/widgets/bouncingBubble/bouncingBubble.css",
@@ -1483,27 +1487,27 @@
   ],
   [
    "./src/ui/widgets/colorPickerOverlay/colorPickerOverlay.css",
-   "un4upHlOzQGzxaEvzZyWUPOQUx430SgnXIw711nBL+E="
+   "3XxodNWq/IFp/m7efgOIEhW6TDHcpFLMe0PT+1Iu9dk="
   ],
   [
    "./src/ui/widgets/colorPickerOverlay/renderColorPickerOverlay.js",
-   "EDQt5tnbby2d/Qkfy+CHb1j5Dc8PK032JQV56m26qBw="
+   "aJjVR6/xkMoz3lUu62YilEqYiUNlHicX/80xL2wy/v8="
   ],
   [
    "./src/ui/widgets/confirmationOverlay/confirmationOverlay.css",
-   "D6vLRgyGfGsnXQreW6ijHn+7D9bKSGgAEhvlp7EDKgk="
+   "2kRB77mzspcpNdvTPAixEnk1ZkvaHPPy0Wp0LU6aptE="
   ],
   [
    "./src/ui/widgets/confirmationOverlay/renderConfirmationOverlay.js",
-   "E4eJjULu+5pxGhRLppmeQDHP4DKwE/MEph7GHXKuPJQ="
+   "A9tyG4rDyqMoZX0njBDTRzG9U7HlS3fRXR5j8qYoV98="
   ],
   [
    "./src/ui/widgets/customColorPicker/customColorPicker.css",
-   "NBK2lstdW9b2+Y687UgHGmxZmXcufWVFjAKXXTVnmEg="
+   "vtIfqJnrrlEo/kt7LxRJIxyfSXLY9zHLf11z4Ii9tlw="
   ],
   [
    "./src/ui/widgets/customColorPicker/renderCustomColorPicker.js",
-   "JNUjd6CwcT+A6q42FgXMdWyg+QUbrW9njFr7UmPOlFw="
+   "Y6DGXr1ljiT8lFku0i/wSJcnU4/tPgRWYixnQlMjFK0="
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/cycleHomeWidget.css",
@@ -1579,11 +1583,11 @@
   ],
   [
    "./src/ui/widgets/errorBubbleOverlay/errorBubbleOverlay.css",
-   "BFdT5l1EZXQOdrXQVk/jRkuU5eucr2Tukzzyj9qtNn0="
+   "iKde4e53pK8jR9YLFjGm26fXGOroKBMQBgnJk8+mrqE="
   ],
   [
    "./src/ui/widgets/errorBubbleOverlay/renderErrorBubbleOverlay.js",
-   "EaZmC1B3ISEu0A06r5DpRwnO2ZVY47AyDQbA8TzYAgg="
+   "FpKNS/maagk4K7zCQwpqOFGX60U7F7EaD2nqQ+WNOMs="
   ],
   [
    "./src/ui/widgets/estimatedPeriodPopOver/openEstimatedPeriodPopOver.js",
@@ -1611,11 +1615,11 @@
   ],
   [
    "./src/ui/widgets/guidedTour/guidedTour.css",
-   "QnqGwe1VBcZchwWePXFQ19M38whEvakN4i9IvCkW+54="
+   "IAZMrTpGEZ25Hb8MA54aURADjdplfCMkI48mdghLbrs="
   ],
   [
    "./src/ui/widgets/guidedTour/renderGuidedTour.js",
-   "cLd64DSfs0mk25A7AnxfDF9PxwCXx8NZKMRkqIFgZgo="
+   "dt+cDUzc8XeD1XvzD70Oc7jhI9yxTk4b0EqynST+ZgA="
   ],
   [
    "./src/ui/widgets/importChoiceQuestion/importChoiceQuestion.css",
@@ -1623,15 +1627,15 @@
   ],
   [
    "./src/ui/widgets/importChoiceQuestion/renderImportChoiceQuestion.js",
-   "Y5HA18E1gSLzlXosR/3wRld9vYOE5MW0ETJ4JAYDNQU="
+   "juErY+m4NF2/yneFy0xAxIBIXumnvJ+M9dhzLVrWX6w="
   ],
   [
    "./src/ui/widgets/infoMessageOverlay/infoMessageOverlay.css",
-   "wWhHBwblAUrwHEgULK+5G+EnU1Sf7WEog0WRc3+1WTg="
+   "6hIxSlmqyFMrWi+pLkyfVL4EA9kmVijV5i0a0JT+BdI="
   ],
   [
    "./src/ui/widgets/infoMessageOverlay/renderInfoMessageOverlay.js",
-   "XqBWxdFSNLPPtwVByGBWA/JJ5/vz46j96okGTV+kL9k="
+   "Q8I3jKjskCa6tkvgDPDRhtR8uRihMHAfGx5rR6LC0X0="
   ],
   [
    "./src/ui/widgets/installPromptButton/installPromptButton.css",
@@ -1643,7 +1647,7 @@
   ],
   [
    "./src/ui/widgets/missedPeriodsQuestion/renderMissedPeriodsQuestion.js",
-   "Vd0/MohlN0mIzmzMVPzAmRKCU1GAEHTRdkK+tihOpcQ="
+   "zTv0WjyF+gG1kxr3RcNVd2yeJqG1KRg5yw6Xk0/LwuA="
   ],
   [
    "./src/ui/widgets/numericDial/numericDial.css",
@@ -1655,11 +1659,11 @@
   ],
   [
    "./src/ui/widgets/openEntriesPopOver/openEntriesPopOver.css",
-   "w8GWYqDaC07J8du4YprzL6dmYepZBT0WbturwxxF0dU="
+   "i45B63e11ncT6YhLo6Nk1ipOPYwgXlg2QQzJbRSR2eo="
   ],
   [
    "./src/ui/widgets/openEntriesPopOver/renderOpenEntriesPopOver.js",
-   "+9I6/PacynpHFQSXAiVm2AglHhDRRi8xzu2bygrAA6A="
+   "e+puWwRJDz2oBrWmRvOwL9HYet52flOKhmqRQF98KJk="
   ],
   [
    "./src/ui/widgets/overwriteWarningOverlay/renderOverwriteExistingLocalUserDataWarningOverlay.js",
@@ -1675,19 +1679,19 @@
   ],
   [
    "./src/ui/widgets/periodDatesEditor/periodDatesEditor.css",
-   "JajTbbrj0rjhcEefEnRO1mtfB9Wls9HnGeIZg7Vgvns="
+   "rc+9XK8Qwk2fndYAz3oyt3UKPaQNkpaBgvv6gIw60N0="
   ],
   [
    "./src/ui/widgets/periodDatesEditor/renderPeriodDatesEditor.js",
-   "UTOD+mcfSgEl0e51HuO7TH1VBp5Oxq4L66fRRbdm6ho="
+   "/E/rzeu49YscIuANUoGKzj9yhpghIslbcQzeh5/ecqc="
   ],
   [
    "./src/ui/widgets/periodQuestionWizard/periodQuestionWizard.css",
-   "B44Jl6BEvZSTJBSZ4AxV/Sv8TXw+YX2q0owWhq7vp/o="
+   "R1QREDVGXIg66iDuwqKYtiLZauYKs8F7k30YrLkklok="
   ],
   [
    "./src/ui/widgets/periodQuestionWizard/renderPeriodQuestionWizard.js",
-   "C4BaeffvUFfuUSPDovynbOyzBtJyqU/q4gFCpL2Bp0Q="
+   "UO8cA/QzLHTMFEBachwtnyXiPO0PWChEirrw2Pni4dc="
   ],
   [
    "./src/ui/widgets/phaseStatistics/phaseStatistics.css",
@@ -1699,15 +1703,15 @@
   ],
   [
    "./src/ui/widgets/protectedFileForm/renderProtectedFileForm.js",
-   "jVgi9HfDB/PAqybKvPzkKpbNoLVO/MJaPJTjVaaol98="
+   "zsX1wZgSsTDUxnqhaIGQHamc0EeVcu/HZIysDZeDEp4="
   ],
   [
    "./src/ui/widgets/refreshAppOverlay/refreshAppOverlay.css",
-   "elxOGQJIEerF+WHV2kUJf4X9V2QnFXYfslosLi1k/co="
+   "2HhGeNY2EVUGfuhe/izZCFEnJIibYM05C+Stbt0vRUk="
   ],
   [
    "./src/ui/widgets/refreshAppOverlay/renderRefreshAppOverlay.js",
-   "xh/i597timT6bDWthwOCjrknCYNMuzaLrKjm7hd+gxQ="
+   "a8XWRDM6xPDp32OGZ4zT1kgPF1xun7ZovVXkwEhw9G8="
   ],
   [
    "./src/ui/widgets/removeCycleQuestion/removeCycleQuestion.css",
@@ -1715,7 +1719,7 @@
   ],
   [
    "./src/ui/widgets/removeCycleQuestion/renderRemoveCycleQuestion.js",
-   "PrJWnd2pq06nsLVYZr9WS3qgUv972Gu/fobFH4mNwfg="
+   "zIerZRD+8vVXsOMOG7iSCeiHdQLQSgZhREOSmyoswcs="
   ],
   [
    "./src/ui/widgets/setValuePopOver/openNumberPopOver.js",
@@ -1723,15 +1727,15 @@
   ],
   [
    "./src/ui/widgets/setValuePopOver/renderSetValuePopOver.js",
-   "j9xK3AqMJAtTShd5vg+vDwEzCydQWvCiJtVAKtwOld8="
+   "Eg0eP15EYgixttc4DBvp6GdfhaeWTWXesEt5e/VEWQ8="
   ],
   [
    "./src/ui/widgets/setValuePopOver/setValuePopOver.css",
-   "zhiMldDHvkRqX//fTf2tciD53WTsMlpmLpiI0Efsaqs="
+   "pfKfJiOBkWhvqNBTzYYH8/w8Ug9FeYV2uCSmKl+oFJg="
   ],
   [
    "./src/ui/widgets/signInAgainOverlay/renderSignInAgainOverlay.js",
-   "UNc9dprXl3Ap/GZbmFi8kL0/IlARFfjy1JUS7BqLxP8="
+   "V9Zz1P1oefmXuPuWX99bxIH5Z/l09fY51f6RtLFpkPg="
   ],
   [
    "./src/ui/widgets/sourceNumbers/createSourceNumbers.js",
@@ -1739,11 +1743,11 @@
   ],
   [
    "./src/ui/widgets/sourceNumbers/renderSourcePanel.js",
-   "yqQogM3zHH2ZdTOZwoAu+Qr9cV1OBt3mdi+WUqq77LU="
+   "QOlqf6yDel29IHa0q53Hw9LCAph4GYUbfoTIUANw/AE="
   ],
   [
    "./src/ui/widgets/sourceNumbers/sourceNumbers.css",
-   "87IhQs7d+qrdqeoRUqo+EjuQB+fZAA+hl3VOAC7Vrxo="
+   "S/yDdZg1qba37L6kDFSAVUmIgwjqNXKEo1Wcd3ZlAbw="
   ],
   [
    "./src/ui/widgets/spinningField/renderFieldWithArrows.js",
@@ -1783,15 +1787,15 @@
   ],
   [
    "./src/ui/widgets/topicSelection/renderTopicSelection.js",
-   "CkcXx2nholV9lYzN90KIW1Dzaw7uNCHx1Hzvi8B7Dk4="
+   "vWwtn9vlaMhKimStnpBYpu3CWiecmxV5hi6J3cwhWEc="
   ],
   [
    "./src/ui/widgets/topicSelection/topicSelection.css",
-   "pwOUJVC6fcD2e99dD/xn6189mosmtWjmK+N3pL4e4Pk="
+   "ZzKdzOUE37RzY9H6Uz4R7nhKsW0USKBWkhgnDgUxJRM="
   ],
   [
    "./src/ui/widgets/trackingChoice/renderTrackingChoice.js",
-   "mI5TrOHsb4yIE+YtO5aNaAyOxeDR/tI4s8AOfOrkeTs="
+   "I0wROnUkAvAYhts5yZTCvom6vY4lRdb0Y46RQUHTVQE="
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/renderUnsavedDataWarningBar.js",
@@ -1803,7 +1807,7 @@
   ],
   [
    "./src/ui/widgets/unusualCycleQuestion/renderUnusualCycleQuestion.js",
-   "40Z0YZw+aW28tzGfbvpWAWu1S35TeL4/WERIyLsjeDc="
+   "Mmzm3D3OPTj70nYzMYqizKnaerepIPuqueZYzQatBtQ="
   ],
   [
    "./src/ui/widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js",

@@ -47,7 +47,9 @@ export function buildImportStageContent(ownerDocument, stageEventHandlers) {
   backButton.className = 'bt-create-import-topic-screen-import-back-button'
   backButton.textContent = BACK_BUTTON_LABEL_TEXT
   backButton.addEventListener('click', stageEventHandlers.onBackRequested)
-  stageContainer.appendChild(backButton)
+  const actionBar = ownerDocument.createElement('div')
+  actionBar.className = 'bt-create-import-topic-screen-action-bar bt-fixed-bottom-action-bar'
+  actionBar.appendChild(backButton)
 
-  return { stageContainer, importJsonField }
+  return { stageContainer, actionBar, importJsonField }
 }

@@ -59,16 +59,12 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   const ownerDocument = rootElement.ownerDocument || globalThis.document
   rootElement.replaceChildren()
 
-  // Layout shell: rootElement acts as a flex column whose two children are
-  // (1) the scrollable screen content container and (2) the keyboard host.
-  // The keyboard host sits in normal document flow BELOW the content so it
-  // never overlaps. When the keyboard is hidden, content takes the full
-  // viewport height; when visible, content shrinks to make room above it.
-  rootElement.classList.add('bt-passcode-creation-screen-shell')
-
   const screenContainer = ownerDocument.createElement('div')
-  screenContainer.className = 'bt-passcode-creation-screen-container'
+  screenContainer.className = 'bt-passcode-creation-screen-container bt-scrolling-content'
   rootElement.appendChild(screenContainer)
+  const actionBar = ownerDocument.createElement('div')
+  actionBar.className = 'bt-passcode-creation-screen-action-bar bt-fixed-bottom-action-bar'
+  rootElement.appendChild(actionBar)
 
   const screenTitleHeading = ownerDocument.createElement('h2')
   screenTitleHeading.className = 'bt-passcode-creation-screen-title'
@@ -121,7 +117,6 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   submitButtonElement.className = 'bt-passcode-creation-screen-submit-button'
   submitButtonElement.textContent = SUBMIT_BUTTON_LABEL_TEXT
   submitButtonElement.disabled = true
-  stageOneContainer.appendChild(submitButtonElement)
 
   // Stage-1 Back button (v1 PasscodeCreation.vue:79-80). Routes the user
   // back to the previous screen (intro / loginScreen hub) without saving.
@@ -129,7 +124,8 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   stageOneBackButtonElement.type = 'button'
   stageOneBackButtonElement.className = 'bt-passcode-creation-screen-back-button bt-themed-back-button'
   stageOneBackButtonElement.textContent = STAGE_ONE_BACK_BUTTON_LABEL_TEXT
-  stageOneContainer.appendChild(stageOneBackButtonElement)
+  const stageOneButtons = [submitButtonElement, stageOneBackButtonElement]
+  actionBar.append(...stageOneButtons)
   function handleStageOneBackButtonClick() {
     if (eventCallbacks && typeof eventCallbacks.onUserRequestedBack === 'function') {
       eventCallbacks.onUserRequestedBack()
@@ -227,7 +223,6 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
     goBackButtonElement.className = 'bt-passcode-creation-screen-go-back-button bt-themed-back-button'
     goBackButtonElement.textContent = STAGE_TWO_GO_BACK_BUTTON_LABEL_TEXT
     goBackButtonElement.addEventListener('click', transitionBackToStageOne)
-    stageTwoContainer.appendChild(goBackButtonElement)
 
     acknowledgeButtonElement = ownerDocument.createElement('button')
     acknowledgeButtonElement.type = 'button'
@@ -235,7 +230,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
     acknowledgeButtonElement.textContent = ACKNOWLEDGE_BUTTON_LABEL_TEXT
     acknowledgeButtonElement.disabled = true
     acknowledgeButtonElement.addEventListener('click', handleAcknowledgeButtonClick)
-    stageTwoContainer.appendChild(acknowledgeButtonElement)
+    actionBar.replaceChildren(goBackButtonElement, acknowledgeButtonElement)
 
     recomputeStageTwoValidationState()
     // Ready to type, with the keyboard up.
@@ -253,6 +248,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
       acknowledgeButtonElement = null
     }
     screenContainer.appendChild(stageOneContainer)
+    actionBar.replaceChildren(...stageOneButtons)
     recomputeStageOneValidationState()
   }
 
@@ -303,7 +299,6 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
     unsubscribeFromActiveField()
     keyboardInstance.destroy()
     keyboardHostElement.remove()
-    rootElement.classList.remove('bt-passcode-creation-screen-shell')
     rootElement.replaceChildren()
   }
 }
