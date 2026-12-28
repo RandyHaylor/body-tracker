@@ -120,7 +120,7 @@ export async function bootApplication() {
     'createImportTopic', 'removeTopics', 'exportTopicTemplate', 'exportDataHelp',
     'enableGoogleDriveSync', 'connectViaGoogleDrive', 'unlockMerge',
     'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'cycleTour', 'cycleSetup',
-    'cycleOverview', 'cycleSettings', 'appOptions', 'reports'
+    'cycleOverview', 'cycleSettings', 'appOptions', 'reports', 'importUserDataFile'
   ])
   // They sign in to Google as soon as they open, so unlocking does not reopen them.
   const SCREEN_NAMES_NOT_REOPENED_AFTER_UNLOCKING = new Set(['enableGoogleDriveSync', 'connectViaGoogleDrive'])

@@ -13,6 +13,8 @@ import { loginWithPasscodeAndLoadDecryptedUserData } from '../../persistence/log
 import { createCsvArchiveFile } from '../../csv/createCsvArchiveFile.js'
 import { createDefaultDeviceSpecificUserSettings } from '../../persistence/createDefaultDeviceSpecificUserSettings.js'
 import { createEncryptedUserDataFile } from '../../persistence/createEncryptedUserDataFile.js'
+import { decryptEncryptedUserDataRecordWithPasscode } from '../../persistence/decryptEncryptedUserDataRecordWithPasscode.js'
+import { buildMergeReportFromUserDataMergeOperation } from '../../persistence/buildMergeReportFromUserDataMergeOperation.js'
 import { replaceStoredUserDataWithEncryptedRecord } from '../../persistence/replaceStoredUserDataWithEncryptedRecord.js'
 import { saveDeviceSpecificUserSettings } from '../../persistence/saveDeviceSpecificUserSettings.js'
 import { recordCorrectPasscodeAttemptToResetWipeCounter } from '../../security/recordWrongPasscodeAttemptAndCheckForWipeThreshold.js'
@@ -242,8 +244,9 @@ function showWhatMergeDid(mountElement, mergeReport) {
   renderInfoMessageOverlay(mountElement, { title: 'Data Merged', message: formatMergeReport(mergeReport) })
 }
 
-function startGoogleDriveBackupInBackground(context) {
+function startGoogleDriveBackupInBackground(context, moreOptions = {}) {
   backUpUserDataToGoogleDriveInBackground(context.applicationState, {
+    ...moreOptions,
     async onNewerBackupMerged(mergeReport) {
       await reloadApplicationStateFromIndexedDbAfterMerge(context.applicationState)
       // Home would otherwise keep showing the data from before the merge.
@@ -252,6 +255,28 @@ function startGoogleDriveBackupInBackground(context) {
       else showWhatMergeDid(context.mountElement, mergeReport)
     }
   })
+}
+
+// The data of a file takes the place of the stored data, and its passcode opens
+// the app from then on. Rejects, with nothing changed, when that does not work.
+async function replaceDataWithFileThenGoHome(context, encryptedRecord, passcode) {
+  const loadedUserData = await replaceStoredUserDataWithEncryptedRecord(encryptedRecord, passcode)
+  recordCorrectPasscodeAttemptToResetWipeCounter()
+  await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
+  populateApplicationStateWithDecryptedUserData(context.applicationState, loadedUserData)
+  // With sync on, the loaded data is what Drive should have now. An upload of the
+  // former data may still be running and be noted as a backup of this data.
+  startGoogleDriveBackupInBackground(context, { uploadEvenIfAlreadyBackedUp: true })
+  context.transitionToScreen('home', {})
+}
+
+function mergeFileDataThenGoHome(context, fileUserData) {
+  let mergeReport = null
+  return saveUserDataChangeThenContinue(context, (latestUserData) => {
+    const mergeResult = buildMergeReportFromUserDataMergeOperation(latestUserData, fileUserData)
+    mergeReport = mergeResult.report
+    return mergeResult.mergedData
+  }, () => context.transitionToScreen('home', { mergeReport }))
 }
 
 function readArrayOrEmpty(maybeArray) {
@@ -454,16 +479,23 @@ const SCREEN_DISPATCH_TABLE = {
   },
   importEncryptedFile: function dispatchImportEncryptedFile(context) {
     context.renderFunctions.renderImportEncryptedFileFromLocalFileSystemScreen(context.mountElement, context.applicationState, {
-      async onLoadRequested(encryptedRecord, passcode) {
-        const loadedUserData = await replaceStoredUserDataWithEncryptedRecord(encryptedRecord, passcode)
-        recordCorrectPasscodeAttemptToResetWipeCounter()
-        await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
-        populateApplicationStateWithDecryptedUserData(context.applicationState, loadedUserData)
-        // With sync on, the loaded data is what Drive should have now.
-        startGoogleDriveBackupInBackground(context)
-        context.transitionToScreen('home', {})
-      },
+      onLoadRequested: (encryptedRecord, passcode) => replaceDataWithFileThenGoHome(context, encryptedRecord, passcode),
       onUserRequestedBack() { context.transitionToScreen('login', {}) }
+    })
+  },
+  // The same screen from the menu. A name of its own: here the app is unlocked,
+  // so it locks when left alone. The file is only opened; the user then chooses.
+  importUserDataFile: function dispatchImportUserDataFile(context) {
+    context.renderFunctions.renderImportEncryptedFileFromLocalFileSystemScreen(context.mountElement, context.applicationState, {
+      async onLoadRequested(encryptedRecord, passcode) {
+        const fileUserData = await decryptEncryptedUserDataRecordWithPasscode(encryptedRecord, passcode)
+        return {
+          passcodeIsDifferent: passcode !== getEncryptedUserDataSessionPasscode(),
+          merge: () => mergeFileDataThenGoHome(context, fileUserData),
+          replace: () => replaceDataWithFileThenGoHome(context, encryptedRecord, passcode)
+        }
+      },
+      onUserRequestedBack() { context.transitionToScreen('appMenu', {}) }
     })
   },
   lock: function dispatchLock(context) {
@@ -596,6 +628,7 @@ const SCREEN_DISPATCH_TABLE = {
       onUserChoseReports() { context.transitionToScreen('reports', {}) },
       onUserChoseExportCsv() { context.transitionToScreen('exportDataHelp', {}) },
       onUserChoseExportUserDataFile() { context.transitionToScreen('exportDataHelp', {}) },
+      onUserChoseImportUserDataFile() { context.transitionToScreen('importUserDataFile', {}) },
       onUserChoseEnableGoogleDriveSync() { context.transitionToScreen('enableGoogleDriveSync', {}) },
       onUserChoseDisableGoogleDriveSync() {
         askThenDisableGoogleDriveSync(context, () => context.transitionToScreen('home', {}))

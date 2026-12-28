@@ -1,16 +1,20 @@
-// "Import from Encrypted File" on the login screen: pick a data file (.btenc),
-// type its passcode, and its data is loaded. Nothing on this device changes
-// until the passcode has opened the file.
+// "Import from Encrypted File" on the login screen, and "Import User Data File"
+// in the menu: pick a data file (.btenc), type its passcode, and its data is
+// loaded. From the menu, the user first chooses between merging and replacing.
+// Nothing on this device changes until the passcode has opened the file.
 //
 // Signature: renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, applicationState, eventCallbacks)
 //   eventCallbacks: { onLoadRequested(encryptedRecord, passcode): Promise that
-//                     rejects with code 'WRONG_PIN' for a wrong passcode,
+//                     rejects with code 'WRONG_PIN' for a wrong passcode. If
+//                     it gives an opened file { passcodeIsDifferent, merge(),
+//                     replace() }, nothing is stored yet and the user is asked,
 //                     onUserRequestedBack() }
 // Returns a cleanup function.
 
 import { parseEncryptedUserDataFileText } from '../../../persistence/parseEncryptedUserDataFileText.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
+import { renderImportChoiceQuestion } from '../../widgets/importChoiceQuestion/renderImportChoiceQuestion.js'
 
 export function renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
@@ -65,6 +69,20 @@ export function renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, 
     statusElement.textContent = encryptedRecord === null ? 'This is not an encrypted Body Tracker data file. Choose another file.' : ''
   })
 
+  function askThenImport(openedFile) {
+    return new Promise((resolve, reject) => {
+      const removeQuestion = renderImportChoiceQuestion(rootElement, openedFile, {
+        onMergeChosen() { closeThenImport(openedFile.merge) },
+        onReplaceConfirmed() { closeThenImport(openedFile.replace) },
+        onCancelled() { closeThenImport(async () => {}) }
+      })
+      function closeThenImport(importData) {
+        removeQuestion()
+        importData().then(resolve, reject)
+      }
+    })
+  }
+
   loadButton.addEventListener('click', async function loadChosenFile() {
     const passcode = passcodeField.readBufferedContent()
     if (!passcode) {
@@ -74,7 +92,12 @@ export function renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, 
     loadButton.disabled = true
     statusElement.textContent = 'Opening the file…'
     try {
-      await eventCallbacks.onLoadRequested(encryptedRecord, passcode)
+      const openedFile = await eventCallbacks.onLoadRequested(encryptedRecord, passcode)
+      // Left meanwhile, or the app locked: ask nothing.
+      if (!openedFile || !contentElement.isConnected) return
+      await askThenImport(openedFile)
+      statusElement.textContent = ''
+      loadButton.disabled = false
     } catch (loadError) {
       const passcodeIsWrong = loadError.code === 'WRONG_PIN'
       if (!passcodeIsWrong) console.error('Loading the file failed:', loadError)

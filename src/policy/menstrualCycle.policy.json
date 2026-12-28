@@ -130,6 +130,7 @@
       },
       "referenceIds": [
         "schmalenberger-2021-luteal-length",
+        "bull-2019-luteal-length",
         "apple-cycle-tracking-support"
       ]
     },
@@ -189,6 +190,7 @@
       "text": "The app counts {menstrual.luteal.estimatedLengthDays.days} days back from the start of the next period, known or estimated. Those days are the luteal phase. The days between your period and the luteal phase are the follicular phase. {menstrual.luteal.estimatedLengthDays.days} days is an average, so yours can be shorter or longer.",
       "referenceIds": [
         "schmalenberger-2021-luteal-length",
+        "bull-2019-luteal-length",
         "apple-cycle-tracking-support"
       ]
     },

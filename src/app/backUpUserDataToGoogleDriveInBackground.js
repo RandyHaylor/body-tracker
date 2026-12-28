@@ -8,13 +8,14 @@ import { setGoogleDriveBackupStatus } from '../googleDrive/googleDriveBackupStat
 
 let runningBackup = null
 let anotherBackupIsNeeded = false
+let latestOptions
 
-async function runBackupsUntilUpToDate(applicationState, options) {
+async function runBackupsUntilUpToDate(applicationState) {
   do {
     anotherBackupIsNeeded = false
     let backupStatus = 'ok'
     try {
-      const uploadResult = await uploadEncryptedUserDataIfCriteriaMet(applicationState.userData, options)
+      const uploadResult = await uploadEncryptedUserDataIfCriteriaMet(applicationState.userData, latestOptions)
       if (uploadResult.status === 'passcode_mismatch' || uploadResult.status === 'sign_in_needed') {
         backupStatus = uploadResult.status
       }
@@ -29,10 +30,11 @@ async function runBackupsUntilUpToDate(applicationState, options) {
 }
 
 export function backUpUserDataToGoogleDriveInBackground(applicationState, options) {
+  latestOptions = options
   if (runningBackup) {
     anotherBackupIsNeeded = true
     return runningBackup
   }
-  runningBackup = runBackupsUntilUpToDate(applicationState, options)
+  runningBackup = runBackupsUntilUpToDate(applicationState)
   return runningBackup
 }

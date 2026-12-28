@@ -27,7 +27,7 @@ const SETTINGS = [
     switchIsOnWhen: false,
     labelText: 'Use my device’s keyboard',
     noteText: 'Type in normal text fields, with your own keyboard.',
-    importantNoteText: '*The passcode field will still use the secure keyboard.',
+    importantNoteText: '*The passcode and file password fields will still use the secure keyboard.',
     warningText: 'Meant for use on a computer. Less secure: your browser or keyboard may keep what you type, and keyloggers can read it. This includes notes. Others, including law enforcement, could use what was kept. Your passcode and the passwords of files always stay on the secure keyboard. Use your device’s keyboard for everything else?'
   }
 ]

@@ -1,0 +1,6 @@
+.bt-import-choice-question-choice {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.bt-cycle-setup-forward-button.bt-import-choice-question-replace-button { background: var(--color-danger-fill); color: var(--color-on-danger); }

@@ -30,18 +30,6 @@ import { detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload } from './de
 
 const ENCRYPTED_USER_DATA_INDEXED_DB_KEY = 'user-data-encrypted'
 
-function convertArrayBufferToPlainNumberArray(maybeArrayBuffer) {
-  if (!maybeArrayBuffer) return []
-  if (maybeArrayBuffer instanceof ArrayBuffer) {
-    return Array.from(new Uint8Array(maybeArrayBuffer))
-  }
-  if (ArrayBuffer.isView(maybeArrayBuffer)) {
-    return Array.from(new Uint8Array(maybeArrayBuffer.buffer))
-  }
-  if (Array.isArray(maybeArrayBuffer)) return maybeArrayBuffer
-  return []
-}
-
 export async function uploadEncryptedUserDataIfCriteriaMet(userData, options = {}) {
   const deviceSettings = await getDeviceSpecificUserSettings()
   if (!deviceSettings || !deviceSettings.googleDriveSyncEnabled) return { status: 'sync_off' }
@@ -63,13 +51,7 @@ export async function uploadEncryptedUserDataIfCriteriaMet(userData, options = {
   const storedRecord = await getValueByKeyFromIndexedDbKeyValueStore(ENCRYPTED_USER_DATA_INDEXED_DB_KEY)
   if (!storedRecord) return { status: 'nothing_stored' }
 
-  const jsonFriendlyEncryptedRecord = {
-    salt: convertArrayBufferToPlainNumberArray(storedRecord.salt),
-    iv: convertArrayBufferToPlainNumberArray(storedRecord.iv),
-    ciphertext: convertArrayBufferToPlainNumberArray(storedRecord.ciphertext),
-    version: storedRecord.version
-  }
-  const fileBlob = serializeEncryptedUserDataForGoogleDriveJsonBlob(jsonFriendlyEncryptedRecord)
+  const fileBlob = new Blob([JSON.stringify(serializeEncryptedUserDataForGoogleDriveJsonBlob(storedRecord))], { type: 'application/json' })
   const fileName = buildEncryptedUserDataBackupFileName()
 
   await uploadEncryptedUserDataBlobToGoogleDriveFolder(accessToken, fileName, fileBlob)

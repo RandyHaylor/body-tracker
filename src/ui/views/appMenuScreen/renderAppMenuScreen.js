@@ -57,6 +57,7 @@ function listMenuGroups({ cycleIsTracked, isGoogleDriveSyncEnabled }) {
       items: [
         { name: 'export-csv-button', label: 'Export CSV', icon: 'table', callbackName: 'onUserChoseExportCsv' },
         { name: 'export-user-data-file-button', label: 'Export User Data File', icon: 'file', callbackName: 'onUserChoseExportUserDataFile' },
+        { name: 'import-user-data-file-button', label: 'Import User Data File', icon: 'import', callbackName: 'onUserChoseImportUserDataFile' },
         isGoogleDriveSyncEnabled
           ? { name: 'disable-google-drive-sync-button', label: 'Disable Google Drive Sync', icon: 'cloud', isDanger: true, callbackName: 'onUserChoseDisableGoogleDriveSync' }
           : { name: 'enable-google-drive-sync-button', label: 'Enable Google Drive Sync', icon: 'cloud', callbackName: 'onUserChoseEnableGoogleDriveSync' }
