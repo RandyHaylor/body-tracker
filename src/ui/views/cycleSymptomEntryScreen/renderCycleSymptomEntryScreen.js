@@ -16,9 +16,11 @@
 //   applicationState: { cycle, startOnDate?, editedEntry? }
 //   eventCallbacks:   { onSaveRequested(readings[{item, value, timing, when, until?,
 //                         isNotPartOfPeriod?}]),
-//                       onDeleteRequested(), onCancelled() }
+//                       onDeleteRequested(), onCancelled(),
+//                       onNotHavingPeriodsRequested(): a screen of its own }
 
 import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
+import notHavingPeriods from '../../../policy/notHavingPeriods.json' with { type: 'json' }
 import { prependSmallMoon } from '../../widgets/cycleWordmark/prependSmallMoon.js'
 import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
 import { renderDateAndTimeEntry } from '../../widgets/dateAndTimeEntry/renderDateAndTimeEntry.js'
@@ -156,7 +158,9 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
       appendElement(addBlock, 'button', 'bt-cycle-symptom-entry-add-button', '+ ' + CYCLE_ITEM_DEFINITIONS[oneName].label)
         .addEventListener('click', () => addSymptom(oneName))
     }
-    if (otherNamesToAdd.length === 0) return
+    // It leaves this screen, so only while nothing would be lost.
+    const canLeave = addedSymptoms.length === 0
+    if (otherNamesToAdd.length === 0 && !canLeave) return
 
     function toggleMoreMenu() {
       moreMenuIsOpen = !moreMenuIsOpen
@@ -176,6 +180,10 @@ export function renderCycleSymptomEntryScreen(rootElement, applicationState, eve
       menuItem.setAttribute('role', 'menuitem')
       menuItem.addEventListener('click', () => addSymptom(oneName))
     }
+    if (!canLeave) return
+    const lastItem = appendElement(moreMenu, 'button', 'bt-cycle-symptom-entry-more-item', notHavingPeriods.label)
+    lastItem.setAttribute('role', 'menuitem')
+    lastItem.addEventListener('click', () => eventCallbacks.onNotHavingPeriodsRequested())
   }
 
   function refreshSaveButton() {

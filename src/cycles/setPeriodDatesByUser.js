@@ -2,7 +2,8 @@
 // themselves. A date they changed stays put from then on; one they left as it
 // was keeps following the logged flow, as does the end when no last day is
 // given. Changing a predicted period makes it a confirmed one. Symptoms keep
-// their dates; flow in it is no longer marked as not part of a period.
+// their dates; flow in it is no longer marked as not part of a period. "Not
+// having periods" ends where the period starts.
 //   changedStartDate: the start of the stored period to change; null adds one.
 //   isOutlier: the cycle leading up to this period was an uncommon length.
 // Returns { periods, breaks, cycleEntries, missedPeriodsToAskAbout (see
@@ -10,6 +11,8 @@
 
 import { addConfirmedPeriod } from './addConfirmedPeriod.js'
 import { adjustPeriodsToLoggedFlow } from './adjustPeriodsToLoggedFlow.js'
+import { attachRecordedBreaks } from './attachRecordedBreaks.js'
+import { endNotHavingPeriodsOnDate } from './endNotHavingPeriodsOnDate.js'
 import { listFlowDatesFromCycleEntries } from './listFlowDatesFromCycleEntries.js'
 import { markFlowAsNotPartOfPeriod } from './markFlowAsNotPartOfPeriod.js'
 
@@ -23,9 +26,11 @@ export function setPeriodDatesByUser(cycle, changedStartDate, { startDate, endDa
     endIsSetByUser: changedPeriod && changedPeriod.endDate === endDate ? changedPeriod.endIsSetByUser : Boolean(endDate),
     ...(isOutlier ? { isOutlier: true } : {})
   }
-  const changedEntries = markFlowAsNotPartOfPeriod(cycleEntries, cycle.id, periodSetByUser, false)
+  const changedEntries = endNotHavingPeriodsOnDate(
+    markFlowAsNotPartOfPeriod(cycleEntries, cycle.id, periodSetByUser, false), cycle.id, startDate
+  )
   const addedResult = addConfirmedPeriod(
-    { ...cycle, periods: periods.filter((onePeriod) => onePeriod.startDate !== changedStartDate) }, periodSetByUser
+    attachRecordedBreaks({ ...cycle, periods: periods.filter((onePeriod) => onePeriod.startDate !== changedStartDate) }, changedEntries), periodSetByUser
   )
   return {
     periods: adjustPeriodsToLoggedFlow(

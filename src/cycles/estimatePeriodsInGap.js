@@ -2,6 +2,7 @@
 // than the longest cycle that counts, spread evenly (user, 2026-12-27). As many as
 // bring the cycles closest to the usual length, or with none known as few as
 // possible, with every cycle inside the accepted lengths.
+// None falls inside "Not having periods".
 // None ([]): nothing is missing, no even spread fits, estimates are off, or the
 // gap is longer than the app estimates ahead. That is a break.
 //   periods: the known periods up to the gap; the last one starts it
@@ -11,6 +12,7 @@ import { loadMenstrualCyclePolicyRuleValuesById } from '../policy/loadMenstrualC
 import { addCalendarDaysToDateString } from './addCalendarDaysToDateString.js'
 import { calculateCyclePattern } from './calculateCyclePattern.js'
 import { countCalendarDaysBetweenDateStrings } from './countCalendarDaysBetweenDateStrings.js'
+import { findRecordedBreakOnDate } from './findRecordedBreakOnDate.js'
 import { readAcceptedCycleLengths } from './readAcceptedCycleLengths.js'
 import { readPredictAheadDays } from './readPredictAheadDays.js'
 import { readUsualPeriodLengthDays } from './readUsualPeriodLengthDays.js'
@@ -38,6 +40,7 @@ export function estimatePeriodsInGap(periods, laterStartDate, cycle) {
   return Array.from({ length: cycleCount - 1 }, (unusedValue, estimateIndex) => (
     addCalendarDaysToDateString(earlierStartDate, Math.round(gapDays * (estimateIndex + 1) / cycleCount))
   ))
+    .filter((startDate) => !findRecordedBreakOnDate(cycle, startDate))
     // The user removed the estimate for about this day before.
     .filter((startDate) => !(cycle.removedPredictions || []).some(
       (oneDate) => Math.abs(countCalendarDaysBetweenDateStrings(oneDate, startDate)) < minimumDaysBetweenStarts

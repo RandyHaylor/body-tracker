@@ -14,6 +14,7 @@
 // in listTemperatureReadings.
 
 import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
+import notHavingPeriods from '../../../policy/notHavingPeriods.json' with { type: 'json' }
 import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
 import { formatTemperature } from '../../../temperature/formatTemperature.js'
 import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
@@ -26,6 +27,17 @@ import { formatDateAndTime } from '../../formatting/formatDateAndTime.js'
 function readDates({ startedAt, endedAt }) {
   const firstDate = convertIsoTimestampToLocalCalendarDateString(startedAt)
   return { firstDate, lastDate: endedAt ? convertIsoTimestampToLocalCalendarDateString(endedAt) : firstDate }
+}
+
+// Not a symptom, so never counted as one.
+function describeNotHavingPeriods({ item, when, until }, currentTime) {
+  return {
+    sourceType: 'cycle',
+    startedAt: when, endedAt: until || currentTime, isOpen: !until, endIsAutomatic: false,
+    titleText: notHavingPeriods.label, reportText: notHavingPeriods.label,
+    symptomKey: 'cycle ' + item, symptomName: notHavingPeriods.label,
+    numericValue: null, choiceLabel: null, isAbsent: true, measurements: []
+  }
 }
 
 function describeReading(cycleEntry) {
@@ -132,7 +144,7 @@ function buildItem(describedEntry, openItem) {
 export function listOverviewItems(cycle, cycleEntries, userEntries, temperatureUnit, eventCallbacks, currentTime = new Date().toISOString()) {
   const cycleItems = cycleEntries
     .filter((oneEntry) => cycle && oneEntry.cycleId === cycle.id)
-    .map((oneEntry) => buildItem(describeReading(oneEntry),
+    .map((oneEntry) => buildItem(oneEntry.item === notHavingPeriods.item ? describeNotHavingPeriods(oneEntry, currentTime) : describeReading(oneEntry),
       (shownDate) => eventCallbacks.onReadingRequested(oneEntry, shownDate)))
   const topicItems = userEntries
     .filter((oneEntry) => oneEntry.timestamp)

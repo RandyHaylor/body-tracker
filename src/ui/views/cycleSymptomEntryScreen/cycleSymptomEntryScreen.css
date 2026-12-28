@@ -225,3 +225,12 @@
   .bt-cycle-symptom-entry-container { padding-inline: 0.2rem; }
   .bt-cycle-symptom-entry-add-block { margin-inline: 0.2rem; }
 }
+
+/* "Not having periods": keeps its line, so nothing moves when it says something. */
+.bt-not-having-periods-message {
+  min-height: 1.3rem;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.3rem;
+  color: var(--color-danger);
+}

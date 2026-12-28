@@ -37,6 +37,7 @@ import { renderEntryEditOverlay } from '../ui/views/entryEditOverlay/renderEntry
 import { renderImportEncryptedFileFromLocalFileSystemScreen } from '../ui/views/importEncryptedFileScreen/renderImportEncryptedFileFromLocalFileSystemScreen.js'
 import { renderPrivacyPolicyScreen } from '../ui/views/privacyPolicyScreen/renderPrivacyPolicyScreen.js'
 import { renderTutorialScreen } from '../ui/views/tutorialScreen/renderTutorialScreen.js'
+import { renderNotHavingPeriodsScreen } from '../ui/views/notHavingPeriodsScreen/renderNotHavingPeriodsScreen.js'
 import { renderCycleSymptomEntryScreen } from '../ui/views/cycleSymptomEntryScreen/renderCycleSymptomEntryScreen.js'
 import { renderCycleTourScreen } from '../ui/views/cycleTourScreen/renderCycleTourScreen.js'
 import { renderCycleSetupScreen } from '../ui/views/cycleSetupScreen/renderCycleSetupScreen.js'
@@ -97,6 +98,7 @@ const SCREEN_RENDER_FUNCTIONS = {
   renderReportsScreen: renderReportsScreen,
   renderCycleSettingsScreen: renderCycleSettingsScreen,
   renderMissedPeriodsQuestion: renderMissedPeriodsQuestion,
+  renderNotHavingPeriodsScreen: renderNotHavingPeriodsScreen,
   renderPeriodQuestionWizard: renderPeriodQuestionWizard,
   renderUnusualCycleQuestion: renderUnusualCycleQuestion,
   renderRemoveCycleQuestion: renderRemoveCycleQuestion
@@ -131,7 +133,7 @@ export async function bootApplication() {
     'home', 'appMenu', 'entryCreation', 'myEntries', 'entryEditOverlay',
     'createImportTopic', 'topicSettings', 'removeTopics', 'exportTopicTemplate', 'exportDataHelp',
     'enableGoogleDriveSync', 'connectViaGoogleDrive', 'unlockMerge',
-    'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'cycleTour', 'cycleSetup',
+    'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'notHavingPeriods', 'cycleTour', 'cycleSetup',
     'cycleOverview', 'cycleSettings', 'appOptions', 'reports', 'importUserDataFile'
   ])
   // They sign in to Google as soon as they open, so unlocking does not reopen them.

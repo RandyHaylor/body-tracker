@@ -123,3 +123,8 @@
 }
 
 .bt-set-value-pop-over .bt-calendar-day-picker-day:not([aria-pressed="true"]) { background: none; }
+
+.bt-estimated-period-pop-over-choices {
+  display: grid;
+  gap: 8px;
+}

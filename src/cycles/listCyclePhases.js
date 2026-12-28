@@ -8,7 +8,8 @@
 //     startIsEstimated, endIsEstimated,
 //     cycleStartDate (null: not in a known or predicted cycle),
 //     cycleStartIsPredicted, cycleEndIsPredicted,
-//     isBreak?: nothing was logged for longer than the app estimates ahead,
+//     isBreak?: nothing was logged for longer than the app estimates ahead, or
+//               "Not having periods" follows,
 //     state: 'past' | 'current' | 'future' }
 // Estimates after the last known period go away once that time has passed (user,
 // 2026-12-27). Luteal is counted back from the next period start. Where that is not known
@@ -18,7 +19,7 @@ import { loadMenstrualCyclePolicyRuleValuesById } from '../policy/loadMenstrualC
 import { addCalendarDaysToDateString } from './addCalendarDaysToDateString.js'
 import { convertIsoTimestampToLocalCalendarDateString } from './convertIsoTimestampToLocalCalendarDateString.js'
 import { countCalendarDaysBetweenDateStrings } from './countCalendarDaysBetweenDateStrings.js'
-import { findOpenBreak } from './findOpenBreak.js'
+import { findBlockingBreak } from './findBlockingBreak.js'
 import { listFinishedCycles } from './listFinishedCycles.js'
 import { predictNextPeriodRange } from './predictNextPeriodRange.js'
 import { predictPeriodsAhead } from './predictPeriodsAhead.js'
@@ -114,7 +115,8 @@ export function listCyclePhases(cycleEntries, cycle, todayDate) {
   const allPeriods = knownPeriods
     .concat((isBreakByNow ? [] : predictPeriodsAhead(knownPeriods, cycle)).map((onePeriod) => ({ ...onePeriod, isPredicted: true })))
     .sort((leftPeriod, rightPeriod) => (leftPeriod.startDate < rightPeriod.startDate ? -1 : 1))
-  const lastCycleEstimate = isBreakByNow ? NOTHING_KNOWN : estimateEndOfLastCycle(knownPeriods, cycle, todayDate)
+  const blockingBreak = findBlockingBreak(knownPeriods, cycle)
+  const lastCycleEstimate = isBreakByNow || blockingBreak ? NOTHING_KNOWN : estimateEndOfLastCycle(knownPeriods, cycle, todayDate)
   // Followed by a break: the phases up to the next period are not known.
   const startDatesBeforeBreak = new Set(
     listFinishedCycles(knownPeriods, cycle).filter((oneCycle) => oneCycle.isInterrupted).map((oneCycle) => oneCycle.startDate)
@@ -169,16 +171,23 @@ export function listCyclePhases(cycleEntries, cycle, todayDate) {
     })
   })
 
-  // Nothing is claimed past the last day the setting allows, or from the day the
-  // user is not having periods.
-  const openBreak = findOpenBreak(cycle)
-  const lastShownDates = [lastCycleEstimate.lastPredictedDate, openBreak && addCalendarDaysToDateString(openBreak.startDate, -1)].filter(Boolean)
+  // Nothing is claimed past the last day the setting allows, or from the day
+  // "Not having periods" begins. What was logged before stays.
+  const lastDateBeforeBreak = blockingBreak && pickLaterDate(
+    addCalendarDaysToDateString(blockingBreak.startDate, -1), knownPeriods[knownPeriods.length - 1].endDate
+  )
+  const lastShownDates = [lastCycleEstimate.lastPredictedDate, lastDateBeforeBreak].filter(Boolean)
   const lastShownDate = lastShownDates.length > 0 ? lastShownDates.sort()[0] : null
-  const shownPhases = lastShownDate === null ? cyclePhases : cyclePhases
+  const trimmedPhases = lastShownDate === null ? cyclePhases : cyclePhases
     .filter((onePhase) => onePhase.startDate <= lastShownDate)
     .map((onePhase) => (onePhase.endDate === null || onePhase.endDate > lastShownDate
-      ? { ...onePhase, endDate: lastShownDate, endIsEstimated: true }
+      ? { ...onePhase, endDate: lastShownDate, endIsEstimated: lastShownDate !== onePhase.lastFlowDate }
       : onePhase))
+  const { cycleStartDate: lastCycleStartDate } = trimmedPhases[trimmedPhases.length - 1]
+  const breakHasBegun = lastShownDate !== null && lastShownDate === lastDateBeforeBreak && todayDate > lastShownDate
+  const shownPhases = breakHasBegun
+    ? trimmedPhases.map((onePhase) => (onePhase.cycleStartDate === lastCycleStartDate ? { ...onePhase, isBreak: true } : onePhase))
+    : trimmedPhases
   if (lastShownDate !== null && todayDate > lastShownDate) {
     shownPhases.push({
       type: 'unknown', startDate: addCalendarDaysToDateString(lastShownDate, 1), endDate: null, startIsEstimated: false,

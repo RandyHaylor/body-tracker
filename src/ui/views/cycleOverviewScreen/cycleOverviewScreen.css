@@ -266,6 +266,24 @@
 .bt-cycle-calendar-bar--logged { background: var(--phase-color); }
 .bt-cycle-calendar-bar--estimated { background: var(--phase-faint-color); }
 
+/* "Not having periods": gray lines, so it is no phase and no estimate. */
+.bt-cycle-calendar-no-periods,
+.bt-cycle-calendar-legend-swatch--no-periods {
+  --no-periods-color: color-mix(in srgb, var(--color-text-muted) 60%, transparent);
+  border: solid var(--no-periods-color);
+  border-width: 1px 0;
+  background: repeating-linear-gradient(135deg, var(--no-periods-color) 0 2px, transparent 2px 7px);
+}
+
+.bt-cycle-calendar-no-periods {
+  position: absolute;
+  inset: 0.3rem 0;
+}
+
+.bt-cycle-calendar-no-periods.bt-cycle-calendar-bar--start { border-left-width: 1px; }
+.bt-cycle-calendar-no-periods.bt-cycle-calendar-bar--end { border-right-width: 1px; }
+.bt-cycle-calendar-legend-swatch--no-periods { border-width: 1px; }
+
 .bt-cycle-calendar-bar--start {
   left: 3px;
   border-top-left-radius: 12px;
@@ -354,7 +372,8 @@
 
 .bt-cycle-calendar-legend {
   display: flex;
-  gap: 1.4rem;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
   font-size: 0.75rem;
   line-height: 1.2;
   color: var(--color-text-muted);
@@ -421,7 +440,7 @@
 .bt-cycle-calendar-legend-swatch--below-start { margin: 0 0.3rem; }
 
 @media (max-width: 349px) {
-  .bt-cycle-calendar-legend { gap: 0.55rem; }
+  .bt-cycle-calendar-legend { column-gap: 0.55rem; }
   .bt-cycle-calendar-legend-group + .bt-cycle-calendar-legend-group { column-gap: 0.35rem; }
   .bt-cycle-calendar-legend-item { gap: 0.2rem; }
 }

@@ -47,3 +47,5 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
+
+.bt-period-question-wizard-button-row--long { grid-template-columns: 1fr; }

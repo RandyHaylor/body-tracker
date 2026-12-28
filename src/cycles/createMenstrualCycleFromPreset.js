@@ -35,8 +35,9 @@ export function createMenstrualCycleFromPreset({ generateIdentifier, createdAtIs
     // length and is left out of calculations.
     // Symptoms never point to one.
     periods: [],
-    // Times the user was not having periods: [{ startDate, endDate|null,
-    // isMissedPeriod?: "I did not have a period" about an estimate in a gap }].
+    // "I did not have a period", said about an estimate in a gap: from that day to
+    // the next period, [{ startDate, endDate }]. "Not having periods" is an entry
+    // of its own (see attachRecordedBreaks).
     breaks: [],
     // null: the default limits for what counts as a cycle, from policy.
     acceptedCycleLengths: null

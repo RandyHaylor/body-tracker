@@ -4,7 +4,8 @@
 // (user, 2026-12-24). Nothing is preselected; no native inputs.
 //
 // Signature: renderPeriodQuestionWizard(rootElement, applicationState, eventCallbacks)
-//   applicationState: { bleeding: { startDate, endDate }, periods }
+//   applicationState: { bleeding: { startDate, endDate }, periods, isNotHavingPeriods?:
+//                       that is logged without an end, so it asks whether it ended }
 //   eventCallbacks:   { onPeriodConfirmed(startDate), onPeriodDenied() }
 
 import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
@@ -16,7 +17,7 @@ const EARLIEST_START_DAYS_BEFORE_BLEEDING = 30
 
 export function renderPeriodQuestionWizard(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
-  const { bleeding, periods } = applicationState
+  const { bleeding, periods, isNotHavingPeriods } = applicationState
   let chosenStartDate = null
 
   const wizardElement = ownerDocument.createElement('div')
@@ -45,12 +46,12 @@ export function renderPeriodQuestionWizard(rootElement, applicationState, eventC
 
   function showPeriodQuestion() {
     const cardElement = appendCardWithTitle(
-      'Is this your period?', 'You logged flow on ' + formatCalendarDateRange(bleeding.startDate, bleeding.endDate) + '.'
+      isNotHavingPeriods ? 'Did “Not having periods” end, or is this not a period?' : 'Is this your period?', 'You logged flow on ' + formatCalendarDateRange(bleeding.startDate, bleeding.endDate) + '.'
     )
-    const buttonRow = appendElement(cardElement, 'div', 'bt-period-question-wizard-button-row')
-    appendElement(buttonRow, 'button', 'bt-cycle-setup-not-sure-button', 'No')
+    const buttonRow = appendElement(cardElement, 'div', 'bt-period-question-wizard-button-row' + (isNotHavingPeriods ? ' bt-period-question-wizard-button-row--long' : ''))
+    appendElement(buttonRow, 'button', 'bt-cycle-setup-not-sure-button', isNotHavingPeriods ? 'This is not a period' : 'No')
       .addEventListener('click', () => eventCallbacks.onPeriodDenied())
-    appendElement(buttonRow, 'button', 'bt-cycle-setup-forward-button', 'Yes').addEventListener('click', showStartQuestion)
+    appendElement(buttonRow, 'button', 'bt-cycle-setup-forward-button', isNotHavingPeriods ? 'It ended, this is my period' : 'Yes').addEventListener('click', showStartQuestion)
   }
 
   function findEarliestStartDate() {

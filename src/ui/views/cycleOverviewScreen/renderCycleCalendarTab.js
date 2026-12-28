@@ -2,15 +2,18 @@
 // phase as a continuous bar behind the dates. Solid: given by the user. Faint:
 // an estimate, passed or still to come. No bar where the phase is not known.
 // An estimated period start has a circle; the circles around it get thinner over
-// the days it may be off. Ovulation is a dashed outline.
+// the days it may be off. Ovulation is a dashed outline. "Not having periods" is
+// gray lines instead of an estimate.
 //
 // Signature: renderCycleCalendarTab(parentElement, applicationState, eventCallbacks)
 //   applicationState: { cycle, cyclePhases, cycleStatus, todayDate }
-//   eventCallbacks:   { onDayRequested(calendarDate) }
+//   eventCallbacks:   { onDayRequested(calendarDate),
+//                       onEstimateRequested(startDate): an estimated period was tapped }
 
 import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
 import { calculateCyclePattern } from '../../../cycles/calculateCyclePattern.js'
 import { countCalendarDaysBetweenDateStrings } from '../../../cycles/countCalendarDaysBetweenDateStrings.js'
+import { findRecordedBreakOnDate } from '../../../cycles/findRecordedBreakOnDate.js'
 import { listEstimatedPeriodStarts } from '../../../cycles/listEstimatedPeriodStarts.js'
 import { listLikelyOvulationDays } from '../../../cycles/listLikelyOvulationDays.js'
 import { readPredictAheadDays } from '../../../cycles/readPredictAheadDays.js'
@@ -91,6 +94,10 @@ export function renderCycleCalendarTab(parentElement, applicationState, eventCal
   }
 
   function appendTodayLine() {
+    if (cycleStatus.isNotHavingPeriods) {
+      appendElement(calendarCard, 'p', 'bt-cycle-calendar-today-line', 'Today: not having periods')
+      return
+    }
     const currentPhase = cyclePhases.find((onePhase) => onePhase.state === 'current')
     if (!currentPhase || !PHASE_NAMES[currentPhase.type]) {
       appendElement(calendarCard, 'p', 'bt-cycle-calendar-today-line', 'Today: phase not known')
@@ -127,15 +134,24 @@ export function renderCycleCalendarTab(parentElement, applicationState, eventCal
     const dayButton = appendElement(dayGrid, 'button', 'bt-cycle-calendar-day')
     dayButton.setAttribute('data-calendar-date', calendarDate)
     if (calendarDate === todayDate) dayButton.setAttribute('aria-current', 'date')
-    dayButton.disabled = calendarDate > todayDate
-    dayButton.addEventListener('click', () => eventCallbacks.onDayRequested(calendarDate))
-
     const labelParts = [formatShortCalendarDate(calendarDate)]
     const dayPhase = cyclePhases.find((onePhase) => checkWhetherSpanIncludes(
       { startDate: onePhase.startDate, endDate: findLastShownDate(onePhase, todayDate) }, calendarDate
     ))
-    const hasBar = Boolean(dayPhase && PHASE_NAMES[dayPhase.type])
-    const isLogged = hasBar && Boolean(dayPhase.lastFlowDate) && calendarDate <= dayPhase.lastFlowDate
+    const isLogged = Boolean(dayPhase && dayPhase.lastFlowDate) && calendarDate <= dayPhase.lastFlowDate
+    const recordedBreak = !isLogged && calendarDate <= todayDate ? findRecordedBreakOnDate(cycle, calendarDate) : null
+    const hasBar = Boolean(dayPhase && PHASE_NAMES[dayPhase.type]) && !recordedBreak
+    const isEstimatedPeriod = hasBar && dayPhase.type === 'menstrual' && dayPhase.cycleStartIsPredicted
+    dayButton.disabled = calendarDate > todayDate && !isEstimatedPeriod
+    dayButton.addEventListener('click', () => (isEstimatedPeriod
+      ? eventCallbacks.onEstimateRequested(dayPhase.startDate)
+      : eventCallbacks.onDayRequested(calendarDate)))
+    if (recordedBreak) {
+      appendElement(dayButton, 'span', 'bt-cycle-calendar-no-periods'
+        + (calendarDate === recordedBreak.startDate ? ' bt-cycle-calendar-bar--start' : '')
+        + (calendarDate === recordedBreak.endDate ? ' bt-cycle-calendar-bar--end' : ''))
+      labelParts.push('not having periods', 'logged')
+    }
     const nearbyStart = hasBar && !isLogged ? findStartNearDate(estimatedStarts, calendarDate) : null
     if (hasBar) {
       appendElement(dayButton, 'span', 'bt-cycle-calendar-bar bt-cycle-overview-phase--' + dayPhase.type
@@ -145,7 +161,7 @@ export function renderCycleCalendarTab(parentElement, applicationState, eventCal
       if (nearbyStart) labelParts.push(nearbyStart.distance === 0 ? 'period start' : 'period may start')
       else labelParts.push(PHASE_NAMES[dayPhase.type].toLowerCase())
     }
-    const ovulationSpan = ovulationSpans.find((oneSpan) => checkWhetherSpanIncludes(oneSpan, calendarDate))
+    const ovulationSpan = !recordedBreak && ovulationSpans.find((oneSpan) => checkWhetherSpanIncludes(oneSpan, calendarDate))
     if (ovulationSpan) {
       appendElement(dayButton, 'span', 'bt-cycle-calendar-ovulation'
         + (calendarDate === ovulationSpan.startDate ? ' bt-cycle-calendar-ovulation--start' : '')
@@ -172,7 +188,9 @@ export function renderCycleCalendarTab(parentElement, applicationState, eventCal
 
   function appendLegend() {
     const legendElement = appendElement(calendarCard, 'div', 'bt-cycle-calendar-legend')
-    appendLegendGroup(legendElement, 'Logged')('Period', 'bt-cycle-overview-phase--menstrual bt-cycle-calendar-bar--logged')
+    const appendLogged = appendLegendGroup(legendElement, 'Logged')
+    appendLogged('Period', 'bt-cycle-overview-phase--menstrual bt-cycle-calendar-bar--logged')
+    if ((cycle.recordedBreaks || []).length > 0) appendLogged('No periods', 'bt-cycle-calendar-legend-swatch--no-periods')
     if (!hasEstimates) return
     const appendEstimate = appendLegendGroup(legendElement, 'Estimates*')
     appendEstimate('Period', 'bt-cycle-overview-phase--menstrual bt-cycle-calendar-bar--estimated')

@@ -4,8 +4,9 @@
 //
 // Signature: renderReportsScreen(rootElement, applicationState, eventCallbacks)
 //   applicationState: { cycle|null, cyclePhases (see listCyclePhases), cycleEntries,
-//                       userEntries, deviceSpecificSettings, todayDate }
+//                       userEntries, deviceSpecificSettings, todayDate, reportKeysLeftOut? }
 //   eventCallbacks:   { onFileReady(file), checkWhetherIsAppPasscode(password),
+//                       onReportChoicesUsed(reportKeysLeftOut),
 //                       onBackRequested() }
 // Returns a cleanup function.
 
@@ -37,6 +38,7 @@ export function renderReportsScreen(rootElement, applicationState, eventCallback
       .map((oneSource) => ({ ...oneSource, series: oneSource.series.filter((oneSeries) => oneSeries.kind === 'temperature'), eventRanges: [], phases: [] }))
       .filter((oneSource) => oneSource.series.length > 0)
   }
+  let { reportKeysLeftOut } = applicationState
   let leaveOpenedReport = null
 
   function appendElement(containerElement, tagName, className, textContent) {
@@ -58,11 +60,11 @@ export function renderReportsScreen(rootElement, applicationState, eventCallback
   })
 
   // renderReport(parentElement, state, eventCallbacks) may return a cleanup function.
-  function openReport(renderReport, openedState) {
+  function openReport(renderReport, openedState, reportCallbacks = eventCallbacks) {
     mainElement.hidden = true
     const openedElement = appendElement(rootElement, 'div', 'bt-reports-content')
     rootElement.insertBefore(openedElement, actionBar)
-    const cleanupReport = renderReport(openedElement, openedState, eventCallbacks)
+    const cleanupReport = renderReport(openedElement, openedState, reportCallbacks)
     leaveOpenedReport = function closeOpenedReport() {
       if (cleanupReport) cleanupReport()
       openedElement.remove()
@@ -93,7 +95,13 @@ export function renderReportsScreen(rootElement, applicationState, eventCallback
 
   appendElement(mainElement, 'h3', 'bt-reports-heading', 'Doctor report')
   appendElement(mainElement, 'button', 'bt-cycle-overview-add-button', 'Make a doctor report')
-    .addEventListener('click', () => openReport(renderDoctorReportForm, reportState))
+    .addEventListener('click', () => openReport(renderDoctorReportForm, { ...reportState, reportKeysLeftOut }, {
+      ...eventCallbacks,
+      onReportChoicesUsed(changedKeys) {
+        reportKeysLeftOut = changedKeys
+        eventCallbacks.onReportChoicesUsed(changedKeys)
+      }
+    }))
 
   return function cleanupReportsScreen() {
     if (leaveOpenedReport) leaveOpenedReport()

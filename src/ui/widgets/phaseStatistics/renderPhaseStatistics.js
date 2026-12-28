@@ -1,7 +1,8 @@
 // What tends to happen in one phase, counted across finished cycles: how often,
 // and the averages (see summarizeSymptomsByPhase). Cycle symptoms and topics are
 // apart: they only meet here, when looking back. The same for the cycle overview
-// and for Reports. Always shows the count, never only an average.
+// and for Reports. What happened in too few cycles to say how often shows only its
+// averages. Always says how many entries an average comes from.
 //
 // Signature: renderPhaseStatistics(parentElement, applicationState, eventCallbacks)
 //   applicationState: { cycle, cyclePhases, listedItems (see listOverviewItems),
@@ -17,14 +18,20 @@ import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/co
 import { listCycleRoundsFromPhases } from '../../../cycles/listCycleRoundsFromPhases.js'
 import { readMinimumCyclesWithSymptom } from '../../../cycles/readMinimumCyclesWithSymptom.js'
 import { summarizeSymptomsByPhase } from '../../../cycles/summarizeSymptomsByPhase.js'
+import { describeAverage } from '../../formatting/describeAverage.js'
 
 const PHASE_DISPLAY_NAMES = { menstrual: 'Menstrual', follicular: 'Follicular', luteal: 'Luteal' }
 const NOTHING_REPEATED_TEXT = 'Nothing has repeated in this phase yet.'
 
-function describeHowOften({ symptomName, timesLogged, averages, usualChoice }) {
+// The name is left out if it only repeats the symptom's.
+function listAverageTexts({ symptomName, averages }) {
+  return averages.map((oneAverage) => (oneAverage.name === symptomName ? '' : oneAverage.name + ' ') + describeAverage(oneAverage))
+}
+
+function describeHowOften({ timesLogged, usualChoice, ...oneSymptom }) {
   return [
     timesLogged + (timesLogged === 1 ? ' time' : ' times'),
-    ...averages.map(({ name, averageValue }) => (name === symptomName ? '' : name + ' ') + 'average ' + averageValue),
+    ...listAverageTexts(oneSymptom),
     ...(usualChoice === null ? [] : ['usually ' + usualChoice])
   ].join(' · ')
 }
@@ -70,19 +77,22 @@ export function renderPhaseStatistics(parentElement, applicationState, eventCall
     appendElement(headingRow, 'h4', 'bt-phase-statistics-heading', headingText)
     if (sourceType === 'topic' && eventCallbacks.appendTopicsButton) eventCallbacks.appendTopicsButton(headingRow)
 
-    const shownSymptoms = phaseSummary.phases.find((onePhase) => onePhase.type === shownPhaseType).symptoms
-      .filter((oneSymptom) => oneSymptom.sourceType === sourceType)
+    const { symptoms, symptomsWithOnlyAverage } = phaseSummary.phases.find((onePhase) => onePhase.type === shownPhaseType)
+    const isFromSource = (oneSymptom) => oneSymptom.sourceType === sourceType
+    const shownSymptoms = symptoms.filter(isFromSource)
+    const shownAverages = symptomsWithOnlyAverage.filter(isFromSource)
     for (const oneSymptom of shownSymptoms) {
       appendRow(groupElement, oneSymptom.symptomName, 'in ' + oneSymptom.cyclesWithSymptom + ' of ' + oneSymptom.cycleCount + ' cycles',
         describeHowOften(oneSymptom), describeDays(oneSymptom))
     }
+    for (const oneSymptom of shownAverages) appendRow(groupElement, oneSymptom.symptomName, '', listAverageTexts(oneSymptom).join(' · '))
     const averageTemperature = sourceType === 'topic' ? averageTemperatures[shownPhaseType] : null
     if (averageTemperature) {
       const { averageValue, readingCount } = averageTemperature
       appendRow(groupElement, 'Temperature', 'from ' + readingCount + (readingCount === 1 ? ' reading' : ' readings'),
         'average ' + averageValue + '\u00a0°' + temperatureUnit)
     }
-    if (shownSymptoms.length === 0 && !averageTemperature) {
+    if (shownSymptoms.length + shownAverages.length === 0 && !averageTemperature) {
       appendElement(groupElement, 'p', 'bt-cycle-overview-note', (sourceType === 'topic' && emptyTopicsText) || NOTHING_REPEATED_TEXT)
     }
   }
@@ -90,9 +100,9 @@ export function renderPhaseStatistics(parentElement, applicationState, eventCall
   function rerenderStatistics() {
     statisticsCard.replaceChildren()
     appendElement(statisticsCard, 'h3', 'bt-cycle-overview-day-title', titleText)
-    if (phaseSummary.countedCycleCount < minimumCycles) {
-      appendElement(statisticsCard, 'p', 'bt-cycle-overview-note',
-        'This needs at least ' + minimumCycles + ' finished cycles. You have ' + phaseSummary.countedCycleCount + '.')
+    const { countedCycleCount } = phaseSummary
+    if (countedCycleCount === 0) {
+      appendElement(statisticsCard, 'p', 'bt-cycle-overview-note', 'This needs a finished cycle. There is none yet.')
       return
     }
 
@@ -111,8 +121,8 @@ export function renderPhaseStatistics(parentElement, applicationState, eventCall
     if (showsTopics) appendGroup('topic', 'Topics')
 
     const countNote = appendElement(statisticsCard, 'p', 'bt-cycle-overview-note',
-      'From ' + phaseSummary.countedCycleCount + ' finished cycles. Shown once something has happened in at least '
-        + minimumCycles + ' of them. Phases are estimated from your period dates.')
+      'From ' + countedCycleCount + (countedCycleCount === 1 ? ' finished cycle' : ' finished cycles') + '. Averages show from the first cycle on, how often something happens from '
+        + minimumCycles + ' cycles on. Phases are estimated from your period dates.')
     eventCallbacks.appendSourceNumber(countNote, 'phases')
     if (phaseSummary.predictedCycleCount > 0) {
       appendElement(statisticsCard, 'p', 'bt-cycle-overview-note',

@@ -15,7 +15,8 @@
 //   eventCallbacks:   { onDayShown(calendarDate), onPhasePicked(phaseType),
 //                       onTopicSelectionRequested(shownPhaseType), onAddSymptomsRequested(calendarDate),
 //                       onCycleChangeRequested(changedCycleFields, shownDate,
-//                                              openedRoundStartDate|null) }
+//                                              openedRoundStartDate|null),
+//                       onNotHavingPeriodsRequested(estimatedStartDate) }
 
 import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
 import { countCalendarDaysBetweenDateStrings } from '../../../cycles/countCalendarDaysBetweenDateStrings.js'
@@ -25,14 +26,12 @@ import { listFlowDatesFromCycleEntries } from '../../../cycles/listFlowDatesFrom
 import { listNotPeriodSpans } from '../../../cycles/listNotPeriodSpans.js'
 import { addConfirmedPeriod } from '../../../cycles/addConfirmedPeriod.js'
 import { checkWhetherDateSpansTouch } from '../../../cycles/checkWhetherDateSpansTouch.js'
-import { findOpenBreak } from '../../../cycles/findOpenBreak.js'
 import { markFlowAsNotPartOfPeriod } from '../../../cycles/markFlowAsNotPartOfPeriod.js'
 import { markPeriodAsOutlier } from '../../../cycles/markPeriodAsOutlier.js'
 import { pickNextPeriodExplanationId } from '../../../cycles/pickNextPeriodExplanationId.js'
 import { pickPhaseExplanationId } from '../../../cycles/pickPhaseExplanationId.js'
 import { rejectPeriod } from '../../../cycles/rejectPeriod.js'
 import { setPeriodDatesByUser } from '../../../cycles/setPeriodDatesByUser.js'
-import { startNotHavingPeriods } from '../../../cycles/startNotHavingPeriods.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
 import { formatMonthAndYear } from '../../formatting/formatMonthAndYear.js'
 import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
@@ -230,10 +229,12 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
       }
     }
     let remarkText = ''
-    const isBreak = listFinishedCycles(periods, cycle).some((oneCycle) => oneCycle.startDate === cycleRound.startDate && oneCycle.isBreak)
-    const breakInside = (cycle.breaks || []).find(
-      (oneBreak) => !oneBreak.isMissedPeriod && oneBreak.startDate > cycleRound.startDate && oneBreak.startDate <= cycleRound.endDate
+    // Up to the day after it: "Not having periods" may be what ended it.
+    const breakInside = (cycle.recordedBreaks || []).find(
+      (oneBreak) => oneBreak.startDate > cycleRound.startDate && oneBreak.startDate <= addCalendarDaysToDateString(cycleRound.endDate, 1)
     )
+    const isBreak = listFinishedCycles(periods, cycle).some((oneCycle) => oneCycle.startDate === cycleRound.startDate && oneCycle.isBreak)
+      || (Boolean(breakInside) && cycleRound.isInterrupted)
     if (breakInside) remarkText = ' · not having periods from ' + formatShortCalendarDate(breakInside.startDate)
     else if (cycleRound.isLeftOut) remarkText = ' · left out'
     else if (cycleRound.isPredicted) remarkText = ' · estimated'
@@ -294,17 +295,6 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
     }
   }
 
-  function appendOpenBreakNote(roundsCard) {
-    const openBreak = findOpenBreak(cycle)
-    if (!openBreak) return
-    const noteRow = appendElement(roundsCard, 'div', 'bt-cycle-overview-note-row')
-    appendElement(noteRow, 'span', 'bt-cycle-overview-note',
-      'Not having periods ' + (openBreak.startDate > todayDate ? 'from ' : 'since ') + formatShortCalendarDate(openBreak.startDate) + '.')
-    appendElement(noteRow, 'button', 'bt-cycle-overview-text-button', 'Undo').addEventListener('click', () => {
-      eventCallbacks.onCycleChangeRequested({ breaks: cycle.breaks.filter((oneBreak) => oneBreak !== openBreak) }, shownDate, null)
-    })
-  }
-
   function appendUpcomingPeriod(roundsCard) {
     const upcomingPhase = cyclePhases.find(
       (onePhase) => onePhase.type === 'menstrual' && onePhase.state === 'future' && onePhase.cycleStartIsPredicted
@@ -321,7 +311,7 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
 
   function appendNotHavingPeriodsButton(correctionRow, predictedStartDate) {
     appendElement(correctionRow, 'button', 'bt-cycle-symptom-entry-small-button', 'Not having periods')
-      .addEventListener('click', () => eventCallbacks.onCycleChangeRequested(startNotHavingPeriods(cycle, predictedStartDate), shownDate, null))
+      .addEventListener('click', () => eventCallbacks.onNotHavingPeriodsRequested(predictedStartDate))
   }
 
   function appendRounds() {
@@ -341,7 +331,6 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
         })
       }
     }
-    appendOpenBreakNote(roundsCard)
     appendNotPeriodNotes(roundsCard)
     appendRemovedPredictionNotes(roundsCard)
     appendElement(roundsCard, 'button', 'bt-cycle-overview-text-button', '+ Add a period').addEventListener('click', () => openDatesEditor(null))

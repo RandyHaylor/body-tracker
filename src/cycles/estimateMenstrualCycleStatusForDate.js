@@ -4,14 +4,13 @@
 // counted from that prediction and marked estimated (user, 2026-12-24).
 
 import { countCalendarDaysBetweenDateStrings } from './countCalendarDaysBetweenDateStrings.js'
-import { findOpenBreak } from './findOpenBreak.js'
+import { findRecordedBreakOnDate } from './findRecordedBreakOnDate.js'
 import { listCyclePhases } from './listCyclePhases.js'
 import { predictPeriodsAhead } from './predictPeriodsAhead.js'
 
 export function estimateMenstrualCycleStatusForDate(cycleEntries, cycle, todayDate) {
-  const openBreak = findOpenBreak(cycle)
   const cycleStatus = {
-    isNotHavingPeriods: Boolean(openBreak && todayDate >= openBreak.startDate),
+    isNotHavingPeriods: findRecordedBreakOnDate(cycle, todayDate) !== null,
     dayOfCycle: null,
     dayIsEstimated: false,
     phaseType: null,

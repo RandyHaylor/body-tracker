@@ -1,14 +1,16 @@
 // Whether a period starting on this day fits the cycle without asking: within the
 // accepted lengths from the periods beside it, or, after the last one, with
 // estimated periods in between (see estimatePeriodsInGap). Never past the days
-// the app estimates ahead: that is a break.
+// the app estimates ahead: that is a break. Never while the user is not having
+// periods.
 
 import { countCalendarDaysBetweenDateStrings } from './countCalendarDaysBetweenDateStrings.js'
 import { estimatePeriodsInGap } from './estimatePeriodsInGap.js'
-import { findOpenBreak } from './findOpenBreak.js'
+import { findRecordedBreakOnDate } from './findRecordedBreakOnDate.js'
 import { readAcceptedCycleLengths } from './readAcceptedCycleLengths.js'
 
 export function checkWhetherPeriodStartFits(startDate, cycle) {
+  if (findRecordedBreakOnDate(cycle, startDate)) return false
   const { minimumDays, maximumDays } = readAcceptedCycleLengths(cycle)
   const checkLength = (earlierDate, laterDate) => {
     const lengthDays = countCalendarDaysBetweenDateStrings(earlierDate, laterDate)
@@ -23,7 +25,6 @@ export function checkWhetherPeriodStartFits(startDate, cycle) {
   if (nextPeriod) {
     return checkLength(startDate, nextPeriod.startDate) && (!previousPeriod || checkLength(previousPeriod.startDate, startDate))
   }
-  const openBreak = findOpenBreak(cycle)
-  if (!previousPeriod || (openBreak && startDate >= openBreak.startDate)) return false
+  if (!previousPeriod) return false
   return checkLength(previousPeriod.startDate, startDate) || estimatePeriodsInGap(earlierPeriods, startDate, cycle).length > 0
 }

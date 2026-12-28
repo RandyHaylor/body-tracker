@@ -11,12 +11,14 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* Clear of the clock, the notch and the home bar; only the background is there. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 .bt-application-log-overlay-close-button {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
+  top: calc(0.5rem + env(safe-area-inset-top));
+  right: calc(0.5rem + env(safe-area-inset-right));
   background: transparent;
   border: none;
   font-size: 2rem;

@@ -4,9 +4,9 @@
 // for the archive's table.
 //   cycle:             null for someone who does not track one
 //   listedItems:       see listOverviewItems
+//   phaseAverages:     see listPhaseAverages; none if they are not included
 //   includedKeys:      Set of 'periods', 'cycleLengths', 'breaks' and the
 //                      symptomKeys to include
-//   Phase averages are never part of it (decided 2026-12-03).
 
 import { checkWhetherPeriodLengthIsKnown } from '../cycles/checkWhetherPeriodLengthIsKnown.js'
 import { countCalendarDaysBetweenDateStrings } from '../cycles/countCalendarDaysBetweenDateStrings.js'
@@ -48,7 +48,7 @@ function describeLengths(cycle, cyclePhases, todayDate) {
   ]
 }
 
-export function buildDoctorReport({ cycle, cyclePhases, listedItems, includedKeys, startDate, endDate, todayDate }) {
+export function buildDoctorReport({ cycle, cyclePhases, listedItems, phaseAverages, includedKeys, startDate, endDate, todayDate }) {
   const checkWhetherInRange = (firstDate, lastDate) => lastDate >= startDate && firstDate <= endDate
   const sections = []
   const tableRows = []
@@ -56,7 +56,7 @@ export function buildDoctorReport({ cycle, cyclePhases, listedItems, includedKey
   if (cycle) {
     const periodsInRange = (cycle.periods || []).filter((onePeriod) => checkWhetherInRange(onePeriod.startDate, onePeriod.endDate))
     const cyclesInRange = listFinishedCycles(cycle.periods || [], cycle).filter((oneCycle) => !oneCycle.isBreak && checkWhetherInRange(oneCycle.startDate, oneCycle.endDate))
-    const breaksInRange = (cycle.breaks || []).filter((oneBreak) => checkWhetherInRange(oneBreak.startDate, oneBreak.endDate || todayDate))
+    const breaksInRange = (cycle.recordedBreaks || []).filter((oneBreak) => checkWhetherInRange(oneBreak.startDate, oneBreak.endDate || todayDate))
     const lengthRows = describeLengths(cycle, cyclePhases, todayDate)
     if (includedKeys.has('cycleLengths') && lengthRows.length > 0) sections.push({ heading: 'Lengths, from everything known', rows: lengthRows })
     if (includedKeys.has('periods') && periodsInRange.length > 0) {
@@ -84,10 +84,27 @@ export function buildDoctorReport({ cycle, cyclePhases, listedItems, includedKey
           left: 'From ' + formatDateWithYear(oneBreak.startDate), right: oneBreak.endDate ? 'until ' + formatDateWithYear(oneBreak.endDate) : 'ongoing'
         }))
       })
+      for (const { startDate: breakStart, endDate: breakEnd } of breaksInRange) {
+        tableRows.push([breakEnd ? breakStart + ' to ' + breakEnd : breakStart, 'Not having periods', '', breakEnd ? '' : 'ongoing'])
+      }
     }
     for (const onePeriod of includedKeys.has('periods') ? periodsInRange : []) {
       tableRows.push([onePeriod.startDate, onePeriod.isPredicted ? 'Estimated period' : 'Period', 'First day', onePeriod.startDate])
       tableRows.push([onePeriod.endDate, onePeriod.isPredicted ? 'Estimated period' : 'Period', 'Last day', onePeriod.endDate])
+    }
+  }
+
+  if (phaseAverages) {
+    const { cycleCount, rows } = phaseAverages
+    sections.push({
+      heading: 'Averages by phase',
+      rows: cycleCount === 0 ? [{ left: 'None', right: 'No finished cycle lies completely between these dates.' }] : [
+        { left: 'From ' + cycleCount + (cycleCount === 1 ? ' finished cycle' : ' finished cycles'), right: 'Phases are estimated from period dates.' },
+        ...rows.map(({ nameText, averageText }) => ({ left: nameText, right: averageText }))
+      ]
+    })
+    for (const { nameText, averageText } of rows) {
+      tableRows.push([startDate + ' to ' + endDate, 'Average by phase (phases are estimated)', nameText, averageText])
     }
   }
 

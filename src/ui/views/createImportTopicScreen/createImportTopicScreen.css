@@ -355,6 +355,28 @@ button.bt-create-import-topic-screen-summary-detail-item {
   gap: 0.4rem;
 }
 
+/* In Topic settings only the list scrolls, so Back is always visible. */
+.bt-topic-settings-screen-container {
+  overflow: hidden;
+}
+
+.bt-topic-settings-screen-container .bt-remove-topics-screen-topic-list {
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -4px;
+  padding: 4px;
+}
+
+.bt-topic-settings-screen-container .bt-remove-topics-screen-topic-list > * {
+  flex-shrink: 0;
+}
+
+/* The topic that was just brought back. */
+.bt-create-import-topic-screen-restored-topic {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
 .bt-create-import-topic-screen-restore-hint {
   margin: 0 0 0.25rem;
   color: var(--color-text-muted);

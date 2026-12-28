@@ -15,6 +15,7 @@
 
 import { addConfirmedPeriod } from './addConfirmedPeriod.js'
 import { adjustPeriodsToLoggedFlow } from './adjustPeriodsToLoggedFlow.js'
+import { attachRecordedBreaks } from './attachRecordedBreaks.js'
 import { checkWhetherDateSpansTouch } from './checkWhetherDateSpansTouch.js'
 import { checkWhetherPeriodStartFits } from './checkWhetherPeriodStartFits.js'
 import { findUnusualCycleToAskAbout } from './findUnusualCycleToAskAbout.js'
@@ -26,7 +27,7 @@ import { markFlowAsNotPartOfPeriod } from './markFlowAsNotPartOfPeriod.js'
 export function applyLoggedFlowToPeriods(cycle, cycleEntries, savedEntry, { markWasTakenOff = false } = {}) {
   const flowDates = listFlowDatesFromCycleEntries(cycleEntries, cycle.id)
   const adjustedCycle = {
-    ...cycle,
+    ...attachRecordedBreaks(cycle, cycleEntries),
     periods: adjustPeriodsToLoggedFlow(cycle.periods, flowDates, (cycle.setupAnswers || {}).usualPeriodLengthDays),
     breaks: cycle.breaks || []
   }

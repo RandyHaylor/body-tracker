@@ -40,10 +40,16 @@ import { createMenstrualCycleFromPreset } from '../../cycles/createMenstrualCycl
 import { buildCycleEntryFromPickedReading } from '../../cycles/buildCycleEntryFromPickedReading.js'
 import { estimateMenstrualCycleStatusForDate } from '../../cycles/estimateMenstrualCycleStatusForDate.js'
 import { addEarlierPeriodStartsFromSetup } from '../../cycles/addEarlierPeriodStartsFromSetup.js'
+import notHavingPeriods from '../../policy/notHavingPeriods.json' with { type: 'json' }
 import { answerMissedPeriods } from '../../cycles/answerMissedPeriods.js'
+import { attachRecordedBreaks } from '../../cycles/attachRecordedBreaks.js'
+import { changeNotHavingPeriods } from '../../cycles/changeNotHavingPeriods.js'
+import { findRecordedBreakOnDate } from '../../cycles/findRecordedBreakOnDate.js'
 import { applyLoggedFlowToPeriods } from '../../cycles/applyLoggedFlowToPeriods.js'
 import { confirmBleedingAsPeriod } from '../../cycles/confirmBleedingAsPeriod.js'
 import { applyTopicChangesToUserData } from '../../topics/applyTopicChangesToUserData.js'
+import { listMissingTopics } from '../../topics/listMissingTopics.js'
+import { restoreTopicInUserData } from '../../topics/restoreTopicInUserData.js'
 import { listOpenEntriesOfTopic } from '../../topics/listOpenEntriesOfTopic.js'
 import { readTemperatureUnit } from '../../temperature/readTemperatureUnit.js'
 import { offerFileForDownload } from '../../report/offerFileForDownload.js'
@@ -129,7 +135,7 @@ function saveCycleChangeThenContinue(context, cycleIdentifier, changedCycleField
     changedUserData.userCycles = readArrayOrEmpty(latestUserData.userCycles).map((oneUserCycle) => {
       if (oneUserCycle.id !== cycleIdentifier) return oneUserCycle
       const { cycleEntries, ...fieldsToReplace } = typeof changedCycleFields === 'function'
-        ? changedCycleFields(oneUserCycle, latestUserData)
+        ? changedCycleFields(attachRecordedBreaks(oneUserCycle, latestUserData.cycleEntries), latestUserData)
         : changedCycleFields
       if (cycleEntries) changedUserData.cycleEntries = cycleEntries
       return { ...oneUserCycle, ...fieldsToReplace }
@@ -169,6 +175,7 @@ function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEnt
   let bleedingToAskAbout = null
   let cycleToAskAbout = null
   let missedPeriodsToAskAbout = null
+  let isNotHavingPeriods = false
   let periodsAfterSave = []
   return saveUserDataChangeThenContinue(context, (latestUserData) => {
     let cycleEntries = changeCycleEntries(readArrayOrEmpty(latestUserData.cycleEntries))
@@ -180,6 +187,8 @@ function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEnt
       cycleToAskAbout = flowResult.cycleToAskAbout
       missedPeriodsToAskAbout = flowResult.missedPeriodsToAskAbout
       periodsAfterSave = flowResult.periods
+      const coveringBreak = bleedingToAskAbout && findRecordedBreakOnDate(attachRecordedBreaks(oneUserCycle, cycleEntries), bleedingToAskAbout.startDate)
+      isNotHavingPeriods = Boolean(coveringBreak) && coveringBreak.endDate === null
       return { ...oneUserCycle, periods: flowResult.periods, breaks: flowResult.breaks }
     })
     return { cycleEntries, userCycles }
@@ -189,14 +198,16 @@ function saveCycleEntriesThenContinue(context, cycleIdentifier, { changeCycleEnt
       return
     }
     const removeWizard = context.renderFunctions.renderPeriodQuestionWizard(context.mountElement, {
-      bleeding: bleedingToAskAbout, periods: periodsAfterSave
+      bleeding: bleedingToAskAbout, periods: periodsAfterSave, isNotHavingPeriods
     }, {
       onPeriodConfirmed(startDate) {
-        saveAnswer((latestCycle) => {
-          const { periods, breaks, ...questions } = confirmBleedingAsPeriod(latestCycle, bleedingToAskAbout, startDate)
+        saveAnswer((latestCycle, latestUserData) => {
+          const { periods, breaks, cycleEntries, ...questions } = confirmBleedingAsPeriod(
+            latestCycle, bleedingToAskAbout, startDate, readArrayOrEmpty(latestUserData.cycleEntries)
+          )
           cycleToAskAbout = questions.cycleToAskAbout
           missedPeriodsToAskAbout = questions.missedPeriodsToAskAbout
-          return { periods, breaks }
+          return { periods, breaks, cycleEntries }
         })
       },
       onPeriodDenied() {
@@ -354,7 +365,7 @@ function readTodayLocalCalendarDate() {
 
 function readUserCyclesFromApplicationState(applicationState) {
   const storedUserCycles = applicationState && applicationState.userData && applicationState.userData.userCycles
-  return Array.isArray(storedUserCycles) ? storedUserCycles : []
+  return readArrayOrEmpty(storedUserCycles).map((oneUserCycle) => attachRecordedBreaks(oneUserCycle, readCycleEntriesFromApplicationState(applicationState)))
 }
 
 function readCycleEntriesFromApplicationState(applicationState) {
@@ -732,11 +743,20 @@ const SCREEN_DISPATCH_TABLE = {
       onUserRequestedBack() { context.transitionToScreen('appMenu', {}) }
     })
   },
-  // Changing a topic, on the screens that create one.
+  // Changing a topic, on the screens that create one. restored: see the screen.
   topicSettings: function dispatchTopicSettings(context) {
+    const { userTopics, userEntries } = context.applicationState.userData || {}
     context.renderFunctions.renderTopicSettingsScreen(context.mountElement, {
-      userTopics: readArrayOrEmpty(context.applicationState.userData && context.applicationState.userData.userTopics)
+      userTopics: readArrayOrEmpty(userTopics),
+      missingTopics: listMissingTopics(readArrayOrEmpty(userEntries), userTopics),
+      restored: context.transitionParameters.restored
     }, {
+      onRestoreRequested(topicName, shownPlace) {
+        saveUserDataChangeThenContinue(
+          context, (latestUserData) => restoreTopicInUserData(latestUserData, topicName, () => globalThis.crypto.randomUUID()),
+          () => context.transitionToScreen('topicSettings', { restored: { topicName, ...shownPlace } })
+        )
+      },
       onTopicChosen(editedTopicId) {
         context.transitionToScreen('createImportTopic', { editedTopicId, postCompletionTransitionTarget: 'topicSettings' })
       },
@@ -875,7 +895,43 @@ const SCREEN_DISPATCH_TABLE = {
           leaveScreen(overviewDate)
         })
       },
-      onCancelled() { leaveScreen(overviewDate) }
+      onCancelled() { leaveScreen(overviewDate) },
+      onNotHavingPeriodsRequested() {
+        context.transitionToScreen('notHavingPeriods', { cycleId: requestedCycleIdentifier, startOnDate, overviewDate })
+      }
+    })
+  },
+  // entryId: change that one. overviewDate and shownTabName: opened from the cycle
+  // overview, so return there; else home.
+  notHavingPeriods: function dispatchNotHavingPeriods(context) {
+    const { cycleId, entryId, startOnDate, endBeforeDate, overviewDate, shownTabName } = context.transitionParameters
+    const records = readCycleEntriesFromApplicationState(context.applicationState)
+      .filter((oneEntry) => oneEntry.cycleId === cycleId && oneEntry.item === notHavingPeriods.item)
+    function leaveScreen() {
+      if (overviewDate === undefined) context.transitionToScreen('home', {})
+      else context.transitionToScreen('cycleOverview', { cycleId, shownDate: overviewDate, shownTabName })
+    }
+    function saveChangedEntries(changeEntries) {
+      saveCycleChangeThenContinue(context, cycleId, (latestCycle, latestUserData) => {
+        const cycleEntries = readArrayOrEmpty(latestUserData.cycleEntries)
+        return changeNotHavingPeriods(latestCycle, cycleEntries, changeEntries(cycleEntries))
+      }, leaveScreen)
+    }
+    context.renderFunctions.renderNotHavingPeriodsScreen(context.mountElement, {
+      editedEntry: records.find((oneEntry) => oneEntry.id === entryId),
+      otherRecords: records.filter((oneEntry) => oneEntry.id !== entryId),
+      startOnDate, endBeforeDate
+    }, {
+      onSaveRequested(chosenTimes) {
+        const savedAt = new Date().toISOString()
+        saveChangedEntries((cycleEntries) => (entryId
+          ? cycleEntries.map((oneEntry) => (oneEntry.id === entryId ? { ...oneEntry, ...chosenTimes, editedAt: savedAt } : oneEntry))
+          : cycleEntries.concat([{
+              id: globalThis.crypto.randomUUID(), cycleId, item: notHavingPeriods.item, timing: 'range', ...chosenTimes, recordedAt: savedAt
+            }])))
+      },
+      onDeleteRequested() { saveChangedEntries((cycleEntries) => cycleEntries.filter((oneEntry) => oneEntry.id !== entryId)) },
+      onCancelled: leaveScreen
     })
   },
   cycleOverview: function dispatchCycleOverview(context) {
@@ -906,10 +962,10 @@ const SCREEN_DISPATCH_TABLE = {
           context.transitionToScreen('cycleOverview', { cycleId: requestedCycleIdentifier, ...shownPlace })
         })
       },
-      onCycleChangeRequested({ missedPeriodsToAskAbout, ...changedCycleFields }, dateToShow, roundStartDateToOpen) {
+      onCycleChangeRequested({ missedPeriodsToAskAbout, ...changedCycleFields }, dateToShow, roundStartDateToOpen, tabNameToShow) {
         function reshowOverview() {
           context.transitionToScreen('cycleOverview', {
-            cycleId: requestedCycleIdentifier, shownDate: dateToShow, openedRoundStartDate: roundStartDateToOpen
+            cycleId: requestedCycleIdentifier, shownDate: dateToShow, openedRoundStartDate: roundStartDateToOpen, shownTabName: tabNameToShow
           })
         }
         saveCycleChangeThenContinue(context, requestedCycleIdentifier, changedCycleFields, () => (
@@ -924,8 +980,13 @@ const SCREEN_DISPATCH_TABLE = {
           overviewDate: calendarDate
         })
       },
+      onNotHavingPeriodsRequested(suggestedDates, calendarDate, tabNameToShow) {
+        context.transitionToScreen('notHavingPeriods', {
+          cycleId: requestedCycleIdentifier, ...suggestedDates, overviewDate: calendarDate, shownTabName: tabNameToShow
+        })
+      },
       onReadingRequested(cycleEntry, calendarDate) {
-        context.transitionToScreen('cycleSymptomEntry', {
+        context.transitionToScreen(cycleEntry.item === notHavingPeriods.item ? 'notHavingPeriods' : 'cycleSymptomEntry', {
           cycleId: requestedCycleIdentifier, entryId: cycleEntry.id, overviewDate: calendarDate
         })
       },
@@ -952,7 +1013,7 @@ const SCREEN_DISPATCH_TABLE = {
   reports: function dispatchReports(context) {
     const { returnTo = { screenName: 'home', transitionParameters: {} } } = context.transitionParameters
     const userData = context.applicationState.userData || {}
-    const trackedCycle = readArrayOrEmpty(userData.userCycles)[0] || null
+    const trackedCycle = readUserCyclesFromApplicationState(context.applicationState)[0] || null
     const cycleEntries = readArrayOrEmpty(userData.cycleEntries)
     const todayDate = readTodayLocalCalendarDate()
     context.renderFunctions.renderReportsScreen(context.mountElement, {
@@ -961,8 +1022,16 @@ const SCREEN_DISPATCH_TABLE = {
       cycleEntries,
       userEntries: readArrayOrEmpty(userData.userEntries),
       deviceSpecificSettings: context.applicationState.deviceSpecificSettings,
-      todayDate
+      todayDate,
+      reportKeysLeftOut: readArrayOrEmpty(userData.reportKeysLeftOut)
     }, {
+      // They name topics, so they are kept with the data, encrypted, and not in the
+      // device settings.
+      onReportChoicesUsed(reportKeysLeftOut) {
+        const { userData: latestUserData } = context.applicationState
+        if (!latestUserData || JSON.stringify(readArrayOrEmpty(latestUserData.reportKeysLeftOut)) === JSON.stringify(reportKeysLeftOut)) return
+        saveUserDataChangeThenContinue(context, () => ({ reportKeysLeftOut }), () => {})
+      },
       onFileReady(createdFile) { offerFileForDownload(context.mountElement.ownerDocument, createdFile) },
       checkWhetherIsAppPasscode: (password) => password === getEncryptedUserDataSessionPasscode(),
       onBackRequested() { context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters) }

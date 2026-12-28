@@ -1,5 +1,5 @@
 // Changes a topic together with everything that knows it by name: its entries, and
-// the cycle overview's list of hidden topics. Nothing that was logged is lost.
+// the lists of topics left out in the cycle overview and the doctor report. Nothing that was logged is lost.
 // Entries that are still going on get a new end limit; ended ones keep theirs.
 //   editedTopic: from readEditableTopic, then changed. A detail without an id is
 //                new; one with a formerName takes the values of that name along.
@@ -55,9 +55,13 @@ export function applyTopicChangesToUserData(userData, topicId, editedTopic, { cu
       : oneCycle))
   }
 
+  const formerReportKey = 'topic ' + formerTopic.name
   return {
     userTopics: changedTopics,
     userEntries: userEntries.map(changeEntry),
+    ...(userData.reportKeysLeftOut?.includes(formerReportKey)
+      ? { reportKeysLeftOut: userData.reportKeysLeftOut.map((oneKey) => (oneKey === formerReportKey ? 'topic ' + editedTopic.name : oneKey)) }
+      : {}),
     ...(userData.userCycles ? { userCycles: changeHiddenNames(userData.userCycles) } : {}),
     ...(userData.removedCycles ? { removedCycles: changeHiddenNames(userData.removedCycles) } : {})
   }

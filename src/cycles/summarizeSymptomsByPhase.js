@@ -12,8 +12,10 @@
 //                    measurements: [{ name, numericValue, firstDate, lastDate }] }]
 // Returns { countedCycleCount, predictedCycleCount, phases: [{ type, symptoms: [{ sourceType, symptomKey,
 //   symptomName, timesLogged, cyclesWithSymptom, cycleCount,
-//   averages: [{ name, averageValue }] (each kind of number apart, over the
-//   ones whose dates fall in that phase; a logged 0 counts, though it is no occurrence), usualChoice|null, firstDayOfPhase, lastDayOfPhase }] }] }
+//   averages: [{ name, averageValue, entryCount }] (each kind of number apart, over the
+//   ones whose dates fall in that phase; a logged 0 counts, though it is no occurrence), usualChoice|null, firstDayOfPhase, lastDayOfPhase }],
+//   symptomsWithOnlyAverage: the same, for those with numbers in fewer cycles than
+//     that: their averages count from the first one (user, 2026-12-27) }] }
 
 import { countCalendarDaysBetweenDateStrings } from './countCalendarDaysBetweenDateStrings.js'
 import { listCountedCycleStartDates } from './listCountedCycleStartDates.js'
@@ -36,12 +38,18 @@ function findUsualChoice(choiceLabels) {
 }
 
 function averageMeasurements(symptomRecords, phasesOfType) {
-  const valuesByName = new Map()
-  for (const { name, numericValue, firstDate, lastDate } of symptomRecords.flatMap((oneRecord) => oneRecord.measurements)) {
-    if (!phasesOfType.some((onePhase) => lastDate >= onePhase.startDate && firstDate <= onePhase.endDate)) continue
-    valuesByName.set(name, (valuesByName.get(name) || []).concat([numericValue]))
+  const foundByName = new Map()
+  for (const oneRecord of symptomRecords) {
+    for (const { name, numericValue, firstDate, lastDate } of oneRecord.measurements) {
+      if (!phasesOfType.some((onePhase) => lastDate >= onePhase.startDate && firstDate <= onePhase.endDate)) continue
+      if (!foundByName.has(name)) foundByName.set(name, { numericValues: [], records: new Set() })
+      foundByName.get(name).numericValues.push(numericValue)
+      foundByName.get(name).records.add(oneRecord)
+    }
   }
-  return [...valuesByName].map(([name, numericValues]) => ({ name, averageValue: calculateAverage(numericValues) }))
+  return [...foundByName].map(([name, { numericValues, records }]) => ({
+    name, averageValue: calculateAverage(numericValues), entryCount: records.size
+  }))
 }
 
 function summarizeOneSymptom(symptomRecords, phasesOfType) {
@@ -92,12 +100,14 @@ export function summarizeSymptomsByPhase(cyclePhases, cycleRounds, symptoms, min
       const phasesOfType = cyclePhases.filter(
         (onePhase) => onePhase.type === phaseType && countedStartDates.has(onePhase.cycleStartDate)
       )
+      const summaries = [...recordsBySymptomKey.values()]
+        .map((symptomRecords) => summarizeOneSymptom(symptomRecords, phasesOfType))
+        .sort((leftSummary, rightSummary) => rightSummary.cyclesWithSymptom - leftSummary.cyclesWithSymptom)
+      const happensOftenEnough = (oneSummary) => oneSummary.cyclesWithSymptom >= minimumCyclesWithSymptom
       return {
         type: phaseType,
-        symptoms: [...recordsBySymptomKey.values()]
-          .map((symptomRecords) => summarizeOneSymptom(symptomRecords, phasesOfType))
-          .filter((oneSummary) => oneSummary.cyclesWithSymptom >= minimumCyclesWithSymptom)
-          .sort((leftSummary, rightSummary) => rightSummary.cyclesWithSymptom - leftSummary.cyclesWithSymptom)
+        symptoms: summaries.filter(happensOftenEnough),
+        symptomsWithOnlyAverage: summaries.filter((oneSummary) => !happensOftenEnough(oneSummary) && oneSummary.averages.length > 0)
       }
     })
   }

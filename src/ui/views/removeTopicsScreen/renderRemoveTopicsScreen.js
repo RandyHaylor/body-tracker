@@ -15,7 +15,7 @@ const CONFIRM_NO_BUTTON_LABEL_TEXT = 'Cancel'
 
 function buildConfirmationMessageForTopicName(topicName, entryCount) {
   if (entryCount > 0) {
-    return `${topicName} has ${entryCount === 1 ? '1 entry' : entryCount + ' entries'}. If you remove the topic, ${entryCount === 1 ? 'it stays' : 'they stay'} in My Entries, graphs and reports, but you can't add new ones. Remove it?`
+    return `${topicName} has ${entryCount === 1 ? '1 entry' : entryCount + ' entries'}. If you remove the topic, ${entryCount === 1 ? 'it stays' : 'they stay'} in My Entries, graphs and reports, but you can't add new ones. You can bring it back in Topic settings. Remove it?`
   }
   return `Are you sure you want to permanently remove the topic '${topicName}'? This action cannot be undone.`
 }

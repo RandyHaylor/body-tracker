@@ -1,0 +1,5 @@
+{
+  "about": "\"Not having periods\" is an entry of a cycle with a start and an end that can stay empty, not a symptom with a value (user, 2026-12-27). That is why it is not in cycleItems.json.",
+  "item": "notHavingPeriods",
+  "label": "Not having periods"
+}

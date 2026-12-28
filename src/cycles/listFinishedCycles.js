@@ -20,8 +20,8 @@ export function listFinishedCycles(periods, cycle) {
     const period = periods[periodIndex]
     const lengthDays = countCalendarDaysBetweenDateStrings(period.startDate, nextPeriod.startDate)
     const hasPrediction = Boolean(period.isPredicted || nextPeriod.isPredicted)
-    const containsBreak = (cycle.breaks || []).some(
-      (oneBreak) => oneBreak.startDate > period.startDate && oneBreak.startDate <= nextPeriod.startDate
+    const containsBreak = (cycle.breaks || []).concat(cycle.recordedBreaks || []).some(
+      (oneBreak) => oneBreak.startDate < nextPeriod.startDate && (oneBreak.endDate === null || oneBreak.endDate > period.startDate)
     )
     const isBreak = containsBreak || (!hasPrediction && lengthDays > maximumDays)
     const isInterrupted = isBreak || (!hasPrediction && lengthDays < minimumDays)

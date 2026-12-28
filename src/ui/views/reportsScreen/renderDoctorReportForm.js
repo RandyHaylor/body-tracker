@@ -1,19 +1,25 @@
 // Make a doctor report: a password-protected file for someone else. The user picks
 // the dates and, one by one, what goes in: parts of the cycle, topics, and the
-// temperature graph.
+// temperature graph. It starts with the choices of the last report (user,
+// 2026-12-27); only what was switched off is known, so anything new is on.
 //
 // Signature: renderDoctorReportForm(parentElement, applicationState, eventCallbacks)
 //   applicationState: { cycle|null, cyclePhases, listedItems, todayDate,
-//                       temperatureSources (graph sources, see listGraphSources) }
+//                       temperatureSources (graph sources, see listGraphSources),
+//                       temperatureReadings (see listTemperatureReadings), temperatureUnit,
+//                       reportKeysLeftOut? }
 //   eventCallbacks:   { onFileReady({ fileName, mimeType, fileBytes }),
+//                       onReportChoicesUsed(reportKeysLeftOut): a report was made,
 //                       checkWhetherIsAppPasscode(password) }
 // Returns a cleanup function.
 
 import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
+import notHavingPeriods from '../../../policy/notHavingPeriods.json' with { type: 'json' }
 import { assignSeriesColors } from '../../../graphs/assignSeriesColors.js'
 import { layOutGraph } from '../../../graphs/layOutGraph.js'
 import { buildDoctorReport } from '../../../report/buildDoctorReport.js'
 import { createReportFile } from '../../../report/createReportFile.js'
+import { listPhaseAverages } from '../../../report/listPhaseAverages.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
 import { renderCalendarDayPicker } from '../../widgets/calendarDayPicker/renderCalendarDayPicker.js'
 import { renderProtectedFileForm } from '../../widgets/protectedFileForm/renderProtectedFileForm.js'
@@ -30,7 +36,7 @@ const TOPICS_GROUP_NAME = 'Your topics'
 
 export function renderDoctorReportForm(parentElement, applicationState, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
-  const { cycle, cyclePhases, listedItems, temperatureSources, todayDate } = applicationState
+  const { cycle, cyclePhases, listedItems, temperatureSources, temperatureReadings, temperatureUnit, todayDate, reportKeysLeftOut = [] } = applicationState
   const knownDates = listedItems.map((oneItem) => oneItem.firstDate).concat(((cycle && cycle.periods) || []).map((onePeriod) => onePeriod.startDate)).sort()
   const chosenDates = { Start: knownDates[0] || todayDate, End: todayDate }
   let openedDateName = null
@@ -42,9 +48,12 @@ export function renderDoctorReportForm(parentElement, applicationState, eventCal
   if (cycle) {
     addChoice('periods', 'Periods', CYCLE_GROUP_NAME)
     addChoice('cycleLengths', 'Cycle lengths', CYCLE_GROUP_NAME)
-    if ((cycle.breaks || []).length > 0) addChoice('breaks', 'Times of not having periods', CYCLE_GROUP_NAME)
+    if ((cycle.recordedBreaks || []).length > 0) addChoice('breaks', 'Times of not having periods', CYCLE_GROUP_NAME)
+    addChoice('phaseAverages', 'Averages by phase', CYCLE_GROUP_NAME)
   }
   for (const oneItem of listedItems) {
+    // "Not having periods" is a choice of its own, above.
+    if (oneItem.symptomKey === 'cycle ' + notHavingPeriods.item) continue
     const formerChoice = choicesByKey.get(oneItem.symptomKey)
     choicesByKey.set(oneItem.symptomKey, {
       choiceName: oneItem.symptomName,
@@ -53,7 +62,10 @@ export function renderDoctorReportForm(parentElement, applicationState, eventCal
     })
   }
   if (temperatureSources.length > 0) addChoice('temperatureGraph', 'Temperature graph', TOPICS_GROUP_NAME)
-  const includedKeys = new Set(choicesByKey.keys())
+  const includedKeys = new Set([...choicesByKey.keys()].filter((oneKey) => !reportKeysLeftOut.includes(oneKey)))
+  // A choice that is not offered now, such as a topic without entries, stays.
+  const listKeysLeftOut = () => reportKeysLeftOut.filter((oneKey) => !choicesByKey.has(oneKey))
+    .concat([...choicesByKey.keys()].filter((oneKey) => !includedKeys.has(oneKey))).sort()
 
   function appendElement(containerElement, tagName, className, textContent) {
     const createdElement = ownerDocument.createElement(tagName)
@@ -120,7 +132,7 @@ export function renderDoctorReportForm(parentElement, applicationState, eventCal
       const choiceSwitch = appendElement(choiceRow, 'button', 'bt-cycle-settings-switch')
       choiceSwitch.setAttribute('role', 'switch')
       choiceSwitch.setAttribute('aria-label', choiceName)
-      choiceSwitch.setAttribute('aria-checked', 'true')
+      choiceSwitch.setAttribute('aria-checked', String(includedKeys.has(choiceKey)))
       choiceSwitch.addEventListener('click', function toggleIncluded() {
         if (includedKeys.has(choiceKey)) includedKeys.delete(choiceKey)
         else includedKeys.add(choiceKey)
@@ -136,13 +148,18 @@ export function renderDoctorReportForm(parentElement, applicationState, eventCal
   }, {
     findProblem: () => (includedKeys.size === 0 ? 'Choose something to include.' : null),
     createFile(fileFormat, password) {
+      const reportOptions = { cycle, cyclePhases, listedItems, includedKeys, startDate: chosenDates.Start, endDate: chosenDates.End, todayDate }
       const report = buildDoctorReport({
-        cycle, cyclePhases, listedItems, includedKeys, startDate: chosenDates.Start, endDate: chosenDates.End, todayDate
+        ...reportOptions,
+        phaseAverages: includedKeys.has('phaseAverages') ? listPhaseAverages({ ...reportOptions, temperatureReadings, temperatureUnit }) : null
       })
       if (includedKeys.has('temperatureGraph')) report.sections.push(buildTemperatureSection())
       return createReportFile(report, fileFormat, password, 'report')
     },
-    onFileReady: (createdFile) => eventCallbacks.onFileReady(createdFile),
+    onFileReady(createdFile) {
+      eventCallbacks.onFileReady(createdFile)
+      eventCallbacks.onReportChoicesUsed(listKeysLeftOut())
+    },
     checkWhetherIsAppPasscode: eventCallbacks.checkWhetherIsAppPasscode
   })
   rerenderDates()

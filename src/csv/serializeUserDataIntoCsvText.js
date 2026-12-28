@@ -6,6 +6,8 @@
 // removed cycle is in it, without predictions.
 
 import CYCLE_ITEM_DEFINITIONS from '../policy/cycleItems.json' with { type: 'json' }
+import notHavingPeriods from '../policy/notHavingPeriods.json' with { type: 'json' }
+import { attachRecordedBreaks } from '../cycles/attachRecordedBreaks.js'
 import { convertIsoTimestampToLocalCalendarDateString } from '../cycles/convertIsoTimestampToLocalCalendarDateString.js'
 import { listCyclePhases } from '../cycles/listCyclePhases.js'
 import { listLikelyOvulationDays } from '../cycles/listLikelyOvulationDays.js'
@@ -36,18 +38,23 @@ function buildRowsOfTopicEntry(userEntry, currentTime) {
   return rows
 }
 
-function buildRowOfCycleEntry(cycleEntry, userCycles) {
+function describeCycleEntry(cycleEntry) {
+  if (cycleEntry.item === notHavingPeriods.item) return [notHavingPeriods.label, '', cycleEntry.until ? '' : 'No end yet']
   const { label, choices, isNumeric } = CYCLE_ITEM_DEFINITIONS[cycleEntry.item] || { label: cycleEntry.item, choices: [] }
   const matchingChoice = choices.find(([choiceValue]) => choiceValue === cycleEntry.value)
-  const matchingCycle = userCycles.find((oneCycle) => oneCycle.id === cycleEntry.cycleId)
   const valueText = matchingChoice ? matchingChoice[1] : cycleEntry.value
+  return isNumeric
+    ? [label, cycleEntry.value, '']
+    : [label, '', valueText + (cycleEntry.isNotPartOfPeriod ? ', not part of a period' : '')]
+}
+
+function buildRowOfCycleEntry(cycleEntry, userCycles) {
+  const matchingCycle = userCycles.find((oneCycle) => oneCycle.id === cycleEntry.cycleId)
   return [
     ...splitIntoLocalDateAndTime(cycleEntry.when),
     cycleEntry.until ? splitIntoLocalDateAndTime(cycleEntry.until).join(' ') : '',
     matchingCycle ? matchingCycle.name : '',
-    label,
-    isNumeric ? cycleEntry.value : '',
-    isNumeric ? '' : valueText + (cycleEntry.isNotPartOfPeriod ? ', not part of a period' : '')
+    ...describeCycleEntry(cycleEntry)
   ]
 }
 
@@ -60,13 +67,14 @@ function buildRowsOfCycle(cycle, cycleEntries, todayDate) {
   }
   return [
     ...cyclePhases.filter((onePhase) => onePhase.type === 'menstrual').map((onePhase) => buildRow(onePhase, 'Period', describePeriod(onePhase))),
-    ...(cycle.breaks || []).map((oneBreak) => buildRow(oneBreak, 'Not having periods', '')),
+    ...(cycle.breaks || []).map((oneBreak) => buildRow(oneBreak, 'No period', '')),
     ...listLikelyOvulationDays(cyclePhases, cycle).map((oneSpan) => buildRow(oneSpan, 'Ovulation', 'Estimated'))
   ]
 }
 
 export function serializeUserDataIntoCsvText({ userEntries = [], userCycles = [], removedCycles = [], cycleEntries = [] }, todayDate, currentTime) {
   const cycles = userCycles.concat(removedCycles.map((oneCycle) => ({ ...oneCycle, predictionsAreShown: false })))
+    .map((oneCycle) => attachRecordedBreaks(oneCycle, cycleEntries))
   const rows = userEntries.flatMap((oneEntry) => buildRowsOfTopicEntry(oneEntry, currentTime))
     .concat(cycleEntries.map((oneEntry) => buildRowOfCycleEntry(oneEntry, cycles)))
     .concat(cycles.flatMap((oneCycle) => buildRowsOfCycle(oneCycle, cycleEntries, todayDate)))

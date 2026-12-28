@@ -27,7 +27,7 @@ export function listCycleRoundsFromPhases(cyclePhases, periods) {
       isLeftOut: endDate !== null && (periods || []).some(
         (onePeriod) => onePeriod.isOutlier && onePeriod.startDate === addCalendarDaysToDateString(endDate, 1)
       ),
-      isInterrupted: phasesOfRound.some((onePhase) => (isCurrentRound ? Boolean(onePhase.isBreak) : onePhase.type === 'unknown')),
+      isInterrupted: phasesOfRound.some((onePhase) => Boolean(onePhase.isBreak) || (!isCurrentRound && onePhase.type === 'unknown')),
       isPredicted: phasesOfRound.some((onePhase) => onePhase.cycleStartIsPredicted || (!isCurrentRound && onePhase.cycleEndIsPredicted))
     }
   }).reverse()

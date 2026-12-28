@@ -15,16 +15,21 @@
 //                       onReadingRequested(cycleEntry, calendarDate),
 //                       onGeneralEntryRequested(userEntry, calendarDate),
 //                       onCycleChangeRequested(changedCycleFields, shownDate,
-//                                              openedRoundStartDate|null),
+//                                              openedRoundStartDate|null, shownTabName?),
+//                       onNotHavingPeriodsRequested({ startOnDate|null, endBeforeDate|null },
+//                                                   shownDate, shownTabName),
 //                       onHiddenTopicsChangeRequested(hiddenTopicNames,
 //                         { shownDate, shownPhaseType, scrollPosition }),
 //                       onSettingsRequested(), onReportsRequested(),
 //                       onBackRequested() }
 
+import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
+import { setPeriodDatesByUser } from '../../../cycles/setPeriodDatesByUser.js'
 import { listTopicNamesWithEntries } from '../../../topics/listTopicNamesWithEntries.js'
 import { listTemperatureReadings } from '../../../temperature/listTemperatureReadings.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { buildMoonAsLetterCSvgMarkup } from '../../widgets/cycleWordmark/buildMoonAsLetterCSvgMarkup.js'
+import { openEstimatedPeriodPopOver } from '../../widgets/estimatedPeriodPopOver/openEstimatedPeriodPopOver.js'
 import { renderTopicSelection } from '../../widgets/topicSelection/renderTopicSelection.js'
 import { listOverviewItems } from './listOverviewItems.js'
 import { renderCycleCalendarTab } from './renderCycleCalendarTab.js'
@@ -87,6 +92,34 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     })
   }
 
+  const knownPeriods = (cycle.periods || []).filter((onePeriod) => !onePeriod.isPredicted)
+  const findPeriodAfter = (calendarDate) => knownPeriods.find((onePeriod) => onePeriod.startDate > calendarDate)
+
+  // From an estimate still to come it starts now.
+  function requestNotHavingPeriods(estimatedStartDate, dateToShow, tabName) {
+    const periodAfter = findPeriodAfter(estimatedStartDate)
+    eventCallbacks.onNotHavingPeriodsRequested({
+      startOnDate: estimatedStartDate > todayDate ? null : estimatedStartDate, endBeforeDate: periodAfter ? periodAfter.startDate : null
+    }, dateToShow, tabName)
+  }
+
+  function openEstimatedPeriod(startDate) {
+    const periodBefore = knownPeriods.filter((onePeriod) => onePeriod.startDate < startDate).pop()
+    const periodAfter = findPeriodAfter(startDate)
+    openEstimatedPeriodPopOver(rootElement, {
+      startDate,
+      minimumDate: addCalendarDaysToDateString(periodBefore ? periodBefore.endDate : startDate, 1),
+      maximumDate: periodAfter ? addCalendarDaysToDateString(periodAfter.startDate, -1) : todayDate
+    }, {
+      onDateChosen(calendarDate) {
+        eventCallbacks.onCycleChangeRequested(
+          setPeriodDatesByUser(cycle, startDate, { startDate: calendarDate, endDate: null }, cycleEntries), shownDate, null, 'Calendar'
+        )
+      },
+      onNotHavingPeriodsRequested: () => requestNotHavingPeriods(startDate, shownDate, 'Calendar')
+    })
+  }
+
   function showTab(tabName) {
     shownTabName = tabName
     rerenderScreen()
@@ -104,7 +137,8 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
           shownDate = calendarDate
           pickedPhaseType = null
           showTab('Cycle')
-        }
+        },
+        onEstimateRequested: openEstimatedPeriod
       })
     } else {
       renderCycleDaysTab(contentElement, { ...daysTabState, shownDate, pickedPhaseType }, {
@@ -115,7 +149,8 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
         onPhasePicked(phaseType) { pickedPhaseType = phaseType },
         onTopicSelectionRequested(shownPhaseType) { openTopicSelection(shownPhaseType, contentElement) },
         onAddSymptomsRequested: eventCallbacks.onAddSymptomsRequested,
-        onCycleChangeRequested: eventCallbacks.onCycleChangeRequested
+        onCycleChangeRequested: eventCallbacks.onCycleChangeRequested,
+        onNotHavingPeriodsRequested: (startDate) => requestNotHavingPeriods(startDate, shownDate, 'Cycle')
       })
     }
     const footerElement = appendElement(rootElement, 'div', 'bt-cycle-overview-footer')
