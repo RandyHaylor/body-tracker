@@ -2,14 +2,18 @@
 // most-recent export status. Mirrors v1 UnsavedDataWarningBar.vue, plus (v2)
 // a tappable notice when the latest automatic Drive backup did not work
 // (applicationState.googleDriveBackupStatus); a tap on it calls
-// eventCallbacks.onBackupProblemTapped(status). ENABLED shows only when backups
-// can work: until that is known, it says so. A tap on the export status calls
+// eventCallbacks.onBackupProblemTapped(status). When all is well it shows when this
+// device last synced (applicationState.lastDriveSyncTimestamp). Until that is
+// known, or while changes wait, it says so. A tap on the export status calls
 // eventCallbacks.onDataStatusTapped. The render is async because it reads
 // `checkWhetherUserDataHasUnsavedChangesSinceLastExport` and the device
 // settings store. Display logic mirrors v1 lines 32-40 verbatim.
 
 import { checkWhetherUserDataHasUnsavedChangesSinceLastExport } from '../../../persistence/checkWhetherUserDataHasUnsavedChangesSinceLastExport.js'
 import { getDeviceSpecificUserSettings } from '../../../persistence/getDeviceSpecificUserSettings.js'
+import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
+import { formatClockTime } from '../../formatting/formatClockTime.js'
+import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
 
 function pickMostRecentExportType(deviceSettings) {
   if (!deviceSettings) return null
@@ -40,11 +44,23 @@ function pickMostRecentExportType(deviceSettings) {
 const BACKUP_PROBLEM_LABEL_TEXTS = {
   failed: 'BACKUP FAILED',
   sign_in_needed: 'SIGN IN AGAIN',
-  passcode_mismatch: 'NEWER BACKUP HAS OTHER PASSCODE'
+  storage_full: 'GOOGLE STORAGE FULL',
+  question_waiting: 'SYNC IS WAITING',
+  file_of_other_version: 'SYNC IS WAITING'
 }
 const NOT_KNOWN_LABEL_TEXTS = {
   checking: 'CHECKING…',
-  no_connection: 'NO CONNECTION'
+  no_connection: 'NO CONNECTION',
+  changes_waiting: 'CHANGES WAITING'
+}
+
+// The time for today, else the day. No line break splits it.
+function describeLastSync(lastDriveSyncTimestamp) {
+  if (!lastDriveSyncTimestamp) return 'ENABLED'
+  const syncDate = convertIsoTimestampToLocalCalendarDateString(lastDriveSyncTimestamp)
+  const isToday = syncDate === convertIsoTimestampToLocalCalendarDateString(new Date().toISOString())
+  const momentText = isToday ? formatClockTime(lastDriveSyncTimestamp) : formatShortCalendarDate(syncDate)
+  return 'SYNCED ' + momentText.replace(/\s/g, '\u00a0')
 }
 
 export async function renderUnsavedDataWarningBar(rootElement, applicationState, eventCallbacks) {
@@ -94,7 +110,7 @@ export async function renderUnsavedDataWarningBar(rootElement, applicationState,
       : googleDriveSyncEnabled
       ? 'bt-unsaved-data-warning-bar-google-drive-sync-state--enabled'
       : 'bt-unsaved-data-warning-bar-google-drive-sync-state--disabled')
-  syncStateElement.textContent = backupProblemLabelText || notKnownLabelText || (googleDriveSyncEnabled ? 'ENABLED' : 'DISABLED')
+  syncStateElement.textContent = backupProblemLabelText || notKnownLabelText || (googleDriveSyncEnabled ? describeLastSync(stateToUse.lastDriveSyncTimestamp) : 'DISABLED')
   if (backupProblemLabelText) {
     syncStateElement.type = 'button'
     syncStateElement.addEventListener('click', function handleBackupProblemTapped() {

@@ -20,7 +20,7 @@ export function listPhaseAverages({ cycle, cyclePhases, listedItems, temperature
   // However often something happened: here only the averages matter.
   const { phases } = summarizeSymptomsByPhase(cyclePhases, cycleRounds, includedItems, Infinity)
   const temperatures = averageReadingsByPhase(cyclePhases, cycleRounds, temperatureReadings
-    .filter((oneReading) => includedKeys.has('topic ' + oneReading.topicName))
+    .filter((oneReading) => includedKeys.has('topic ' + oneReading.topicId))
     .map(({ timestamp, temperature }) => ({ calendarDate: convertIsoTimestampToLocalCalendarDateString(timestamp), value: temperature })))
 
   return {

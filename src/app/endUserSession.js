@@ -14,5 +14,7 @@ export function endUserSession(applicationState, options = {}) {
   logStep('Logged out: the passcode and the opened data are out of memory')
   applicationState.userData = null
   applicationState.rootTopics = []
+  // It can hold the opened data from Google Drive.
+  applicationState.driveComparison = null
   if (options.storedDataWasWiped) applicationState.deviceSpecificSettings = null
 }

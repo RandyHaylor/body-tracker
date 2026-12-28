@@ -101,7 +101,7 @@ function calculateAverageOfFirstName(measurements) {
 }
 
 function describeTopicEntry(userEntry, temperatureUnit, currentTime) {
-  const { topicName } = userEntry
+  const { topicId, topicName } = userEntry
   const readTimes = readTopicEntryTimes(userEntry, currentTime)
   const details = [...readTimes.details].sort((leftDetail, rightDetail) => new Date(leftDetail.startedAt) - new Date(rightDetail.startedAt))
   const entryTimes = { ...readTimes, details }
@@ -118,7 +118,7 @@ function describeTopicEntry(userEntry, temperatureUnit, currentTime) {
     startedAt, endedAt, isOpen, endIsAutomatic,
     titleText: [topicName, describeNumbersOfDetails(topicName, details, temperatureUnit)].filter(Boolean).join(' · '),
     reportText: describeEveryDetail(topicName, entryTimes, temperatureUnit),
-    symptomKey: 'topic ' + topicName,
+    symptomKey: 'topic ' + topicId,
     symptomName: topicName,
     numericValue: calculateAverageOfFirstName(measurements),
     choiceLabel: null,

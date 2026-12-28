@@ -6,7 +6,8 @@
 // invokes — the router translates those into named-screen transitions
 // and re-mounts the right view.
 //
-// Before all that, the app makes sure that it is the only tab in use.
+// Before all that, the app makes sure that it is the only tab in use, and that the
+// browser can do the encryption.
 //
 // The global menu's "Delete Local Files" wipe re-routes back to the
 // initial-decision flow so a wipe consistently lands the user at intro.
@@ -21,7 +22,9 @@ import { renderLockScreen } from '../ui/views/lockScreen/renderLockScreen.js'
 import { renderWelcomeBackScreen } from '../ui/views/welcomeBackScreen/renderWelcomeBackScreen.js'
 import { renderConnectViaGoogleDriveScreen } from '../ui/views/connectViaGoogleDriveScreen/renderConnectViaGoogleDriveScreen.js'
 import { renderEnableGoogleDriveSyncScreen } from '../ui/views/enableGoogleDriveSyncScreen/renderEnableGoogleDriveSyncScreen.js'
-import { renderUnlockMergeScreen } from '../ui/views/unlockMergeScreen/renderUnlockMergeScreen.js'
+import { renderBackupsScreen } from '../ui/views/backupsScreen/renderBackupsScreen.js'
+import { renderChangePasscodeScreen } from '../ui/views/changePasscodeScreen/renderChangePasscodeScreen.js'
+import { renderSyncQuestion } from '../ui/widgets/syncQuestion/renderSyncQuestion.js'
 import { renderDeleteLocalFilesScreen } from '../ui/views/deleteLocalFilesScreen/renderDeleteLocalFilesScreen.js'
 import { renderAppMenuScreen } from '../ui/views/appMenuScreen/renderAppMenuScreen.js'
 import { renderAppOptionsScreen } from '../ui/views/appOptionsScreen/renderAppOptionsScreen.js'
@@ -33,6 +36,7 @@ import { renderExportDataHelpScreen } from '../ui/views/exportDataHelpScreen/ren
 import { renderHomeScreen } from '../ui/views/homeScreen/renderHomeScreen.js'
 import { renderEntryCreationScreen } from '../ui/views/entryCreationScreen/renderEntryCreationScreen.js'
 import { renderMyEntriesScreen } from '../ui/views/myEntriesScreen/renderMyEntriesScreen.js'
+import { renderEncryptionNotPossibleScreen } from '../ui/views/encryptionNotPossibleScreen/renderEncryptionNotPossibleScreen.js'
 import { renderEntryEditOverlay } from '../ui/views/entryEditOverlay/renderEntryEditOverlay.js'
 import { renderImportEncryptedFileFromLocalFileSystemScreen } from '../ui/views/importEncryptedFileScreen/renderImportEncryptedFileFromLocalFileSystemScreen.js'
 import { renderPrivacyPolicyScreen } from '../ui/views/privacyPolicyScreen/renderPrivacyPolicyScreen.js'
@@ -43,6 +47,8 @@ import { renderCycleTourScreen } from '../ui/views/cycleTourScreen/renderCycleTo
 import { renderCycleSetupScreen } from '../ui/views/cycleSetupScreen/renderCycleSetupScreen.js'
 import { renderCycleOverviewScreen } from '../ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js'
 import { renderReportsScreen } from '../ui/views/reportsScreen/renderReportsScreen.js'
+import { renderDeletedRecordQuestion } from '../ui/widgets/deletedRecordQuestion/renderDeletedRecordQuestion.js'
+import { renderRemovedCycleQuestion } from '../ui/widgets/removedCycleQuestion/renderRemovedCycleQuestion.js'
 import { renderCloseStartDatesQuestion } from '../ui/widgets/closeStartDatesQuestion/renderCloseStartDatesQuestion.js'
 import { renderMissedPeriodsQuestion } from '../ui/widgets/missedPeriodsQuestion/renderMissedPeriodsQuestion.js'
 import { renderPeriodQuestionWizard } from '../ui/widgets/periodQuestionWizard/renderPeriodQuestionWizard.js'
@@ -54,6 +60,7 @@ import { decideInitialScreenBasedOnLocalDataPresence } from './applicationStateA
 import { endUserSession } from './endUserSession.js'
 import { routeToNamedScreen } from './applicationStateAndRouting/routeToNamedScreen.js'
 import { loadGoogleSignInScript } from '../auth/loadGoogleSignInScript.js'
+import { checkWhetherKeyCanBeCalculated } from '../encryption/checkWhetherKeyCanBeCalculated.js'
 import { checkWhetherThisTabMayRunApp } from '../oneTab/checkWhetherThisTabMayRunApp.js'
 import { applyAppearance } from '../options/applyAppearance.js'
 import { readLockTimeoutMs } from '../options/readLockTimeoutMs.js'
@@ -76,7 +83,9 @@ const SCREEN_RENDER_FUNCTIONS = {
   renderWelcomeBackScreen: renderWelcomeBackScreen,
   renderConnectViaGoogleDriveScreen: renderConnectViaGoogleDriveScreen,
   renderEnableGoogleDriveSyncScreen: renderEnableGoogleDriveSyncScreen,
-  renderUnlockMergeScreen: renderUnlockMergeScreen,
+  renderBackupsScreen: renderBackupsScreen,
+  renderChangePasscodeScreen: renderChangePasscodeScreen,
+  renderSyncQuestion: renderSyncQuestion,
   renderDeleteLocalFilesScreen: renderDeleteLocalFilesScreen,
   renderAppMenuScreen: renderAppMenuScreen,
   renderAppOptionsScreen: renderAppOptionsScreen,
@@ -99,6 +108,8 @@ const SCREEN_RENDER_FUNCTIONS = {
   renderReportsScreen: renderReportsScreen,
   renderCycleSettingsScreen: renderCycleSettingsScreen,
   renderCloseStartDatesQuestion: renderCloseStartDatesQuestion,
+  renderDeletedRecordQuestion: renderDeletedRecordQuestion,
+  renderRemovedCycleQuestion: renderRemovedCycleQuestion,
   renderMissedPeriodsQuestion: renderMissedPeriodsQuestion,
   renderNotHavingPeriodsScreen: renderNotHavingPeriodsScreen,
   renderPeriodQuestionWizard: renderPeriodQuestionWizard,
@@ -111,7 +122,12 @@ export async function bootApplication() {
   const applicationState = {}
   logStep('The app starts', { 'installed': detectStandaloneDisplayMode(), 'internet': navigator.onLine })
   if (!await checkWhetherThisTabMayRunApp(rootElement, { dropSession: () => endUserSession(applicationState) })) return
-  const deviceSpecificSettings = await getDeviceSpecificUserSettings()
+  const [deviceSpecificSettings, encryptionIsPossible] = await Promise.all([getDeviceSpecificUserSettings(), checkWhetherKeyCanBeCalculated()])
+  if (!encryptionIsPossible) {
+    applyAppearance(document, deviceSpecificSettings)
+    renderEncryptionNotPossibleScreen(rootElement, { onTryAgainRequested: () => location.reload() })
+    return
+  }
   applySecureKeyboardSettings(deviceSpecificSettings)
   applicationState.deviceSpecificSettings = deviceSpecificSettings
   logStep('The settings of this device are read', { 'found': Boolean(deviceSpecificSettings), 'Drive sync': Boolean(deviceSpecificSettings?.googleDriveSyncEnabled) })
@@ -134,12 +150,13 @@ export async function bootApplication() {
   const SCREEN_NAMES_THAT_REQUIRE_INACTIVITY_LOCK_TRACKING = new Set([
     'home', 'appMenu', 'entryCreation', 'myEntries', 'entryEditOverlay',
     'createImportTopic', 'topicSettings', 'removeTopics', 'exportTopicTemplate', 'exportDataHelp',
-    'enableGoogleDriveSync', 'connectViaGoogleDrive', 'unlockMerge',
+    'enableGoogleDriveSync', 'connectViaGoogleDrive', 'backups', 'changePasscode',
     'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'notHavingPeriods', 'cycleTour', 'cycleSetup',
     'cycleOverview', 'cycleSettings', 'appOptions', 'reports', 'importUserDataFile'
   ])
-  // They sign in to Google as soon as they open, so unlocking does not reopen them.
-  const SCREEN_NAMES_NOT_REOPENED_AFTER_UNLOCKING = new Set(['enableGoogleDriveSync', 'connectViaGoogleDrive'])
+  // The first two sign in to Google, and the third had passcodes typed into it, so
+  // unlocking does not reopen them.
+  const SCREEN_NAMES_NOT_REOPENED_AFTER_UNLOCKING = new Set(['enableGoogleDriveSync', 'connectViaGoogleDrive', 'changePasscode'])
   let screenToReturnToAfterUnlocking = null
   let stopInactivityLockTrackingFunction = null
   let trackedLockTimeoutMs = null

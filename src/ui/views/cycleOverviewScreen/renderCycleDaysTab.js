@@ -8,7 +8,7 @@
 // Signature: renderCycleDaysTab(parentElement, applicationState, eventCallbacks)
 //   applicationState: { cycle, cycleEntries, cyclePhases, cycleStatus, listedItems (see
 //                       listOverviewItems), hiddenItems (the same, of topics the user took
-//                       out), topicNames, hiddenTopicNames, temperatureReadings,
+//                       out), topics, hiddenTopicIds, temperatureReadings,
 //                       temperatureUnit, todayDate, shownDate,
 //                       pickedPhaseType|null (null: the phase of the shown day),
 //                       openedRoundStartDate? }
@@ -76,7 +76,7 @@ function listStatusParts(cycle, cycleStatus) {
 
 export function renderCycleDaysTab(parentElement, applicationState, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
-  const { cycle, cycleEntries, cyclePhases, cycleStatus, listedItems, hiddenItems, topicNames, hiddenTopicNames, todayDate } = applicationState
+  const { cycle, cycleEntries, cyclePhases, cycleStatus, listedItems, hiddenItems, topics, hiddenTopicIds, todayDate } = applicationState
   const periods = cycle.periods || []
   const removedPredictions = cycle.removedPredictions || []
   const cycleRounds = listCycleRoundsFromPhases(cyclePhases, periods)
@@ -131,10 +131,10 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
   }
 
   function appendTopicsButton(containerElement) {
-    if (topicNames.length === 0) return
-    const shownCount = topicNames.filter((oneName) => !hiddenTopicNames.includes(oneName)).length
+    if (topics.length === 0) return
+    const shownCount = topics.filter(({ topicId }) => !hiddenTopicIds.includes(topicId)).length
     const topicsButton = appendElement(containerElement, 'button', 'bt-cycle-overview-topics-button',
-      (shownCount === topicNames.length ? 'All topics' : shownCount + ' of ' + topicNames.length + ' topics') + ' ▾')
+      (shownCount === topics.length ? 'All topics' : shownCount + ' of ' + topics.length + ' topics') + ' ▾')
     topicsButton.setAttribute('data-choose-topics', '')
     topicsButton.setAttribute('aria-haspopup', 'dialog')
     topicsButton.addEventListener('click', () => eventCallbacks.onTopicSelectionRequested(readShownPhaseType()))
@@ -204,8 +204,8 @@ export function renderCycleDaysTab(parentElement, applicationState, eventCallbac
 
   function appendPhaseStatistics() {
     renderPhaseStatistics(tabElement, {
-      ...applicationState, titleText: 'By phase', shownPhaseType: readShownPhaseType(), showsTopics: topicNames.length > 0,
-      emptyTopicsText: topicNames.every((oneName) => hiddenTopicNames.includes(oneName)) ? 'No topics are chosen.' : undefined
+      ...applicationState, titleText: 'By phase', shownPhaseType: readShownPhaseType(), showsTopics: topics.length > 0,
+      emptyTopicsText: topics.every(({ topicId }) => hiddenTopicIds.includes(topicId)) ? 'No topics are chosen.' : undefined
     }, {
       onPhaseShown(phaseType) {
         pickedPhaseType = phaseType

@@ -5,7 +5,7 @@
 //     timestamp            when it was, or when it started
 //     until                only with a time range: its end, or null for none given
 //     autoEndMinutes       an entry without an end ends by itself after this time
-//     details: [{ detailName, numericValue?, textValue?, unit?,
+//     details: [{ detailId, detailName, numericValue?, textValue?, unit?,
 //                 timing? 'whole' | 'time' | 'range' (only with a time range),
 //                 from?, until? (null: ends when the entry ends) }]
 // The auto-end is worked out here and never stored, so it follows the start.

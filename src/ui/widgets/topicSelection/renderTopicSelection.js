@@ -1,12 +1,13 @@
 // Pop-up to choose which topics a view includes: one switch for each. Closing it
 // in any way keeps what was switched.
 //
-// Signature: renderTopicSelection(rootElement, { topicNames, hiddenTopicNames }, eventCallbacks)
-//   eventCallbacks: { onDone(hiddenTopicNames) }
+// Signature: renderTopicSelection(rootElement, { topics, hiddenTopicIds }, eventCallbacks)
+//   topics: [{ topicId, topicName }]
+//   eventCallbacks: { onDone(hiddenTopicIds) }
 
-export function renderTopicSelection(rootElement, { topicNames, hiddenTopicNames }, eventCallbacks) {
+export function renderTopicSelection(rootElement, { topics, hiddenTopicIds }, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
-  const hiddenNames = new Set(hiddenTopicNames)
+  const hiddenIds = new Set(hiddenTopicIds)
 
   function appendElement(containerElement, tagName, className, textContent) {
     const createdElement = ownerDocument.createElement(tagName)
@@ -26,22 +27,22 @@ export function renderTopicSelection(rootElement, { topicNames, hiddenTopicNames
   appendElement(cardElement, 'p', 'bt-topic-selection-note', 'In My Cycle: for each day, each cycle and each phase. Your entries stay as they are.')
 
   const listElement = appendElement(cardElement, 'div', 'bt-topic-selection-list bt-scrolling-content')
-  for (const oneName of topicNames) {
+  for (const { topicId, topicName } of topics) {
     const topicRow = appendElement(listElement, 'div', 'bt-topic-selection-row')
-    appendElement(topicRow, 'span', 'bt-topic-selection-name', oneName)
+    appendElement(topicRow, 'span', 'bt-topic-selection-name', topicName)
     const topicSwitch = appendElement(topicRow, 'button', 'bt-cycle-settings-switch')
     topicSwitch.setAttribute('role', 'switch')
-    topicSwitch.setAttribute('aria-label', oneName)
-    topicSwitch.setAttribute('aria-checked', String(!hiddenNames.has(oneName)))
+    topicSwitch.setAttribute('aria-label', topicName)
+    topicSwitch.setAttribute('aria-checked', String(!hiddenIds.has(topicId)))
     topicSwitch.addEventListener('click', function switchTopic() {
-      if (!hiddenNames.delete(oneName)) hiddenNames.add(oneName)
-      topicSwitch.setAttribute('aria-checked', String(!hiddenNames.has(oneName)))
+      if (!hiddenIds.delete(topicId)) hiddenIds.add(topicId)
+      topicSwitch.setAttribute('aria-checked', String(!hiddenIds.has(topicId)))
     })
   }
 
   function finishSelection() {
     selectionElement.remove()
-    eventCallbacks.onDone([...hiddenNames].sort())
+    eventCallbacks.onDone([...hiddenIds].sort())
   }
   const actionBar = appendElement(cardElement, 'div', 'bt-fixed-bottom-action-bar')
   const doneButton = appendElement(actionBar, 'button', 'bt-topic-selection-done-button', 'Done')

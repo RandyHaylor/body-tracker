@@ -1,11 +1,10 @@
 // Changing or deleting a topic entry, on the same form as a new one
-// (renderTopicEntryForm). What can be added comes from the topic as it was when
-// the entry was made (entry.topicDefinitionJson). If that can't be read, the
-// symptoms keep their values and only the times can be changed. Asks before
-// changing and deleting, as in version 1.
+// (renderTopicEntryForm). What can be added: see readTopicTemplateForEntry. Asks
+// before changing and deleting, as in version 1.
 //
 // Signature: renderEntryEditOverlay(rootElement, applicationState, eventCallbacks).
-//   applicationState: { entry: UserEntry, deviceSpecificSettings?: for the temperature unit }
+//   applicationState: { entry: UserEntry, userTopics, userEntries,
+//                       deviceSpecificSettings?: for the temperature unit }
 //   eventCallbacks: {
 //     onEntryEditCompleted?: (updatedEntry) => void,
 //     onEntryDeleted?: (entry) => void,
@@ -15,16 +14,10 @@
 import { buildReadableTopicColor } from '../../../options/buildReadableTopicColor.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { clampAutoEndMinutes } from '../../../topics/clampAutoEndMinutes.js'
+import { readTopicColorOfEntry } from '../../../topics/readTopicColorOfEntry.js'
+import { readTopicTemplateForEntry } from '../../../topics/readTopicTemplateForEntry.js'
 import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
 import { renderTopicEntryForm } from '../../widgets/topicEntryForm/renderTopicEntryForm.js'
-
-function parseTopicTemplate(topicDefinitionJson) {
-  try {
-    return JSON.parse(topicDefinitionJson) || {}
-  } catch {
-    return {}
-  }
-}
 
 function formatEntryDateTime(isoTimestampString) {
   return new Date(isoTimestampString).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
@@ -34,8 +27,9 @@ export function renderEntryEditOverlay(rootElement, applicationState, eventCallb
   const ownerDocument = rootElement.ownerDocument || globalThis.document
   rootElement.replaceChildren()
   rootElement.classList.add('bt-entry-edit-overlay-shell')
-  const editedEntry = applicationState.entry
-  const topicTemplate = parseTopicTemplate(editedEntry.topicDefinitionJson)
+  const { entry: editedEntry, userTopics = [], userEntries = [] } = applicationState
+  const topicTemplate = readTopicTemplateForEntry(editedEntry, userTopics, userEntries)
+  const topicColorHex = readTopicColorOfEntry(editedEntry, userTopics)
 
   function appendElement(parentElement, tagName, className, textContent) {
     const createdElement = ownerDocument.createElement(tagName)
@@ -50,16 +44,16 @@ export function renderEntryEditOverlay(rootElement, applicationState, eventCallb
   const headerElement = appendElement(contentElement, 'div', 'bt-entry-edit-overlay-header')
   appendElement(headerElement, 'p', 'bt-entry-edit-overlay-section-label', 'EDIT ENTRY')
   const topicNameHeading = appendElement(headerElement, 'h2', 'bt-entry-edit-overlay-topic-name', String(editedEntry.topicName).toUpperCase())
-  if (editedEntry.topicColor) {
-    const readableColor = buildReadableTopicColor(editedEntry.topicColor)
+  if (topicColorHex) {
+    const readableColor = buildReadableTopicColor(topicColorHex)
     topicNameHeading.classList.add('bt-topic-colored-text')
     topicNameHeading.style.setProperty('--topic-color', readableColor)
   }
 
   const { readEntryFields, cleanupTopicEntryForm } = renderTopicEntryForm(appendElement(contentElement, 'div', 'bt-topic-entry-form'), {
     entry: { timestamp: editedEntry.timestamp, until: editedEntry.until, details: editedEntry.details || [] },
-    detailTemplates: Array.isArray(topicTemplate.children) ? topicTemplate.children : [],
-    canHaveRange: Boolean(topicTemplate.eventWithDuration) || editedEntry.until !== undefined,
+    detailTemplates: topicTemplate.children,
+    canHaveRange: topicTemplate.eventWithDuration || editedEntry.until !== undefined,
     autoEndMinutes: clampAutoEndMinutes(editedEntry.autoEndMinutes ?? topicTemplate.autoEndMinutes),
     temperatureUnit: readTemperatureUnit(applicationState.deviceSpecificSettings)
   }, { questionElement: rootElement })

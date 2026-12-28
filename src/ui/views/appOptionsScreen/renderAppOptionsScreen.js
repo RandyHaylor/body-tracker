@@ -71,7 +71,7 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
     for (const { id, name } of appOptions.colorMode.choices) appendChoice(modeChoices, name, id === colorMode, { colorMode: id })
   }
 
-  const paletteChoices = appendCard('Colors', 'Used on this device. Topics and cycle phases keep their own colors.')
+  const paletteChoices = appendCard('Colors', 'Used on all devices with your data. Topics and cycle phases keep their own colors.')
   function appendPalette(paletteId, paletteName, { primary, secondary }, changedSettings) {
     const paletteButton = appendChoice(paletteChoices, paletteName, paletteId === colorPaletteId, changedSettings)
     paletteButton.classList.add('bt-app-options-palette')

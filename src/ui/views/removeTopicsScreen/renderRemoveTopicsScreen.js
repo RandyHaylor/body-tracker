@@ -100,7 +100,7 @@ export function renderRemoveTopicsScreen(rootElement, applicationState, eventCal
     const confirmationMessageElement = ownerDocument.createElement('p')
     confirmationMessageElement.className = 'bt-remove-topics-screen-confirmation-message'
     confirmationMessageElement.textContent = buildConfirmationMessageForTopicName(
-      targetTopic.name, (applicationState.userEntries || []).filter((oneEntry) => oneEntry.topicName === targetTopic.name).length
+      targetTopic.name, (applicationState.userEntries || []).filter((oneEntry) => oneEntry.topicId === targetTopic.id).length
     )
     confirmationContainer.appendChild(confirmationMessageElement)
 

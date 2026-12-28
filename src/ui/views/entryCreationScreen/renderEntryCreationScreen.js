@@ -1,13 +1,11 @@
 // New entry for a topic: the topic's name, the form for its time and symptoms
-// (renderTopicEntryForm), Cancel and Save Entry. The entry keeps the topic as it
-// is now (topicDefinitionJson), so it can be read and changed later even if the
-// topic is removed.
+// (renderTopicEntryForm), Cancel and Save Entry. The entry belongs to the topic by
+// ID and also keeps its name, for when the topic is removed.
 //
 // Signature: renderEntryCreationScreen(rootElement, applicationState, eventCallbacks).
 //   applicationState: {
 //     topic: TrackedPropertyDefinition,
 //     details: TrackedPropertyDefinition[],
-//     allTopics: TrackedPropertyDefinition[],
 //     deviceSpecificSettings?: for the temperature unit
 //   }
 //   eventCallbacks: {
@@ -18,17 +16,14 @@
 import { buildReadableTopicColor } from '../../../options/buildReadableTopicColor.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { clampAutoEndMinutes } from '../../../topics/clampAutoEndMinutes.js'
-import { unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate } from '../../../topics/unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate.js'
 import { readCurrentMinute } from '../../widgets/dateAndTimeEntry/readCurrentMinute.js'
 import { renderTopicEntryForm } from '../../widgets/topicEntryForm/renderTopicEntryForm.js'
-
-const FALLBACK_TOPIC_COLOR_HEX = '#764ba2'
 
 export function renderEntryCreationScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
   rootElement.replaceChildren()
   rootElement.classList.add('bt-entry-creation-screen-shell')
-  const { topic: selectedTopic, details: detailDefinitions = [], allTopics = [] } = applicationState
+  const { topic: selectedTopic, details: detailDefinitions = [] } = applicationState
   const canHaveRange = Boolean(selectedTopic.eventWithDuration)
 
   function appendElement(parentElement, tagName, className, textContent) {
@@ -65,9 +60,8 @@ export function renderEntryCreationScreen(rootElement, applicationState, eventCa
       const entryFields = readEntryFields()
       if (!entryFields || !eventCallbacks || typeof eventCallbacks.onEntrySaveCompleted !== 'function') return
       eventCallbacks.onEntrySaveCompleted({
+        topicId: selectedTopic.id,
         topicName: selectedTopic.name,
-        topicColor: selectedTopic.color?.hex || FALLBACK_TOPIC_COLOR_HEX,
-        topicDefinitionJson: JSON.stringify(unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate(selectedTopic.id, allTopics)),
         ...entryFields
       })
     })

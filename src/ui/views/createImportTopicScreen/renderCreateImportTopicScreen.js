@@ -171,7 +171,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
     )
   }
 
-  const listMissingDetails = () => listMissingTopicDetails(applicationState.userEntries || [], formerTopic.name, currentTemplateBeingReviewed)
+  const listMissingDetails = () => listMissingTopicDetails(applicationState.userEntries || [], editedTopicId, currentTemplateBeingReviewed)
 
   // Once something was restored, the section keeps its height until the overview
   // is left. Otherwise "Add Another Detail" would move up, under the finger.
@@ -179,7 +179,7 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
 
   // One removed just now comes back as it was, not as its entries describe it.
   function restoreDetail(missingDetail) {
-    const removedDetail = formerTopic.children.find((oneDetail) => oneDetail.formerName === missingDetail.formerName)
+    const removedDetail = formerTopic.children.find((oneDetail) => oneDetail.id === missingDetail.id)
     currentTemplateBeingReviewed.children.push(structuredClone(removedDetail || missingDetail))
     restoreSectionHeight = scrollableContentRegionElement.querySelector('.bt-create-import-topic-screen-restore').getBoundingClientRect().height
     const { scrollTop } = scrollableContentRegionElement
@@ -195,10 +195,10 @@ export function renderCreateImportTopicScreen(rootElement, applicationState, eve
     scrollableContentRegionElement.scrollTop = 0
   }
 
-  function describeRemovalQuestion({ name, formerName }) {
+  function describeRemovalQuestion({ id, name }) {
     if (!formerTopic) return "Are you sure you want to remove this detail from the topic you're creating?"
-    const entryCount = (applicationState.userEntries || []).filter((oneEntry) => oneEntry.topicName === formerTopic.name
-      && (oneEntry.details || []).some((oneDetail) => oneDetail.detailName === formerName)).length
+    const entryCount = (applicationState.userEntries || []).filter((oneEntry) => oneEntry.topicId === editedTopicId
+      && (oneEntry.details || []).some((oneDetail) => oneDetail.detailId === id)).length
     return `Remove ${name} from this topic?` + (entryCount === 0 ? '' : ' It stays in the '
       + (entryCount === 1 ? '1 entry that has it.' : entryCount + ' entries that have it.') + ' You can bring it back under Restore missing.')
   }

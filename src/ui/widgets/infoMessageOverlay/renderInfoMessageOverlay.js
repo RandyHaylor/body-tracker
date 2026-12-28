@@ -1,10 +1,11 @@
 // A full-screen message with a title and a Close button. Mirrors v1's
 // InfoMessageOverlay.vue. Line breaks in the message are kept.
 //
-// Signature: renderInfoMessageOverlay(rootElement, { title, message })
+// Signature: renderInfoMessageOverlay(rootElement, { title, message }, eventCallbacks?)
+//   eventCallbacks: { onClosed() }, called when the user closes it
 // Closes itself. Returns a cleanup function.
 
-export function renderInfoMessageOverlay(rootElement, { title, message }) {
+export function renderInfoMessageOverlay(rootElement, { title, message }, eventCallbacks = {}) {
   const ownerDocument = rootElement.ownerDocument
 
   function appendElement(parentElement, tagName, className, textContent) {
@@ -27,6 +28,9 @@ export function renderInfoMessageOverlay(rootElement, { title, message }) {
   closeButton.type = 'button'
 
   function removeOverlay() { overlayElement.remove() }
-  closeButton.addEventListener('click', removeOverlay)
+  closeButton.addEventListener('click', function closeOverlay() {
+    removeOverlay()
+    eventCallbacks.onClosed?.()
+  })
   return removeOverlay
 }

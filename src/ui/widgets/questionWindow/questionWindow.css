@@ -1,0 +1,154 @@
+/* A window with one question. Its place on the screen, what scrolls and
+   the buttons below it: "Buttons at the bottom" in main.css. */
+.bt-question-window {
+  z-index: 1000;
+  /* At the bottom, so that the buttons are in the same place in every question. */
+  justify-content: flex-end;
+  background: var(--color-backdrop);
+  outline: none;
+}
+
+.bt-question-window-card {
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 24rem;
+  padding: 1.2rem 0.9rem 0.9rem;
+  border-radius: 18px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.bt-question-window-header {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.75rem;
+}
+
+.bt-question-window-title {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.bt-question-window-count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.bt-question-window-content { overflow-wrap: anywhere; }
+
+.bt-question-window-content:focus-visible {
+  outline: 3px solid var(--color-accent-bright);
+  border-radius: 12px;
+}
+
+/* A note that goes on below fades out. */
+.bt-question-window-content--more-below {
+  -webkit-mask: linear-gradient(var(--color-shade) calc(100% - 3rem), transparent);
+  mask: linear-gradient(var(--color-shade) calc(100% - 3rem), transparent);
+}
+
+.bt-question-window-explanation {
+  margin: 0;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.bt-question-window-record {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.9rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+}
+
+.bt-question-window-record p {
+  margin: 0;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.bt-question-window-record .bt-question-window-record-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.bt-question-window-record .bt-question-window-record-time { color: var(--color-text-muted); }
+
+.bt-question-window-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.bt-question-window-buttons > button {
+  min-height: 48px;
+  font-size: 1rem;
+  touch-action: manipulation;
+}
+
+.bt-question-window-buttons > button:focus-visible {
+  outline: 3px solid var(--color-accent-bright);
+  outline-offset: 2px;
+}
+
+.bt-question-window-buttons > button:disabled { opacity: 0.5; }
+
+.bt-question-window-buttons > .bt-question-window-button--danger {
+  background: var(--color-danger-fill);
+  color: var(--color-on-danger);
+}
+
+.bt-question-window-buttons > .bt-question-window-button--quiet { border-color: var(--color-outline); }
+
+.bt-question-window-buttons > .bt-question-window-button--wide { grid-column: 1 / -1; }
+
+.bt-question-window-record:empty { display: none; }
+
+.bt-question-window-field { margin-top: 0.9rem; }
+
+.bt-question-window-check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  margin-top: 0.4rem;
+}
+
+.bt-question-window-check input {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.bt-question-window-status {
+  margin: 0.7rem 0 0;
+  line-height: 1.4;
+}
+
+.bt-question-window-status:empty { display: none; }
+
+.bt-question-window-status--problem { color: var(--color-danger); }
+
+/* The keyboard is as wide as the screen, and right below the window. */
+.bt-question-window--with-field { --pop-up-space: 0rem; }
+
+.bt-question-window--with-field > .bt-question-window-card {
+  width: calc(100% - 2rem);
+  margin: 1rem;
+}
+
+.bt-question-window--with-field > .secure-keyboard-host-at-bottom { width: 100%; }
+
+/* So that the next question is noticed as another one. */
+@media (prefers-reduced-motion: no-preference) {
+  .bt-question-window-card { animation: bt-question-window-appear 350ms ease-out; }
+}
+
+@keyframes bt-question-window-appear {
+  from { opacity: 0; }
+}

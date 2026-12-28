@@ -5,10 +5,10 @@
 // Signature: renderTopicSettingsScreen(rootElement, applicationState, eventCallbacks)
 //   applicationState: { userTopics: TrackedPropertyDefinition[],
 //                       missingTopics, from listMissingTopics,
-//                       restored?: { topicName, sectionHeight, scrollTop }, after one
+//                       restored?: { topicId, sectionHeight, scrollTop }, after one
 //                       was brought back: it is marked, and nothing moves up }
 //   eventCallbacks:   { onTopicChosen(topicId), onBackRequested(),
-//                       onRestoreRequested(topicName, { sectionHeight, scrollTop }) }
+//                       onRestoreRequested(topicId, { sectionHeight, scrollTop }) }
 // Returns a cleanup function.
 
 import { filterRootTopicsFromUserTopicList } from '../../../topics/filterRootTopicsFromUserTopicList.js'
@@ -42,7 +42,7 @@ export function renderTopicSettingsScreen(rootElement, applicationState, eventCa
   for (const { id, name } of rootTopics) {
     const topicButton = appendElement(listElement, 'button', 'bt-create-import-topic-screen-default-template-button', name)
     topicButton.addEventListener('click', () => eventCallbacks.onTopicChosen(id))
-    if (restored && restored.topicName === name) {
+    if (restored && restored.topicId === id) {
       topicButton.classList.add('bt-create-import-topic-screen-restored-topic')
       restoredTopicButton = topicButton
     }
@@ -55,9 +55,9 @@ export function renderTopicSettingsScreen(rootElement, applicationState, eventCa
       appendElement(restoreElement, 'p', 'bt-create-import-topic-screen-summary-section-label', RESTORE_SECTION_LABEL_TEXT)
       appendElement(restoreElement, 'p', 'bt-create-import-topic-screen-restore-hint', RESTORE_HINT_TEXT)
     }
-    for (const { topicName, entryCount } of missingTopics) {
+    for (const { topicId, topicName, entryCount } of missingTopics) {
       appendElement(restoreElement, 'button', 'bt-create-import-topic-screen-restore-button', '+ ' + topicName + ' · ' + entryCount + (entryCount === 1 ? ' entry' : ' entries'))
-        .addEventListener('click', () => eventCallbacks.onRestoreRequested(topicName, {
+        .addEventListener('click', () => eventCallbacks.onRestoreRequested(topicId, {
           sectionHeight: restoreElement.getBoundingClientRect().height, scrollTop: listElement.scrollTop
         }))
     }

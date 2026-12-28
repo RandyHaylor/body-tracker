@@ -1,24 +1,16 @@
-// What a merge did, as text for the user. Mirrors v1 App.vue formatMergeReport,
-// plus the entries that could not be merged (see
-// docs/future-work/unlock-merge-with-passcode-and-conflict-handling.md).
-//   mergeReport: what buildMergeReportFromUserDataMergeOperation returned
+// What a merge did, as text for the user: "3 entries added, 2 changed, 1 deleted." and
+// "1 topic added: Sleep". What did not happen is left out.
+//   mergeReport: from buildMergeReport.js
 
-import { formatDateAndTime } from './formatDateAndTime.js'
+const NOTHING_NEW_TEXT = 'Nothing new: everything was here already.'
 
-const NOT_MERGED_TEXT = 'These entries from the imported backup were not merged in because an entry with the same timestamp already exists locally with different content. Merging two distinct entries that share a timestamp is not supported. You can edit the affected entries manually if desired.'
-
-export function formatMergeReport(mergeReport) {
-  const buildList = (headingText, itemTexts) => (
-    itemTexts.length > 0 ? [[headingText, ...itemTexts.map((oneText) => '  • ' + oneText)].join('\n')] : []
-  )
-  return [
-    'Topics: ' + mergeReport.topicsAdded + ' added, ' + mergeReport.topicsSkipped + ' skipped\n'
-      + 'Entries: ' + mergeReport.entriesAdded + ' added, ' + mergeReport.entriesDuplicatesSkipped + ' duplicates skipped',
-    ...buildList('Existing Topics:', mergeReport.existingTopics),
-    ...buildList('Added Topics:', mergeReport.addedTopics),
-    ...buildList('Ignored Topics (already exist):', mergeReport.ignoredTopics),
-    ...buildList(NOT_MERGED_TEXT, mergeReport.skippedEntriesDueToTimestampCollisionWithDifferingContent.map(
-      (oneEntry) => oneEntry.incomingEntrySummary.topicName + ', ' + formatDateAndTime(oneEntry.timestamp)
-    ))
-  ].join('\n\n')
+export function formatMergeReport({ entriesAdded, entriesChanged, entriesDeleted, addedTopics }) {
+  const countTexts = [[entriesAdded, 'added'], [entriesChanged, 'changed'], [entriesDeleted, 'deleted']]
+    .filter(([entryCount]) => entryCount > 0)
+    .map(([entryCount, actionText], textIndex) => entryCount + (textIndex > 0 ? ' ' : entryCount === 1 ? ' entry ' : ' entries ') + actionText)
+  const lines = [
+    ...(countTexts.length > 0 ? [countTexts.join(', ') + '.'] : []),
+    ...(addedTopics.length > 0 ? [addedTopics.length + (addedTopics.length === 1 ? ' topic' : ' topics') + ' added: ' + addedTopics.join(', ')] : [])
+  ]
+  return lines.length > 0 ? lines.join('\n') : NOTHING_NEW_TEXT
 }

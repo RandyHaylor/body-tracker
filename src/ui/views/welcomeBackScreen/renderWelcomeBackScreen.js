@@ -7,18 +7,21 @@
 // the host's responsibility (LoginScreen / loginWithPasscodeAndLoadDecryptedUserData).
 // It only enforces non-empty input and forwards the buffered content.
 // onUserSubmittedPasscode(passcode) may resolve to { passcodeIsWrong: true }: then
-// the user is told and can try again here.
+// the user is told and can try again here. The same with { keyWasNotCalculated: true }.
 
 import { keepElementInViewWhileTyping } from '../../../secureInput/keepElementInViewWhileTyping.js'
 import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
 import { setActiveSecureFieldRegistration, subscribeToActiveSecureFieldChanges } from '../../../secureInput/secureInputActiveFieldRegistry.js'
+import { KEY_PROBLEM_TEXTS } from '../../keyProblemTexts.js'
 import { createWrongPasscodeAnnouncer } from '../../widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js'
 
 const SCREEN_TITLE_TEXT = 'Welcome Back!'
 const PASSCODE_FIELD_PLACEHOLDER_TEXT = 'Tap to enter passcode'
 const PASSCODE_FIELD_LABEL_TEXT = 'Your Passcode'
 const LOGIN_BUTTON_LABEL_TEXT = 'Log in'
+// Checking the passcode can take seconds on a phone.
+const LOGIN_BUTTON_BUSY_TEXT = 'Opening…'
 const OTHER_WAYS_BUTTON_LABEL_TEXT = 'Other ways to log in'
 const BACK_BUTTON_LABEL_TEXT = 'Back'
 const EMPTY_PASSCODE_VALIDATION_MESSAGE_TEXT = 'Enter your passcode to continue'
@@ -114,15 +117,18 @@ export function renderWelcomeBackScreen(rootElement, applicationState, eventCall
     // v1 clears the selected secure field after submit.
     setActiveSecureFieldRegistration(null)
     loginButtonElement.disabled = true
+    loginButtonElement.textContent = LOGIN_BUTTON_BUSY_TEXT
     // The same text twice in a row would not be said again.
     announceMessage('')
     const submissionResult = await eventCallbacks.onUserSubmittedPasscode(enteredPasscodeText)
     loginButtonElement.disabled = false
+    loginButtonElement.textContent = LOGIN_BUTTON_LABEL_TEXT
     // The user may have left the screen meanwhile.
-    if (!submissionResult?.passcodeIsWrong || !screenContainer.isConnected) return
+    if (!submissionResult || !screenContainer.isConnected) return
+    const problemText = submissionResult.keyWasNotCalculated ? KEY_PROBLEM_TEXTS.login : WRONG_PASSCODE_VALIDATION_MESSAGE_TEXT
     passcodeField.clearBuffer()
-    showValidationMessage(WRONG_PASSCODE_VALIDATION_MESSAGE_TEXT)
-    announceMessage(WRONG_PASSCODE_VALIDATION_MESSAGE_TEXT)
+    showValidationMessage(problemText)
+    announceMessage(problemText)
   }
   loginButtonElement.addEventListener('click', handleLoginButtonClick)
 

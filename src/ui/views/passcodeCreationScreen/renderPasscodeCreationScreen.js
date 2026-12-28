@@ -9,6 +9,7 @@
 // The passcode is the local-only encryption key. There is no reset path, so
 // the multi-stage flow plus the warnings are intentional safeguards.
 
+import { logProblem } from '../../../logging/logProblem.js'
 import { renderSecureOnScreenKeyboard } from '../../../secureInput/renderSecureOnScreenKeyboard.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
 import {
@@ -17,18 +18,18 @@ import {
 import { runUserDataStorageTaskExclusively } from '../../../persistence/runUserDataStorageTaskExclusively.js'
 import { saveDecryptedUserDataToIndexedDbWithPasscode } from '../../../persistence/saveDecryptedUserDataToIndexedDbWithPasscode.js'
 import { setEncryptedUserDataSessionPasscode } from '../../../persistence/setEncryptedUserDataSessionPasscode.js'
-import { loadPasscodeProblemFinder } from '../../../security/loadPasscodeProblemFinder.js'
-import { renderPasscodeRules } from '../../widgets/passcodeRules/renderPasscodeRules.js'
-import { logProblem } from '../../../logging/logProblem.js'
+import { renderCheckedPasscodeRules } from '../../widgets/passcodeRules/renderCheckedPasscodeRules.js'
 import { logStep } from '../../../logging/logStep.js'
 
 const SCREEN_TITLE_TEXT = 'Create your passcode'
 const PASSCODE_MISMATCH_MESSAGE_TEXT = 'Passcodes do not match'
 const SUBMIT_BUTTON_LABEL_TEXT = 'Create Passcode'
 const ACKNOWLEDGE_BUTTON_LABEL_TEXT = 'Create Passcode'
+// Making the key can take seconds on a phone.
+const ACKNOWLEDGE_BUTTON_BUSY_TEXT = 'Creating…'
+const CREATION_FAILED_MESSAGE_TEXT = 'The passcode could not be created. Nothing was saved. Close other apps and tabs, then try again.'
 const STAGE_TWO_GO_BACK_BUTTON_LABEL_TEXT = 'Go Back'
 const STAGE_ONE_BACK_BUTTON_LABEL_TEXT = 'Back'
-const MINIMUM_PASSCODE_LENGTH = 8
 // The user's own text (2026-12-02): the first part of each paragraph is bold.
 const STAGE_ONE_WARNING_PARAGRAPHS = [
   ['Your passcode is never stored.', " Not on this device, not in your backup, and not by us. It can't be recovered or reset. If you forget it, your data can't be opened by anyone."],
@@ -93,7 +94,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   const firstPasscodeFieldHost = ownerDocument.createElement('div')
   firstPasscodeFieldHost.className = 'bt-passcode-creation-screen-field-host'
   stageOneContainer.appendChild(firstPasscodeFieldHost)
-  const passcodeRules = renderPasscodeRules(stageOneContainer, { shortestLength: MINIMUM_PASSCODE_LENGTH })
+  const passcodeRules = renderCheckedPasscodeRules(stageOneContainer, { onCheckLoaded: () => recomputeStageOneValidationState() })
 
   appendFieldLabel(stageOneContainer, ownerDocument, STAGE_ONE_CONFIRM_PASSCODE_FIELD_LABEL_TEXT)
   const confirmPasscodeFieldHost = ownerDocument.createElement('div')
@@ -153,20 +154,8 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   // contains exactly the two stage-one fields.
   let finalReentryField = null
   let acknowledgeButtonElement = null
+  let creationFailedMessageElement = null
   let stageTwoContainer = null
-
-  // Set once the check is loaded. Without it no passcode is accepted.
-  let findPasscodeProblem = null
-  let isCheckUnavailable = false
-  let isScreenClosed = false
-  function judgePasscode(passcodeText) {
-    const isLongEnough = passcodeText.length >= MINIMUM_PASSCODE_LENGTH
-    if (isCheckUnavailable) return { isLongEnough, commonnessState: 'unavailable' }
-    if (!isLongEnough || !findPasscodeProblem) return { isLongEnough, commonnessState: 'open' }
-    const problemName = findPasscodeProblem(passcodeText)
-    return { isLongEnough, commonnessState: problemName ? 'refused' : 'met', problemName }
-  }
-  const checkWhetherPasscodeIsAccepted = (passcodeText) => judgePasscode(passcodeText).commonnessState === 'met'
 
   function recomputeStageOneValidationState() {
     const firstPasscodeText = firstPasscodeField.readBufferedContent()
@@ -175,11 +164,11 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
     const passcodesMatch = firstPasscodeText === confirmPasscodeText
     const showMismatchMessage = bothFieldsAreNonEmpty && !passcodesMatch
     mismatchMessageElement.style.display = showMismatchMessage ? '' : 'none'
-    passcodeRules.showResult(judgePasscode(firstPasscodeText))
+    passcodeRules.showPasscode(firstPasscodeText)
     // The reason for a refusal can take a second line.
     const isFirstFieldActive = getActiveSecureFieldRegistration() === firstPasscodeField.fieldRegistration
     if (isFirstFieldActive && typeof passcodeRules.rootElement.scrollIntoView === 'function') passcodeRules.rootElement.scrollIntoView({ block: 'nearest' })
-    submitButtonElement.disabled = !(passcodesMatch && checkWhetherPasscodeIsAccepted(firstPasscodeText))
+    submitButtonElement.disabled = !(passcodesMatch && passcodeRules.checkWhetherIsAccepted(firstPasscodeText))
   }
 
   function recomputeStageTwoValidationState() {
@@ -235,6 +224,11 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
     secondSevereWarningElement.textContent = STAGE_TWO_SECOND_SEVERE_WARNING_TEXT
     stageTwoContainer.appendChild(secondSevereWarningElement)
 
+    creationFailedMessageElement = ownerDocument.createElement('p')
+    creationFailedMessageElement.className = 'bt-passcode-creation-screen-mismatch-message'
+    creationFailedMessageElement.setAttribute('role', 'alert')
+    stageTwoContainer.appendChild(creationFailedMessageElement)
+
     const goBackButtonElement = ownerDocument.createElement('button')
     goBackButtonElement.type = 'button'
     goBackButtonElement.className = 'bt-passcode-creation-screen-go-back-button bt-themed-back-button'
@@ -272,7 +266,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   function handleSubmitButtonClick() {
     const chosenPasscodeText = firstPasscodeField.readBufferedContent()
     const confirmedPasscodeText = confirmPasscodeField.readBufferedContent()
-    if (!checkWhetherPasscodeIsAccepted(chosenPasscodeText)) return
+    if (!passcodeRules.checkWhetherIsAccepted(chosenPasscodeText)) return
     if (chosenPasscodeText !== confirmedPasscodeText) {
       mismatchMessageElement.style.display = ''
       return
@@ -285,9 +279,21 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
     const chosenPasscodeText = firstPasscodeField.readBufferedContent()
     const finalReentryText = finalReentryField ? finalReentryField.readBufferedContent() : ''
     if (finalReentryText !== chosenPasscodeText || chosenPasscodeText.length === 0) return
-    if (acknowledgeButtonElement) acknowledgeButtonElement.disabled = true
+    const pressedButton = acknowledgeButtonElement
+    pressedButton.disabled = true
+    pressedButton.textContent = ACKNOWLEDGE_BUTTON_BUSY_TEXT
+    creationFailedMessageElement.textContent = ''
     const freshEmptyUserData = buildFreshEmptyUserDataRecord()
-    await runUserDataStorageTaskExclusively(() => saveDecryptedUserDataToIndexedDbWithPasscode(freshEmptyUserData, chosenPasscodeText))
+    try {
+      await runUserDataStorageTaskExclusively(() => saveDecryptedUserDataToIndexedDbWithPasscode(freshEmptyUserData, chosenPasscodeText))
+    } catch (creationError) {
+      logProblem('The passcode was not created', creationError)
+      pressedButton.disabled = false
+      pressedButton.textContent = ACKNOWLEDGE_BUTTON_LABEL_TEXT
+      creationFailedMessageElement.textContent = CREATION_FAILED_MESSAGE_TEXT
+      if (creationFailedMessageElement.scrollIntoView) creationFailedMessageElement.scrollIntoView({ block: 'end' })
+      return
+    }
     setEncryptedUserDataSessionPasscode(chosenPasscodeText)
     logStep('A passcode was created, with no data yet')
     firstPasscodeField.clearBuffer()
@@ -303,16 +309,9 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   }
 
   recomputeStageOneValidationState()
-  loadPasscodeProblemFinder().then(
-    function useLoadedCheck(loadedFinder) { findPasscodeProblem = loadedFinder },
-    function reportMissingCheck(loadError) {
-      logProblem('The passcode check could not be loaded', loadError)
-      isCheckUnavailable = true
-    }
-  ).then(() => { if (!isScreenClosed) recomputeStageOneValidationState() })
 
   return function cleanupPasscodeCreationScreen() {
-    isScreenClosed = true
+    passcodeRules.stop()
     submitButtonElement.removeEventListener('click', handleSubmitButtonClick)
     stageOneBackButtonElement.removeEventListener('click', handleStageOneBackButtonClick)
     firstPasscodeField.destroy()

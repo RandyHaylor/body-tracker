@@ -27,7 +27,7 @@ const TIMING_NAMES = { whole: 'Whole time', time: 'Specify time', range: 'Time r
 
 export function renderTopicEntrySymptom(parentElement, { detail, enabledFields, temperatureUnit, suggestTime, popOverParentElement }, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
-  const { detailName } = detail
+  const { detailId, detailName } = detail
   const hasText = Boolean(enabledFields?.text?.enabled)
   const isTemperature = Boolean(detail.unit || (enabledFields?.numeric?.enabled && enabledFields.numeric.isTemperature))
   const hasDial = Boolean(enabledFields?.numeric?.enabled) && !isTemperature
@@ -142,6 +142,7 @@ export function renderTopicEntrySymptom(parentElement, { detail, enabledFields, 
       // Left alone, a temperature stays as it was entered.
       const numberFields = isTemperature && temperatureWasTyped ? { numericValue: Number(temperatureText), unit: temperatureUnit } : { numericValue, unit }
       const readFields = {
+        detailId,
         detailName,
         ...(numberFields.numericValue === undefined ? {} : { numericValue: numberFields.numericValue }),
         ...(numberFields.unit ? { unit: numberFields.unit } : {}),

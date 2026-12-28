@@ -8,7 +8,11 @@
 //      loginWithPasscodeAndLoadDecryptedUserData. On success ->
 //      onLoginCompleted(decryptedUserData). On wrong PIN -> records the
 //      attempt; on the 10th wrong attempt -> wipes local data and invokes
-//      onAllAttemptsExhaustedAndDataWiped().
+//      onAllAttemptsExhaustedAndDataWiped(). Only a wrong PIN counts, no other
+//      reason why the data does not open.
+//  - "Delete it and start new", instead of the passcode when the data was saved by
+//      another version of the app ->
+//      onUserChoseCreateNewLocalUserAfterAcknowledgingExistingDataLoss()
 //  - "Import from Encrypted File" -> onUserChoseImportFromEncryptedFile()
 //  - "Import from Google Drive" -> onUserChoseImportFromGoogleDrive()
 //  - "Delete Local User Files" -> onUserChoseDeleteLocalFiles()
@@ -25,9 +29,12 @@ import { setActiveSecureFieldRegistration, subscribeToActiveSecureFieldChanges }
 import { loginWithPasscodeAndLoadDecryptedUserData } from '../../../persistence/loginWithPasscodeAndLoadDecryptedUserData.js'
 import { recordWrongPasscodeAttemptAndCheckForWipeThreshold, recordCorrectPasscodeAttemptToResetWipeCounter } from '../../../security/recordWrongPasscodeAttemptAndCheckForWipeThreshold.js'
 import { wipeAllLocallyStoredUserData } from '../../../persistence/wipeAllLocallyStoredUserData.js'
+import { recognizeStoredUserData } from '../../../persistence/recognizeStoredUserData.js'
 import { checkWhetherLocalEncryptedUserDataExists } from '../../../persistence/checkWhetherLocalEncryptedUserDataExists.js'
 import { renderOverwriteExistingLocalUserDataWarningOverlay } from '../../widgets/overwriteWarningOverlay/renderOverwriteExistingLocalUserDataWarningOverlay.js'
+import { KEY_PROBLEM_TEXTS } from '../../keyProblemTexts.js'
 import { createWrongPasscodeAnnouncer } from '../../widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js'
+import { logStep } from '../../../logging/logStep.js'
 import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
 
 const NEW_LOCAL_USER_TITLE_TEXT = 'New Local User'
@@ -37,6 +44,8 @@ const PASSCODE_LABEL_RESUME_TEXT = 'Passcode (resume here!)'
 const PASSCODE_LABEL_NO_LOCAL_FILES_TEXT = 'no local files present'
 const PASSCODE_FIELD_PLACEHOLDER_TEXT = 'Tap to enter passcode'
 const LOGIN_BUTTON_LABEL_TEXT = 'Log in'
+// Checking the passcode can take seconds on a phone.
+const LOGIN_BUTTON_BUSY_TEXT = 'Opening…'
 const IMPORT_ENCRYPTED_FILE_TITLE_TEXT = 'Import from Encrypted File'
 const IMPORT_ENCRYPTED_FILE_DESCRIPTION_TEXT = 'Load a previously exported encrypted data file'
 const IMPORT_GOOGLE_DRIVE_TITLE_TEXT = 'Import from Google Drive'
@@ -46,6 +55,9 @@ const DELETE_LOCAL_FILES_DESCRIPTION_TEXT = 'Remove all profile data stored on t
 const BACK_BUTTON_LABEL_TEXT = 'Back'
 const EMPTY_PASSCODE_VALIDATION_MESSAGE_TEXT = 'Enter your passcode to continue'
 const WRONG_PASSCODE_VALIDATION_MESSAGE_TEXT = 'Incorrect passcode'
+const DATA_NOT_OPENED_MESSAGE_TEXT = 'The data on this device could not be opened. This was not counted as a wrong passcode. You can try again, or import a saved data file or backup below.'
+const OTHER_VERSION_MESSAGE_TEXT = "The data on this device was saved by another version of the app. This version can't open it."
+const DELETE_AND_START_NEW_BUTTON_LABEL_TEXT = 'Delete it and start new'
 const NO_LOCAL_DATA_VALIDATION_MESSAGE_TEXT = 'No local user data found'
 
 function appendOptionButtonContent(buttonElement, ownerDocument, optionTitle, optionHintText, optionDescriptionText) {
@@ -149,7 +161,26 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
     deleteLocalFilesButton.disabled = !localDataIsPresent
   }
   applyLocalDataPresenceToLoginControls(hasLocalEncryptedUserData)
-  checkWhetherLocalEncryptedUserDataExists().then(applyLocalDataPresenceToLoginControls)
+  recognizeStoredUserData().then(function showControlsForStoredData(storedData) {
+    applyLocalDataPresenceToLoginControls(storedData !== 'none')
+    if (storedData === 'otherVersion') showThatDataIsOfAnotherVersion()
+  })
+
+  function showThatDataIsOfAnotherVersion() {
+    logStep('The data on this device was saved by another version of the app')
+    setActiveSecureFieldRegistration(null)
+    passcodeField.clearBuffer()
+    const messageElement = ownerDocument.createElement('p')
+    messageElement.className = 'bt-login-screen-other-version-message'
+    messageElement.setAttribute('role', 'status')
+    const deleteAndStartNewButton = ownerDocument.createElement('button')
+    deleteAndStartNewButton.type = 'button'
+    deleteAndStartNewButton.className = 'bt-login-screen-local-login-button'
+    deleteAndStartNewButton.textContent = DELETE_AND_START_NEW_BUTTON_LABEL_TEXT
+    deleteAndStartNewButton.addEventListener('click', () => eventCallbacks.onUserChoseCreateNewLocalUserAfterAcknowledgingExistingDataLoss())
+    localLoginBlock.replaceChildren(messageElement, deleteAndStartNewButton)
+    messageElement.textContent = OTHER_VERSION_MESSAGE_TEXT
+  }
 
   // --- Action Buttons (Back) ---
   const actionButtonsContainer = ownerDocument.createElement('div')
@@ -189,6 +220,7 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
       return
     }
     localLoginButton.disabled = true
+    localLoginButton.textContent = LOGIN_BUTTON_BUSY_TEXT
     try {
       const decryptedUserData = await loginWithPasscodeAndLoadDecryptedUserData(enteredPasscodeText)
       if (decryptedUserData === null) {
@@ -203,7 +235,17 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
       if (eventCallbacks && typeof eventCallbacks.onLoginCompleted === 'function') {
         eventCallbacks.onLoginCompleted(decryptedUserData)
       }
-    } catch (decryptionError) {
+    } catch (openingError) {
+      if (openingError.code === 'OTHER_VERSION') {
+        showThatDataIsOfAnotherVersion()
+        return
+      }
+      if (openingError.code !== 'WRONG_PIN') {
+        showValidationMessage(openingError.code === 'KEY_NOT_CALCULATED' ? KEY_PROBLEM_TEXTS.login : DATA_NOT_OPENED_MESSAGE_TEXT)
+        passcodeField.clearBuffer()
+        localLoginButton.disabled = false
+        return
+      }
       const wipeThresholdResult = recordWrongPasscodeAttemptAndCheckForWipeThreshold()
       if (wipeThresholdResult.shouldWipeAllUserData) {
         await wipeAllLocallyStoredUserData()
@@ -218,6 +260,8 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
       announceWrongPasscode(wipeThresholdResult.remainingAttemptCount)
       passcodeField.clearBuffer()
       localLoginButton.disabled = false
+    } finally {
+      localLoginButton.textContent = LOGIN_BUTTON_LABEL_TEXT
     }
   }
   localLoginButton.addEventListener('click', handleLocalLoginButtonClick)

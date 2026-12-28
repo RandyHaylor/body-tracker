@@ -3,9 +3,9 @@
 
 export function removeDetailTimes(details) {
   const detailsByContent = new Map()
-  for (const { detailName, numericValue, textValue, unit } of details) {
+  for (const { detailId, detailName, numericValue, textValue, unit } of details) {
     // Leaves out what is undefined.
-    const contentText = JSON.stringify({ detailName, numericValue, textValue, unit })
+    const contentText = JSON.stringify({ detailId, detailName, numericValue, textValue, unit })
     if (!detailsByContent.has(contentText)) detailsByContent.set(contentText, JSON.parse(contentText))
   }
   return [...detailsByContent.values()]

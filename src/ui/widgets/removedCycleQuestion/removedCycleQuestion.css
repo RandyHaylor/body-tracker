@@ -1,0 +1,11 @@
+.bt-removed-cycle-question-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bt-removed-cycle-question-symptom + .bt-removed-cycle-question-symptom {
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+}

@@ -1,16 +1,13 @@
-// Changes a topic together with everything that knows it by name: its entries, and
-// the lists of topics left out in the cycle overview and the doctor report. Nothing that was logged is lost.
+// Changes a topic, and its names in its entries. Nothing that was logged is lost.
 // Entries that are still going on get a new end limit; ended ones keep theirs.
-//   editedTopic: from readEditableTopic, then changed. A detail without an id is
-//                new; one with a formerName takes the values of that name along.
+//   editedTopic: from readEditableTopic, then changed. A detail without an id is new.
 // Returns the fields of the user data to replace.
 
-import { carryTopicChangesIntoEntry } from './carryTopicChangesIntoEntry.js'
+import { filterRootTopicsFromUserTopicList } from './filterRootTopicsFromUserTopicList.js'
 import { readTopicEntryTimes } from './readTopicEntryTimes.js'
-import { unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate } from './unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate.js'
+import { writeTopicNamesIntoEntry } from './writeTopicNamesIntoEntry.js'
 
-export function applyTopicChangesToUserData(userData, topicId, editedTopic, { currentTime, generateIdentifier }) {
-  const { userTopics, userEntries = [] } = userData
+export function applyTopicChangesToUserData({ userTopics, userEntries = [] }, topicId, editedTopic, { currentTime, generateIdentifier }) {
   const formerTopic = userTopics.find((oneTopic) => oneTopic.id === topicId)
   const editedDetails = editedTopic.children.map(({ id = generateIdentifier(), name, enabledFields }) => ({
     id, depth: 1, name, childPropertyIds: [], eventWithDuration: false, enabledFields
@@ -26,43 +23,20 @@ export function applyTopicChangesToUserData(userData, topicId, editedTopic, { cu
   const changedTopics = userTopics
     .filter((oneTopic) => !formerTopic.childPropertyIds.includes(oneTopic.id))
     .flatMap((oneTopic) => (oneTopic.id === topicId ? [changedTopic, ...editedDetails] : [oneTopic]))
-
-  const topicTemplate = unflattenTrackedPropertyDefinitionListIntoNestedTopicTemplate(topicId, changedTopics)
-  const presentDetailNames = new Map(editedTopic.children
-    .filter((oneDetail) => oneDetail.formerName !== undefined)
-    .map((oneDetail) => [oneDetail.formerName, oneDetail.name]))
-  const presentColorHex = changedTopic.color?.hex
-  const changedColorHex = presentColorHex === formerTopic.color?.hex ? undefined : presentColorHex
+  const presentTopicIds = new Set(filterRootTopicsFromUserTopicList(userTopics).map((oneTopic) => oneTopic.id))
 
   function changeEntry(userEntry) {
-    if (userEntry.topicName === formerTopic.name) {
+    if (userEntry.topicId === topicId) {
       const followsEndLimit = editedTopic.eventWithDuration && readTopicEntryTimes(userEntry, currentTime).isOpen
       return {
-        ...carryTopicChangesIntoEntry(userEntry, { topicTemplate, topicColorHex: changedColorHex, presentDetailNames }),
+        ...writeTopicNamesIntoEntry(userEntry, changedTopic, editedDetails),
         ...(followsEndLimit ? { autoEndMinutes: editedTopic.autoEndMinutes } : {})
       }
     }
     // Left from a removed topic that had this name.
-    if (userEntry.topicName === editedTopic.name) {
-      return carryTopicChangesIntoEntry(userEntry, { topicTemplate, topicColorHex: presentColorHex, presentDetailNames: new Map() })
-    }
-    return userEntry
+    const isLeftFromSameName = userEntry.topicName === editedTopic.name && !presentTopicIds.has(userEntry.topicId)
+    return isLeftFromSameName ? writeTopicNamesIntoEntry(userEntry, changedTopic, editedDetails) : userEntry
   }
 
-  function changeHiddenNames(cycles) {
-    return cycles.map((oneCycle) => (oneCycle.hiddenOverviewTopicNames?.includes(formerTopic.name)
-      ? { ...oneCycle, hiddenOverviewTopicNames: oneCycle.hiddenOverviewTopicNames.map((oneName) => (oneName === formerTopic.name ? editedTopic.name : oneName)) }
-      : oneCycle))
-  }
-
-  const formerReportKey = 'topic ' + formerTopic.name
-  return {
-    userTopics: changedTopics,
-    userEntries: userEntries.map(changeEntry),
-    ...(userData.reportKeysLeftOut?.includes(formerReportKey)
-      ? { reportKeysLeftOut: userData.reportKeysLeftOut.map((oneKey) => (oneKey === formerReportKey ? 'topic ' + editedTopic.name : oneKey)) }
-      : {}),
-    ...(userData.userCycles ? { userCycles: changeHiddenNames(userData.userCycles) } : {}),
-    ...(userData.removedCycles ? { removedCycles: changeHiddenNames(userData.removedCycles) } : {})
-  }
+  return { userTopics: changedTopics, userEntries: userEntries.map(changeEntry) }
 }

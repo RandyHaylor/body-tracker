@@ -15,9 +15,9 @@ import { readTopicEntryTimes } from './readTopicEntryTimes.js'
 
 export function listTopicChangeEffects({ userTopics, userEntries = [] }, topicId, editedTopic, currentTime) {
   const formerTopic = userTopics.find((oneTopic) => oneTopic.id === topicId)
-  const topicEntries = userEntries.filter((oneEntry) => oneEntry.topicName === formerTopic.name)
+  const topicEntries = userEntries.filter((oneEntry) => oneEntry.topicId === topicId)
   const countEntriesWith = (checkDetail) => topicEntries.filter((oneEntry) => (oneEntry.details || []).some(checkDetail)).length
-  const countEntriesWithName = (detailName) => countEntriesWith((oneDetail) => oneDetail.detailName === detailName)
+  const countEntriesWithDetail = (detailId) => countEntriesWith((oneDetail) => oneDetail.detailId === detailId)
   const effects = []
   function addEffect(effect, effectFields) {
     if (effectFields.entryCount > 0) effects.push({ effect, ...effectFields })
@@ -26,34 +26,35 @@ export function listTopicChangeEffects({ userTopics, userEntries = [] }, topicId
   if (editedTopic.name !== formerTopic.name) {
     addEffect('topicRenamed', { formerName: formerTopic.name, presentName: editedTopic.name, entryCount: topicEntries.length })
     addEffect('topicNameInUse', {
-      presentName: editedTopic.name, entryCount: userEntries.filter((oneEntry) => oneEntry.topicName === editedTopic.name).length
+      presentName: editedTopic.name, entryCount: userEntries.filter((oneEntry) => oneEntry.topicName === editedTopic.name && oneEntry.topicId !== topicId).length
     })
   }
 
-  const keptFormerNames = editedTopic.children.map((oneDetail) => oneDetail.formerName).filter((oneName) => oneName !== undefined)
-  for (const { name: presentName, formerName, enabledFields, formerFields } of editedTopic.children) {
+  const keptIds = editedTopic.children.map((oneDetail) => oneDetail.id)
+  for (const { id, name: presentName, formerName, enabledFields, formerFields } of editedTopic.children) {
     if (formerName !== undefined) {
-      const entryCount = countEntriesWithName(formerName)
-      const hasFormerName = (oneDetail) => oneDetail.detailName === formerName
+      const entryCount = countEntriesWithDetail(id)
+      const isThisDetail = (oneDetail) => oneDetail.detailId === id
       if (presentName !== formerName) addEffect('detailRenamed', { formerName, presentName, entryCount })
       const effectCountBefore = effects.length
       if (formerFields.numeric.enabled && !enabledFields.numeric.enabled) {
-        addEffect('numberTurnedOff', { presentName, entryCount: countEntriesWith((oneDetail) => hasFormerName(oneDetail) && typeof oneDetail.numericValue === 'number') })
+        addEffect('numberTurnedOff', { presentName, entryCount: countEntriesWith((oneDetail) => isThisDetail(oneDetail) && typeof oneDetail.numericValue === 'number') })
       }
       if (formerFields.text.enabled && !enabledFields.text.enabled) {
-        addEffect('textTurnedOff', { presentName, entryCount: countEntriesWith((oneDetail) => hasFormerName(oneDetail) && oneDetail.textValue) })
+        addEffect('textTurnedOff', { presentName, entryCount: countEntriesWith((oneDetail) => isThisDetail(oneDetail) && oneDetail.textValue) })
       }
       const isChanged = JSON.stringify(enabledFields) !== JSON.stringify(formerFields)
       if (isChanged && effects.length === effectCountBefore) addEffect('detailChanged', { presentName, entryCount })
     }
-    if (presentName !== formerName && !keptFormerNames.includes(presentName)) {
-      addEffect('detailNameInUse', { presentName, entryCount: countEntriesWithName(presentName) })
+    if (presentName !== formerName) {
+      addEffect('detailNameInUse', {
+        presentName, entryCount: countEntriesWith((oneDetail) => oneDetail.detailName === presentName && !keptIds.includes(oneDetail.detailId))
+      })
     }
   }
 
-  const keptIds = editedTopic.children.map((oneDetail) => oneDetail.id)
   for (const { id, name: formerName } of userTopics.filter((oneTopic) => formerTopic.childPropertyIds.includes(oneTopic.id))) {
-    if (!keptIds.includes(id)) addEffect('detailRemoved', { formerName, entryCount: countEntriesWithName(formerName) })
+    if (!keptIds.includes(id)) addEffect('detailRemoved', { formerName, entryCount: countEntriesWithDetail(id) })
   }
 
   const { eventWithDuration, autoEndMinutes } = editedTopic

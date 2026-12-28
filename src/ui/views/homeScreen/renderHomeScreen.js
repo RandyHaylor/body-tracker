@@ -5,7 +5,8 @@
 //
 // Signature: renderHomeScreen(rootElement, applicationState, eventCallbacks).
 //   applicationState: { rootTopics: TrackedPropertyDefinition[],
-//                       menuWasJustClosed?: boolean }
+//                       menuWasJustClosed?: boolean,
+//                       lastDriveSyncTimestamp?: read again with every new status }
 //   eventCallbacks:   {
 //     onTopicBubbleTapped?: (topic) => void,
 //     onNewTopicRequested?: () => void,
@@ -15,6 +16,7 @@
 //     onDataStatusTapped?: () => void,
 //     onGoogleSignInRequested?: () => void, the sign-in for Drive ran out
 //     onBackupRetryRequested?: () => void, the latest Drive backup failed
+//     onBackupProblemTapped?: (backupStatus) => void, any other status that can be tapped
 //   }
 
 import { renderBouncingBubble } from '../../widgets/bouncingBubble/renderBouncingBubble.js'
@@ -66,12 +68,13 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
         applicationState.deviceSpecificSettings &&
         applicationState.deviceSpecificSettings.googleDriveSyncEnabled
       ),
-      googleDriveBackupStatus: getGoogleDriveBackupStatus()
+      googleDriveBackupStatus: getGoogleDriveBackupStatus(),
+      lastDriveSyncTimestamp: applicationState?.lastDriveSyncTimestamp
     }, {
       onBackupProblemTapped(backupStatus) {
         if (backupStatus === 'sign_in_needed') eventCallbacks?.onGoogleSignInRequested?.()
         else if (backupStatus === 'failed') eventCallbacks?.onBackupRetryRequested?.()
-        else eventCallbacks?.onUserChoseToConfigureGoogleDriveBackup?.()
+        else eventCallbacks?.onBackupProblemTapped?.(backupStatus)
       },
       onDataStatusTapped() {
         if (eventCallbacks && typeof eventCallbacks.onDataStatusTapped === 'function') eventCallbacks.onDataStatusTapped()

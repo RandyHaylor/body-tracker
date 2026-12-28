@@ -23,6 +23,7 @@ export function setPeriodDatesByUser(cycle, changedStartDate, { startDate, endDa
   const endIsUnchanged = Boolean(changedPeriod) && changedPeriod.endDate === endDate
   const { isOutlier: unusedFormerMark, enteredEndDate, ...formerFields } = changedPeriod || {}
   const periodSetByUser = {
+    // It stays the same record.
     ...formerFields,
     startDate,
     endDate: endDate || startDate,

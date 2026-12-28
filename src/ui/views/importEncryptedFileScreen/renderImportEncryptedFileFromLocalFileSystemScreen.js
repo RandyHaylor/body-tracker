@@ -11,12 +11,19 @@
 //                     onUserRequestedBack() }
 // Returns a cleanup function.
 
-import { parseEncryptedUserDataFileText } from '../../../persistence/parseEncryptedUserDataFileText.js'
+import { parseDataFileText } from '../../../persistence/parseDataFileText.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
+import { DATA_FILE_PROBLEM_TEXTS } from '../../dataFileProblemTexts.js'
+import { KEY_PROBLEM_TEXTS } from '../../keyProblemTexts.js'
 import { renderImportChoiceQuestion } from '../../widgets/importChoiceQuestion/renderImportChoiceQuestion.js'
 import { logProblem } from '../../../logging/logProblem.js'
 import { logStep } from '../../../logging/logStep.js'
+
+const LOAD_PROBLEM_TEXTS = {
+  WRONG_PIN: 'That passcode does not open this file. Nothing was changed.',
+  KEY_NOT_CALCULATED: KEY_PROBLEM_TEXTS.file
+}
 
 export function renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
@@ -60,16 +67,18 @@ export function renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, 
     encryptedRecord = null
     loadButton.disabled = true
     fileNameElement.textContent = chosenFile.name
+    let parsedFile = { kind: 'notADataFile' }
     try {
-      encryptedRecord = parseEncryptedUserDataFileText(await chosenFile.text())
+      parsedFile = parseDataFileText(await chosenFile.text())
     } catch (readError) {
       logProblem('The chosen file could not be read', readError)
     }
-    logStep('A file was chosen', { 'is a data file': encryptedRecord !== null, 'size in KB': Math.ceil(chosenFile.size / 1024) || 0 })
+    encryptedRecord = parsedFile.record ?? null
+    logStep('A file was chosen', { 'is a data file': encryptedRecord !== null, 'of another version': parsedFile.kind === 'otherVersion', 'size in KB': Math.ceil(chosenFile.size / 1024) || 0 })
     // So that picking the same file again is noticed.
     fileInput.value = ''
     loadButton.disabled = encryptedRecord === null
-    statusElement.textContent = encryptedRecord === null ? 'This is not an encrypted Body Tracker data file. Choose another file.' : ''
+    statusElement.textContent = DATA_FILE_PROBLEM_TEXTS[parsedFile.kind] ?? ''
   })
 
   function askThenImport(openedFile) {
@@ -111,11 +120,8 @@ export function renderImportEncryptedFileFromLocalFileSystemScreen(rootElement, 
       statusElement.textContent = ''
       loadButton.disabled = false
     } catch (loadError) {
-      const passcodeIsWrong = loadError.code === 'WRONG_PIN'
       logProblem('The file could not be opened or stored', loadError)
-      statusElement.textContent = passcodeIsWrong
-        ? 'That passcode does not open this file. Nothing was changed.'
-        : 'The file could not be loaded. Nothing was changed.'
+      statusElement.textContent = LOAD_PROBLEM_TEXTS[loadError.code] ?? 'The file could not be loaded. Nothing was changed.'
       passcodeField.clearBuffer()
       loadButton.disabled = false
     }

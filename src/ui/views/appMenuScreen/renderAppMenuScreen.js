@@ -25,6 +25,8 @@ const ICON_PATHS = {
   graph: 'M4 4v16h16M8 15l3.5-4 3 2.5L20 8',
   table: 'M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9',
   file: 'M6.5 3.5h7l4 4v13h-11zM13.5 3.5v4h4',
+  history: 'M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4M12 8v4.5l3 1.8',
+  key: 'M14.5 9.5a4 4 0 1 0-3.2 3.9L13 15h2v2h2v2h3v-3l-5.7-5.7',
   cloud: 'M7 18.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.7 1.2A3.4 3.4 0 0 1 17 18.5z',
   settings: 'M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9M15 5.5v4M9 14.5v4',
   privacy: 'M12 3.5 5.5 6v5.5c0 4.2 2.7 7.3 6.5 9 3.8-1.7 6.5-4.8 6.5-9V6z',
@@ -61,13 +63,17 @@ function listMenuGroups({ cycleIsTracked, isGoogleDriveSyncEnabled }) {
         { name: 'import-user-data-file-button', label: 'Import User Data File', icon: 'import', callbackName: 'onUserChoseImportUserDataFile' },
         isGoogleDriveSyncEnabled
           ? { name: 'disable-google-drive-sync-button', label: 'Disable Google Drive Sync', icon: 'cloud', isDanger: true, callbackName: 'onUserChoseDisableGoogleDriveSync' }
-          : { name: 'enable-google-drive-sync-button', label: 'Enable Google Drive Sync', icon: 'cloud', callbackName: 'onUserChoseEnableGoogleDriveSync' }
+          : { name: 'enable-google-drive-sync-button', label: 'Enable Google Drive Sync', icon: 'cloud', callbackName: 'onUserChoseEnableGoogleDriveSync' },
+        ...(isGoogleDriveSyncEnabled
+          ? [{ name: 'backups-button', label: 'Backups on Google Drive', icon: 'history', callbackName: 'onUserChoseBackups' }]
+          : [])
       ]
     },
     {
       heading: 'App',
       items: [
         { name: 'options-button', label: 'App settings', icon: 'settings', callbackName: 'onUserChoseOptions' },
+        { name: 'change-passcode-button', label: 'Change passcode', icon: 'key', callbackName: 'onUserChoseChangePasscode' },
         { name: 'privacy-policy-button', label: 'Privacy Policy', icon: 'privacy', callbackName: 'onUserChosePrivacyPolicy' },
         { name: 'logout-button', label: 'Log Out', icon: 'logout', isDanger: true, callbackName: 'onUserChoseLogout' }
       ]

@@ -11,7 +11,7 @@
 // Signature: renderTopicEntryForm(formElement, { entry, detailTemplates, canHaveRange,
 //                                  autoEndMinutes, temperatureUnit }, { questionElement })
 //   entry:           { timestamp, until, details } (see readTopicEntryTimes)
-//   detailTemplates: [{ name, enabledFields }] of the topic
+//   detailTemplates: [{ id, name, enabledFields }] of the topic
 //   questionElement: where questions and the app's keyboard are shown
 // Returns { readEntryFields(): { timestamp, until?, autoEndMinutes?, details }, or
 //           null if there is a problem or a question on the screen,
@@ -102,10 +102,11 @@ export function renderTopicEntryForm(formElement, { entry, detailTemplates, canH
     addBlock.replaceChildren()
     const addableTemplates = detailTemplates.filter(({ name }) => isRange() || !shownSymptoms.some((oneSymptom) => oneSymptom.detailName === name))
     addBlock.hidden = addableTemplates.length === 0
-    for (const { name, enabledFields } of addableTemplates) {
+    for (const { id, name, enabledFields } of addableTemplates) {
       appendElement(addBlock, 'button', 'bt-topic-entry-form-add-button', '+ ' + name).addEventListener('click', function addSymptom() {
         const { numeric, text } = enabledFields
         appendSymptom({
+          detailId: id,
           detailName: name,
           ...(numeric?.enabled && !numeric.isTemperature ? { numericValue: Number(numeric.defaultValue) || 0 } : {}),
           ...(text?.enabled && text.defaultValue ? { textValue: String(text.defaultValue) } : {}),

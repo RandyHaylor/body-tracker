@@ -8,7 +8,7 @@ Behavior modeled on `idb-keyval` v6.2.2 (Apache-2.0 licensed by Jake Archibald, 
 
 ## v1 data continuity
 
-The v1 default database name (`keyval-store`) and object store name (`keyval`) are preserved verbatim. Users upgrading from v1 read and write the same IndexedDB records — keys like `user-salt`, `user-data-encrypted`, `device-specific-user-settings`, `toMerge` — without any migration step.
+The v1 default database name (`keyval-store`) and object store name (`keyval`) are preserved verbatim. Users upgrading from v1 read and write the same IndexedDB records — keys like `user-data-encrypted`, `device-specific-user-settings` — without any migration step.
 
 ## Why a separate folder
 

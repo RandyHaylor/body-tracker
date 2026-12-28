@@ -1,6 +1,5 @@
 // Idempotent ensure-or-create of the `body-tracker-user-data` folder.
-// Wrapped in retryGoogleDriveFetchCallWithExponentialBackoff (the only
-// call site that retries — see docs/drive-sync/retry-policy.md).
+// Wrapped in retryGoogleDriveFetchCallWithExponentialBackoff.
 import { retryGoogleDriveFetchCallWithExponentialBackoff } from './retryGoogleDriveFetchCallWithExponentialBackoff.js'
 import { logStep } from '../logging/logStep.js'
 

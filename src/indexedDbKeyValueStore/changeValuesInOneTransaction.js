@@ -1,7 +1,9 @@
 // Stores and deletes values, all of them or none. Every write of the app comes
 // through here. It rejects, with nothing changed, if another tab is in use
 // (see src/oneTab/appPlaceState.js).
-//   changes: [{ key, value } or { key, isDeleted: true }]
+//   changes: [{ key, value }, { key, isDeleted: true }, or { key, buildValue }]
+//     buildValue(formerValue) gives the new value from the one stored now, so that
+//     two changes of the same value at the same time both count
 
 import { appPlaceState } from '../oneTab/appPlaceState.js'
 import { APP_PLACE_TOKEN_KEY } from './appPlaceTokenKey.js'
@@ -23,14 +25,28 @@ export async function changeValuesInOneTransaction(changes) {
     isRefused = tokenRequest.result !== appPlaceState.token
     try {
       if (isRefused) throw new Error('Not stored: the app is used in another tab')
-      for (const { key, value, isDeleted } of changes) {
+      for (const { key, value, isDeleted, buildValue } of changes) {
         if (isDeleted) keyValueObjectStore.delete(key)
+        else if (buildValue) buildValueFromStoredOne(key, buildValue)
         else keyValueObjectStore.put(value, key)
       }
     } catch (thrownError) {
-      changeError = thrownError
-      readWriteTransaction.abort()
+      stopWith(thrownError)
     }
+  }
+  function buildValueFromStoredOne(key, buildValue) {
+    const formerValueRequest = keyValueObjectStore.get(key)
+    formerValueRequest.onsuccess = () => {
+      try {
+        keyValueObjectStore.put(buildValue(formerValueRequest.result), key)
+      } catch (thrownError) {
+        stopWith(thrownError)
+      }
+    }
+  }
+  function stopWith(thrownError) {
+    changeError = thrownError
+    readWriteTransaction.abort()
   }
   try {
     await promisifyIndexedDbRequest(readWriteTransaction)

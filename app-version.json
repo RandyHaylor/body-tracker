@@ -1,9 +1,9 @@
 {
- "version": "dd9da4e0d402",
+ "version": "56d827297638",
  "files": [
   [
    "./",
-   "44QqhflZJr5i8z+0IFytocol1pz5L/ZNm1iBz4CEuZs="
+   "WK7zxhZdjYCqFHu+uXzqvQ+lA5HocWbj/FZxCQ9sOi8="
   ],
   [
    "./manifest.json",
@@ -31,15 +31,23 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "fkfy24tlFpZcU/kIhB89XmLXuVltqKfIqldiVfvKGIs="
+   "9Ir3DXqd8XqhEZr8bGNqKQwQAqpsrsSyrp9tJ6EOfg0="
   ],
   [
-   "./src/app/backUpUserDataToGoogleDriveInBackground.js",
-   "NEjOmo2CoCVTynd9kwhOONCqf1zCOUh/TgwilfUI0bA="
+   "./src/app/askAboutDriveData.js",
+   "VF4+VvT35/iUXvjGlKpb420Ln2kNl6hZrpyOW5jdNoE="
+  ],
+  [
+   "./src/app/askOpenMergeQuestions.js",
+   "yAQytV9DGcoTTCyUcehU3jNzkCAgLuqpuHkk0/vW6Q0="
+  ],
+  [
+   "./src/app/askSyncQuestion.js",
+   "XJ5hFErDvIXKCHC4kRG3ReYzmpbfkJpWy8auMOlf/Ps="
   ],
   [
    "./src/app/bootApplication.js",
-   "f0OSbj7Q88qw9IUippJw6s9Xh3qZjQJjQvZnQLBc7uY="
+   "qVRp/yGZ+gev6dQTYdO+LkkgvqwGnopw5BtrG3dPRYk="
   ],
   [
    "./src/app/checkGoogleDriveSignIn.js",
@@ -47,7 +55,23 @@
   ],
   [
    "./src/app/endUserSession.js",
-   "qpxXan0TXRiv2oVna9yuBdZn6XVghwy5QzWmvUGOLdw="
+   "BagBkU0rO3FWxfLL4J7i7HJROA02gPimueKSuasCi0E="
+  ],
+  [
+   "./src/app/importFromGoogleDrive.js",
+   "xwVfSX0Az98zkpHp9FqJR61QCBX7B5M+rlGViMO5W1k="
+  ],
+  [
+   "./src/app/offerStoredDataAsFile.js",
+   "5ivzoHY16zHgUrb6RaFjr8Wki9sSRcMsfBt2IqPmmoQ="
+  ],
+  [
+   "./src/app/restoreDriveBackup.js",
+   "9+vEScLGsgxzP8wOqGx4EgY9OtpINMMFdV+GAL9I43g="
+  ],
+  [
+   "./src/app/syncWithGoogleDriveInBackground.js",
+   "awWbpZ8Y9z46iA3Ng036IJv+52jGbt6HgthNmTLXFmg="
   ],
   [
    "./src/auth/clearStoredGoogleDriveAccessTokenForContext.js",
@@ -223,7 +247,7 @@
   ],
   [
    "./src/cycles/endNotHavingPeriodsOnDate.js",
-   "sAyWB52HOOQRYTVhasyXOat/eli9YxdW5Ch0IZQ1D1Q="
+   "PQa78Kl9hw87t2KDMsGGn3/ZUsZ0CAbWXkGVfyjk2hM="
   ],
   [
    "./src/cycles/enterPeriodStartsFromSetup.js",
@@ -355,7 +379,7 @@
   ],
   [
    "./src/cycles/rejectPeriod.js",
-   "eccEvZF2RWcLI/Qglh18stc7t3vALXM7HeUrD0zesF8="
+   "3t4VfPoD7fjnAsnJaKpHvYLz+cTrr5rcQnkBMFOblJY="
   ],
   [
    "./src/cycles/removeCycleFromUserData.js",
@@ -367,7 +391,7 @@
   ],
   [
    "./src/cycles/setPeriodDatesByUser.js",
-   "Rtd24i+8fge5E3jzKT6XmHKq+2x6EFFrzoqdHtNPbpY="
+   "zsbeaeBovL0pNDFalhaUrGh2wliXvPJ7WEulyj79bto="
   ],
   [
    "./src/cycles/summarizeCycleLengths.js",
@@ -378,20 +402,172 @@
    "XznvHXOVIgX3lPiE495Lgg5Tixmk8TDbw+e6X9y3tzU="
   ],
   [
-   "./src/encryption/decryptUserDataCiphertextWithDerivedAesGcmKey.js",
-   "tYge/PSac/IyfBxJew8rl3v82odNEl3uTf8666fz/ls="
+   "./src/cycles/workOutPeriodsAfterMerge.js",
+   "a7w3qzyFY0Cb6i9plPH5nRImaQgkhxENqo25CWd9qzI="
+  ],
+  [
+   "./src/deviceSwitching/agreeToReplaceDriveFile.js",
+   "zF779fld0KHxq7fp8kXo+91ZmvkqciJRPVdHq1DuhEU="
+  ],
+  [
+   "./src/deviceSwitching/checkWhetherChangesWait.js",
+   "U4uG7BOHD/3fcyv5wv9k/nFANpscXzWrRAc8lDv7978="
+  ],
+  [
+   "./src/deviceSwitching/checkWhetherContentIsSame.js",
+   "1njQZ+lgpotjqMsvWWeY+ghfXKh66ujpID1zkFFyCpo="
+  ],
+  [
+   "./src/deviceSwitching/chooseBackupDaysToKeep.js",
+   "KbJ45zBhoGuJIrB3tVa7Nodm4NkazTA2aD7M4DYDTwQ="
+  ],
+  [
+   "./src/deviceSwitching/compareWithActiveDriveFile.js",
+   "zxJZA3PxnIHhy2A1FK+C1oUM64FOthmJ+OLIRPwY9JU="
+  ],
+  [
+   "./src/deviceSwitching/countUnsyncedChanges.js",
+   "FtX7bKjy8IMCDToV4L3j7VgkWEpovGmAUlETaHlTXrs="
+  ],
+  [
+   "./src/deviceSwitching/findActiveDriveFile.js",
+   "42NDcAO5mnY8r4gjeht/Z1n4UK4gXDi54R44gfh6p+Y="
+  ],
+  [
+   "./src/deviceSwitching/forgetActiveDriveFile.js",
+   "5j+IkaWrrKGsoabaGtm4m7b3FDFj1x09BG9iCiBybqA="
+  ],
+  [
+   "./src/deviceSwitching/keepCopyOnDrive.js",
+   "T9drLLsHV0qlcAcA/6P6HA11y95ordGkKIfbnTiWAYs="
+  ],
+  [
+   "./src/deviceSwitching/keepStoredRecordOnDrive.js",
+   "YL9PEtUniYc9V9+wKT95HmRDsRGmTz8ffPC0i3Te/4M="
+  ],
+  [
+   "./src/deviceSwitching/listBackupsToRemove.js",
+   "M23wCLcDKLswtWNi8ov9/6ZXvsq+ovqfTWZBG1s/sYA="
+  ],
+  [
+   "./src/deviceSwitching/listDriveBackups.js",
+   "UEzk5kTOKmfpSRYnCwV+VxWoAYE7fgEdw7WZaA2xiak="
+  ],
+  [
+   "./src/deviceSwitching/makeDailyBackupOnDrive.js",
+   "+chIKICntK338R+zOAP6PKeeQ14CisMGM5AraHIE36A="
+  ],
+  [
+   "./src/deviceSwitching/mergeDriveDataAfterAnswer.js",
+   "mTaFwohsOCxyy6dzEOleEsOyxblBDhvCXlXZLuQWXME="
+  ],
+  [
+   "./src/deviceSwitching/mergeDriveDataIntoStoredData.js",
+   "s5stCBpIPm6XY1sROaZmESXnlv8eRSnNyhlsIDOrZec="
+  ],
+  [
+   "./src/deviceSwitching/noteThatDriveHasRecord.js",
+   "/3uBFwDWYOyI4z5VSl8cMHofNqmD8oYky962F+pcJvM="
+  ],
+  [
+   "./src/deviceSwitching/readDayOfDriveFile.js",
+   "ocuWjBNXPJ3fJ1IMxRsH3Q0Ko6LVvv1dpjnEZXN6saU="
+  ],
+  [
+   "./src/deviceSwitching/readStoredRecord.js",
+   "M8IoivI04pA2cvxNqTx0d1WAh02/OJJ2CzqfV4prjfs="
+  ],
+  [
+   "./src/deviceSwitching/recognizeDriveFileSituation.js",
+   "I/nBL33X2YkoR6Y6VKWAh2lYODLDz/J27SNTyOfJR1g="
+  ],
+  [
+   "./src/deviceSwitching/restoreUserData.js",
+   "IpA8+5kjcanO9Yh72NccnhCUnA+gAPCxTyegYqu8dOE="
+  ],
+  [
+   "./src/deviceSwitching/syncWithActiveDriveFile.js",
+   "IJT9wrLq/TgR9K/N9x8Ist/cndNbh4jRKlHHU5xagS8="
+  ],
+  [
+   "./src/deviceSwitching/takeOverDriveData.js",
+   "jRp1p+nMlGq/iARkgf1RekwccF+KAwrgMnKsMxQvYGA="
+  ],
+  [
+   "./src/encryption/argon2idWorker.js",
+   "jIFt4FYg5LsTBHdgH4VID9r2uL08Ovi7UKATKYRqdfM="
+  ],
+  [
+   "./src/encryption/askArgon2idWorker.js",
+   "3iSZ5z0MHDoZ4kmTTZ1iMhSIRTO0n112XMyXkFv/KWc="
+  ],
+  [
+   "./src/encryption/calculateArgon2id.js",
+   "8/ORnyXGrBbQ6aNFyUtae9BxSWaYLJpA5PxsMtcA/jU="
+  ],
+  [
+   "./src/encryption/checkWhetherKeyCanBeCalculated.js",
+   "jUCRggMu5dvcAla/A/eHqCiwt3gJVPtfqJGCHxhAZnk="
+  ],
+  [
+   "./src/encryption/compressTextToBytes.js",
+   "KFfwwqR8OXnjXhaq2GOZ7abEvKbzVvY18DiC7Eqkq8A="
+  ],
+  [
+   "./src/encryption/convertBase64TextToBytes.js",
+   "c00L4AcjGCyfZqfeMeidrTIsSBPfo9bnoMYqkVlPOVA="
+  ],
+  [
+   "./src/encryption/convertBytesToBase64Text.js",
+   "OIrIbZ0mFLVyU+ksKKmQ8CgOfBF5O7kKj6QstXKeKZE="
+  ],
+  [
+   "./src/encryption/decompressBytesToText.js",
+   "Wc71mMgOFaqmHfcNBdrYMsXlFGaYFSh/wlUQjY3KG8E="
+  ],
+  [
+   "./src/encryption/decryptBytesWithAesGcmKey.js",
+   "hmIf5aiAUJ/86jPeSxPy1XBbHlApQ/6Q723Cgpzl8zc="
   ],
   [
    "./src/encryption/deriveAesGcmKeyFromUserPasscodeAndSalt.js",
-   "SI/DR3qghjZ/6wbo1ztS/K4TfoNGHY5dRGnlqTyk+EU="
+   "gRC1osKKBvDDihaRiNVkbaDgBbB76B4p8Dbp8luQuNk="
   ],
   [
-   "./src/encryption/encryptUserDataPlaintextWithDerivedAesGcmKey.js",
-   "ikj5hatJdxQ6TuCNkNFGNxESLgwSwSOF0T21jMaJGLM="
+   "./src/encryption/encryptBytesWithAesGcmKey.js",
+   "cLiWzq6gziyIBgIm3r2KJmNEH9H3QXcFBYxMp05+mrA="
+  ],
+  [
+   "./src/encryption/encryptedRecordFormat.js",
+   "VA0l3b6iRVusQD5iUOYyPE9IQnfW4qtewDpFbNLokcM="
   ],
   [
    "./src/encryption/generateRandomEncryptionSalt.js",
-   "pfvyXN19lO498BlLlOXhpbx6PyZfOitRjQnTmnnWZPs="
+   "dE8Huih8zZ/ZTqAlgKeLa7yLvMhcM7OKpovJ0me8Pic="
+  ],
+  [
+   "./src/encryption/keyDerivationParameters.js",
+   "C/uoEVkfsMOJHmhWp97Z82XL0FUKnMaZFc0bbDYlyNw="
+  ],
+  [
+   "./src/encryption/readEncryptedRecord.js",
+   "qp+eCJsrQy4GnwrR5dL8YBNSiJg3xjatBXlNUn1hZ0Q="
+  ],
+  [
+   "./src/encryption/rfc9106Example.js",
+   "iwBsrwCUGDjOyeOIR+4oSLtfwYXKjeVCVN0WjrCDM0A="
+  ],
+  [
+   "./src/encryption/runBytesThroughStream.js",
+   "uJoKvFQh1RyRg9yYQ6y2vFmYCeVtVJ/WRafK1E4aKtQ="
+  ],
+  [
+   "./src/encryption/writeProtectedPartOfRecord.js",
+   "d1p0k+41IROv+L1xtp+nSQj55rPPxPrOzfrh8vKb/TI="
+  ],
+  [
+   "./src/googleDrive/askForNewDriveFileId.js",
+   "//I2w0m1wfFPpgqwdGkyBdGLrc6NLVrgfRTjdTIpC28="
   ],
   [
    "./src/googleDrive/askWhetherGoogleDriveAcceptsToken.js",
@@ -402,44 +578,60 @@
    "+Ycc6+z6+4YAevuHwkV4JCsjzEvQLhbBviErPoXAHU0="
   ],
   [
-   "./src/googleDrive/buildMultipartUploadBodyForEncryptedUserDataFile.js",
-   "kKX3kxjrgWZL1rWh/dlRKU1yoWXXmpES+x7ghB8MWf4="
+   "./src/googleDrive/changeDriveFileDetails.js",
+   "HVw3Is9UVJG5bVzbGCQm/VukBoHyYOS54OuSqhA0g0w="
   ],
   [
-   "./src/googleDrive/downloadGoogleDriveFileContentByFileId.js",
-   "eurKwlkLCw4iODAWUwa7xk5j1HDL7ROSZTmOH9ZFqb0="
+   "./src/googleDrive/checkWhetherDriveFileIsWhole.js",
+   "Zwj4+fjyWCdUijujP8bzFng6NTgrXL13ElC7Y1VtpHY="
+  ],
+  [
+   "./src/googleDrive/copyDriveFile.js",
+   "Ekp6J3NIIYiV2cvGeaTQQXl9zfVbIG0rcILt6ZaRVE4="
+  ],
+  [
+   "./src/googleDrive/createDriveFile.js",
+   "AiZjsRgtIsF8i56XM0636UPxfS1H8Wqgg9wMnQtqTsk="
+  ],
+  [
+   "./src/googleDrive/downloadDriveFile.js",
+   "MzFkzajWN+VWMdXQfLsyiuTf41QfC0Nf/UVe2mNersI="
   ],
   [
    "./src/googleDrive/ensureBodyTrackerUserDataFolderExistsOnGoogleDrive.js",
-   "nR03oyd3uluiUeJ6fdf1PEx5TY++gdPmtjfEUtu1Plc="
-  ],
-  [
-   "./src/googleDrive/findNewerGoogleDriveBackupFilenameThanCurrent.js",
-   "KGnetr4X5a6DJP4/tARcWby19RLg5z2ItqG1FwbxI98="
+   "s5AEIVRD3UDTF51fgdvobTZs0jlD4nzlbCCoKwG3FaU="
   ],
   [
    "./src/googleDrive/googleDriveBackupStatusState.js",
-   "kYZf8HPv26cpSRdsZzhNn3ZRopKM4bEcayFfiTgSJcM="
+   "QEihU8pFw4/rFrDC47uZhfmQtYZ+7PLKr21raQvQl4s="
   ],
   [
-   "./src/googleDrive/listAllBodyTrackerDataFilesInGoogleDriveFolder.js",
-   "s8J776cZx1tlulAQmDMtIoQ9F0voEB675XLAqJFkba8="
+   "./src/googleDrive/googleDriveProblem.js",
+   "qqogc4L1V1gnB9LLhK9Zeqy67RO7rEs/9cOvrpybYq8="
   ],
   [
-   "./src/googleDrive/pollGoogleDriveUntilUploadedFileAppearsInListing.js",
-   "6F1SktDkm8v6f1Xfn2LPzl95igBwKXOc9gqJ50sjyJ0="
+   "./src/googleDrive/listDriveFilesWithRole.js",
+   "ek6D2wi8LCjTXdzmcDy7eS5dgOPqXFUkqrfXl85E3Hw="
+  ],
+  [
+   "./src/googleDrive/readDriveFile.js",
+   "go6IkVhQkclJ+QdovdNRcVwkZNiY8Cl7Lf6bXB4pVwc="
+  ],
+  [
+   "./src/googleDrive/readDriveFileDescription.js",
+   "FChPEKK9+h/2Pa2UqAhkEOZV7r7DSzV8S2eNw3Nep5U="
+  ],
+  [
+   "./src/googleDrive/replaceDriveFileContent.js",
+   "7HLCrM1Ec8A4eEACaEtRzAdmyPUyoLKmHuyu3wq3dw4="
   ],
   [
    "./src/googleDrive/retryGoogleDriveFetchCallWithExponentialBackoff.js",
    "DMS3f1emDf5uOQJf/xsJeKKckBSADwL71xfP2MUO9mg="
   ],
   [
-   "./src/googleDrive/serializeEncryptedUserDataForGoogleDriveJsonBlob.js",
-   "yF4wxfqdwCdtPpGOV/bdJ/btpI470WFF55rTGb0Kgg8="
-  ],
-  [
-   "./src/googleDrive/uploadEncryptedUserDataBlobToGoogleDriveFolder.js",
-   "x/RZ0jYJR++S6KGi6ADtePrcBR/03jSdiMGFNvEVXcE="
+   "./src/googleDrive/sendGoogleDriveRequest.js",
+   "DqDQ+segdgzi6FvYG9gpEHBOHQGPIczLylFpdXGdMxg="
   ],
   [
    "./src/graphs/assignSeriesColors.js",
@@ -495,7 +687,7 @@
   ],
   [
    "./src/indexedDbKeyValueStore/changeValuesInOneTransaction.js",
-   "XDeR2+ox2qI3MVbmUCioX7OgiBM2VGF2cYnLxnskY88="
+   "9FVPExBJLfTUWfWOXiYQQIN0F4sg+iwubqYLvKl/U0I="
   ],
   [
    "./src/indexedDbKeyValueStore/clearAllEntriesInIndexedDbKeyValueStore.js",
@@ -555,11 +747,207 @@
   ],
   [
    "./src/logging/logWords.json",
-   "WhxizWTV73liouaCj31QobrZH1gt5VuonjIYJl6gT84="
+   "x7h8LOXNqgJ3UxQLRBAbzVyU6OfNsX97aXvSy8Q5/aE="
   ],
   [
    "./src/logging/recordUncaughtProblems.js",
    "GKFKLrroHzALwdvFmjvtklOXuQrHgQmNmewS9XXIOJI="
+  ],
+  [
+   "./src/merge/answerMergeQuestion.js",
+   "cIUeWp65mXsMVmNQOMjem8//HGOqmmYgOJAXBhgtMlQ="
+  ],
+  [
+   "./src/merge/answerRemovedCycleQuestion.js",
+   "xt7BO18lVP6reTppRG5YMdTzk/rrXUDu4MSeSo1ccy8="
+  ],
+  [
+   "./src/merge/buildMergeReport.js",
+   "1zeG1VntxdqEGvfEHdIVVVYvn7JLrto0KcHB9OJXk10="
+  ],
+  [
+   "./src/merge/checkWhetherDeletionHolds.js",
+   "hF3E1IH+3VBcRGHooBVJe4kd0uFCk64Nc0huS1f33/w="
+  ],
+  [
+   "./src/merge/checkWhetherPeriodIsReported.js",
+   "GL/hNAKsuuYRcIyM+Pm8ZXULoTzgxtMfWUe2ii8Rtcs="
+  ],
+  [
+   "./src/merge/createIdJoiner.js",
+   "7McxNa5JqGIwYdWBHvSrc289MIFxtsmQCZ3Ns4RwOEQ="
+  ],
+  [
+   "./src/merge/fitReportedBreaksToPeriods.js",
+   "2JkBZAqMd77LIunVbTpZWtzfhdHiMt/HIaI/wenvaM4="
+  ],
+  [
+   "./src/merge/joinCycles.js",
+   "AZkzqkviGXngkbz7KzM3opARH7vUmAeffcVc+Aja3rM="
+  ],
+  [
+   "./src/merge/joinTopics.js",
+   "Er6AQOZnmfUIGT4Vzj9TF2HkkYe8JSPninYxf1wA+bM="
+  ],
+  [
+   "./src/merge/listCycleRecords.js",
+   "zGYt1SWAjr2OZlz9sdtPPBwgDACXJ+OQ57i6J6YFpgM="
+  ],
+  [
+   "./src/merge/listCyclesWithState.js",
+   "mY12CLc6KswSYbiL3IbN6rBh/0ECDiLy3S/lbIVtRuk="
+  ],
+  [
+   "./src/merge/listOpenMergeQuestions.js",
+   "5z69EjNQtJEzlZhTdeGJw1b1WSYbRDgh68GaJK1lZo4="
+  ],
+  [
+   "./src/merge/listTopicsWithDetails.js",
+   "OCY5vK4B4urDJGhmZiluCEtK5pfcfutHFaRXqqQjuHU="
+  ],
+  [
+   "./src/merge/mergeAppSettings.js",
+   "vTqMOL/6V2lNZepl4cm2KlWM7HFp6/fylt3zPi5EkSI="
+  ],
+  [
+   "./src/merge/mergeCycleVersions.js",
+   "E+zoYc/hoT0MmtF98EL3aUET+wqU8rEMatXftxZXkLY="
+  ],
+  [
+   "./src/merge/mergeCycles.js",
+   "iKVBqM5GqJFC5wBhQXAXF/8T4rBWfwZ2aaZ04bkEwBg="
+  ],
+  [
+   "./src/merge/mergeDeletedRecords.js",
+   "ZM9o9DLEfZvrxn89YdbHyNKxZtNaKjyq+e598tx743Q="
+  ],
+  [
+   "./src/merge/mergeEntryVersions.js",
+   "e11ZtZXsxHJb/v/E8Muj4leIuLhdTQSkwixeqsXUM94="
+  ],
+  [
+   "./src/merge/mergeRecords.js",
+   "qbNSNY4fTUiZJSX0xPYunwmxjUk9Rd0cdqwFQrWH3fk="
+  ],
+  [
+   "./src/merge/mergeReportKeys.js",
+   "kwFLmG7wqpRfuMn0EGVZINrh3hjivJ8QDD8OAt4osrA="
+  ],
+  [
+   "./src/merge/mergeSettings.js",
+   "E2FHGLKiQ2McHwM4UL38oJC5Pl/dhJE2ePKbREbuhYE="
+  ],
+  [
+   "./src/merge/mergeSymptomVersions.js",
+   "+MMx9Hb3GQ5K8LxuqzW2R1IrNcDiyyEs9os/LZAYLm0="
+  ],
+  [
+   "./src/merge/mergeTopicVersions.js",
+   "7p+4tvluaS4uEOkEVZCdLwZVELGhmPgmb0SlBIdZt/A="
+  ],
+  [
+   "./src/merge/mergeTopics.js",
+   "cXOaOGY1PbG5PWzKM1qLecnwiQbdYUdg+bedY0g199Q="
+  ],
+  [
+   "./src/merge/mergeTopicsAndEntries.js",
+   "bGoRVGzhxKmTM6bImBKJRh+mao/h5CWfTpuMrUmdYpw="
+  ],
+  [
+   "./src/merge/mergeUserData.js",
+   "5WQF7xub2SZB+tkfkZvPkDZWGL7DgI5zlZoaj1BMhck="
+  ],
+  [
+   "./src/merge/noteChangesInAppSettings.js",
+   "jabixz/lzMMr+h3IW4RPtb2mvtq7Q1S8DqQXj1zbRMc="
+  ],
+  [
+   "./src/merge/noteChangesInCycleSymptoms.js",
+   "zG0y2vGOYT9fS88gOmANdd6HZ8QXldBWzxMto0hUDqc="
+  ],
+  [
+   "./src/merge/noteChangesInCycles.js",
+   "GR6Z+RCn3sQLdTdAucg5uXvzB4MkDCjc0PyEFLZ0ChU="
+  ],
+  [
+   "./src/merge/noteChangesInPeriods.js",
+   "j4D92KKvpOV6wZ+u8IWhxSPWfnSx9COIE7gF07WzQ0Y="
+  ],
+  [
+   "./src/merge/noteChangesInRecords.js",
+   "gPTpnh2Atph+KssGFPZbVG7IOZLij3AqTN6wyj2iYWU="
+  ],
+  [
+   "./src/merge/noteChangesInReportKeys.js",
+   "P7f1IrCRT41/SqBEbxnWyS/IYARCeNRI4lD9J42dr2I="
+  ],
+  [
+   "./src/merge/noteChangesInTopics.js",
+   "I22qMZ2lzn7N9u2Rw9IQ8Y2GNL64rb6qb/EBDWsTghc="
+  ],
+  [
+   "./src/merge/noteChangesInUserData.js",
+   "vFQKnP/9fsdUB2uv9gf8OLFVqHWeNEcMrzA65s5W9X0="
+  ],
+  [
+   "./src/merge/pickNewerRecord.js",
+   "jeVv90IteidG+olaFkl+fNLSgO7U05kxTFh0Bo25Pus="
+  ],
+  [
+   "./src/merge/readCycleSettings.js",
+   "DNbEkpsCXlqD02wQaIKvR0bm+dFEibG2YZ763ptwI3k="
+  ],
+  [
+   "./src/merge/readLatestKeptAfter.js",
+   "0J5NVzP1m7kpTMG2fNZe0XHUjpZgXtBg40RtOVHfOCk="
+  ],
+  [
+   "./src/merge/readNamesTime.js",
+   "BdU5SSLBDynq48VE3dgWxGtyMoCFPYn3QMu5X4AGOtE="
+  ],
+  [
+   "./src/merge/readNextChangeTime.js",
+   "R69aSIaIdrWAsDUDuGaWZVsq6fCcjW1SE/PFeoAk8mo="
+  ],
+  [
+   "./src/merge/readTopicSettings.js",
+   "4eRhsBOcgkCf1+iMccGRXsrweuRGskgx80D5RQGDdUo="
+  ],
+  [
+   "./src/merge/refreshNamesInEntries.js",
+   "vry3sVtIO47pIaimZ7W8gODZPVQTkINxLvZLBPItn9k="
+  ],
+  [
+   "./src/merge/settleNamesOfMissingTopics.js",
+   "j5b6Ml+xatrHx6Ho0FAuo7esjMYkDL4kQDYJBellqCo="
+  ],
+  [
+   "./src/merge/writeCycleSettings.js",
+   "Pe6OYBUN61rLmYCQKGed2SFwJdDGT+yXiscBVR2s7Dc="
+  ],
+  [
+   "./src/merge/writeFormerTopicIds.js",
+   "0tvfsMvSktg1KiI28wVp0J5gj7iANZUPq+La0Kkx3Vw="
+  ],
+  [
+   "./src/merge/writeInFixedOrder.js",
+   "+UdY0GSvuBKgkCW8mIXBYoAwGx6Yx/ZDl3cir5pca9M="
+  ],
+  [
+   "./src/merge/writeJoinedDetailIds.js",
+   "IetfkSVe7aEZpZdcDIMzLdNfGdYcuD1fZy4LEquzAW8="
+  ],
+  [
+   "./src/merge/writeJoinedTopicIds.js",
+   "0ohbwFBZ7Lcl/OHKVMBZAJaZDj+b4OoQ9dICcLstF8I="
+  ],
+  [
+   "./src/merge/writeTopicChangesIntoFormerEntries.js",
+   "Mp+u2Uk00P4O96FLZpI9nPtxQyFSQgXC3RXdpVUFcKo="
+  ],
+  [
+   "./src/merge/writeTopicSettings.js",
+   "eFm31GM8/VQ6xw1qz4dS78cKjWgMT2AsM531UuiQB3M="
   ],
   [
    "./src/oneTab/appPlaceState.js",
@@ -610,6 +998,10 @@
    "gHezk9znJ2Rji5Oz26yfCeW8gS1lTusxeFpt2nkuBjs="
   ],
   [
+   "./src/options/readAppSettings.js",
+   "wG8usrmgF+0weH8zfp+v7Tgl6McsqHuuO1LRdPHXnwo="
+  ],
+  [
    "./src/options/readLockTimeoutMs.js",
    "mTUWouG66x+KPOGf9dYFwjLLvQBbwStloBT9VmkoZng="
   ],
@@ -622,16 +1014,20 @@
    "Ec23WihhSNTZlNCPy3HTkM54RXwARSOTgokcJjRJia0="
   ],
   [
-   "./src/persistence/buildMergeReportFromUserDataMergeOperation.js",
-   "FVZ0RPjrrnHKvf1jH2j6eD3/6VByrXtUnVbCt2uUfVM="
+   "./src/options/writeAppSettingsIntoDeviceSettings.js",
+   "I961XRjudLY8ajj+REY9bfvA9l2lcVCxLS6RLQd1WF8="
+  ],
+  [
+   "./src/persistence/changeDriveSyncState.js",
+   "GHFX4rVDylVn8J65KUQBtiH0U6VwjTaK7ClGclbMHV8="
+  ],
+  [
+   "./src/persistence/changePasscode.js",
+   "3he5Tdo6cuYqmk9NFrc1h/CCQWNN3nDlIDj1P081md4="
   ],
   [
    "./src/persistence/checkWhetherEncryptedUserDataSessionIsLoggedIn.js",
    "Pb7XwyQJwgUKRDBaKsU3p2T5ciKOumfNsKL1ebcDDQ4="
-  ],
-  [
-   "./src/persistence/checkWhetherIncomingEncryptedUserDataBlobIsStashed.js",
-   "C68GllvjA0Da8N2gcK7xX1YoSnIlnaXbKTHdT5g0UPs="
   ],
   [
    "./src/persistence/checkWhetherLocalEncryptedUserDataExists.js",
@@ -646,32 +1042,44 @@
    "+m+fHmIHcboF1a/tik6E9yAaPiTe7el+tBXBhccaZFI="
   ],
   [
+   "./src/persistence/completeDriveSyncState.js",
+   "leP96KNOyK/qpauMBxuwiS3EjEM90vGncP+0FbbOgVc="
+  ],
+  [
    "./src/persistence/createDefaultDeviceSpecificUserSettings.js",
-   "OCzhZr1T12Kz2W6Y91pBVvelU0FGAPhMY2bX1tqqI9w="
+   "Nj/DaLh4DTJFfP/ffjOzGxI4rx7siAVQR2712sNPW74="
   ],
   [
    "./src/persistence/createEncryptedUserDataFile.js",
-   "NPOm5WHXubySwqz6eR7FHYZp+3q4Aa+/5nCAaXb+E/Q="
+   "5w+6e2z1rKg6LJMDQ45GwL0ReJv7XrrQn2+BFOzCITQ="
   ],
   [
-   "./src/persistence/decryptEncryptedUserDataRecordWithPasscode.js",
-   "rsAzsXoyl+220WWQXyDoKGAXlvnX9tRsxWaVEnNxHhk="
-  ],
-  [
-   "./src/persistence/detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload.js",
-   "M754BxSYhc6noJHSdq8LoFxVzzcEDWjDpoC3ISI0sCE="
+   "./src/persistence/createSessionKeyKeeper.js",
+   "DLBAe8gMGl1AMLjSIPBIjEPmDRK3DaDMlgwNWmeoZRc="
   ],
   [
    "./src/persistence/disableGoogleDriveSync.js",
    "AmcEqWoF5xP/ZxC2gibozoBbOxSvdUN2aiG3XiRx3cg="
   ],
   [
+   "./src/persistence/driveSyncStateKey.js",
+   "wA5NCcwwAKxRZoppjLJPodboH+Bd42TDfhzOCwo8+g4="
+  ],
+  [
+   "./src/persistence/encryptUserDataIntoRecord.js",
+   "J1sOoc13076ZyV82HnEqqVPbrOsXJjYrNBX6bSdWJ1E="
+  ],
+  [
    "./src/persistence/encryptedUserDataDecryptionError.js",
-   "CZtrICjphk81ByW1ztSRfiuyXmNzzIOyUSIG4skoT9I="
+   "VWa7GnH7nTJdRlKg4E744g+JL35/89bAjCXRyNhZ19U="
   ],
   [
    "./src/persistence/encryptedUserDataSessionPasscodeState.js",
-   "C+RYymAWiTizE7gFcsvSnHI6w3Ds/tIMhoX7MgTIRMI="
+   "4RJVRsf51lsi/NbXI5vSbIYFnm6TcT8jo86UZWllgY0="
+  ],
+  [
+   "./src/persistence/findOrDeriveEncryptionKey.js",
+   "O4/KuOMNfr5i+C9hX26huNAR1/lIfbDiSvPzQYQ7l3o="
   ],
   [
    "./src/persistence/getDeviceSpecificUserSettings.js",
@@ -682,36 +1090,36 @@
    "h3ilxkX8J5qggiyQA4M6GUSvatGFN6/+YgfrkQ36pfQ="
   ],
   [
+   "./src/persistence/giveDataNewId.js",
+   "7LHQhctcRHjY2qosd86WGYXl/QzMn53e6PiYYS+wda8="
+  ],
+  [
    "./src/persistence/loadDecryptedUserDataFromIndexedDbWithPasscode.js",
-   "EfRGALfGkbwD4Ds5LZ44Q6itS7baBznEqWEzVaQZCdg="
+   "DXRWIwueoD5kISRhNrQbC8xKHDre5ztl+rSWCxJCWWI="
   ],
   [
    "./src/persistence/loginWithPasscodeAndLoadDecryptedUserData.js",
    "eY42O7QDsOnVXz3Lo4jh80koU9GB7p10QqGKgUThWbc="
   ],
   [
-   "./src/persistence/matchIncomingTopicsToExistingTopics.js",
-   "WTfBLUfePKVcmpRVTqVonqZ0j9/RR8b+Accfe3tR4pY="
+   "./src/persistence/openEncryptedRecord.js",
+   "WBBBGv9w98O88YYfXUMj4hXk/OVWaW9giMOVaqK+nfI="
   ],
   [
-   "./src/persistence/mergeIncomingCycleDataIntoExistingCycleData.js",
-   "ZOUs9nX7DB0d5+A5ZSsm2C2gmtPB62NZySd0UMQwdKk="
+   "./src/persistence/parseDataFileText.js",
+   "yvTr2pydrFzDhv3NvY9it2ol6O+eIgdRSqmPdBPPYFU="
   ],
   [
-   "./src/persistence/mergeIncomingUserDataIntoExistingUserData.js",
-   "tV7N9XFiE9mzrURlgmLrCKZHeefmgKFBi+If6iv+voE="
+   "./src/persistence/readDriveSyncState.js",
+   "tWYnb3Y7h9SgXUHIotueQAFFO8g0Iy8qV8xgVmWQ8T0="
   ],
   [
-   "./src/persistence/parseEncryptedUserDataFileText.js",
-   "oxAEYFC5XMbDuj7Ws7Wze375wOFE2KftxnnKbA3A40Q="
+   "./src/persistence/recognizeStoredUserData.js",
+   "uu78dN3cW2MRNhvn8ho7GFR+A4VojVBEkki/TCNS79U="
   ],
   [
    "./src/persistence/replaceStoredUserDataWithEncryptedRecord.js",
-   "oyfLznB5Xc2OKrWhIK4LUkOTVZTYjtK/moZ4GhkujHM="
-  ],
-  [
-   "./src/persistence/retrieveAndClearStashedIncomingEncryptedUserDataBlob.js",
-   "xqhoq4fa9GpbotINfMRsQm1T5wsI21PhQvkxkU/fTYw="
+   "gGL+hlxXIec+9IXez8lxXH5AK+g+haAOQHGD7QGKX58="
   ],
   [
    "./src/persistence/runUserDataStorageTaskExclusively.js",
@@ -719,7 +1127,7 @@
   ],
   [
    "./src/persistence/saveDecryptedUserDataToIndexedDbWithPasscode.js",
-   "+MMkwkOokf2+pY8ftkOuyOqHakMnYC0gD+PxRt896dM="
+   "gzQMHAdPu8x3OCcPaAn+3z+wUoKxpKRmN0wr9/Ic6/Y="
   ],
   [
    "./src/persistence/saveDeviceSpecificUserSettings.js",
@@ -727,27 +1135,23 @@
   ],
   [
    "./src/persistence/saveImportedEncryptedUserDataToIndexedDb.js",
-   "odwZgagwHKLDYsS4xfSkLiBoi1LWl0AUs6/XMtpNNa4="
+   "uQSFjPzI2iL91zBFUQP6b6Sh2xciiQwr8yVFCRq6bf4="
   ],
   [
    "./src/persistence/setEncryptedUserDataSessionPasscode.js",
    "Cci+Cd0tmpLPRdRRfv0Nu9AMJu1lNo9ScSrmO6k2zUw="
   ],
   [
-   "./src/persistence/stashIncomingEncryptedUserDataBlobForLaterPasscodeUnlock.js",
-   "EfNVZ+qyuHrbzllbzGY/Jv/DS3fmCmHDhcF5hn5EPGE="
-  ],
-  [
-   "./src/persistence/unlockAndMergeStashedIncomingEncryptedUserDataBlobUsingPasscode.js",
-   "VWmjj8vHk9+Cc+0tD4a1BclDOa2T+ynaidi2vfk4Nu4="
-  ],
-  [
-   "./src/persistence/uploadEncryptedUserDataIfCriteriaMet.js",
-   "ov337iI2CPoscpEftb32AfIW9m+kUGhj+9tpnSfHvlo="
+   "./src/persistence/storeUserDataWithPasscode.js",
+   "6ygwnjbQ6wRFqjMCreKeBf/xTib0hBrX6zbUcAsfzKY="
   ],
   [
    "./src/persistence/wipeAllLocallyStoredUserData.js",
-   "E0/Aa8d27LHIh/MowAYyZsWwSVQs5prd+VTczAnnukA="
+   "8PInbLCqcqugBeLEDdhm+FHMBxhOZE2xMAl2VbfzrWg="
+  ],
+  [
+   "./src/persistence/writeDataFileText.js",
+   "FDuIE3fE9aHT9zQb4h7HiwkRBUZNjs6zaXYrKU6MThk="
   ],
   [
    "./src/policy/cycleItems.json",
@@ -851,7 +1255,7 @@
   ],
   [
    "./src/report/listPhaseAverages.js",
-   "hQtzkxvfEgMQ2ncMikH+SaR1a+ThKmiMDfRXVvVSx38="
+   "mIGOp7FEIIEJ7BtzNTpOF4YoW04YaFDgQTBzzysEkbI="
   ],
   [
    "./src/report/measurePdfText.js",
@@ -950,8 +1354,16 @@
    "373cfFQbolPavokQE1BukgCrKQoMzJ1AhaEVaCgDLzg="
   ],
   [
+   "./src/security/checkWhetherPasscodesAreEqual.js",
+   "lYhvf5G358z5Qydc8OF8uccyLSFG85RyOZRbkbRk8E4="
+  ],
+  [
    "./src/security/computeUnlockResultByComparingProvidedPasscodeAgainstSessionPasscode.js",
-   "0VVE7Dpcv3nDXD8hOOCCn2YlnsLfA7o+0ZSKuU+Nfms="
+   "7/0gW0Blf+F+dao5d+298vad4qv5rw6pieGfxN4iFG0="
+  ],
+  [
+   "./src/security/convertPasscodeToOneForm.js",
+   "+eIJw3/Y+zyPtDhrywqtI2pXKiHf3J7OaXNIV6qr9yA="
   ],
   [
    "./src/security/createPasscodeProblemFinder.js",
@@ -991,7 +1403,7 @@
   ],
   [
    "./src/temperature/listTemperatureReadings.js",
-   "4CpZ2mTtyBRdsBNGiS1wNqfa+iBqdF92bMFq3FpKPLg="
+   "tLJotk3CzmeciaRU8K8ZI4TAEzEdaE7/Xd+fpfKcahg="
   ],
   [
    "./src/temperature/readTemperatureUnit.js",
@@ -1002,16 +1414,16 @@
    "JH+ewTax//DXdKmSYDghpjbqLMsH6M7XtinR43xAGvA="
   ],
   [
+   "./src/topics/addTopicToUserData.js",
+   "LKyPmxuxjumiceyjsqKNkpoCMeWjef3D+jW1i2EForU="
+  ],
+  [
    "./src/topics/applyTopicChangesToUserData.js",
-   "oLxYKnVj7h3mSM1Ok3lXhvtwClH+nytJkhmrQCnLwq0="
+   "EotZm5JkFe4fx6faloPjAtyfvt+o8+71tRusZo20PJA="
   ],
   [
    "./src/topics/buildTopicTemplateFromEntries.js",
-   "SiPI2OQXaGYa2B01rV3Pu8io0G34ifSeEFXmASbB52U="
-  ],
-  [
-   "./src/topics/carryTopicChangesIntoEntry.js",
-   "QsNJ4p6920uWRgWjZ+lnXgoW9MAlO4iMDZrl4sOne84="
+   "5h7LB+9N/4pC1YrPcEP7s2hVV44bIVNNUMCMXwXUlto="
   ],
   [
    "./src/topics/clampAutoEndMinutes.js",
@@ -1034,48 +1446,60 @@
    "eNQRySJiNTiXPXpgzHFKglNxbqTM3IvvaYNuFGfCYPo="
   ],
   [
+   "./src/topics/listLatestEntriesOfTopic.js",
+   "klP26kDo974rGXvQxNe7rhC8AWp8tVQB6FTAUN+iKjc="
+  ],
+  [
+   "./src/topics/listLoggedDetails.js",
+   "HKqF+3I/4tsI8Q5rLCppMM1Cqm/QiuTEoz1vVZRAIOY="
+  ],
+  [
    "./src/topics/listMissingTopicDetails.js",
-   "/Yfu9kHHF+0W7w1bOSyDXxo/Nyg/lunEIyp4hBkEugk="
+   "HYJDLFNCzJMEZht2R61Zpo/flm9fA/Ggwo8kN++PJ/8="
   ],
   [
    "./src/topics/listMissingTopics.js",
-   "+8u633DyRe5BQig2wz0XH3n5N6JCjY4fOmAv9H9E3zU="
+   "xRwIBO+LD0KdiPteJAYLVloRtmH+KsW93IogkCG+yys="
   ],
   [
    "./src/topics/listOpenEntriesOfTopic.js",
-   "GqR6WCQxCiwXEmuLd5LXSl6SasNB/Z37H10o4uUaYGs="
+   "BfuX28/+5pcmYQjWGXnTpYMFDTOVtSQwtClxzaFaW0M="
   ],
   [
    "./src/topics/listTopicChangeEffects.js",
-   "yq3frMWNyK0EEvN0JKMVi6SiNKrTehV2LvYGcXOqgjo="
+   "oYQGstTJYRd7LHCxR9N36Q/HU/7t66FiAvqwarEY9sE="
   ],
   [
-   "./src/topics/listTopicNamesWithEntries.js",
-   "FM79Z8znQwNvxzZchwXv6As4LfaZIMAakGq0Nb57thg="
+   "./src/topics/listTopicsWithEntries.js",
+   "jwaMUteAk9levoz+lVEZPW8EoUzNsKuC2xHq2WuOt8A="
   ],
   [
    "./src/topics/readDetailFieldsFromEntries.js",
-   "+XxH7Bf0gi1RuH3/z4e0fx3CnNt7pQrv6huZgAi1hEw="
+   "XeTKWU/gXwWMIWBOw4Bf9E9jn4k2XIV8FwmEavA0Ai4="
   ],
   [
    "./src/topics/readEditableTopic.js",
    "31Ss1zfrSDfHrZZlW+5NMzUgA+0EYWicHWUWlied5sE="
   ],
   [
-   "./src/topics/readTopicEntryTimes.js",
-   "suXs+K9cMLN1jPzrT6ObaIdtbtx59+S3a0TWRW1qYSo="
+   "./src/topics/readTopicColorOfEntry.js",
+   "va2BLRDh/pMWazLg/UXPeKSlCZNbq/vDDiv4wbsoNV0="
   ],
   [
-   "./src/topics/readTopicTemplateOfEntry.js",
-   "/05akp6llZhRChZusojnZSwGfCfGfm+tBMXx/JEyAAc="
+   "./src/topics/readTopicEntryTimes.js",
+   "niplgSPbIM3Y8SuB7IQOCmeegeZZK8t3UytXpdiU7Ok="
+  ],
+  [
+   "./src/topics/readTopicTemplateForEntry.js",
+   "AnOHx1FQYAzm2rIgvelQHB1U7C3xa4nCNkP7UelH+m0="
   ],
   [
    "./src/topics/removeDetailTimes.js",
-   "hrU6UtgyRyj90t/zV0nhRhq6j3dxtZ20AT+voXW5uXE="
+   "hEyE+IRjTG0S1G+dNhkWcjfVc1pgaQ32MSBwuqIuu+c="
   ],
   [
    "./src/topics/restoreTopicInUserData.js",
-   "pYJBpQph89PUAFewTrqQo+VP3Ci7nDVpQ7ZwBdDTxwU="
+   "1diVSjJX4kWMgN8c+iskz0tCRVEn9BImOSC9BblUf58="
   ],
   [
    "./src/topics/topicTimeRange.json",
@@ -1094,6 +1518,10 @@
    "N8+X1dtNtdWxAsWDOOVZVMjR0ue5DnBmVbYMFfOyElA="
   ],
   [
+   "./src/topics/writeTopicNamesIntoEntry.js",
+   "A4zQ0BBAlzoeCv1HfIDBNzhCJBK3zG7TGcKFm+494hI="
+  ],
+  [
    "./src/tutorials/cycleTour.tutorial.json",
    "dcDk34VGgAKY/R4cUMy63ujITkoQbXNdu+MdWn+6Sxc="
   ],
@@ -1108,6 +1536,10 @@
   [
    "./src/ui/applicationShell/renderApplicationShellWithThreeRegions.js",
    "UBbfV3J2frvPcgObIFnOxWbNy8xJnsSYz3A3Pvpmdps="
+  ],
+  [
+   "./src/ui/dataFileProblemTexts.js",
+   "r+FQHJgcbnKZWS+OySPxVy4JwCJbAqUl9uOMwkiVIxc="
   ],
   [
    "./src/ui/formatting/describeAutomaticEnd.js",
@@ -1147,7 +1579,7 @@
   ],
   [
    "./src/ui/formatting/formatMergeReport.js",
-   "V39eIVxweQU3bCQM/SC7q+o1St6XKIVkcs0VBwXvf0M="
+   "F275FvH0or9mwElDFLlWHI216J/HUUElU6P2bhkfQK8="
   ],
   [
    "./src/ui/formatting/formatMinuteCount.js",
@@ -1160,6 +1592,14 @@
   [
    "./src/ui/formatting/formatShortCalendarDate.js",
    "xYJcLgH2S1TpgkJPXLXkTLMH3bo1UFZ+KN+FDdTJk1Y="
+  ],
+  [
+   "./src/ui/formatting/formatWeekdayAndDate.js",
+   "Xh4glmw0x5/YnpvT+7HZIdWaP4t6XSa+jQ2HiJIknN8="
+  ],
+  [
+   "./src/ui/keyProblemTexts.js",
+   "swk4OM1OVW6RmUkuzne/Zij6rip3aMuLJnWd4ki8cVM="
   ],
   [
    "./src/ui/scrollbar/applyTransparentScrollbarStylingToElement.js",
@@ -1183,7 +1623,7 @@
   ],
   [
    "./src/ui/views/appMenuScreen/renderAppMenuScreen.js",
-   "NyV5EVE/6iK7cSgngH+PJQdYiHt2RhvWZkZDkZFvFuU="
+   "q/3Mtoa0V+bzrfM1tMFH7VWgmiABO22cBPnpfkkDAms="
   ],
   [
    "./src/ui/views/appOptionsScreen/appOptionsScreen.css",
@@ -1191,15 +1631,31 @@
   ],
   [
    "./src/ui/views/appOptionsScreen/renderAppOptionsScreen.js",
-   "81nwjjTBsqKmTGH7TyrGrnpDfvK7OUD4PEoC37fRqoo="
+   "JA+Lyq4Fo8n2NixIRRSGHPx2DVUbZ33UylpUYEOpcbY="
+  ],
+  [
+   "./src/ui/views/backupsScreen/backupsScreen.css",
+   "uQp7qxoAnMhj2RI8KubeuXzBNJmUq1co1kiLrnrtaMc="
+  ],
+  [
+   "./src/ui/views/backupsScreen/renderBackupsScreen.js",
+   "PsWJq2fIu7JYT/2jZmXIsuf9x4RWVdI/3q39cGuXYxc="
+  ],
+  [
+   "./src/ui/views/changePasscodeScreen/changePasscodeScreen.css",
+   "beRn1v76yGSbvS7PsBWnmp+sbd69puXnU2jM7+v5X4c="
+  ],
+  [
+   "./src/ui/views/changePasscodeScreen/renderChangePasscodeScreen.js",
+   "SoMmqoKED9BebE7oPoIxTd/pBeNeuYQKth7tvg/TyhE="
   ],
   [
    "./src/ui/views/connectViaGoogleDriveScreen/connectViaGoogleDriveScreen.css",
-   "FCNzzup2NQfJWkmue2ZFcyiO8eHvKH77MSpsvoXR4Oc="
+   "j1MSL9WIVZTekFvdDaTktTwVANJRcydl+d1GNzH4PD8="
   ],
   [
    "./src/ui/views/connectViaGoogleDriveScreen/renderConnectViaGoogleDriveScreen.js",
-   "Fwo06Eeil75GVUOWIgEBJUxgQls3dwn9iaNY7ZvMAUc="
+   "z1Vn/0nTXeDrGFM4TSFSDa4hbEUJPN7AaddDPXpqAJM="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildDefaultTemplatesStageContent.js",
@@ -1235,7 +1691,7 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/renderCreateImportTopicScreen.js",
-   "5Bvi/EFnkZ1TuDSpMdus1MRwstW5BpWvy/huUFOU3i0="
+   "RsbOaDlSs1xWgqs90MCKDT/KJNy7LUkqWmxdngDD/H0="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
@@ -1243,7 +1699,7 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/listOverviewItems.js",
-   "CsvmmJWIxqx+8doBP9WqXjb7MP+hlemDsGCvcCtn65U="
+   "7XarduHfNJMGqrDm12hIN2z4bEp0W0wsixA8iDiZ1sA="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleCalendarTab.js",
@@ -1251,11 +1707,11 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleDaysTab.js",
-   "v6YVHb/b/0/mY2To5L7jk/ygJGIDz8jshBVjtcr7w1c="
+   "o9IT2/s2NdS4GzvWKWL9UJTvohYCX3GpwNZyZku7wEI="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js",
-   "RBwM1gE0X+ijG/Lue9rzZxWVpD8fI56z4YGuP7I413A="
+   "qS1aagQ8p9OBOf45GsOyicrJFegXj8Eghywd00DCgxA="
   ],
   [
    "./src/ui/views/cycleSettingsScreen/cycleSettingsScreen.css",
@@ -1299,11 +1755,15 @@
   ],
   [
    "./src/ui/views/enableGoogleDriveSyncScreen/enableGoogleDriveSyncScreen.css",
-   "fA7TRglG/xv9rTJQQ4DpWj8wWI50ZhTZJqCLppv1IZA="
+   "Qu7FrV7+mYqIXMcBv+24nWefPgSBSJEvc5caIFtX554="
   ],
   [
    "./src/ui/views/enableGoogleDriveSyncScreen/renderEnableGoogleDriveSyncScreen.js",
-   "ysr230w0e281zP+7Av0sFQsBLrvN+wJdqNF6gl7hfQA="
+   "9Mj/M1qfhXxJ5kVnqnq2IVYgAtFGdWWSkrd8gZ+/2sA="
+  ],
+  [
+   "./src/ui/views/encryptionNotPossibleScreen/renderEncryptionNotPossibleScreen.js",
+   "n0ulq2vjyIeb8dJGSRmHP0rJryTIetqad59+Ih5BAKQ="
   ],
   [
    "./src/ui/views/entryCreationScreen/entryCreationScreen.css",
@@ -1311,7 +1771,7 @@
   ],
   [
    "./src/ui/views/entryCreationScreen/renderEntryCreationScreen.js",
-   "gI5D4jP1wYIej4qwFsmDfu4WZOLpr9UfGWOAHIXy6LY="
+   "FB7bPDLRbzrXlnYjZjtD7h241hYQwfgoVgVAZD0Nf2Y="
   ],
   [
    "./src/ui/views/entryEditOverlay/entryEditOverlay.css",
@@ -1319,7 +1779,7 @@
   ],
   [
    "./src/ui/views/entryEditOverlay/renderEntryEditOverlay.js",
-   "q64ct1BJ/tW0sRXokDfcEGQQvWUE+jvsliI1W5hEu8Q="
+   "vbaQlio+Fhp3+qzo6C/zh3080B4vmc987EKAHuizHV0="
   ],
   [
    "./src/ui/views/exportDataHelpScreen/exportDataHelpScreen.css",
@@ -1343,7 +1803,7 @@
   ],
   [
    "./src/ui/views/homeScreen/renderHomeScreen.js",
-   "zWKMs7PP+2qKlH2GmhEDa9fwx5aTwMmOuDsEcJTLrBk="
+   "msMNq7dcmiVejWs8fDXLdx3SeDx+xypUNwh5r4WWvY4="
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/importEncryptedFileScreen.css",
@@ -1351,7 +1811,7 @@
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/renderImportEncryptedFileFromLocalFileSystemScreen.js",
-   "OcLZ8Dp2eDA9fZPfapHJz2ZNkxp0AOkA76hIxQvd8v4="
+   "cr95TEY+fQ7mVDw1Re1JmoKbOuWOXMk1HzhfI7DJuB0="
   ],
   [
    "./src/ui/views/introScreen/introScreen.css",
@@ -1371,11 +1831,11 @@
   ],
   [
    "./src/ui/views/loginScreen/loginScreen.css",
-   "iGRR0bzeodKlhegfBOvqeFGJzS2NtQMHqd3+wZRic8g="
+   "EN1TfNusC6IEO272671ljP+U2K5WozHAqh86O58ASYA="
   ],
   [
    "./src/ui/views/loginScreen/renderLoginScreen.js",
-   "YfKCU0wZnzwFNx2r02d9o5QN0RtNRU2H34pa2RPra0o="
+   "5rz2XkwVeFfuQuKx9t5LT9c0W4zhEC1LxmLChHitRuc="
   ],
   [
    "./src/ui/views/myEntriesScreen/myEntriesScreen.css",
@@ -1383,7 +1843,7 @@
   ],
   [
    "./src/ui/views/myEntriesScreen/renderMyEntriesScreen.js",
-   "0pfGvGNIFFH4FHlv0Ri77af4c6sMgG7YVUcZhaGZkpE="
+   "eSkkelZ8pZeWkgbpI63maAiVcXpxeUCagJEQkADbDiE="
   ],
   [
    "./src/ui/views/notHavingPeriodsScreen/renderNotHavingPeriodsScreen.js",
@@ -1403,7 +1863,7 @@
   ],
   [
    "./src/ui/views/passcodeCreationScreen/renderPasscodeCreationScreen.js",
-   "RILPHUf57VhPjEqNeg/F/iLp6vaTsevcMD5W8qzwTRQ="
+   "kXmvy7CyeMEjC9lB5K3XsCCO0WD54uKskj+laS1T6ec="
   ],
   [
    "./src/ui/views/privacyPolicyScreen/privacyPolicyScreen.css",
@@ -1419,7 +1879,7 @@
   ],
   [
    "./src/ui/views/removeTopicsScreen/renderRemoveTopicsScreen.js",
-   "5TNUYUdY5OGYMa3l4Bg0TnSOgVeO9rqsnSFgdXEkLQU="
+   "KQOeOncxDE2xfTmlpXb6FORrLG8m3y7aTL6D+Wr0RtI="
   ],
   [
    "./src/ui/views/reportsScreen/renderCycleLengthsReport.js",
@@ -1451,7 +1911,7 @@
   ],
   [
    "./src/ui/views/topicSettingsScreen/renderTopicSettingsScreen.js",
-   "U7+UvWaSxyHWk485050KtXxI97XGamDglHJG2s4RIxQ="
+   "uqBdMg4WjH/TVWHgcOy3tAVnT6u/R+JrEdt7eAvkPBI="
   ],
   [
    "./src/ui/views/tutorialScreen/renderTutorialScreen.js",
@@ -1462,16 +1922,8 @@
    "+Tw5KU8nfj6cEJj62KUAE/Sm65QO31O1QL/mzU7Kumg="
   ],
   [
-   "./src/ui/views/unlockMergeScreen/renderUnlockMergeScreen.js",
-   "Gt+NatXLRRypyFl2fg7IOL+7pJKWv/3DuCHnnakHFes="
-  ],
-  [
-   "./src/ui/views/unlockMergeScreen/unlockMergeScreen.css",
-   "2WpFiqaS72TGhLlzvkh99LE/SKPXJPr35eYkKR3B2U0="
-  ],
-  [
    "./src/ui/views/welcomeBackScreen/renderWelcomeBackScreen.js",
-   "5NVtjI2Ta8/42RIkrCvAAnC+cl+xEfwa2IynWci2z2Y="
+   "oFIXnXwsPc9eMj5ycQPCnrZ373WArouWDnYsTfuCv5o="
   ],
   [
    "./src/ui/views/welcomeBackScreen/welcomeBackScreen.css",
@@ -1488,6 +1940,14 @@
   [
    "./src/ui/widgets/applicationLogOverlay/renderApplicationLogOverlay.js",
    "wjUV2zmDB62E3nxyfvad9ayapXHFKnz5WxQnR6DVszQ="
+  ],
+  [
+   "./src/ui/widgets/backupList/backupList.css",
+   "UErwQxGb9yMSC/50PHdCL+TFUOnGpp8ouZNgT4W/kGM="
+  ],
+  [
+   "./src/ui/widgets/backupList/renderBackupList.js",
+   "mw++xu8D75qhKL/qWS5GT/WWQeI3fiILqJ1aXZvyRFw="
   ],
   [
    "./src/ui/widgets/bouncingBubble/bouncingBubble.css",
@@ -1602,6 +2062,18 @@
    "suLLxv6/eojLoXkUJtFBONWkeKdiFFT6qpratzUqxYE="
   ],
   [
+   "./src/ui/widgets/deletedRecordQuestion/describeRecordInQuestion.js",
+   "43LArJUJwL0XBfA6rCMs0mbFsJNCnTKbb6s9WVIMIy8="
+  ],
+  [
+   "./src/ui/widgets/deletedRecordQuestion/renderDeletedRecordQuestion.js",
+   "/y183N8jDOLJseFVTVV4fT9gHTUdqO7TpG10CQmOQXU="
+  ],
+  [
+   "./src/ui/widgets/deletedRecordQuestion/renderKeepOrDeleteWindow.js",
+   "uSQMa8TjePPOvVwUFIRvIbd5XeuVCRE+rmam895E/KQ="
+  ],
+  [
    "./src/ui/widgets/durationStepper/durationStepper.css",
    "WWQTp18V9HT5hi10YbnZ//wx4yNxbBhdA7IKKrJ3aPo="
   ],
@@ -1663,7 +2135,7 @@
   ],
   [
    "./src/ui/widgets/infoMessageOverlay/renderInfoMessageOverlay.js",
-   "Q8I3jKjskCa6tkvgDPDRhtR8uRihMHAfGx5rR6LC0X0="
+   "e9ms2lP3jIZdZwAQmfa1oT5tAg7dDKyBcabmd0UglVQ="
   ],
   [
    "./src/ui/widgets/installPromptButton/installPromptButton.css",
@@ -1702,6 +2174,10 @@
    "nouzo+G5CKoDsHlceW77bkIuGkj3r1rcw2Se9paajqs="
   ],
   [
+   "./src/ui/widgets/passcodeRules/renderCheckedPasscodeRules.js",
+   "nHa0bWtT0wTbARdHgaRbbivMT8rTCh6G4flywcKBWNg="
+  ],
+  [
    "./src/ui/widgets/passcodeRules/renderPasscodeRules.js",
    "PEFgdKGvnYwh+bPy//KpNOWnijTpHWGzIbtovNhTUdE="
   ],
@@ -1734,6 +2210,18 @@
    "zsX1wZgSsTDUxnqhaIGQHamc0EeVcu/HZIysDZeDEp4="
   ],
   [
+   "./src/ui/widgets/questionWindow/describeTaskProblem.js",
+   "V+NO69xue+VVydQBodl8gOFZTFLYm/2phiRuY4w6RjA="
+  ],
+  [
+   "./src/ui/widgets/questionWindow/questionWindow.css",
+   "rQSYsmHAVbPFNYp2QA7NJkv3f44k/IagP7rpFpGNqr0="
+  ],
+  [
+   "./src/ui/widgets/questionWindow/renderQuestionWindow.js",
+   "geL6ZuPmeCoVTFf2JSVXeRh4/cWe8JtbmhHAjwPah+Y="
+  ],
+  [
    "./src/ui/widgets/refreshAppOverlay/refreshAppOverlay.css",
    "2HhGeNY2EVUGfuhe/izZCFEnJIibYM05C+Stbt0vRUk="
   ],
@@ -1748,6 +2236,14 @@
   [
    "./src/ui/widgets/removeCycleQuestion/renderRemoveCycleQuestion.js",
    "zIerZRD+8vVXsOMOG7iSCeiHdQLQSgZhREOSmyoswcs="
+  ],
+  [
+   "./src/ui/widgets/removedCycleQuestion/removedCycleQuestion.css",
+   "I96HAAFNc6Be3xhM9nNiCa6yp7wufwLm0RLvyAwbGUU="
+  ],
+  [
+   "./src/ui/widgets/removedCycleQuestion/renderRemovedCycleQuestion.js",
+   "/XbDVHbCUNKcNIKjHIHnhTCkIXcoKG8MpSIjsVwotbQ="
   ],
   [
    "./src/ui/widgets/setValuePopOver/openNumberPopOver.js",
@@ -1790,6 +2286,14 @@
    "ObbLCPpgCcZxyFth8DRcuy2KWYUx2/z1NnEVSqYnciM="
   ],
   [
+   "./src/ui/widgets/syncQuestion/describeSyncQuestion.js",
+   "1Tyq97SgkDp9LqlOfC9llmADOKsI9Sk04YMdPUwsQfE="
+  ],
+  [
+   "./src/ui/widgets/syncQuestion/renderSyncQuestion.js",
+   "ZO5H834u8S4VsPOyDlBxxSUdQK2i65y4KaS74bCezrg="
+  ],
+  [
    "./src/ui/widgets/temperaturePad/renderTemperaturePad.js",
    "Ou/EnPjMcrt/LuWXK5VdweRhc4i43P197cJ3T7Fy6ms="
   ],
@@ -1803,11 +2307,11 @@
   ],
   [
    "./src/ui/widgets/topicEntryForm/renderTopicEntryForm.js",
-   "iP0J9yoVoOAm4G+mOG74cI8jPLbb231pScsy9aC2szE="
+   "3y8nMDYz2MPF+/uPSDDpOGQHbwBS1aT3Y4jspvsbJjU="
   ],
   [
    "./src/ui/widgets/topicEntryForm/renderTopicEntrySymptom.js",
-   "yW69oSgh6+mXnsRUenAGa4Eo4CyDGqS+gN32xNKwSh8="
+   "w38qmH9rgJqjMMQ3Tua64ZSkxBqzbJ88vGmLAuFyC+I="
   ],
   [
    "./src/ui/widgets/topicEntryForm/topicEntryForm.css",
@@ -1815,7 +2319,7 @@
   ],
   [
    "./src/ui/widgets/topicSelection/renderTopicSelection.js",
-   "vWwtn9vlaMhKimStnpBYpu3CWiecmxV5hi6J3cwhWEc="
+   "fLtAsUnpQi1GoIWZ7sMKtGYU1wmzw+bq72ic2agqlY4="
   ],
   [
    "./src/ui/widgets/topicSelection/topicSelection.css",
@@ -1827,7 +2331,7 @@
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/renderUnsavedDataWarningBar.js",
-   "FSX54Z+Z4sBJGkZMvc4rn1moJwkZt4rVFeBFCjKp7S8="
+   "X1mOTTwHf88OgM7myUQqkoR74tElfMFzicE3zz6xtPU="
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/unsavedDataWarningBar.css",
@@ -1840,6 +2344,34 @@
   [
    "./src/ui/widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js",
    "kvnn+4TRpfoiSeDQdHvSRWkuNxAIKbBEqEsZTapKUhk="
+  ],
+  [
+   "./third_party/argon2id/LICENSE",
+   "RXtx6EGIg6fHVY+ySTwsDKmB5EXxOUrkyLMpXSu49Yw="
+  ],
+  [
+   "./third_party/argon2id/dist/no-simd.wasm",
+   "HxbY3lptijpPrViFxHhPV3E9Nib9fVX4Uv157K28T44="
+  ],
+  [
+   "./third_party/argon2id/dist/simd.wasm",
+   "UGR+EPyOCtuk9gcm8/DXfbDjxzUWsFqDrRA5CzqLSw4="
+  ],
+  [
+   "./third_party/argon2id/lib/argon2id.js",
+   "uLwpGDehN5M2EQ9qMPD2i856iKFymaiYCuTLm328ILQ="
+  ],
+  [
+   "./third_party/argon2id/lib/blake2b.js",
+   "22L2yFUjaiSOLe39e54JxgQGN3SIJG6DSyxnR+HqWPk="
+  ],
+  [
+   "./third_party/argon2id/lib/setup.js",
+   "pfDtSV57gQ/8NikUbSgOacL/QLq554ga2akmKcS00Ec="
+  ],
+  [
+   "./third_party/argon2id/lib/wasm.c",
+   "LHVfSLMQAORJuQAg8ke/vtvFPSjP/ePWja+OYjif18k="
   ],
   [
    "./third_party/zxcvbn-ts/LICENSE",

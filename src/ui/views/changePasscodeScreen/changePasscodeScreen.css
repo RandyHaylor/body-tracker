@@ -1,0 +1,37 @@
+.bt-change-passcode-screen-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.bt-change-passcode-screen-content > * { flex: none; }
+
+.bt-change-passcode-screen-title {
+  margin: 0;
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.bt-change-passcode-screen-text {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.bt-change-passcode-screen-label {
+  margin-top: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.bt-change-passcode-screen-status {
+  min-height: 1.4em;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.bt-change-passcode-screen-status--problem { color: var(--color-danger); }

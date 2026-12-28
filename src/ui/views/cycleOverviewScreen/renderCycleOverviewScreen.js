@@ -10,7 +10,7 @@
 //                       shownPhaseType?, scrollPosition?,
 //                       openedRoundStartDate?, deviceSpecificSettings? }
 //   The user chooses which topics are included. The cycle keeps the ones taken
-//   out (hiddenOverviewTopicNames), so a new topic shows by itself.
+//   out (hiddenOverviewTopicIds), so a new topic shows by itself.
 //   eventCallbacks:   { onAddSymptomsRequested(calendarDate),
 //                       onReadingRequested(cycleEntry, calendarDate),
 //                       onGeneralEntryRequested(userEntry, calendarDate),
@@ -19,14 +19,14 @@
 //                                              openedRoundStartDate|null, shownTabName?),
 //                       onNotHavingPeriodsRequested({ startOnDate|null, endBeforeDate|null },
 //                                                   shownDate, shownTabName),
-//                       onHiddenTopicsChangeRequested(hiddenTopicNames,
+//                       onHiddenTopicsChangeRequested(hiddenTopicIds,
 //                         { shownDate, shownPhaseType, scrollPosition }),
 //                       onSettingsRequested(), onReportsRequested(),
 //                       onBackRequested() }
 
 import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
 import { setPeriodDatesByUser } from '../../../cycles/setPeriodDatesByUser.js'
-import { listTopicNamesWithEntries } from '../../../topics/listTopicNamesWithEntries.js'
+import { listTopicsWithEntries } from '../../../topics/listTopicsWithEntries.js'
 import { listTemperatureReadings } from '../../../temperature/listTemperatureReadings.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
 import { buildMoonAsLetterCSvgMarkup } from '../../widgets/cycleWordmark/buildMoonAsLetterCSvgMarkup.js'
@@ -40,12 +40,12 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
   const ownerDocument = rootElement.ownerDocument || globalThis.document
   const { cycle, cycleEntries, userEntries, userTopics = [], todayDate } = applicationState
   const temperatureUnit = readTemperatureUnit(applicationState.deviceSpecificSettings)
-  const topicNames = listTopicNamesWithEntries(userTopics, userEntries)
-  const hiddenTopicNames = cycle.hiddenOverviewTopicNames || []
-  const checkWhetherIsHidden = (userEntry) => hiddenTopicNames.includes(userEntry.topicName)
+  const topics = listTopicsWithEntries(userTopics, userEntries)
+  const hiddenTopicIds = cycle.hiddenOverviewTopicIds || []
+  const checkWhetherIsHidden = (userEntry) => hiddenTopicIds.includes(userEntry.topicId)
   const shownEntries = userEntries.filter((oneEntry) => !checkWhetherIsHidden(oneEntry))
   const daysTabState = {
-    ...applicationState, topicNames, hiddenTopicNames, temperatureUnit,
+    ...applicationState, topics, hiddenTopicIds, temperatureUnit,
     listedItems: listOverviewItems(cycle, cycleEntries, shownEntries, temperatureUnit, eventCallbacks),
     hiddenItems: listOverviewItems(null, [], userEntries.filter(checkWhetherIsHidden), temperatureUnit, eventCallbacks),
     temperatureReadings: listTemperatureReadings(shownEntries, temperatureUnit)
@@ -85,10 +85,10 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
 
   function openTopicSelection(shownPhaseType, contentElement) {
     const scrollPosition = contentElement.scrollTop
-    renderTopicSelection(rootElement, { topicNames, hiddenTopicNames }, {
-      onDone(changedNames) {
-        if (JSON.stringify(changedNames) === JSON.stringify([...hiddenTopicNames].sort())) return
-        eventCallbacks.onHiddenTopicsChangeRequested(changedNames, { shownDate, shownPhaseType, scrollPosition })
+    renderTopicSelection(rootElement, { topics, hiddenTopicIds }, {
+      onDone(changedIds) {
+        if (JSON.stringify(changedIds) === JSON.stringify([...hiddenTopicIds].sort())) return
+        eventCallbacks.onHiddenTopicsChangeRequested(changedIds, { shownDate, shownPhaseType, scrollPosition })
       }
     })
   }

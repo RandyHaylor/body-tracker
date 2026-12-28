@@ -16,8 +16,10 @@ export function rejectPeriod(cycle, rejectedPeriod, cycleEntries) {
   return {
     periods,
     breaks: (cycle.breaks || []).filter((oneBreak) => oneBreak.endDate !== rejectedPeriod.startDate),
-    cycleEntries: markFlowAsNotPartOfPeriod(cycleEntries, cycle.id, rejectedPeriod, true).map((oneEntry) => (
-      checkWhetherWasEnded(oneEntry) ? { ...oneEntry, until: null } : oneEntry
-    ))
+    cycleEntries: markFlowAsNotPartOfPeriod(cycleEntries, cycle.id, rejectedPeriod, true).map((oneEntry) => {
+      if (!checkWhetherWasEnded(oneEntry)) return oneEntry
+      const { enteredUntil = null, ...otherFields } = oneEntry
+      return { ...otherFields, until: enteredUntil }
+    })
   }
 }

@@ -5,7 +5,7 @@
 // button. Tapping an entry row emits onEntryRowClicked(entry).
 //
 // Signature: renderMyEntriesScreen(rootElement, applicationState, eventCallbacks).
-//   applicationState: { userEntries: UserEntry[], topicNames: string[],
+//   applicationState: { userEntries: UserEntry[], userTopics, topicNames: string[],
 //                       deviceSpecificSettings?: for the temperature unit }
 //   eventCallbacks:   {
 //     onEntryRowClicked?: (entry) => void,
@@ -14,6 +14,7 @@
 
 import { buildReadableTopicColor } from '../../../options/buildReadableTopicColor.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
+import { readTopicColorOfEntry } from '../../../topics/readTopicColorOfEntry.js'
 import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
 import { describeMissingEnd } from '../../formatting/describeMissingEnd.js'
 import { describeAutomaticEnd } from '../../formatting/describeAutomaticEnd.js'
@@ -133,12 +134,13 @@ export function renderMyEntriesScreen(rootElement, applicationState, eventCallba
     }
     for (const userEntry of sortedEntryList) {
       const entryTimes = readTopicEntryTimes(userEntry)
+      const topicColorHex = readTopicColorOfEntry(userEntry, applicationState.userTopics || [])
       const rowButtonElement = ownerDocument.createElement('button')
       rowButtonElement.type = 'button'
       rowButtonElement.className = 'bt-my-entries-screen-entry-row'
       rowButtonElement.dataset.entryTimestamp = userEntry.timestamp
-      if (userEntry.topicColor) {
-        rowButtonElement.style.borderColor = userEntry.topicColor
+      if (topicColorHex) {
+        rowButtonElement.style.borderColor = topicColorHex
       }
       const dateSpan = ownerDocument.createElement('span')
       dateSpan.className = 'bt-my-entries-screen-entry-row-date'
@@ -153,9 +155,9 @@ export function renderMyEntriesScreen(rootElement, applicationState, eventCallba
       const topicSpan = ownerDocument.createElement('span')
       topicSpan.className = 'bt-my-entries-screen-entry-row-topic'
       topicSpan.textContent = userEntry.topicName
-      if (userEntry.topicColor) {
+      if (topicColorHex) {
         topicSpan.classList.add('bt-topic-colored-text')
-        topicSpan.style.setProperty('--topic-color', buildReadableTopicColor(userEntry.topicColor))
+        topicSpan.style.setProperty('--topic-color', buildReadableTopicColor(topicColorHex))
       }
       rowButtonElement.appendChild(topicSpan)
       const levelsText = describeNumbersOfEntry(entryTimes, userEntry.topicName)

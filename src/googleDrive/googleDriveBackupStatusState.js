@@ -1,9 +1,12 @@
 // AUTHORIZED: multiple exports around one private piece of module state, the
 // state cell pattern of src/logging/applicationLogEntryStoreState.js.
 //
-// Whether Drive backups work, from the latest backup or the latest check of the
+// Whether sync works, from the latest sync or the latest check of the
 // Google sign-in (src/app/checkGoogleDriveSignIn.js):
-//   'ok' | 'failed' | 'sign_in_needed' | 'passcode_mismatch'
+//   'ok' | 'failed' | 'sign_in_needed' | 'storage_full'
+//   'question_waiting'       the user has to decide something about the data on Drive
+//   'file_of_other_version'  the file there was saved by another version of the app
+//   'changes_waiting'        saved on this device, not on Drive yet
 //   'checking'       the answer is not there yet
 //   'no_connection'  Google gave no answer, so it is not known
 // Subscribers are told after every attempt, even if the status is unchanged,

@@ -13,20 +13,33 @@ import { loginWithPasscodeAndLoadDecryptedUserData } from '../../persistence/log
 import { createCsvArchiveFile } from '../../csv/createCsvArchiveFile.js'
 import { createDefaultDeviceSpecificUserSettings } from '../../persistence/createDefaultDeviceSpecificUserSettings.js'
 import { createEncryptedUserDataFile } from '../../persistence/createEncryptedUserDataFile.js'
-import { decryptEncryptedUserDataRecordWithPasscode } from '../../persistence/decryptEncryptedUserDataRecordWithPasscode.js'
-import { buildMergeReportFromUserDataMergeOperation } from '../../persistence/buildMergeReportFromUserDataMergeOperation.js'
+import { openEncryptedRecord } from '../../persistence/openEncryptedRecord.js'
 import { replaceStoredUserDataWithEncryptedRecord } from '../../persistence/replaceStoredUserDataWithEncryptedRecord.js'
 import { saveDeviceSpecificUserSettings } from '../../persistence/saveDeviceSpecificUserSettings.js'
 import { recordCorrectPasscodeAttemptToResetWipeCounter } from '../../security/recordWrongPasscodeAttemptAndCheckForWipeThreshold.js'
 import { getDeviceSpecificUserSettings } from '../../persistence/getDeviceSpecificUserSettings.js'
 import { loadDecryptedUserDataFromIndexedDbWithPasscode } from '../../persistence/loadDecryptedUserDataFromIndexedDbWithPasscode.js'
 import { saveDecryptedUserDataToIndexedDbWithPasscode } from '../../persistence/saveDecryptedUserDataToIndexedDbWithPasscode.js'
+import { checkWhetherPasscodesAreEqual } from '../../security/checkWhetherPasscodesAreEqual.js'
 import { getEncryptedUserDataSessionPasscode } from '../../persistence/getEncryptedUserDataSessionPasscode.js'
 import { readSessionPasscodeState } from '../../persistence/encryptedUserDataSessionPasscodeState.js'
 import { endUserSession } from '../endUserSession.js'
 import { disableGoogleDriveSync } from '../../persistence/disableGoogleDriveSync.js'
 import { runUserDataStorageTaskExclusively } from '../../persistence/runUserDataStorageTaskExclusively.js'
-import { backUpUserDataToGoogleDriveInBackground } from '../backUpUserDataToGoogleDriveInBackground.js'
+import { askAboutDriveData } from '../askAboutDriveData.js'
+import { askSyncQuestion } from '../askSyncQuestion.js'
+import { importFromGoogleDrive } from '../importFromGoogleDrive.js'
+import { offerStoredDataAsFile } from '../offerStoredDataAsFile.js'
+import { restoreDriveBackup } from '../restoreDriveBackup.js'
+import { syncWithGoogleDriveInBackground } from '../syncWithGoogleDriveInBackground.js'
+import { forgetActiveDriveFile } from '../../deviceSwitching/forgetActiveDriveFile.js'
+import { listDriveBackups } from '../../deviceSwitching/listDriveBackups.js'
+import { changeValuesInOneTransaction } from '../../indexedDbKeyValueStore/changeValuesInOneTransaction.js'
+import { applyAppearance } from '../../options/applyAppearance.js'
+import { readAppSettings } from '../../options/readAppSettings.js'
+import { writeAppSettingsIntoDeviceSettings } from '../../options/writeAppSettingsIntoDeviceSettings.js'
+import { changePasscode } from '../../persistence/changePasscode.js'
+import { readDriveSyncState } from '../../persistence/readDriveSyncState.js'
 import { checkGoogleDriveSignIn } from '../checkGoogleDriveSignIn.js'
 import { setGoogleDriveBackupStatus } from '../../googleDrive/googleDriveBackupStatusState.js'
 import { signInWithGoogleForEnablingDriveSyncContext } from '../../auth/signInWithGoogleForEnablingDriveSyncContext.js'
@@ -39,6 +52,9 @@ import { renderErrorBubbleOverlay } from '../../ui/widgets/errorBubbleOverlay/re
 import { createMenstrualCycleFromPreset } from '../../cycles/createMenstrualCycleFromPreset.js'
 import { buildCycleEntryFromPickedReading } from '../../cycles/buildCycleEntryFromPickedReading.js'
 import { estimateMenstrualCycleStatusForDate } from '../../cycles/estimateMenstrualCycleStatusForDate.js'
+import { mergeUserData } from '../../merge/mergeUserData.js'
+import { noteChangesInUserData } from '../../merge/noteChangesInUserData.js'
+import { askOpenMergeQuestions } from '../askOpenMergeQuestions.js'
 import { answerCloseStarts } from '../../cycles/answerCloseStarts.js'
 import notHavingPeriods from '../../policy/notHavingPeriods.json' with { type: 'json' }
 import { answerMissedPeriods } from '../../cycles/answerMissedPeriods.js'
@@ -47,6 +63,7 @@ import { changeNotHavingPeriods } from '../../cycles/changeNotHavingPeriods.js'
 import { findRecordedBreakOnDate } from '../../cycles/findRecordedBreakOnDate.js'
 import { applyLoggedFlowToPeriods } from '../../cycles/applyLoggedFlowToPeriods.js'
 import { confirmBleedingAsPeriod } from '../../cycles/confirmBleedingAsPeriod.js'
+import { addTopicToUserData } from '../../topics/addTopicToUserData.js'
 import { applyTopicChangesToUserData } from '../../topics/applyTopicChangesToUserData.js'
 import { listMissingTopics } from '../../topics/listMissingTopics.js'
 import { restoreTopicInUserData } from '../../topics/restoreTopicInUserData.js'
@@ -98,10 +115,20 @@ function askThenDisableGoogleDriveSync(context, continueWhenDisabled) {
 
 // The one way screens change user data: apply the change, save it encrypted
 // under the session passcode, and only then go on. buildPartialUpdate gets the
-// latest user data and returns the fields to replace. After a save, a Drive
-// backup starts in the background. If the save fails, nothing changes in
+// latest user data and returns the fields to replace. What changed is noted with
+// it (see noteChangesInUserData). After a save, a sync
+// with Google Drive starts in the background. If the save fails, nothing changes in
 // memory, the user stays on the screen and is told.
-async function saveUserDataChangeThenContinue(context, buildPartialUpdate, continueAfterSave) {
+function saveUserDataChangeThenContinue(context, buildPartialUpdate, continueAfterSave, continueAfterFailure) {
+  return saveUserDataThenContinue(context, (latestUserData) => noteChangesInUserData(
+    latestUserData, { ...latestUserData, ...buildPartialUpdate(latestUserData) },
+    { currentTime: new Date().toISOString(), generateIdentifier: () => globalThis.crypto.randomUUID() }
+  ), continueAfterSave, continueAfterFailure)
+}
+
+// The same for user data that is complete already: after a merge, with the change
+// times of both sides.
+async function saveUserDataThenContinue(context, buildUserData, continueAfterSave, continueAfterFailure = () => {}) {
   const applicationState = context.applicationState
   if (!applicationState || !applicationState.userData) {
     continueAfterSave()
@@ -111,7 +138,7 @@ async function saveUserDataChangeThenContinue(context, buildPartialUpdate, conti
   try {
     await runUserDataStorageTaskExclusively(async function saveChangedUserData() {
       const sessionPasscode = getEncryptedUserDataSessionPasscode()
-      const updatedUserData = Object.assign({}, applicationState.userData, buildPartialUpdate(applicationState.userData))
+      const updatedUserData = buildUserData(applicationState.userData)
       await saveDecryptedUserDataToIndexedDbWithPasscode(updatedUserData, sessionPasscode)
       // Logged out or wiped during the save: keep decrypted data out of memory.
       sessionEndedMeanwhile = readSessionPasscodeState() !== sessionPasscode
@@ -119,6 +146,7 @@ async function saveUserDataChangeThenContinue(context, buildPartialUpdate, conti
     })
   } catch (saveError) {
     logProblem('The change was not saved', saveError)
+    continueAfterFailure()
     showThatChangeIsNotSaved(context)
     return
   }
@@ -126,7 +154,7 @@ async function saveUserDataChangeThenContinue(context, buildPartialUpdate, conti
     logStep('Saved, but logged out meanwhile')
     return
   }
-  startGoogleDriveBackupInBackground(context)
+  startSyncInBackground(context)
   continueAfterSave()
 }
 
@@ -358,59 +386,146 @@ function trackCycleThenSetUp(context) {
   })
 }
 
-function showWhatMergeDid(mountElement, mergeReport) {
-  renderInfoMessageOverlay(mountElement, { title: 'Data Merged', message: formatMergeReport(mergeReport) })
+// What was deleted on one device and changed on another, then start dates of periods
+// too close together. Home is shown anew after an answer, as it can change what is there.
+function askWhatMergeLeftOpen(context) {
+  const { applicationState } = context
+  const thisVisit = {}
+  applicationState.homeVisit = thisVisit
+  const checkWhetherHomeIsOpen = () => applicationState.homeVisit === thisVisit && applicationState.currentScreenName === 'home'
+  const showHomeAnew = () => { if (checkWhetherHomeIsOpen()) context.transitionToScreen('home', {}) }
+  askOpenMergeQuestions(context, {
+    checkWhetherHomeIsOpen,
+    saveAnswer: (...saveArguments) => saveUserDataChangeThenContinue(context, ...saveArguments)
+  }, function askAboutCloseStarts({ isAnythingSaved }) {
+    if (isAnythingSaved) {
+      showHomeAnew()
+      return
+    }
+    const cycleToAskAbout = readUserCyclesFromApplicationState(applicationState).find(findCloseStartsToAskAbout)
+    if (cycleToAskAbout) askAboutCloseStartsOrContinue(context, cycleToAskAbout.id, showHomeAnew)
+  })
 }
 
-function startGoogleDriveBackupInBackground(context, moreOptions = {}) {
-  backUpUserDataToGoogleDriveInBackground(context.applicationState, {
-    ...moreOptions,
-    async onNewerBackupMerged(mergeReport) {
-      await reloadApplicationStateFromIndexedDbAfterMerge(context.applicationState)
+// Changes from Google Drive are in memory before any other save can start: otherwise
+// that save would overwrite them.
+function buildDriveDataReceiver(context) {
+  return async function receiveDriveData(storedUserData) {
+    const { applicationState } = context
+    // Logged out meanwhile.
+    if (!applicationState.userData) return
+    populateApplicationStateWithDecryptedUserData(applicationState, storedUserData)
+    await reloadDeviceSpecificSettingsIntoApplicationState(applicationState)
+  }
+}
+
+// Silent if the data is the same (user, 2026-12-27). What the user has to decide is
+// asked on Home, also later: the status there leads to it.
+function startSyncInBackground(context) {
+  const { applicationState } = context
+  const receiveDriveData = buildDriveDataReceiver(context)
+  return syncWithGoogleDriveInBackground(applicationState, {
+    async onDataStored(storedUserData) {
+      await receiveDriveData(storedUserData)
       // Home would otherwise keep showing the data from before the merge.
-      if (!context.applicationState.userData) return
-      if (context.applicationState.currentScreenName === 'home') context.transitionToScreen('home', { mergeReport })
-      else showWhatMergeDid(context.mountElement, mergeReport)
+      if (applicationState.userData && applicationState.currentScreenName === 'home') context.transitionToScreen('home', {})
+    },
+    onQuestionWaiting() {
+      if (applicationState.currentScreenName === 'home' && !applicationState.driveQuestionIsPutOff) context.transitionToScreen('home', {})
     }
   })
 }
 
-// Asked for on Home. Uploads even without new changes: the Google account that was
-// just signed in to may have no copy yet. Sync stays on, whatever comes of it.
-function backUpToGoogleDriveNow(context) {
-  if (!context.applicationState.userData) return
-  setGoogleDriveBackupStatus('checking')
-  startGoogleDriveBackupInBackground(context, { uploadEvenIfAlreadyBackedUp: true })
+// The question stays open behind the status until it is answered.
+async function askAboutDriveDataOnHome(context, checkWhetherScreenIsOpen) {
+  const { applicationState } = context
+  const answer = await askAboutDriveData(context, applicationState.driveComparison, {
+    checkWhetherScreenIsOpen, onDataStored: buildDriveDataReceiver(context)
+  })
+  if (answer === 'notNow') {
+    applicationState.driveQuestionIsPutOff = true
+    // What else there is to ask comes now.
+    context.transitionToScreen('home', {})
+    return
+  }
+  applicationState.driveComparison = null
+  startSyncInBackground(context)
+  if (checkWhetherScreenIsOpen()) context.transitionToScreen('home', {})
 }
 
-function signInToGoogleAgainThenBackUp(context) {
+function showDriveStatusQuestion(context, backupStatus, checkWhetherScreenIsOpen) {
+  if (backupStatus === 'question_waiting') {
+    if (context.applicationState.driveComparison) askAboutDriveDataOnHome(context, checkWhetherScreenIsOpen)
+    else syncNow(context)
+    return
+  }
+  const questionName = backupStatus === 'storage_full' ? 'driveIsFull' : 'driveFileOfOtherVersion'
+  // Afterwards it looks again: there may be room by now, or the app was updated.
+  askSyncQuestion(context, { questionName }, { checkWhetherScreenIsOpen }).then(() => startSyncInBackground(context))
+}
+
+// After the next unlock or login, also those answered with "Decide later".
+function askMergeQuestionsAgain(applicationState) {
+  if (!applicationState) return
+  applicationState.mergeQuestionsPutOff = []
+  applicationState.driveQuestionIsPutOff = false
+}
+
+// Asked for on Home. Sync stays on, whatever comes of it.
+function syncNow(context) {
+  if (!context.applicationState.userData) return
+  setGoogleDriveBackupStatus('checking')
+  startSyncInBackground(context)
+}
+
+function signInToGoogleAgainThenSync(context) {
   renderSignInAgainOverlay(context.mountElement, {
     requestSignIn: () => signInWithGoogleForEnablingDriveSyncContext({ isSigningInAgain: true })
   }, {
     async onSignedIn() {
       await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
-      backUpToGoogleDriveNow(context)
+      syncNow(context)
     }
   })
 }
 
 // The data of a file takes the place of the stored data, and its passcode opens
 // the app from then on. Rejects, with nothing changed, when that does not work.
+// With sync on, the file on Drive is replaced too, and kept as a copy, but only in the
+// version that this device has seen. Before, the latest changes go up, so that they are
+// in that copy.
 async function replaceDataWithFileThenGoHome(context, encryptedRecord, passcode) {
-  const loadedUserData = await replaceStoredUserDataWithEncryptedRecord(encryptedRecord, passcode)
+  if (context.applicationState.userData) await startSyncInBackground(context)
+  const { version } = await readDriveSyncState()
+  const loadedUserData = await replaceStoredUserDataWithEncryptedRecord(encryptedRecord, passcode, {
+    driveSyncState: { recordOnDrive: null, replacementAgreed: version ? { version, keepsCopy: true } : null }
+  })
   recordCorrectPasscodeAttemptToResetWipeCounter()
   await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
   populateApplicationStateWithDecryptedUserData(context.applicationState, loadedUserData)
-  // With sync on, the loaded data is what Drive should have now. An upload of the
-  // former data may still be running and be noted as a backup of this data.
-  startGoogleDriveBackupInBackground(context, { uploadEvenIfAlreadyBackedUp: true })
+  startSyncInBackground(context)
   context.transitionToScreen('home', {})
 }
 
-function mergeFileDataThenGoHome(context, fileUserData) {
+// Data from before a restore can bring back what was deleted since, so a file is
+// offered first. Resolves to whether to go on.
+async function askBeforeMergingFormerData(context, fileUserData) {
+  const deviceData = context.applicationState.userData
+  const isFormerData = readArrayOrEmpty(deviceData.formerDataIds).includes(fileUserData.dataId)
+    || readArrayOrEmpty(fileUserData.formerDataIds).includes(deviceData.dataId)
+  if (!isFormerData) return true
+  const { answer } = await askSyncQuestion(context, { questionName: 'mergeFormerData' }, {
+    checkWhetherScreenIsOpen: () => context.applicationState.currentScreenName === 'importUserDataFile',
+    async doAnswer({ answer: chosenAnswer }) { if (chosenAnswer === 'saveBackup') await offerStoredDataAsFile(context) }
+  })
+  return answer !== 'cancel'
+}
+
+async function mergeFileDataThenGoHome(context, fileUserData) {
+  if (!await askBeforeMergingFormerData(context, fileUserData)) return undefined
   let mergeReport = null
-  return saveUserDataChangeThenContinue(context, (latestUserData) => {
-    const mergeResult = buildMergeReportFromUserDataMergeOperation(latestUserData, fileUserData)
+  return saveUserDataThenContinue(context, (latestUserData) => {
+    const mergeResult = mergeUserData(latestUserData, fileUserData)
     mergeReport = mergeResult.report
     return mergeResult.mergedData
   }, () => context.transitionToScreen('home', { mergeReport }))
@@ -452,22 +567,34 @@ function populateApplicationStateWithDecryptedUserData(applicationState, decrypt
   applicationState.rootTopics = filterRootTopicsFromUserTopicList(decryptedUserData.userTopics)
 }
 
-// Merges write straight to IndexedDB. Without this reload, memory keeps the
-// pre-merge copy and the next save would overwrite the merged data.
-async function reloadApplicationStateFromIndexedDbAfterMerge(applicationState) {
-  try {
-    const sessionPasscode = getEncryptedUserDataSessionPasscode()
-    const storedUserData = await loadDecryptedUserDataFromIndexedDbWithPasscode(sessionPasscode)
-    if (readSessionPasscodeState() !== sessionPasscode) return
-    populateApplicationStateWithDecryptedUserData(applicationState, storedUserData)
-  } catch (reloadError) {
-    logProblem('Reading the data again after a merge failed', reloadError)
-  }
-}
-
 // Home and the app menu read the Drive sync state from memory.
 async function reloadDeviceSpecificSettingsIntoApplicationState(applicationState) {
   applicationState.deviceSpecificSettings = await getDeviceSpecificUserSettings()
+}
+
+// Temperature unit, light or dark, and colors come with the data. The device keeps a
+// copy, which the login screen and all others read.
+async function takeOverTravelingSettings(applicationState) {
+  try {
+    if (Object.keys(readAppSettings(applicationState.userData?.appSettings)).length === 0) return
+    const { userData } = applicationState
+    await changeValuesInOneTransaction([{
+      key: 'device-specific-user-settings', buildValue: (storedSettings) => writeAppSettingsIntoDeviceSettings(storedSettings, userData)
+    }])
+    await reloadDeviceSpecificSettingsIntoApplicationState(applicationState)
+    applyAppearance(document, applicationState.deviceSpecificSettings)
+  } catch (saveError) {
+    logProblem('The settings that came with the data were not stored', saveError)
+  }
+}
+
+// After the passcode opened the data.
+async function openHomeWithData(context, decryptedUserData) {
+  populateApplicationStateWithDecryptedUserData(context.applicationState, decryptedUserData)
+  await takeOverTravelingSettings(context.applicationState)
+  context.applicationState.lastDriveSyncTimestamp = (await readDriveSyncState()).lastSyncTimestamp
+  startSyncInBackground(context)
+  context.transitionToScreen('home', { decryptedUserData })
 }
 
 // Removes a root topic and its detail definitions (childPropertyIds).
@@ -485,7 +612,7 @@ function filterOutTopicAndItsDetails(userTopics, rootTopicIdentifierToRemove) {
 // After one is hidden or deleted, home opens again with what is left.
 function showOpenEntriesOfTopic(context, topic) {
   const { userData, deviceSpecificSettings } = context.applicationState
-  const openEntries = listOpenEntriesOfTopic(readArrayOrEmpty(userData && userData.userEntries), topic.name)
+  const openEntries = listOpenEntriesOfTopic(readArrayOrEmpty(userData && userData.userEntries), topic.id)
   if (openEntries.length === 0) return false
   function changeEntriesThenShowRest(changeEntries) {
     saveUserDataChangeThenContinue(
@@ -524,7 +651,6 @@ function buildEntryCreationApplicationStateForTopic(applicationState, selectedTo
   return Object.assign({}, applicationState, {
     topic: selectedTopicForEntry,
     details: childDetailDefinitionsForTopic,
-    allTopics: allUserTopicsArray,
     userEntries: allUserEntriesArray
   })
 }
@@ -592,11 +718,10 @@ const SCREEN_DISPATCH_TABLE = {
     })
   },
   login: function dispatchLogin(context) {
+    askMergeQuestionsAgain(context.applicationState)
     context.renderFunctions.renderLoginScreen(context.mountElement, context.applicationState, {
       onLoginCompleted(decryptedUserData) {
-        checkGoogleDriveSignIn()
-        populateApplicationStateWithDecryptedUserData(context.applicationState, decryptedUserData)
-        context.transitionToScreen('home', { decryptedUserData })
+        return openHomeWithData(context, decryptedUserData)
       },
       onAllAttemptsExhaustedAndDataWiped() {
         endUserSession(context.applicationState, { storedDataWasWiped: true })
@@ -630,9 +755,9 @@ const SCREEN_DISPATCH_TABLE = {
   importUserDataFile: function dispatchImportUserDataFile(context) {
     context.renderFunctions.renderImportEncryptedFileFromLocalFileSystemScreen(context.mountElement, context.applicationState, {
       async onLoadRequested(encryptedRecord, passcode) {
-        const fileUserData = await decryptEncryptedUserDataRecordWithPasscode(encryptedRecord, passcode)
+        const fileUserData = await openEncryptedRecord(encryptedRecord, passcode)
         return {
-          passcodeIsDifferent: passcode !== getEncryptedUserDataSessionPasscode(),
+          passcodeIsDifferent: !checkWhetherPasscodesAreEqual(passcode, getEncryptedUserDataSessionPasscode()),
           merge: () => mergeFileDataThenGoHome(context, fileUserData),
           replace: () => replaceDataWithFileThenGoHome(context, encryptedRecord, passcode)
         }
@@ -641,9 +766,10 @@ const SCREEN_DISPATCH_TABLE = {
     })
   },
   lock: function dispatchLock(context) {
+    askMergeQuestionsAgain(context.applicationState)
     context.renderFunctions.renderLockScreen(context.mountElement, context.applicationState, {
       onUnlockSucceeded() {
-        checkGoogleDriveSignIn()
+        startSyncInBackground(context)
         const { returnTo = { screenName: 'home', transitionParameters: {} } } = context.transitionParameters
         context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters)
       },
@@ -654,6 +780,7 @@ const SCREEN_DISPATCH_TABLE = {
     })
   },
   welcomeBack: function dispatchWelcomeBack(context) {
+    askMergeQuestionsAgain(context.applicationState)
     context.renderFunctions.renderWelcomeBackScreen(context.mountElement, context.applicationState, {
       onContinueRequested() { context.transitionToScreen('login', {}) },
       onUserRequestedBack() { context.transitionToScreen('intro', {}) },
@@ -669,46 +796,116 @@ const SCREEN_DISPATCH_TABLE = {
             context.transitionToScreen('login', {})
             return
           }
-          checkGoogleDriveSignIn()
-          populateApplicationStateWithDecryptedUserData(context.applicationState, decryptedUserData)
-          context.transitionToScreen('home', { decryptedUserData })
+          await openHomeWithData(context, decryptedUserData)
         } catch (decryptionError) {
           if (decryptionError.code === 'WRONG_PIN') return { passcodeIsWrong: true }
+          if (decryptionError.code === 'KEY_NOT_CALCULATED') return { keyWasNotCalculated: true }
           context.transitionToScreen('login', {})
         }
       }
     })
   },
   connectViaGoogleDrive: function dispatchConnectViaGoogleDrive(context) {
+    let openScreen = null
+    const importData = (chosenBackup) => importFromGoogleDrive(openScreen, chosenBackup, async function askForItsPasscode() {
+      await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
+      context.transitionToScreen('welcomeBack', {})
+    })
     context.renderFunctions.renderConnectViaGoogleDriveScreen(context.mountElement, context.applicationState, {
-      // v1 routes import-success to welcomeBack so the user enters the
-      // imported file's passcode. WelcomeBack onUserSubmittedPasscode then
-      // populates applicationState and routes to home.
-      onImportCompleted() { context.transitionToScreen('welcomeBack', {}) },
+      onSignedIn(shownScreen) {
+        openScreen = shownScreen
+        importData()
+      },
+      onBackupChosen(chosenBackup) { importData(chosenBackup) },
       onCancelled() { context.transitionToScreen('intro', {}) }
     })
   },
   // returnTo: as for exportDataHelp; else home.
   enableGoogleDriveSync: function dispatchEnableGoogleDriveSync(context) {
+    const { applicationState } = context
     const { returnTo = { screenName: 'home', transitionParameters: {} } } = context.transitionParameters
-    context.renderFunctions.renderEnableGoogleDriveSyncScreen(context.mountElement, context.applicationState, {
-      onStoredUserDataMayHaveChanged() {
-        return reloadApplicationStateFromIndexedDbAfterMerge(context.applicationState)
+    const leaveScreen = () => context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters)
+    const thisVisit = {}
+    applicationState.driveSyncVisit = thisVisit
+    const checkWhetherScreenIsOpen = () => applicationState.driveSyncVisit === thisVisit && applicationState.currentScreenName === 'enableGoogleDriveSync'
+    let syncIsOn = false
+
+    async function switchSync(isOn) {
+      await saveDeviceSpecificUserSettings({ ...await getDeviceSpecificUserSettings(), googleDriveSyncEnabled: isOn })
+      await reloadDeviceSpecificSettingsIntoApplicationState(applicationState)
+    }
+    async function turnOnSync(showStatus) {
+      await forgetActiveDriveFile()
+      await switchSync(true)
+      let syncResult = await startSyncInBackground(context)
+      while (syncResult.status === 'question_waiting') {
+        const answer = await askAboutDriveData(context, syncResult.comparison, {
+          isTurningOn: true, checkWhetherScreenIsOpen, onDataStored: buildDriveDataReceiver(context)
+        })
+        if (answer === 'notNow') {
+          await disableGoogleDriveSync()
+          await reloadDeviceSpecificSettingsIntoApplicationState(applicationState)
+          if (checkWhetherScreenIsOpen()) leaveScreen()
+          return
+        }
+        showStatus('saving')
+        syncResult = await startSyncInBackground(context)
+      }
+      if (syncResult.status === 'ok') {
+        syncIsOn = true
+        showStatus('syncIsOn')
+        return
+      }
+      await switchSync(false)
+      const explainedStatuses = { storage_full: 'driveIsFull', file_of_other_version: 'driveFileOfOtherVersion' }
+      if (explainedStatuses[syncResult.status]) await askSyncQuestion(context, { questionName: explainedStatuses[syncResult.status] }, { checkWhetherScreenIsOpen })
+      showStatus('failed')
+    }
+
+    context.renderFunctions.renderEnableGoogleDriveSyncScreen(context.mountElement, applicationState, {
+      onSignedIn({ showStatus }) {
+        turnOnSync(showStatus).catch(function reportFailure(turnOnError) {
+          logProblem('Turning on Google Drive sync failed', turnOnError)
+          showStatus('failed')
+        })
       },
-      onIncomingDriveBackupStashed() { context.transitionToScreen('unlockMerge', {}) },
-      onSyncEnabledSuccessfully() { return reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState) },
-      onSyncDisabled() { return reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState) },
-      onCancelled() { context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters) }
+      async onCancelled() {
+        // The access that Google just gave isn't needed if sync did not start.
+        if (!syncIsOn && !applicationState.deviceSpecificSettings?.googleDriveSyncEnabled) await disableGoogleDriveSync()
+        leaveScreen()
+      }
     })
   },
-  unlockMerge: function dispatchUnlockMerge(context) {
-    context.renderFunctions.renderUnlockMergeScreen(context.mountElement, context.applicationState, {
-      async onMergeCompleted(mergeReport) {
-        await reloadApplicationStateFromIndexedDbAfterMerge(context.applicationState)
-        startGoogleDriveBackupInBackground(context)
-        context.transitionToScreen('home', { mergeReport })
+  backups: function dispatchBackups(context) {
+    const { applicationState } = context
+    const thisVisit = {}
+    applicationState.backupsVisit = thisVisit
+    const checkWhetherScreenIsOpen = () => applicationState.backupsVisit === thisVisit && applicationState.currentScreenName === 'backups'
+    context.renderFunctions.renderBackupsScreen(context.mountElement, applicationState, {
+      loadBackups: async () => listDriveBackups((await getDeviceSpecificUserSettings()).googleDriveAutoSyncAccessToken),
+      async onRestoreRequested(backup) {
+        const isRestored = await restoreDriveBackup(context, backup, { checkWhetherScreenIsOpen, onDataStored: buildDriveDataReceiver(context) })
+        if (isRestored) startSyncInBackground(context)
+        if (checkWhetherScreenIsOpen()) context.transitionToScreen(isRestored ? 'home' : 'backups', {})
       },
-      onCancelled() { context.transitionToScreen('home', {}) }
+      onCancelled() { context.transitionToScreen('appMenu', {}) }
+    })
+  },
+  changePasscode: function dispatchChangePasscode(context) {
+    context.renderFunctions.renderChangePasscodeScreen(context.mountElement, { currentPasscodeIsAsked: true }, {
+      async onPasscodeChangeRequested({ currentPasscode, newPasscode }) {
+        try {
+          const { status } = await changePasscode(currentPasscode, newPasscode)
+          if (status === 'wrongPasscode') return 'wrongPasscode'
+        } catch (changeError) {
+          logProblem('The passcode could not be changed', changeError)
+          return 'failed'
+        }
+        startSyncInBackground(context)
+        context.transitionToScreen('home', {})
+        return undefined
+      },
+      onCancelled() { context.transitionToScreen('appMenu', {}) }
     })
   },
   deleteLocalFiles: function dispatchDeleteLocalFiles(context) {
@@ -776,6 +973,8 @@ const SCREEN_DISPATCH_TABLE = {
       onUserChoseExportUserDataFile() { context.transitionToScreen('exportDataHelp', {}) },
       onUserChoseImportUserDataFile() { context.transitionToScreen('importUserDataFile', {}) },
       onUserChoseEnableGoogleDriveSync() { context.transitionToScreen('enableGoogleDriveSync', {}) },
+      onUserChoseBackups() { context.transitionToScreen('backups', {}) },
+      onUserChoseChangePasscode() { context.transitionToScreen('changePasscode', {}) },
       onUserChoseDisableGoogleDriveSync() {
         askThenDisableGoogleDriveSync(context, () => context.transitionToScreen('home', {}))
       },
@@ -788,7 +987,8 @@ const SCREEN_DISPATCH_TABLE = {
       onUserRequestedClose() { context.transitionToScreen('home', { menuWasJustClosed: true }) }
     })
   },
-  // Kept on this device, not in the user data: the colors are needed before login.
+  // Those that travel go into the user data, with a copy on this device: the colors are
+  // needed before login. The others are only kept on this device.
   appOptions: function dispatchAppOptions(context) {
     context.renderFunctions.renderAppOptionsScreen(context.mountElement, context.applicationState, {
       async onOptionChangeRequested(changedSettings) {
@@ -798,7 +998,10 @@ const SCREEN_DISPATCH_TABLE = {
         })
         await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
         // Opening a screen applies the colors and the lock time.
-        context.transitionToScreen('appOptions', {})
+        const showOptionsAnew = () => context.transitionToScreen('appOptions', {})
+        const travelingSettings = readAppSettings(changedSettings)
+        if (Object.keys(travelingSettings).length === 0) showOptionsAnew()
+        else saveUserDataChangeThenContinue(context, (latestUserData) => ({ appSettings: { ...latestUserData.appSettings, ...travelingSettings } }), showOptionsAnew)
       },
       onBackRequested() { context.transitionToScreen('appMenu', {}) }
     })
@@ -816,10 +1019,10 @@ const SCREEN_DISPATCH_TABLE = {
       missingTopics: listMissingTopics(readArrayOrEmpty(userEntries), userTopics),
       restored: context.transitionParameters.restored
     }, {
-      onRestoreRequested(topicName, shownPlace) {
+      onRestoreRequested(topicId, shownPlace) {
         saveUserDataChangeThenContinue(
-          context, (latestUserData) => restoreTopicInUserData(latestUserData, topicName, () => globalThis.crypto.randomUUID()),
-          () => context.transitionToScreen('topicSettings', { restored: { topicName, ...shownPlace } })
+          context, (latestUserData) => restoreTopicInUserData(latestUserData, topicId),
+          () => context.transitionToScreen('topicSettings', { restored: { topicId, ...shownPlace } })
         )
       },
       onTopicChosen(editedTopicId) {
@@ -885,9 +1088,9 @@ const SCREEN_DISPATCH_TABLE = {
         // under the current session passcode (mirrors v1 handleTopicSaved /
         // handleUserDataChanged in App.vue).
         onTopicSaveCompleted(flattenedTopicDefinitionList) {
-          saveUserDataChangeThenContinue(context, (latestUserData) => ({
-            userTopics: readArrayOrEmpty(latestUserData.userTopics).concat(readArrayOrEmpty(flattenedTopicDefinitionList))
-          }), function transitionAfterSave() {
+          saveUserDataChangeThenContinue(context, (latestUserData) => (
+            addTopicToUserData(latestUserData, readArrayOrEmpty(flattenedTopicDefinitionList))
+          ), function transitionAfterSave() {
             context.transitionToScreen(postCompletionTransitionTargetScreenName, postCompletionTransitionParameters)
           })
         },
@@ -944,7 +1147,7 @@ const SCREEN_DISPATCH_TABLE = {
           savedFlowEntry: builtCycleEntries.find((oneCycleEntry) => oneCycleEntry.item === 'flow') || null,
           changeCycleEntries: (latestCycleEntries) => (editedEntryIdentifier
             ? latestCycleEntries.map((oneCycleEntry) => (oneCycleEntry.id === editedEntryIdentifier
-              ? { ...builtCycleEntries[0], recordedAt: oneCycleEntry.recordedAt, editedAt: savedAtIsoTimestamp }
+              ? { ...builtCycleEntries[0], recordedAt: oneCycleEntry.recordedAt, changed: oneCycleEntry.changed }
               : oneCycleEntry))
             : latestCycleEntries.concat(builtCycleEntries))
         }, function leaveAfterCycleEntriesSaved() {
@@ -990,7 +1193,11 @@ const SCREEN_DISPATCH_TABLE = {
       onSaveRequested(chosenTimes) {
         const savedAt = new Date().toISOString()
         saveChangedEntries((cycleEntries) => (entryId
-          ? cycleEntries.map((oneEntry) => (oneEntry.id === entryId ? { ...oneEntry, ...chosenTimes, editedAt: savedAt } : oneEntry))
+          ? cycleEntries.map((oneEntry) => {
+              if (oneEntry.id !== entryId) return oneEntry
+              const { enteredUntil, ...otherFields } = oneEntry
+              return { ...otherFields, ...chosenTimes }
+            })
           : cycleEntries.concat([{
               id: globalThis.crypto.randomUUID(), cycleId, item: notHavingPeriods.item, timing: 'range', ...chosenTimes, recordedAt: savedAt
             }])))
@@ -1027,8 +1234,8 @@ const SCREEN_DISPATCH_TABLE = {
     }, {
       // Which topics someone has says something about their health, so the choice
       // is kept with the cycle, encrypted, and not in the device settings.
-      onHiddenTopicsChangeRequested(hiddenOverviewTopicNames, shownPlace) {
-        saveCycleChangeThenContinue(context, requestedCycleIdentifier, { hiddenOverviewTopicNames }, function reshowOverviewAtSamePlace() {
+      onHiddenTopicsChangeRequested(hiddenOverviewTopicIds, shownPlace) {
+        saveCycleChangeThenContinue(context, requestedCycleIdentifier, { hiddenOverviewTopicIds }, function reshowOverviewAtSamePlace() {
           context.transitionToScreen('cycleOverview', { cycleId: requestedCycleIdentifier, ...shownPlace })
         })
       },
@@ -1102,7 +1309,7 @@ const SCREEN_DISPATCH_TABLE = {
         saveUserDataChangeThenContinue(context, () => ({ reportKeysLeftOut }), () => {})
       },
       onFileReady(createdFile) { offerFileForDownload(context.mountElement.ownerDocument, createdFile) },
-      checkWhetherIsAppPasscode: (password) => password === getEncryptedUserDataSessionPasscode(),
+      checkWhetherIsAppPasscode: (password) => checkWhetherPasscodesAreEqual(password, getEncryptedUserDataSessionPasscode()),
       onBackRequested() { context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters) }
     })
   },
@@ -1194,7 +1401,7 @@ const SCREEN_DISPATCH_TABLE = {
       async onCsvArchiveRequested(password) {
         await offerExportedFile(await createCsvArchiveFile(context.applicationState.userData, password, readTodayLocalCalendarDate()), 'lastCsvExportTimestamp')
       },
-      checkWhetherIsAppPasscode: (password) => password === getEncryptedUserDataSessionPasscode(),
+      checkWhetherIsAppPasscode: (password) => checkWhetherPasscodesAreEqual(password, getEncryptedUserDataSessionPasscode()),
       onUserChoseEnableGoogleDriveSync() {
         context.transitionToScreen('enableGoogleDriveSync', {
           returnTo: { screenName: 'exportDataHelp', transitionParameters: context.transitionParameters }
@@ -1212,6 +1419,11 @@ const SCREEN_DISPATCH_TABLE = {
       cycleWidgets: buildCycleWidgetsForTodayFromApplicationState(context.applicationState),
       menuWasJustClosed: Boolean(context.transitionParameters.menuWasJustClosed)
     })
+    // Read again after every sync.
+    Object.defineProperty(homeScreenState, 'lastDriveSyncTimestamp', { get: () => context.applicationState.lastDriveSyncTimestamp })
+    const thisDriveVisit = {}
+    context.applicationState.driveQuestionVisit = thisDriveVisit
+    const checkWhetherHomeIsOpen = () => context.applicationState.driveQuestionVisit === thisDriveVisit && context.applicationState.currentScreenName === 'home'
     context.renderFunctions.renderHomeScreen(context.mountElement, homeScreenState, {
       onCycleSettingsRequested(requestedCycle) {
         context.transitionToScreen('cycleSettings', { cycleId: requestedCycle.id })
@@ -1236,22 +1448,35 @@ const SCREEN_DISPATCH_TABLE = {
       onTrackCycleRequested() { trackCycleThenSetUp(context) },
       onAppMenuOpenRequested() { context.transitionToScreen('appMenu', { menuWasJustOpened: true }) },
       onUserChoseToConfigureGoogleDriveBackup() { context.transitionToScreen('enableGoogleDriveSync', {}) },
-      onGoogleSignInRequested() { signInToGoogleAgainThenBackUp(context) },
-      onBackupRetryRequested() { backUpToGoogleDriveNow(context) },
+      onGoogleSignInRequested() { signInToGoogleAgainThenSync(context) },
+      onBackupRetryRequested() { syncNow(context) },
+      onBackupProblemTapped(backupStatus) { showDriveStatusQuestion(context, backupStatus, checkWhetherHomeIsOpen) },
       onDataStatusTapped() {
         context.transitionToScreen('exportDataHelp', { returnTo: { screenName: 'home', transitionParameters: {} } })
       }
     })
     const { mergeReport, topicWithOpenEntries } = context.transitionParameters
-    if (topicWithOpenEntries) showOpenEntriesOfTopic(context, topicWithOpenEntries)
+    if (topicWithOpenEntries) {
+      showOpenEntriesOfTopic(context, topicWithOpenEntries)
+      return
+    }
+    // First of all: the answer can change all the data.
+    if (context.applicationState.driveComparison && !context.applicationState.driveQuestionIsPutOff) {
+      askAboutDriveDataOnHome(context, checkWhetherHomeIsOpen)
+      return
+    }
     if (mergeReport) {
       // Shown once, not again when home comes back after unlocking.
       delete context.transitionParameters.mergeReport
-      showWhatMergeDid(context.mountElement, mergeReport)
+      renderInfoMessageOverlay(context.mountElement, { title: 'Data Merged', message: formatMergeReport(mergeReport) }, {
+        onClosed() { askWhatMergeLeftOpen(context) }
+      })
+      return
     }
+    askWhatMergeLeftOpen(context)
   },
   entryCreation: function dispatchEntryCreation(context) {
-    // Enrich applicationState with the topic + derived details + allTopics + userEntries
+    // Enrich applicationState with the topic + derived details + userEntries
     // so the screen can render. Without this enrichment the screen receives
     // applicationState.topic === undefined and the form goes blank.
     const selectedTopicForEntryCreation = context.transitionParameters
@@ -1301,17 +1526,20 @@ const SCREEN_DISPATCH_TABLE = {
     const entryToEdit = context.transitionParameters ? context.transitionParameters.entry : null
     const enrichedApplicationStateForEntryEdit = Object.assign({}, context.applicationState, {
       entry: entryToEdit,
+      userEntries: readArrayOrEmpty(context.applicationState && context.applicationState.userData && context.applicationState.userData.userEntries),
       userTopics: (context.applicationState && context.applicationState.userData && Array.isArray(context.applicationState.userData.userTopics))
         ? context.applicationState.userData.userTopics
         : []
     })
     context.renderFunctions.renderEntryEditOverlay(context.mountElement, enrichedApplicationStateForEntryEdit, {
       onEntryEditCompleted(updatedEntry) {
-        saveUserDataChangeThenContinue(context, (latestUserData) => ({
-          userEntries: readArrayOrEmpty(latestUserData.userEntries).map((oneExistingEntry) => (
-            oneExistingEntry && updatedEntry && updatedEntry.id && oneExistingEntry.id === updatedEntry.id ? updatedEntry : oneExistingEntry
-          ))
-        }), function transitionAfterSave() {
+        saveUserDataChangeThenContinue(context, function putEntryBack(latestUserData) {
+          const latestEntries = readArrayOrEmpty(latestUserData.userEntries)
+          const isSameEntry = (oneExistingEntry) => Boolean(updatedEntry?.id) && oneExistingEntry?.id === updatedEntry.id
+          // A sync removed it while it was open here. Then Home asks whether to keep it.
+          if (updatedEntry?.id && !latestEntries.some(isSameEntry)) return { userEntries: [...latestEntries, updatedEntry] }
+          return { userEntries: latestEntries.map((oneExistingEntry) => (isSameEntry(oneExistingEntry) ? updatedEntry : oneExistingEntry)) }
+        }, function transitionAfterSave() {
           leaveScreen()
         })
       },
