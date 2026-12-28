@@ -83,6 +83,8 @@ export function renderSwitchableField(hostElement, fieldOptions) {
         cursorSpan.className = 'secure-field-cursor'
         contentSpan.append(cursorSpan)
       }
+      // A long passcode is cut at its start: the end is where it is typed.
+      if (isMasked) contentSpan.scrollLeft = contentSpan.scrollWidth
       clearButton.classList.toggle('secure-field-clear--active', Boolean(bufferedContent))
     }
   }

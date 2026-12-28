@@ -17,7 +17,9 @@ import {
 import { runUserDataStorageTaskExclusively } from '../../../persistence/runUserDataStorageTaskExclusively.js'
 import { saveDecryptedUserDataToIndexedDbWithPasscode } from '../../../persistence/saveDecryptedUserDataToIndexedDbWithPasscode.js'
 import { setEncryptedUserDataSessionPasscode } from '../../../persistence/setEncryptedUserDataSessionPasscode.js'
-import { renderPasscodeStrengthMeter } from '../../widgets/passcodeStrengthMeter/renderPasscodeStrengthMeter.js'
+import { loadPasscodeProblemFinder } from '../../../security/loadPasscodeProblemFinder.js'
+import { renderPasscodeRules } from '../../widgets/passcodeRules/renderPasscodeRules.js'
+import { logProblem } from '../../../logging/logProblem.js'
 import { logStep } from '../../../logging/logStep.js'
 
 const SCREEN_TITLE_TEXT = 'Create your passcode'
@@ -35,7 +37,7 @@ const STAGE_ONE_WARNING_PARAGRAPHS = [
 const STAGE_TWO_FIRST_SEVERE_WARNING_TEXT = 'Your data cannot be recovered if you forget your passcode. There is no reset option. Please store it somewhere safe.'
 const STAGE_TWO_SECOND_SEVERE_WARNING_TEXT = 'This is your final confirmation. By proceeding, you acknowledge that you are responsible for remembering your passcode.'
 const STAGE_TWO_FIELD_PLACEHOLDER_TEXT = 'Enter passcode again'
-const STAGE_ONE_FIRST_PASSCODE_FIELD_LABEL_TEXT = 'Passcode (8+ alphanumeric)'
+const STAGE_ONE_FIRST_PASSCODE_FIELD_LABEL_TEXT = 'Passcode'
 const STAGE_ONE_CONFIRM_PASSCODE_FIELD_LABEL_TEXT = 'Confirm Passcode'
 const STAGE_TWO_REENTRY_PASSCODE_FIELD_LABEL_TEXT = 'Re-enter Passcode'
 
@@ -91,7 +93,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   const firstPasscodeFieldHost = ownerDocument.createElement('div')
   firstPasscodeFieldHost.className = 'bt-passcode-creation-screen-field-host'
   stageOneContainer.appendChild(firstPasscodeFieldHost)
-  const strengthMeter = renderPasscodeStrengthMeter(stageOneContainer, { shortestLength: MINIMUM_PASSCODE_LENGTH })
+  const passcodeRules = renderPasscodeRules(stageOneContainer, { shortestLength: MINIMUM_PASSCODE_LENGTH })
 
   appendFieldLabel(stageOneContainer, ownerDocument, STAGE_ONE_CONFIRM_PASSCODE_FIELD_LABEL_TEXT)
   const confirmPasscodeFieldHost = ownerDocument.createElement('div')
@@ -99,8 +101,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   stageOneContainer.appendChild(confirmPasscodeFieldHost)
 
   const firstPasscodeField = renderSecureMaskedPasswordField(firstPasscodeFieldHost, {
-    placeholder: 'Enter passcode',
-    onContentChanged() { strengthMeter.showPasscode(firstPasscodeField.readBufferedContent()) }
+    placeholder: 'Enter passcode'
   })
   const confirmPasscodeField = renderSecureMaskedPasswordField(confirmPasscodeFieldHost, {
     placeholder: 'Confirm passcode'
@@ -139,11 +140,11 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   rootElement.appendChild(keyboardHostElement)
   const keyboardInstance = renderSecureOnScreenKeyboard(keyboardHostElement)
   // The open keyboard takes half of a small screen. Below the first field, the
-  // strength stays in view too.
+  // rules stay in view too.
   const unsubscribeFromActiveField = subscribeToActiveSecureFieldChanges(function keepActiveFieldInView() {
     const activeRegistration = getActiveSecureFieldRegistration()
     const fieldAndLastPart = [
-      [firstPasscodeField, strengthMeter.rootElement], [confirmPasscodeField, confirmPasscodeField.rootElement]
+      [firstPasscodeField, passcodeRules.rootElement], [confirmPasscodeField, confirmPasscodeField.rootElement]
     ].find(([oneField]) => oneField.fieldRegistration === activeRegistration)
     if (fieldAndLastPart && typeof fieldAndLastPart[1].scrollIntoView === 'function') fieldAndLastPart[1].scrollIntoView({ block: 'end' })
   })
@@ -154,15 +155,31 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   let acknowledgeButtonElement = null
   let stageTwoContainer = null
 
+  // Set once the check is loaded. Without it no passcode is accepted.
+  let findPasscodeProblem = null
+  let isCheckUnavailable = false
+  let isScreenClosed = false
+  function judgePasscode(passcodeText) {
+    const isLongEnough = passcodeText.length >= MINIMUM_PASSCODE_LENGTH
+    if (isCheckUnavailable) return { isLongEnough, commonnessState: 'unavailable' }
+    if (!isLongEnough || !findPasscodeProblem) return { isLongEnough, commonnessState: 'open' }
+    const problemName = findPasscodeProblem(passcodeText)
+    return { isLongEnough, commonnessState: problemName ? 'refused' : 'met', problemName }
+  }
+  const checkWhetherPasscodeIsAccepted = (passcodeText) => judgePasscode(passcodeText).commonnessState === 'met'
+
   function recomputeStageOneValidationState() {
     const firstPasscodeText = firstPasscodeField.readBufferedContent()
     const confirmPasscodeText = confirmPasscodeField.readBufferedContent()
     const bothFieldsAreNonEmpty = firstPasscodeText.length > 0 && confirmPasscodeText.length > 0
     const passcodesMatch = firstPasscodeText === confirmPasscodeText
-    const meetsMinimumLength = firstPasscodeText.length >= MINIMUM_PASSCODE_LENGTH
     const showMismatchMessage = bothFieldsAreNonEmpty && !passcodesMatch
     mismatchMessageElement.style.display = showMismatchMessage ? '' : 'none'
-    submitButtonElement.disabled = !(bothFieldsAreNonEmpty && passcodesMatch && meetsMinimumLength)
+    passcodeRules.showResult(judgePasscode(firstPasscodeText))
+    // The reason for a refusal can take a second line.
+    const isFirstFieldActive = getActiveSecureFieldRegistration() === firstPasscodeField.fieldRegistration
+    if (isFirstFieldActive && typeof passcodeRules.rootElement.scrollIntoView === 'function') passcodeRules.rootElement.scrollIntoView({ block: 'nearest' })
+    submitButtonElement.disabled = !(passcodesMatch && checkWhetherPasscodeIsAccepted(firstPasscodeText))
   }
 
   function recomputeStageTwoValidationState() {
@@ -255,7 +272,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   function handleSubmitButtonClick() {
     const chosenPasscodeText = firstPasscodeField.readBufferedContent()
     const confirmedPasscodeText = confirmPasscodeField.readBufferedContent()
-    if (chosenPasscodeText.length < MINIMUM_PASSCODE_LENGTH) return
+    if (!checkWhetherPasscodeIsAccepted(chosenPasscodeText)) return
     if (chosenPasscodeText !== confirmedPasscodeText) {
       mismatchMessageElement.style.display = ''
       return
@@ -286,8 +303,16 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
   }
 
   recomputeStageOneValidationState()
+  loadPasscodeProblemFinder().then(
+    function useLoadedCheck(loadedFinder) { findPasscodeProblem = loadedFinder },
+    function reportMissingCheck(loadError) {
+      logProblem('The passcode check could not be loaded', loadError)
+      isCheckUnavailable = true
+    }
+  ).then(() => { if (!isScreenClosed) recomputeStageOneValidationState() })
 
   return function cleanupPasscodeCreationScreen() {
+    isScreenClosed = true
     submitButtonElement.removeEventListener('click', handleSubmitButtonClick)
     stageOneBackButtonElement.removeEventListener('click', handleStageOneBackButtonClick)
     firstPasscodeField.destroy()

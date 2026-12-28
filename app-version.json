@@ -1,9 +1,9 @@
 {
- "version": "74b974d582d1",
+ "version": "dd9da4e0d402",
  "files": [
   [
    "./",
-   "NqjK0ELqCzcRnOSGbBcMeNZEccwwn8lKaYmhGTAGqGE="
+   "44QqhflZJr5i8z+0IFytocol1pz5L/ZNm1iBz4CEuZs="
   ],
   [
    "./manifest.json",
@@ -931,7 +931,7 @@
   ],
   [
    "./src/secureInput/renderSwitchableField.js",
-   "tQzzidD0pm6+EOYTnHQwUEAyZJqWmtGF5B1DJJiGO5w="
+   "NqpT8gCKWqEKEtzOTt+x6M/Spk84J3qEze8ap+tpaDk="
   ],
   [
    "./src/secureInput/repaintKeysWhenLooksChange.js",
@@ -947,19 +947,19 @@
   ],
   [
    "./src/secureInput/styles/secureInput.css",
-   "e5930+c13xoj8AswmNJvGx+kyflOa/FpitcSkLnWb68="
-  ],
-  [
-   "./src/security/commonPasscodeParts.json",
-   "X43x1/zS5414gkJkKNjrI0GRg/CKi+VymQTuDl9FhC4="
+   "373cfFQbolPavokQE1BukgCrKQoMzJ1AhaEVaCgDLzg="
   ],
   [
    "./src/security/computeUnlockResultByComparingProvidedPasscodeAgainstSessionPasscode.js",
    "0VVE7Dpcv3nDXD8hOOCCn2YlnsLfA7o+0ZSKuU+Nfms="
   ],
   [
-   "./src/security/estimatePasscodeStrength.js",
-   "q6DcA+VsQBn/FFr7tJ+cae/zm57hBVGCRuweLrT5PGY="
+   "./src/security/createPasscodeProblemFinder.js",
+   "dACXspKiuL/7NMGm+Abo0geosK1QPTYvIzxOFok1/Ck="
+  ],
+  [
+   "./src/security/loadPasscodeProblemFinder.js",
+   "yDGLMPf3lUaFtOITaKR6vLxY+akS6hzUlbDGUaL4lN8="
   ],
   [
    "./src/security/recordWrongPasscodeAttemptAndCheckForWipeThreshold.js",
@@ -1403,7 +1403,7 @@
   ],
   [
    "./src/ui/views/passcodeCreationScreen/renderPasscodeCreationScreen.js",
-   "tiGEvaZAfMSknkv2tJrA1Q6MQ+qrvfXXzDNiX65c4s0="
+   "RILPHUf57VhPjEqNeg/F/iLp6vaTsevcMD5W8qzwTRQ="
   ],
   [
    "./src/ui/views/privacyPolicyScreen/privacyPolicyScreen.css",
@@ -1698,12 +1698,12 @@
    "vKgByruXRMvp4Drjy/8XK2jc7f5FVu8uLcJABMkLBo0="
   ],
   [
-   "./src/ui/widgets/passcodeStrengthMeter/passcodeStrengthMeter.css",
-   "lPkVOxmqE6n9lXAyTONTV4cLYejywJDREW70uCxv49w="
+   "./src/ui/widgets/passcodeRules/passcodeRules.css",
+   "nouzo+G5CKoDsHlceW77bkIuGkj3r1rcw2Se9paajqs="
   ],
   [
-   "./src/ui/widgets/passcodeStrengthMeter/renderPasscodeStrengthMeter.js",
-   "ujqpMwbwxoZmWhct+W2Ujq42E4QWixiGq09n0nnZBTA="
+   "./src/ui/widgets/passcodeRules/renderPasscodeRules.js",
+   "PEFgdKGvnYwh+bPy//KpNOWnijTpHWGzIbtovNhTUdE="
   ],
   [
    "./src/ui/widgets/periodDatesEditor/periodDatesEditor.css",
@@ -1840,6 +1840,18 @@
   [
    "./src/ui/widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js",
    "kvnn+4TRpfoiSeDQdHvSRWkuNxAIKbBEqEsZTapKUhk="
+  ],
+  [
+   "./third_party/zxcvbn-ts/LICENSE",
+   "ro5TJ9xLuTfyrDKvXXkJqcDHnbbx7o7RVH7YHP+GBh4="
+  ],
+  [
+   "./third_party/zxcvbn-ts/core.js",
+   "1vHSn36bidW4qgGV0Bpd3syetWGAqHSO/ZBCZRSOGao="
+  ],
+  [
+   "./third_party/zxcvbn-ts/language-common.js",
+   "RUEknKLmZiMLmlynKRYs5/6wiRJV7JKRSn8XPcUHhDo="
   ]
  ]
 }

@@ -207,6 +207,13 @@
   font-size: 1.125rem;
   letter-spacing: 0.15em;
 }
+/* One line, however long the passcode is. */
+.secure-password-field-content {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
 .secure-password-field-placeholder {
   color: var(--color-text-faint);
   letter-spacing: normal;
