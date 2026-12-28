@@ -1,9 +1,9 @@
 {
- "version": "e1949715fbe7",
+ "version": "c47bca99c641",
  "files": [
   [
    "./",
-   "l5YZ33TWXxo+DF4c70YgFWSMuRh8uWTiRNPGB8h5ibE="
+   "V1SjFD2irV3CPaJ+DrNJaEdor2iCsMnY+afLBQxxRAQ="
   ],
   [
    "./manifest.json",
@@ -39,7 +39,7 @@
   ],
   [
    "./src/app/bootApplication.js",
-   "eR5o34FjuAwD06sARHksjPJRg8iqjubuqBlalx5AwGo="
+   "SwwPwCHYEjjkQsYEpDUNg/dPma6FNNJgU30H3cH0G2M="
   ],
   [
    "./src/app/endUserSession.js",
@@ -422,12 +422,20 @@
    "OwGZDgEXOo7pyuuZSUW3CjzKclBMNt1wefpSzwSAq1w="
   ],
   [
+   "./src/indexedDbKeyValueStore/appPlaceTokenKey.js",
+   "8PRbxQUMwESGpSgJZIMSqcAsg6z8nKEkwlU+Ip94rl0="
+  ],
+  [
+   "./src/indexedDbKeyValueStore/changeValuesInOneTransaction.js",
+   "IrvQ7ntHvBZUyZvaLMHFUniwGRpKzTCpRXf9lg8Gz/8="
+  ],
+  [
    "./src/indexedDbKeyValueStore/clearAllEntriesInIndexedDbKeyValueStore.js",
    "WxgeEsU61nnUJPnB7zbZDtbh9KYOr1lIA0ESMtJA2+g="
   ],
   [
    "./src/indexedDbKeyValueStore/deleteValueByKeyFromIndexedDbKeyValueStore.js",
-   "UeO2YvTfBzz1aHKyXj1eW6bqG4dFz3qcP3fW+WZvgUk="
+   "jrPsEz/5XHIoP98U25zRc5lSDTcXxXai5ls0QpzmpyQ="
   ],
   [
    "./src/indexedDbKeyValueStore/getValueByKeyFromIndexedDbKeyValueStore.js",
@@ -446,8 +454,12 @@
    "Z41XQqix+ZSIHyiiOaeRePcRmbErc4BCBQro6/BpRpo="
   ],
   [
+   "./src/indexedDbKeyValueStore/replaceAppPlaceToken.js",
+   "YbD3279CHbGp01Zhz/6JioxGk7ZUGgCKtbHkv95h69A="
+  ],
+  [
    "./src/indexedDbKeyValueStore/setValueByKeyInIndexedDbKeyValueStore.js",
-   "9zCd+MO9MpRQC8UOIY8WrzRYSjsEoZ5RlM1ilYgEM+Q="
+   "9DCBfvflXdglr7awdlhSUcnTuj6wfyzyFjq468g2AD0="
   ],
   [
    "./src/jsonSchema/validateValueAgainstJsonSchemaSubset.js",
@@ -460,6 +472,34 @@
   [
    "./src/logging/installApplicationLogCaptureFromConsoleMethods.js",
    "CGO29er+w9qXMGGFRXcD4ezBKSvFYNd6O+Y2XzOGqY4="
+  ],
+  [
+   "./src/oneTab/appPlaceState.js",
+   "mJrMH41rlklSHOIAnsr+DVwF881ccwEqKpQ4CBmrhok="
+  ],
+  [
+   "./src/oneTab/buildSavingLockName.js",
+   "qzVqVhuUsBBXk60N/UknPsvQEKS8grBxdZuN44FW5i4="
+  ],
+  [
+   "./src/oneTab/checkWhetherThisTabMayRunApp.js",
+   "bwSnuhg5MvT7OEL510AcjKSHvi5Y/WfPCT7D2U2/8QA="
+  ],
+  [
+   "./src/oneTab/claimAppPlace.js",
+   "dFxb1zVmLYKudHWjmNj8EUt0pgN+nTNVOX1DCH4EG9w="
+  ],
+  [
+   "./src/oneTab/lockThisTab.js",
+   "10bMiS4qFeSu47Ah26boJ9X9ss3C+XbTDDoHGht8BlA="
+  ],
+  [
+   "./src/oneTab/oneTabTexts.json",
+   "XZkj1gFSFnAgkxZGZmX/HPph0KAr8ngLXqxDhoOKRZw="
+  ],
+  [
+   "./src/oneTab/requestLockWithinTime.js",
+   "pFjJiBreQshniOiSteBwUXFfeWyecoLAtApb9yVs+/U="
   ],
   [
    "./src/options/appOptions.json",
@@ -518,10 +558,6 @@
    "+m+fHmIHcboF1a/tik6E9yAaPiTe7el+tBXBhccaZFI="
   ],
   [
-   "./src/persistence/clearStashedIncomingEncryptedUserDataBlob.js",
-   "q/rMNF4v/1R+7f9RNOvcMdfpSowwqxv1J+uF9lVTAic="
-  ],
-  [
    "./src/persistence/createDefaultDeviceSpecificUserSettings.js",
    "OCzhZr1T12Kz2W6Y91pBVvelU0FGAPhMY2bX1tqqI9w="
   ],
@@ -532,10 +568,6 @@
   [
    "./src/persistence/decryptEncryptedUserDataRecordWithPasscode.js",
    "rsAzsXoyl+220WWQXyDoKGAXlvnX9tRsxWaVEnNxHhk="
-  ],
-  [
-   "./src/persistence/deleteDeviceSpecificUserSettings.js",
-   "cVMhVdHH0dTRs5eHZSH3FHqu2xTK8ZV4UCLFgTP7BI0="
   ],
   [
    "./src/persistence/detectAndIfPossibleMergeNewerGoogleDriveBackupBeforeUpload.js",
@@ -587,7 +619,7 @@
   ],
   [
    "./src/persistence/replaceStoredUserDataWithEncryptedRecord.js",
-   "uFECcHVNSPA9PqwDDkdWKqKQIQVKsA5LuZ4bhENi+iQ="
+   "5+10ebfo4gTLh2E4b4NEAy7zkO4vMYtgHBDKOnfM+24="
   ],
   [
    "./src/persistence/retrieveAndClearStashedIncomingEncryptedUserDataBlob.js",
@@ -595,11 +627,11 @@
   ],
   [
    "./src/persistence/runUserDataStorageTaskExclusively.js",
-   "qQM1DatwQLa+owoYX6z6sC+CGd+B/WFcBQmiesj+arY="
+   "hzNAmSkA0uWJjRL6LRmN6Vmzu9H52qQdcmOQigsTuYI="
   ],
   [
    "./src/persistence/saveDecryptedUserDataToIndexedDbWithPasscode.js",
-   "eqHhiRXhwZqrIQ3ShJ9CQVgENMEYttSNqCI3VZeyODI="
+   "klHPkAP63w5SFHZv/GhUKwXqb2BUfddYVucg1JqJE/c="
   ],
   [
    "./src/persistence/saveDeviceSpecificUserSettings.js",
@@ -607,7 +639,7 @@
   ],
   [
    "./src/persistence/saveImportedEncryptedUserDataToIndexedDb.js",
-   "id+8AdVRtnQdrcuJP7u0Ujh1jhqvjDS251/z6Tn7n+Q="
+   "eDuvptu1T2VP2WX6fvPQ0KdX+gi18//ebKiJ/evqn2U="
   ],
   [
    "./src/persistence/setEncryptedUserDataSessionPasscode.js",
@@ -627,7 +659,7 @@
   ],
   [
    "./src/persistence/wipeAllLocallyStoredUserData.js",
-   "uddM9GdFo3B+wahJs8kPZd862cP6aRVz7NbWHaAi1sA="
+   "fRpyN4vuyuz56XWxaWzX3NiJz8aPPbvUZprF6izE2kQ="
   ],
   [
    "./src/policy/cycleItems.json",
@@ -1047,7 +1079,7 @@
   ],
   [
    "./src/ui/views/connectViaGoogleDriveScreen/renderConnectViaGoogleDriveScreen.js",
-   "hFZDyt9vj7BiwZgrleyvlDRh970Jp2KNrYyPi+AkSWQ="
+   "804iQECwnxk5drk+wjdF5uaDHqWlErqRz7k8DkH1uS4="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildDefaultTemplatesStageContent.js",
@@ -1234,12 +1266,20 @@
    "0pfGvGNIFFH4FHlv0Ri77af4c6sMgG7YVUcZhaGZkpE="
   ],
   [
+   "./src/ui/views/otherTabScreen/otherTabScreen.css",
+   "p7DtHth9iJU3gVr26sUCPCCESq0NqNoZ7HUPeTYczak="
+  ],
+  [
+   "./src/ui/views/otherTabScreen/renderOtherTabScreen.js",
+   "WGaOGYZBb8eqUvnkxWRdKCXgcj50Ja3VuFCjmNN6PmM="
+  ],
+  [
    "./src/ui/views/passcodeCreationScreen/passcodeCreationScreen.css",
    "AoqWsO61D7QVH+IWnl3NiE0EbTWk1Jmi4AI4mQBMgbQ="
   ],
   [
    "./src/ui/views/passcodeCreationScreen/renderPasscodeCreationScreen.js",
-   "FANSyqMWSTh8n/sKt0ObBzjfiBc/KNwKFECs+0qvRJc="
+   "37pPr96AWGwVg6YFSAZq307pfwRLapWF680J3vVU0NA="
   ],
   [
    "./src/ui/views/privacyPolicyScreen/privacyPolicyScreen.css",

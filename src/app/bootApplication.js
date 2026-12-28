@@ -6,6 +6,8 @@
 // invokes — the router translates those into named-screen transitions
 // and re-mounts the right view.
 //
+// Before all that, the app makes sure that it is the only tab in use.
+//
 // The global menu's "Delete Local Files" wipe re-routes back to the
 // initial-decision flow so a wipe consistently lands the user at intro.
 // Service worker registration and the secure-keyboard tap-outside hook
@@ -49,6 +51,7 @@ import { decideInitialScreenBasedOnLocalDataPresence } from './applicationStateA
 import { endUserSession } from './endUserSession.js'
 import { routeToNamedScreen } from './applicationStateAndRouting/routeToNamedScreen.js'
 import { loadGoogleSignInScript } from '../auth/loadGoogleSignInScript.js'
+import { checkWhetherThisTabMayRunApp } from '../oneTab/checkWhetherThisTabMayRunApp.js'
 import { applyAppearance } from '../options/applyAppearance.js'
 import { readLockTimeoutMs } from '../options/readLockTimeoutMs.js'
 import { getDeviceSpecificUserSettings } from '../persistence/getDeviceSpecificUserSettings.js'
@@ -95,12 +98,11 @@ const SCREEN_RENDER_FUNCTIONS = {
 
 export async function bootApplication() {
   const rootElement = document.body
+  const applicationState = {}
+  if (!await checkWhetherThisTabMayRunApp(rootElement, { dropSession: () => endUserSession(applicationState) })) return
   const deviceSpecificSettings = await getDeviceSpecificUserSettings()
   applySecureKeyboardSettings(deviceSpecificSettings)
-
-  const applicationState = {
-    deviceSpecificSettings: deviceSpecificSettings
-  }
+  applicationState.deviceSpecificSettings = deviceSpecificSettings
 
   const routingState = createApplicationRoutingState()
 

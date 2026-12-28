@@ -4,18 +4,19 @@
 // and reconstitutes ArrayBuffers. Overwrites both 'user-salt' AND
 // 'user-data-encrypted' — the imported file's salt becomes the device
 // salt, and therefore the imported file's PIN becomes the device PIN.
-// Mirrors v1's saveEncryptedDataToIndexedDb. Two sequential `set` calls;
-// no transaction (parity with v1).
+// Mirrors v1's saveEncryptedDataToIndexedDb, but stores both or neither.
+//   changesWithIt: more changes that belong to the same transaction (see
+//                  changeValuesInOneTransaction)
 //
 // Input shape:
 //   { salt: number[], iv: number[], ciphertext: number[], version: number }
 
-import { setValueByKeyInIndexedDbKeyValueStore } from '../indexedDbKeyValueStore/setValueByKeyInIndexedDbKeyValueStore.js'
+import { changeValuesInOneTransaction } from '../indexedDbKeyValueStore/changeValuesInOneTransaction.js'
 
 const USER_SALT_KEY = 'user-salt'
 const ENCRYPTED_DATA_KEY = 'user-data-encrypted'
 
-export async function saveImportedEncryptedUserDataToIndexedDb(encryptedData) {
+export async function saveImportedEncryptedUserDataToIndexedDb(encryptedData, changesWithIt = []) {
   const saltBuffer = new Uint8Array(encryptedData.salt).buffer
   const storedRecord = {
     salt: saltBuffer,
@@ -24,6 +25,9 @@ export async function saveImportedEncryptedUserDataToIndexedDb(encryptedData) {
     version: encryptedData.version
   }
 
-  await setValueByKeyInIndexedDbKeyValueStore(USER_SALT_KEY, saltBuffer)
-  await setValueByKeyInIndexedDbKeyValueStore(ENCRYPTED_DATA_KEY, storedRecord)
+  await changeValuesInOneTransaction([
+    { key: USER_SALT_KEY, value: saltBuffer },
+    { key: ENCRYPTED_DATA_KEY, value: storedRecord },
+    ...changesWithIt
+  ])
 }

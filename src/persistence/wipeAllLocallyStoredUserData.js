@@ -4,21 +4,18 @@
 // profile made on this device would upload to the previous user's Drive.
 // Mirrors v1, where every wipe deleted the user data and the device settings.
 // The in-memory session is ended separately (src/app/endUserSession.js).
-// Exclusive, so a save already running finishes first and is wiped too.
+// Exclusive, so a save already running finishes first and is wiped too. All of it
+// or nothing.
 
-import { deleteValueByKeyFromIndexedDbKeyValueStore } from '../indexedDbKeyValueStore/deleteValueByKeyFromIndexedDbKeyValueStore.js'
-import { clearStashedIncomingEncryptedUserDataBlob } from './clearStashedIncomingEncryptedUserDataBlob.js'
-import { deleteDeviceSpecificUserSettings } from './deleteDeviceSpecificUserSettings.js'
+import { changeValuesInOneTransaction } from '../indexedDbKeyValueStore/changeValuesInOneTransaction.js'
+import { applySecureKeyboardSettings } from '../secureInput/secureKeyboardSettingsState.js'
 import { runUserDataStorageTaskExclusively } from './runUserDataStorageTaskExclusively.js'
 
-const USER_SALT_KEY = 'user-salt'
-const ENCRYPTED_DATA_KEY = 'user-data-encrypted'
+const USER_KEYS = ['user-data-encrypted', 'user-salt', 'toMerge', 'device-specific-user-settings']
 
 export function wipeAllLocallyStoredUserData() {
   return runUserDataStorageTaskExclusively(async function deleteAllStoredUserData() {
-    await deleteValueByKeyFromIndexedDbKeyValueStore(ENCRYPTED_DATA_KEY)
-    await deleteValueByKeyFromIndexedDbKeyValueStore(USER_SALT_KEY)
-    await clearStashedIncomingEncryptedUserDataBlob()
-    await deleteDeviceSpecificUserSettings()
+    await changeValuesInOneTransaction(USER_KEYS.map((oneKey) => ({ key: oneKey, isDeleted: true })))
+    applySecureKeyboardSettings(null)
   })
 }

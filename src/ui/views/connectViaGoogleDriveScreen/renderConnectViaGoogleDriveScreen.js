@@ -17,6 +17,7 @@ import { clearStoredGoogleDriveAccessTokenForContext } from '../../../auth/clear
 import { getDeviceSpecificUserSettings } from '../../../persistence/getDeviceSpecificUserSettings.js'
 import { listAllBodyTrackerDataFilesInGoogleDriveFolder } from '../../../googleDrive/listAllBodyTrackerDataFilesInGoogleDriveFolder.js'
 import { downloadGoogleDriveFileContentByFileId } from '../../../googleDrive/downloadGoogleDriveFileContentByFileId.js'
+import { runUserDataStorageTaskExclusively } from '../../../persistence/runUserDataStorageTaskExclusively.js'
 import { saveImportedEncryptedUserDataToIndexedDb } from '../../../persistence/saveImportedEncryptedUserDataToIndexedDb.js'
 import { renderGoogleSignInStep } from '../../widgets/googleSignInStep/renderGoogleSignInStep.js'
 import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
@@ -228,7 +229,7 @@ export function renderConnectViaGoogleDriveScreen(rootElement, applicationState,
       const accessToken = settings ? settings.googleDriveFileImportAccessToken : null
       const fileContentText = await downloadGoogleDriveFileContentByFileId(accessToken, driveFile.id)
       const encryptedRecord = JSON.parse(fileContentText)
-      await saveImportedEncryptedUserDataToIndexedDb(encryptedRecord)
+      await runUserDataStorageTaskExclusively(() => saveImportedEncryptedUserDataToIndexedDb(encryptedRecord))
       restoredUserData = encryptedRecord
     } catch (importError) {
       statusWindowElement.textContent = String(importError)

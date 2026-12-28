@@ -10,7 +10,7 @@
 //   { salt: ArrayBuffer, iv: ArrayBuffer, ciphertext: ArrayBuffer, version: number }
 
 import { getValueByKeyFromIndexedDbKeyValueStore } from '../indexedDbKeyValueStore/getValueByKeyFromIndexedDbKeyValueStore.js'
-import { setValueByKeyInIndexedDbKeyValueStore } from '../indexedDbKeyValueStore/setValueByKeyInIndexedDbKeyValueStore.js'
+import { changeValuesInOneTransaction } from '../indexedDbKeyValueStore/changeValuesInOneTransaction.js'
 import { generateRandomEncryptionSalt } from '../encryption/generateRandomEncryptionSalt.js'
 import { deriveAesGcmKeyFromUserPasscodeAndSalt } from '../encryption/deriveAesGcmKeyFromUserPasscodeAndSalt.js'
 import { encryptUserDataPlaintextWithDerivedAesGcmKey } from '../encryption/encryptUserDataPlaintextWithDerivedAesGcmKey.js'
@@ -20,13 +20,7 @@ const ENCRYPTED_DATA_KEY = 'user-data-encrypted'
 
 export async function saveDecryptedUserDataToIndexedDbWithPasscode(userData, passcode) {
   const existingSaltBuffer = await getValueByKeyFromIndexedDbKeyValueStore(USER_SALT_KEY)
-  let salt
-  if (!existingSaltBuffer) {
-    salt = generateRandomEncryptionSalt()
-    await setValueByKeyInIndexedDbKeyValueStore(USER_SALT_KEY, salt.buffer)
-  } else {
-    salt = new Uint8Array(existingSaltBuffer)
-  }
+  const salt = existingSaltBuffer ? new Uint8Array(existingSaltBuffer) : generateRandomEncryptionSalt()
 
   const derivedKey = await deriveAesGcmKeyFromUserPasscodeAndSalt(passcode, salt)
 
@@ -43,5 +37,8 @@ export async function saveDecryptedUserDataToIndexedDbWithPasscode(userData, pas
     version: userData.schemaVersion
   }
 
-  await setValueByKeyInIndexedDbKeyValueStore(ENCRYPTED_DATA_KEY, storedRecord)
+  await changeValuesInOneTransaction([
+    ...(existingSaltBuffer ? [] : [{ key: USER_SALT_KEY, value: salt.buffer }]),
+    { key: ENCRYPTED_DATA_KEY, value: storedRecord }
+  ])
 }

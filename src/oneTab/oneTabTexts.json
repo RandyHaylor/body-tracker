@@ -1,0 +1,9 @@
+{
+  "alreadyOpen": "Body Tracker is already open in another tab.",
+  "useItHere": "Use it here",
+  "whatHappensToOtherTab": "The other tab will be locked. Anything not saved there is lost.",
+  "waitingForOtherTab": "Waiting for the other tab to finish saving…",
+  "thisTabWasLocked": "This tab was locked because Body Tracker is now used in another tab.",
+  "lastChangeWasNotSaved": "The last change in this tab was not saved.",
+  "browserIsTooOld": "Body Tracker can't keep your data safe in this browser. Update your browser, then open Body Tracker again."
+}

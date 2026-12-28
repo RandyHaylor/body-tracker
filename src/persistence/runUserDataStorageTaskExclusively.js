@@ -3,11 +3,12 @@
 // neither can overwrite the other's result. Resolves or rejects with the
 // task's own outcome; a failed task does not block later ones. A task must
 // not call this function itself (it would wait for itself forever).
+// The lock is the browser's, so that another tab can wait until all tasks that
+// were begun here are finished (see src/oneTab/appPlaceState.js).
 
-let previousTaskSettled = Promise.resolve()
+import { appPlaceState } from '../oneTab/appPlaceState.js'
+import { buildSavingLockName } from '../oneTab/buildSavingLockName.js'
 
 export function runUserDataStorageTaskExclusively(storageTask) {
-  const taskOutcome = previousTaskSettled.then(storageTask)
-  previousTaskSettled = taskOutcome.catch(function ignoreFailureForNextTask() {})
-  return taskOutcome
+  return navigator.locks.request(buildSavingLockName(appPlaceState.token), () => storageTask())
 }

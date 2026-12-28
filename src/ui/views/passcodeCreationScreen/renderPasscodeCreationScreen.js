@@ -14,6 +14,7 @@ import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecu
 import {
   getActiveSecureFieldRegistration, setActiveSecureFieldRegistration, subscribeToActiveSecureFieldChanges
 } from '../../../secureInput/secureInputActiveFieldRegistry.js'
+import { runUserDataStorageTaskExclusively } from '../../../persistence/runUserDataStorageTaskExclusively.js'
 import { saveDecryptedUserDataToIndexedDbWithPasscode } from '../../../persistence/saveDecryptedUserDataToIndexedDbWithPasscode.js'
 import { setEncryptedUserDataSessionPasscode } from '../../../persistence/setEncryptedUserDataSessionPasscode.js'
 import { renderPasscodeStrengthMeter } from '../../widgets/passcodeStrengthMeter/renderPasscodeStrengthMeter.js'
@@ -272,7 +273,7 @@ export function renderPasscodeCreationScreen(rootElement, applicationState, even
     if (finalReentryText !== chosenPasscodeText || chosenPasscodeText.length === 0) return
     if (acknowledgeButtonElement) acknowledgeButtonElement.disabled = true
     const freshEmptyUserData = buildFreshEmptyUserDataRecord()
-    await saveDecryptedUserDataToIndexedDbWithPasscode(freshEmptyUserData, chosenPasscodeText)
+    await runUserDataStorageTaskExclusively(() => saveDecryptedUserDataToIndexedDbWithPasscode(freshEmptyUserData, chosenPasscodeText))
     setEncryptedUserDataSessionPasscode(chosenPasscodeText)
     firstPasscodeField.clearBuffer()
     confirmPasscodeField.clearBuffer()

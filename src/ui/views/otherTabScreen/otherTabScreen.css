@@ -1,0 +1,57 @@
+.bt-other-tab-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 1.25rem;
+  overflow-y: auto;
+  padding: 2rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.bt-other-tab-screen > * {
+  max-width: 320px;
+  margin: 0;
+}
+
+.bt-other-tab-screen-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.bt-other-tab-screen-note {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.bt-other-tab-screen-problem {
+  color: var(--color-danger);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.bt-other-tab-screen-button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem 1.25rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 2rem;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bt-other-tab-screen-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
