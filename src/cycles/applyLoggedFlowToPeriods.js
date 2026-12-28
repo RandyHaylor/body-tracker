@@ -5,7 +5,8 @@
 //   markWasTakenOff: the user just took "Not part of a period" off it.
 // Returns { periods, breaks, cycleEntries, bleedingToAskAbout, cycleToAskAbout,
 // missedPeriodsToAskAbout (see addConfirmedPeriod) }:
-//   - Flow that goes on belongs to the period it touches.
+//   - Flow within the normal length of a period belongs to it, and so does flow that
+//     goes on after that. A last day the user set does not move for it.
 //   - New flow that fits the cycle (see checkWhetherPeriodStartFits) adds a period
 //     without asking. If the cycle before it was unusual, cycleToAskAbout says
 //     so (see findUnusualCycleToAskAbout).
@@ -18,6 +19,7 @@ import { adjustPeriodsToLoggedFlow } from './adjustPeriodsToLoggedFlow.js'
 import { attachRecordedBreaks } from './attachRecordedBreaks.js'
 import { checkWhetherDateSpansTouch } from './checkWhetherDateSpansTouch.js'
 import { checkWhetherPeriodStartFits } from './checkWhetherPeriodStartFits.js'
+import { findLastDayFlowBelongsToPeriod } from './findLastDayFlowBelongsToPeriod.js'
 import { findUnusualCycleToAskAbout } from './findUnusualCycleToAskAbout.js'
 import { groupDatesIntoBleedings } from './groupDatesIntoBleedings.js'
 import { listFlowDatesFromCycleEntries } from './listFlowDatesFromCycleEntries.js'
@@ -26,9 +28,10 @@ import { markFlowAsNotPartOfPeriod } from './markFlowAsNotPartOfPeriod.js'
 
 export function applyLoggedFlowToPeriods(cycle, cycleEntries, savedEntry, { markWasTakenOff = false } = {}) {
   const flowDates = listFlowDatesFromCycleEntries(cycleEntries, cycle.id)
+  const { usualPeriodLengthDays } = cycle.setupAnswers || {}
   const adjustedCycle = {
     ...attachRecordedBreaks(cycle, cycleEntries),
-    periods: adjustPeriodsToLoggedFlow(cycle.periods, flowDates, (cycle.setupAnswers || {}).usualPeriodLengthDays),
+    periods: adjustPeriodsToLoggedFlow(cycle.periods, flowDates, usualPeriodLengthDays),
     breaks: cycle.breaks || []
   }
   const { periods, breaks } = adjustedCycle
@@ -39,7 +42,9 @@ export function applyLoggedFlowToPeriods(cycle, cycleEntries, savedEntry, { mark
   const bleeding = groupDatesIntoBleedings(flowDates)
     .find((oneBleeding) => savedFlowDates[0] >= oneBleeding.startDate && savedFlowDates[0] <= oneBleeding.endDate)
   const touchesBleeding = (oneSpan) => checkWhetherDateSpansTouch(oneSpan, bleeding)
-  if (periods.some(touchesBleeding)) return nothingToAsk
+  const isWithinLengthOf = ({ startDate, isPredicted }) => !isPredicted && bleeding.startDate >= startDate
+    && bleeding.startDate <= findLastDayFlowBelongsToPeriod(startDate, usualPeriodLengthDays)
+  if (periods.some((onePeriod) => touchesBleeding(onePeriod) || isWithinLengthOf(onePeriod))) return nothingToAsk
   if (!markWasTakenOff && listNotPeriodSpans(cycleEntries, cycle.id).some(touchesBleeding)) {
     return { ...nothingToAsk, cycleEntries: markFlowAsNotPartOfPeriod(cycleEntries, cycle.id, bleeding, true) }
   }

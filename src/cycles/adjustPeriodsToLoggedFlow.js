@@ -6,14 +6,14 @@
 //   - A found date follows the flow: it moves out when flow goes on, and in when
 //     that flow is deleted. A period with no flow left and no date set by the
 //     user is dropped.
-//   - A start the user entered without any flow logged takes in flow within the
-//     usual period length: unlogged days in between are not flow-free days.
+//   - Flow within the normal length of a period belongs to it: days with nothing
+//     logged in between are not flow-free days (see findLastDayFlowBelongsToPeriod).
 //   - A stored prediction stays as it is, until flow is logged on it: then it is
 //     a real period. It goes when no known period follows it any more.
 // Never adds a period.
 
-import { addCalendarDaysToDateString } from './addCalendarDaysToDateString.js'
 import { checkWhetherDateSpansTouch } from './checkWhetherDateSpansTouch.js'
+import { findLastDayFlowBelongsToPeriod } from './findLastDayFlowBelongsToPeriod.js'
 import { keepPeriodsApart } from './keepPeriodsApart.js'
 
 function adjustOnePeriod(period, availableFlowDates, usualPeriodLengthDays) {
@@ -31,14 +31,8 @@ function adjustOnePeriod(period, availableFlowDates, usualPeriodLengthDays) {
 
   if (!startIsSetByUser && flowDatesInside.length > 0) startDate = flowDatesInside[0]
   if (!endIsSetByUser) {
-    if (flowDatesInside.length > 0) {
-      endDate = flowDatesInside[flowDatesInside.length - 1]
-    } else {
-      endDate = startDate
-      const usualEndDate = addCalendarDaysToDateString(startDate, (usualPeriodLengthDays || 1) - 1)
-      const firstFlowDate = availableFlowDates.find((oneDate) => oneDate > startDate && oneDate <= usualEndDate)
-      if (firstFlowDate) endDate = firstFlowDate
-    }
+    const lastDay = findLastDayFlowBelongsToPeriod(startDate, usualPeriodLengthDays)
+    endDate = [startDate, ...flowDatesInside, ...availableFlowDates.filter((oneDate) => oneDate > startDate && oneDate <= lastDay)].sort().pop()
     for (const oneDate of availableFlowDates) {
       if (oneDate > endDate && checkWhetherDateSpansTouch({ startDate, endDate }, { startDate: oneDate, endDate: oneDate })) endDate = oneDate
     }

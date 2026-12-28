@@ -57,6 +57,15 @@
       "verified": true
     },
     {
+      "id": "figo-2018-normal-limits",
+      "title": "Normal Menstrual Parameters, based on the FIGO systems for normal and abnormal uterine bleeding, 2018 revisions",
+      "organization": "FIGO, as printed in the Merck Manual",
+      "url": "https://www.merckmanuals.com/professional/multimedia/table/normal-menstrual-parameters",
+      "quote": "≤ 8 days of bleeding per cycle",
+      "accessed": "2026-12-28",
+      "verified": true
+    },
+    {
       "id": "figo-regularity-by-age",
       "title": "Contemporary evaluation of women and girls with abnormal uterine bleeding: FIGO Systems 1 and 2",
       "organization": "FIGO",

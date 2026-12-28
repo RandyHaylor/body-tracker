@@ -45,12 +45,24 @@
       "id": "menstrual.period.maximumGapDays",
       "version": 1,
       "status": "sourced",
-      "description": "Flow belongs to the same period over a gap of at most this many days without flow.",
+      "description": "Flow belongs to the same period over a gap of at most this many days without flow. Within the normal length of a period, see menstrual.period.normalMaximumLengthDays.",
       "values": {
         "days": 1
       },
       "referenceIds": [
         "apple-womens-health-study-2023"
+      ]
+    },
+    {
+      "id": "menstrual.period.normalMaximumLengthDays",
+      "version": 1,
+      "status": "sourced",
+      "description": "Flow up to this day of a period, counted from its first day, belongs to it without asking, also after days with nothing logged. A longer usual period length entered in setup counts instead. 8 days is FIGO's upper limit for normal bleeding; using it for this was decided by the user, 2026-12-28.",
+      "values": {
+        "days": 8
+      },
+      "referenceIds": [
+        "figo-2018-normal-limits"
       ]
     },
     {
