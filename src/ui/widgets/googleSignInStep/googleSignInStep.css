@@ -1,5 +1,11 @@
 .bt-google-sign-in-step:empty { display: none; }
 
+/* In the overlay for signing in again, as wide as its Cancel button. */
+.bt-confirmation-overlay-content .bt-google-sign-in-step {
+  width: 100%;
+  max-width: 280px;
+}
+
 .bt-google-sign-in-step-button {
   width: 100%;
   padding: 0.9rem 1rem;

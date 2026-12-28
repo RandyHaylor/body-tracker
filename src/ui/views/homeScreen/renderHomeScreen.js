@@ -12,7 +12,9 @@
 //     onDefaultTemplatesRequested?: () => void,
 //     onTrackCycleRequested?: () => void, asked for when there is no cycle yet
 //     onAppMenuOpenRequested?: () => void,
-//     onDataStatusTapped?: () => void
+//     onDataStatusTapped?: () => void,
+//     onGoogleSignInRequested?: () => void, the sign-in for Drive ran out
+//     onBackupRetryRequested?: () => void, the latest Drive backup failed
 //   }
 
 import { renderBouncingBubble } from '../../widgets/bouncingBubble/renderBouncingBubble.js'
@@ -66,10 +68,10 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
       ),
       googleDriveBackupStatus: getGoogleDriveBackupStatus()
     }, {
-      onBackupProblemTapped() {
-        if (eventCallbacks && typeof eventCallbacks.onUserChoseToConfigureGoogleDriveBackup === 'function') {
-          eventCallbacks.onUserChoseToConfigureGoogleDriveBackup()
-        }
+      onBackupProblemTapped(backupStatus) {
+        if (backupStatus === 'sign_in_needed') eventCallbacks?.onGoogleSignInRequested?.()
+        else if (backupStatus === 'failed') eventCallbacks?.onBackupRetryRequested?.()
+        else eventCallbacks?.onUserChoseToConfigureGoogleDriveBackup?.()
       },
       onDataStatusTapped() {
         if (eventCallbacks && typeof eventCallbacks.onDataStatusTapped === 'function') eventCallbacks.onDataStatusTapped()

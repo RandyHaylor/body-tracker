@@ -1,9 +1,11 @@
 // Port of v1 signIn(GoogleDriveContext.EnablingDriveSync, true) from
 // src/persistence/googleDriveConnectionManager.ts. Persists the access
-// token under googleDriveAutoSyncAccessToken and ALWAYS forces
+// token under googleDriveAutoSyncAccessToken and forces
 // prompt:'select_account' so users binding a device to ongoing sync
 // must explicitly pick the Google account (privacy stance documented
 // in docs/auth/scopes-and-client-id.md section 3).
+// isSigningInAgain: sync is already on and only the token ran out. An empty
+// prompt asks only what Google needs to ask.
 
 import {
   GOOGLE_OAUTH_CLIENT_ID,
@@ -17,7 +19,7 @@ import { createDefaultDeviceSpecificUserSettings } from '../persistence/createDe
 // Google's script must be loaded (see loadGoogleSignInScript). Resolves to
 // whether the user signed in; rejects with popupIsBlocked when the browser
 // blocked the sign-in window.
-export function signInWithGoogleForEnablingDriveSyncContext() {
+export function signInWithGoogleForEnablingDriveSyncContext({ isSigningInAgain = false } = {}) {
   return new Promise((resolve, reject) => {
     const tokenClient = globalThis.google.accounts.oauth2.initTokenClient({
       client_id: GOOGLE_OAUTH_CLIENT_ID,
@@ -29,16 +31,25 @@ export function signInWithGoogleForEnablingDriveSyncContext() {
       },
       callback: async (tokenResponse) => {
         if (tokenResponse && tokenResponse.access_token) {
-          const existing = await getDeviceSpecificUserSettings();
-          const settings = existing || createDefaultDeviceSpecificUserSettings();
-          settings.googleDriveAutoSyncAccessToken = tokenResponse.access_token;
-          await saveDeviceSpecificUserSettings(settings);
-          resolve(true);
+          try {
+            const existing = await getDeviceSpecificUserSettings();
+            // Deleted while Google's window was open: nothing to sign in for.
+            if (isSigningInAgain && !existing) {
+              resolve(false);
+              return;
+            }
+            const settings = existing || createDefaultDeviceSpecificUserSettings();
+            settings.googleDriveAutoSyncAccessToken = tokenResponse.access_token;
+            await saveDeviceSpecificUserSettings(settings);
+            resolve(true);
+          } catch (storageError) {
+            reject(storageError);
+          }
         } else {
           resolve(false);
         }
       }
     });
-    tokenClient.requestAccessToken({ prompt: 'select_account' });
+    tokenClient.requestAccessToken({ prompt: isSigningInAgain ? '' : 'select_account' });
   });
 }

@@ -1,8 +1,11 @@
 // AUTHORIZED: multiple exports around one private piece of module state, the
 // state cell pattern of src/logging/applicationLogEntryStoreState.js.
 //
-// Outcome of the latest automatic Drive backup:
+// Whether Drive backups work, from the latest backup or the latest check of the
+// Google sign-in (src/app/checkGoogleDriveSignIn.js):
 //   'ok' | 'failed' | 'sign_in_needed' | 'passcode_mismatch'
+//   'checking'       the answer is not there yet
+//   'no_connection'  Google gave no answer, so it is not known
 // Subscribers are told after every attempt, even if the status is unchanged,
 // because a finished upload also changes the export status on home.
 

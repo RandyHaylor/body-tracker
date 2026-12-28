@@ -1,10 +1,12 @@
 /* One row, each status right after its name. On a narrow phone the names take
-   two lines, so a status never moves away from its name. */
+   two lines, so a status never moves away from its name. Always as high as a
+   status of two lines, so Home does not move when the status changes. */
 .bt-unsaved-data-warning-bar-row {
   display: flex;
   align-items: center;
   gap: 0.25rem;
   min-width: 0;
+  min-height: 1.25rem;
 }
 
 .bt-unsaved-data-warning-bar-google-drive-sync-label,
@@ -36,8 +38,14 @@
   color: var(--color-danger);
 }
 
+.bt-unsaved-data-warning-bar-google-drive-sync-state--not-known {
+  color: var(--color-text-status-label);
+}
+
 .bt-unsaved-data-warning-bar-google-drive-sync-state--problem {
   max-width: 7rem;
+  /* The space around the words takes no height in the row. */
+  margin: calc(-0.2rem - 1px) 0;
   padding: 0.2rem 0.4rem;
   border: 1px solid var(--color-danger);
   border-radius: 2rem;

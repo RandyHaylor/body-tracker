@@ -1,7 +1,9 @@
 // Persistent top-right status pill summarising Google Drive sync state and the
 // most-recent export status. Mirrors v1 UnsavedDataWarningBar.vue, plus (v2)
 // a tappable notice when the latest automatic Drive backup did not work
-// (applicationState.googleDriveBackupStatus). A tap on the export status calls
+// (applicationState.googleDriveBackupStatus); a tap on it calls
+// eventCallbacks.onBackupProblemTapped(status). ENABLED shows only when backups
+// can work: until that is known, it says so. A tap on the export status calls
 // eventCallbacks.onDataStatusTapped. The render is async because it reads
 // `checkWhetherUserDataHasUnsavedChangesSinceLastExport` and the device
 // settings store. Display logic mirrors v1 lines 32-40 verbatim.
@@ -40,6 +42,10 @@ const BACKUP_PROBLEM_LABEL_TEXTS = {
   sign_in_needed: 'SIGN IN AGAIN',
   passcode_mismatch: 'NEWER BACKUP HAS OTHER PASSCODE'
 }
+const NOT_KNOWN_LABEL_TEXTS = {
+  checking: 'CHECKING…',
+  no_connection: 'NO CONNECTION'
+}
 
 export async function renderUnsavedDataWarningBar(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
@@ -75,19 +81,24 @@ export async function renderUnsavedDataWarningBar(rootElement, applicationState,
   const backupProblemLabelText = googleDriveSyncEnabled
     ? BACKUP_PROBLEM_LABEL_TEXTS[stateToUse.googleDriveBackupStatus]
     : undefined
+  const notKnownLabelText = googleDriveSyncEnabled
+    ? NOT_KNOWN_LABEL_TEXTS[stateToUse.googleDriveBackupStatus]
+    : undefined
   const syncStateElement = ownerDocument.createElement(backupProblemLabelText ? 'button' : 'span')
   syncStateElement.className =
     'bt-unsaved-data-warning-bar-google-drive-sync-state ' +
     (backupProblemLabelText
       ? 'bt-unsaved-data-warning-bar-google-drive-sync-state--problem'
+      : notKnownLabelText
+      ? 'bt-unsaved-data-warning-bar-google-drive-sync-state--not-known'
       : googleDriveSyncEnabled
       ? 'bt-unsaved-data-warning-bar-google-drive-sync-state--enabled'
       : 'bt-unsaved-data-warning-bar-google-drive-sync-state--disabled')
-  syncStateElement.textContent = backupProblemLabelText || (googleDriveSyncEnabled ? 'ENABLED' : 'DISABLED')
+  syncStateElement.textContent = backupProblemLabelText || notKnownLabelText || (googleDriveSyncEnabled ? 'ENABLED' : 'DISABLED')
   if (backupProblemLabelText) {
     syncStateElement.type = 'button'
     syncStateElement.addEventListener('click', function handleBackupProblemTapped() {
-      if (eventCallbacks && typeof eventCallbacks.onBackupProblemTapped === 'function') eventCallbacks.onBackupProblemTapped()
+      if (eventCallbacks && typeof eventCallbacks.onBackupProblemTapped === 'function') eventCallbacks.onBackupProblemTapped(stateToUse.googleDriveBackupStatus)
     })
   }
   rowElement.appendChild(syncStateElement)

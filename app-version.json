@@ -1,5 +1,5 @@
 {
- "version": "c47bca99c641",
+ "version": "57102504fa01",
  "files": [
   [
    "./",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "9oZXPKJvILDltdFYLZKnXQcRnZGt+WGdWXeC2aTmMoI="
+   "KG1DuFPUbneLCarPqLb2uSDDZKi+LcyBV5rBRsT9mKY="
   ],
   [
    "./src/app/backUpUserDataToGoogleDriveInBackground.js",
@@ -40,6 +40,10 @@
   [
    "./src/app/bootApplication.js",
    "SwwPwCHYEjjkQsYEpDUNg/dPma6FNNJgU30H3cH0G2M="
+  ],
+  [
+   "./src/app/checkGoogleDriveSignIn.js",
+   "NDc7kHehbKZ40jC02lvt2lXjT205Mnl+/w43WiH4/+c="
   ],
   [
    "./src/app/endUserSession.js",
@@ -67,7 +71,7 @@
   ],
   [
    "./src/auth/signInWithGoogleForEnablingDriveSyncContext.js",
-   "22hbH0m7VZ3fV7BkMXpX2eCJ7C0w/jbc99hTFAnDzbQ="
+   "E4YH6q2QlF7yTU4HaaJYW6IZR/kU4nKbeIbrfkj6btA="
   ],
   [
    "./src/auth/signInWithGoogleForImportingNewUserContext.js",
@@ -330,6 +334,10 @@
    "pfvyXN19lO498BlLlOXhpbx6PyZfOitRjQnTmnnWZPs="
   ],
   [
+   "./src/googleDrive/askWhetherGoogleDriveAcceptsToken.js",
+   "OAD9BP/bDePLfDJ0QUWD+MzsDTtO6cntaRdBEy2JEgU="
+  ],
+  [
    "./src/googleDrive/buildEncryptedUserDataBackupFileName.js",
    "+Ycc6+z6+4YAevuHwkV4JCsjzEvQLhbBviErPoXAHU0="
   ],
@@ -351,7 +359,7 @@
   ],
   [
    "./src/googleDrive/googleDriveBackupStatusState.js",
-   "N68Hd3TpqyntGZw/aYPo4fZNuF3CeQ/hc2MMwUpuDME="
+   "kYZf8HPv26cpSRdsZzhNn3ZRopKM4bEcayFfiTgSJcM="
   ],
   [
    "./src/googleDrive/listAllBodyTrackerDataFilesInGoogleDriveFolder.js",
@@ -1223,7 +1231,7 @@
   ],
   [
    "./src/ui/views/homeScreen/renderHomeScreen.js",
-   "iTAOhzylPxBueAjhxX0WjyeTsg6rnn8KQs0sIh0LNaE="
+   "zWKMs7PP+2qKlH2GmhEDa9fwx5aTwMmOuDsEcJTLrBk="
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/importEncryptedFileScreen.css",
@@ -1495,7 +1503,7 @@
   ],
   [
    "./src/ui/widgets/googleSignInStep/googleSignInStep.css",
-   "jf4wAQfpjUKgZ7uwYarFWZsGu3Z/BNO7UMBuKO00TBA="
+   "FthKlSM+2/cJlhzkVxG6L/TxWvqRQqw8/cZAZAXZixc="
   ],
   [
    "./src/ui/widgets/googleSignInStep/renderGoogleSignInStep.js",
@@ -1622,6 +1630,10 @@
    "T+jaRx8UqyBZygMVsexfilL47Yc2avv3YrKyWsKLw8I="
   ],
   [
+   "./src/ui/widgets/signInAgainOverlay/renderSignInAgainOverlay.js",
+   "UNc9dprXl3Ap/GZbmFi8kL0/IlARFfjy1JUS7BqLxP8="
+  ],
+  [
    "./src/ui/widgets/sourceNumbers/createSourceNumbers.js",
    "uGg6a1NSNJprajCtLXrM3MPJTUtNHYlwW1wcR56ImSI="
   ],
@@ -1683,11 +1695,11 @@
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/renderUnsavedDataWarningBar.js",
-   "0n+gsfD7U4XVULAtDzvjdqNGzq87il9mHhBF2tyWXDc="
+   "FSX54Z+Z4sBJGkZMvc4rn1moJwkZt4rVFeBFCjKp7S8="
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/unsavedDataWarningBar.css",
-   "nAO12Ltt+xwtCDV0HxUF+lijio4tjQDcDI6jJEYzl60="
+   "fyfVH7dPyqNXxiZh3QscHhktv8gEE4CYKVQcck7zycE="
   ],
   [
    "./src/ui/widgets/unusualCycleQuestion/renderUnusualCycleQuestion.js",

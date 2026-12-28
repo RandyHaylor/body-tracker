@@ -27,6 +27,10 @@ import { endUserSession } from '../endUserSession.js'
 import { disableGoogleDriveSync } from '../../persistence/disableGoogleDriveSync.js'
 import { runUserDataStorageTaskExclusively } from '../../persistence/runUserDataStorageTaskExclusively.js'
 import { backUpUserDataToGoogleDriveInBackground } from '../backUpUserDataToGoogleDriveInBackground.js'
+import { checkGoogleDriveSignIn } from '../checkGoogleDriveSignIn.js'
+import { setGoogleDriveBackupStatus } from '../../googleDrive/googleDriveBackupStatusState.js'
+import { signInWithGoogleForEnablingDriveSyncContext } from '../../auth/signInWithGoogleForEnablingDriveSyncContext.js'
+import { renderSignInAgainOverlay } from '../../ui/widgets/signInAgainOverlay/renderSignInAgainOverlay.js'
 import { formatMergeReport } from '../../ui/formatting/formatMergeReport.js'
 import { renderOpenEntriesPopOver } from '../../ui/widgets/openEntriesPopOver/renderOpenEntriesPopOver.js'
 import { renderInfoMessageOverlay } from '../../ui/widgets/infoMessageOverlay/renderInfoMessageOverlay.js'
@@ -258,6 +262,25 @@ function startGoogleDriveBackupInBackground(context, moreOptions = {}) {
   })
 }
 
+// Asked for on Home. Uploads even without new changes: the Google account that was
+// just signed in to may have no copy yet. Sync stays on, whatever comes of it.
+function backUpToGoogleDriveNow(context) {
+  if (!context.applicationState.userData) return
+  setGoogleDriveBackupStatus('checking')
+  startGoogleDriveBackupInBackground(context, { uploadEvenIfAlreadyBackedUp: true })
+}
+
+function signInToGoogleAgainThenBackUp(context) {
+  renderSignInAgainOverlay(context.mountElement, {
+    requestSignIn: () => signInWithGoogleForEnablingDriveSyncContext({ isSigningInAgain: true })
+  }, {
+    async onSignedIn() {
+      await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
+      backUpToGoogleDriveNow(context)
+    }
+  })
+}
+
 // The data of a file takes the place of the stored data, and its passcode opens
 // the app from then on. Rejects, with nothing changed, when that does not work.
 async function replaceDataWithFileThenGoHome(context, encryptedRecord, passcode) {
@@ -454,6 +477,7 @@ const SCREEN_DISPATCH_TABLE = {
   login: function dispatchLogin(context) {
     context.renderFunctions.renderLoginScreen(context.mountElement, context.applicationState, {
       onLoginCompleted(decryptedUserData) {
+        checkGoogleDriveSignIn()
         populateApplicationStateWithDecryptedUserData(context.applicationState, decryptedUserData)
         context.transitionToScreen('home', { decryptedUserData })
       },
@@ -502,6 +526,7 @@ const SCREEN_DISPATCH_TABLE = {
   lock: function dispatchLock(context) {
     context.renderFunctions.renderLockScreen(context.mountElement, context.applicationState, {
       onUnlockSucceeded() {
+        checkGoogleDriveSignIn()
         const { returnTo = { screenName: 'home', transitionParameters: {} } } = context.transitionParameters
         context.transitionToScreen(returnTo.screenName, returnTo.transitionParameters)
       },
@@ -526,6 +551,7 @@ const SCREEN_DISPATCH_TABLE = {
             context.transitionToScreen('login', {})
             return
           }
+          checkGoogleDriveSignIn()
           populateApplicationStateWithDecryptedUserData(context.applicationState, decryptedUserData)
           context.transitionToScreen('home', { decryptedUserData })
         } catch (decryptionError) {
@@ -996,6 +1022,7 @@ const SCREEN_DISPATCH_TABLE = {
     })
   },
   home: function dispatchHome(context) {
+    checkGoogleDriveSignIn({ onlyIfAnswerIsOld: true })
     const homeScreenState = Object.assign({}, context.applicationState, {
       cycleWidgets: buildCycleWidgetsForTodayFromApplicationState(context.applicationState),
       menuWasJustClosed: Boolean(context.transitionParameters.menuWasJustClosed)
@@ -1024,6 +1051,8 @@ const SCREEN_DISPATCH_TABLE = {
       onTrackCycleRequested() { trackCycleThenSetUp(context) },
       onAppMenuOpenRequested() { context.transitionToScreen('appMenu', { menuWasJustOpened: true }) },
       onUserChoseToConfigureGoogleDriveBackup() { context.transitionToScreen('enableGoogleDriveSync', {}) },
+      onGoogleSignInRequested() { signInToGoogleAgainThenBackUp(context) },
+      onBackupRetryRequested() { backUpToGoogleDriveNow(context) },
       onDataStatusTapped() {
         context.transitionToScreen('exportDataHelp', { returnTo: { screenName: 'home', transitionParameters: {} } })
       }
