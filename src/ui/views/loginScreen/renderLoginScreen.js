@@ -33,6 +33,7 @@ import { recognizeStoredUserData } from '../../../persistence/recognizeStoredUse
 import { checkWhetherLocalEncryptedUserDataExists } from '../../../persistence/checkWhetherLocalEncryptedUserDataExists.js'
 import { renderOverwriteExistingLocalUserDataWarningOverlay } from '../../widgets/overwriteWarningOverlay/renderOverwriteExistingLocalUserDataWarningOverlay.js'
 import { KEY_PROBLEM_TEXTS } from '../../keyProblemTexts.js'
+import { renderAppTitle } from '../../widgets/appTitle/renderAppTitle.js'
 import { createWrongPasscodeAnnouncer } from '../../widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js'
 import { logStep } from '../../../logging/logStep.js'
 import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
@@ -93,6 +94,9 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
   optionsListContainer.className = 'bt-login-screen-options-list bt-non-displacing-scrollbar'
   screenContainer.appendChild(optionsListContainer)
   const uninstallAutoHidingScrollbarOnLoginOptionsList = installAutoHidingScrollbarBehaviorOnElement(optionsListContainer)
+
+  // Scrolls with the choices, so it takes no room from them while typing.
+  renderAppTitle(optionsListContainer)
 
   // --- New Local User ---
   const createLocalUserButton = ownerDocument.createElement('button')

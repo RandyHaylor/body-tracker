@@ -1,9 +1,9 @@
 {
- "version": "f7e950abc66c",
+ "version": "7fd60a2bf969",
  "files": [
   [
    "./",
-   "7Eayezje4k43XLKK+KV4v6mzzpnlc+kpoJLOicLvqZg="
+   "QvK7thyLqXYhPPyNA62P47crqJjS/aAaUW1BNzMYhJk="
   ],
   [
    "./manifest.json",
@@ -1395,7 +1395,7 @@
   ],
   [
    "./src/styles/main.css",
-   "HpSunKxDlsRzKHH/65VbvaFEwtpCeZrnoDoEHGxNwg8="
+   "mgvCQlDc4uSuz8O7gPAiBcKQXyXwp3iKrjRcYtLN4Oo="
   ],
   [
    "./src/temperature/convertTemperature.js",
@@ -1707,7 +1707,7 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
-   "UgH7I6h/GRh6DA2GlV8dwW/HfpI0WRqczuRZUdJoru4="
+   "CzMV7RiWJDNS54fO/HCR/wKqq9YySdYbiKbsQREK9Fg="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/listOverviewItems.js",
@@ -1843,11 +1843,11 @@
   ],
   [
    "./src/ui/views/loginScreen/loginScreen.css",
-   "EN1TfNusC6IEO272671ljP+U2K5WozHAqh86O58ASYA="
+   "BkDDHuUPO00KTNAM79kan7udlYrELlOrdO+c1Jmclzk="
   ],
   [
    "./src/ui/views/loginScreen/renderLoginScreen.js",
-   "5rz2XkwVeFfuQuKx9t5LT9c0W4zhEC1LxmLChHitRuc="
+   "YDyU9+hG0gX1fp67NpHnm1WhvdBNdiy2hYyGJOGzddY="
   ],
   [
    "./src/ui/views/myEntriesScreen/myEntriesScreen.css",
@@ -1940,6 +1940,14 @@
   [
    "./src/ui/views/welcomeBackScreen/welcomeBackScreen.css",
    "q9c/TvDyZs1FzpKV5n4SZePaSD+9tq1qRBQAI8MiVLc="
+  ],
+  [
+   "./src/ui/widgets/appTitle/appTitle.css",
+   "J4pQsPi1AYtSo583LPdFU7N+bApoiCDCUm6dbYnI9Sg="
+  ],
+  [
+   "./src/ui/widgets/appTitle/renderAppTitle.js",
+   "hbCi0fPRlVtIdD34An9aWFwv9TWAuDv3Pz2VNhaPEt4="
   ],
   [
    "./src/ui/widgets/appUpdateQuestion/renderAppUpdateQuestion.js",
@@ -2039,7 +2047,7 @@
   ],
   [
    "./src/ui/widgets/dateAndTimeEntry/dateAndTimeEntry.css",
-   "Xbdn9ldZY0Iz3ZD3yAE1bA+8w6U0OFyRAS+h1siqEVU="
+   "Oi73tkvjEqtgkeo4XhYmnjkyO6mg2opsk5mx3gY/WEg="
   ],
   [
    "./src/ui/widgets/dateAndTimeEntry/describeDateAndTimeParts.js",
@@ -2384,6 +2392,14 @@
   [
    "./third_party/argon2id/lib/wasm.c",
    "LHVfSLMQAORJuQAg8ke/vtvFPSjP/ePWja+OYjif18k="
+  ],
+  [
+   "./third_party/ibm-plex-sans/LICENSE.txt",
+   "fmsoGO29j2oBroBkHMjxalEIDQj7TlMr46C290rbB9o="
+  ],
+  [
+   "./third_party/ibm-plex-sans/ibm-plex-sans-400-latin.woff2",
+   "4ikehCz1rxZxIqIogadAx/Ldp3FvHozXZoAmT0qFlHA="
   ],
   [
    "./third_party/zxcvbn-ts/LICENSE",

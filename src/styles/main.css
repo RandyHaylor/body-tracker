@@ -29,6 +29,9 @@
   --color-accent-light: #cc89ff;
   --color-accent-bright: #c77dff;
   --color-outline: #c77dff;
+  /* As strong in dark mode as in light mode: the outline color stands out from the
+     background about twice as much there (7:1 and 4:1). */
+  --color-outline-soft: color-mix(in srgb, var(--color-outline) 70%, var(--color-background));
   --color-switch-on: #c77dff;
   --color-on-switch: #000000;
 
@@ -150,6 +153,7 @@
     --color-accent-light: light-dark(#794c9b, #cc89ff);
     --color-accent-bright: light-dark(#9b61c6, #c77dff);
     --color-outline: light-dark(#9b61c6, #c77dff);
+    --color-outline-soft: light-dark(var(--color-outline), color-mix(in srgb, var(--color-outline) 70%, var(--color-background)));
     --color-switch-on: light-dark(#9b61c6, #c77dff);
     --color-on-switch: light-dark(#ffffff, #000000);
     --color-switch-off: light-dark(#83838f, #3a3a48);
@@ -344,7 +348,6 @@ input[type="checkbox"] { accent-color: var(--color-accent); }
   flex: 0 0 auto;
   padding: 0.75rem 1rem;
   background: var(--color-background);
-  border-top: 1px solid var(--color-line);
   display: flex;
   gap: 0.75rem;
 }
@@ -394,7 +397,6 @@ input[type="checkbox"] { accent-color: var(--color-accent); }
 
 .bt-pop-up .bt-fixed-bottom-action-bar {
   padding: 0;
-  border-top: none;
   background: none;
 }
 

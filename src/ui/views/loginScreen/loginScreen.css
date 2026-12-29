@@ -14,16 +14,22 @@
   min-height: 0;
 }
 
+/* The title and the choices lie on a faint panel in the main color. They scroll
+   in it, and the Back button stays below it. */
 .bt-login-screen-options-list {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  flex: 1;
+  /* As high as its content; it scrolls when there is less room. */
+  flex: 0 1 auto;
   min-height: 0;
   /* The same space left and right, with and without a scrollbar. */
   scrollbar-gutter: stable both-edges;
-  padding: 30px 8px 0;
-  padding-left: 8px !important;
+  margin-bottom: 0.75rem;
+  padding: 1rem 0 0.7rem;
+  padding-left: 0 !important;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
 
 .bt-login-screen-option-button {
@@ -31,9 +37,9 @@
   flex-direction: column;
   gap: 0.25rem;
   padding: 1rem 1.25rem;
-  border: 2px solid var(--color-outline);
-  border-radius: 0.75rem;
-  background: transparent;
+  border: 1px solid var(--color-outline-soft);
+  border-radius: 1.25rem;
+  background: var(--color-background);
   cursor: pointer;
   text-align: left;
   transition: background var(--hover-fade-duration) ease;
@@ -78,8 +84,8 @@
   gap: 1rem;
   padding: 1.5rem;
   background: var(--color-background);
-  border: 2px solid var(--color-outline);
-  border-radius: 0.75rem;
+  border: 1px solid var(--color-outline-soft);
+  border-radius: 1.25rem;
 }
 
 .bt-login-screen-local-login-block--disabled {
@@ -133,6 +139,7 @@
 
 .bt-login-screen-action-buttons {
   display: flex;
+  margin-top: auto;
   gap: 1.5rem;
   padding: 1rem 0;
 }
@@ -144,7 +151,7 @@
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  border: 2px solid var(--color-outline);
+  border: 1px solid var(--color-outline-soft);
   background: var(--color-background);
   color: var(--color-text);
   transition: background var(--hover-fade-duration) ease;
