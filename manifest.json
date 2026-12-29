@@ -1,6 +1,6 @@
 {
   "name": "Body Tracker",
-  "short_name": "BodyTracker",
+  "short_name": "Body Tracker",
   "description": "Track anything about your body and life",
   "start_url": "./",
   "display": "standalone",
