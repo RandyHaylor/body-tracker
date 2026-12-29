@@ -84,6 +84,12 @@
   pointer-events: none;
   text-shadow: 0 2px 6px color-mix(in srgb, var(--bubble-text-shadow-color, var(--color-background)) 80%, transparent);
   font-size: 1.4rem;
+  animation: bt-bouncing-bubble-text-pop-in 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+}
+
+/* Gone long before the bubble is, so the name never stands there alone. */
+.bt-bouncing-bubble-wrapper--popping .bt-bouncing-bubble-greeting-text {
+  animation: bt-bouncing-bubble-text-pop-out 300ms ease-out forwards;
 }
 
 .bt-bouncing-bubble-greeting-text--compact { font-size: 1.1rem; }
@@ -91,6 +97,17 @@
 @keyframes bt-bouncing-bubble-pop-in {
   0% { transform: scale(0); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
+}
+
+/* As in v1. A name of its own, so that it starts again when a bubble comes back. */
+@keyframes bt-bouncing-bubble-text-pop-in {
+  0% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes bt-bouncing-bubble-text-pop-out {
+  0% { opacity: 1; }
+  20%, 100% { opacity: 0; }
 }
 
 @keyframes bt-bouncing-bubble-pop-out {
