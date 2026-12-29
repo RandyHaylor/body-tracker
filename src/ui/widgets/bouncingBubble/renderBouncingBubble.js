@@ -23,7 +23,7 @@
 //     onBubblePopped?: () => void
 //   }
 
-import { pickBubbleTextColor } from '../../../colors/pickBubbleTextColor.js'
+import { checkWhetherBubbleColorIsLight } from '../../../colors/checkWhetherBubbleColorIsLight.js'
 
 const ACCENT_COLOR = 'var(--color-accent)'
 const POP_ANIMATION_DURATION_MS = 300
@@ -58,11 +58,8 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
     bubbleWrapperElement.style.setProperty('--bubble-color-hex', bubbleColorHex)
     if (bubbleColorHex === ACCENT_COLOR) {
       bubbleWrapperElement.classList.add('bt-bouncing-bubble-wrapper--accent')
-    } else {
-      const textColor = pickBubbleTextColor(bubbleColorHex)
-      bubbleWrapperElement.classList.toggle('bt-bouncing-bubble-wrapper--white-text', textColor === '#ffffff')
-      bubbleWrapperElement.style.setProperty('--bubble-text-color', textColor)
-      bubbleWrapperElement.style.setProperty('--bubble-text-shadow-color', textColor === '#ffffff' ? '#000000' : '#ffffff')
+    } else if (checkWhetherBubbleColorIsLight(bubbleColorHex)) {
+      bubbleWrapperElement.classList.add('bt-bouncing-bubble-wrapper--light')
     }
   }
   rootElement.appendChild(bubbleWrapperElement)

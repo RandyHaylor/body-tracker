@@ -11,8 +11,8 @@
    A bubble with a color, lit softly from the upper left, without a shiny spot. The rim
    is darker, most of all at the bottom. */
 .bt-bouncing-bubble-wrapper--colored {
-  --bubble-even-shade: 0%;
-  --bubble-rim-shade: 30%;
+  --bubble-even-shade: 15%;
+  --bubble-rim-shade: 38%;
   --bubble-light: 26%;
   --bubble-shading:
     radial-gradient(circle at 36% 22%, color-mix(in srgb, var(--color-gloss) var(--bubble-light), transparent) 0%, color-mix(in srgb, var(--color-gloss) calc(var(--bubble-light) * 0.45), transparent) 28%, transparent 60%),
@@ -24,18 +24,23 @@
     inset 0 -3px 6px color-mix(in srgb, var(--color-shade) 22%, transparent);
 }
 
-/* White text gets a darker tone behind it: the one that pickBubbleTextColor.js
-   reckons with. */
-.bt-bouncing-bubble-wrapper--white-text {
-  --bubble-even-shade: 15%;
-  --bubble-rim-shade: 38%;
+/* A light color, such as yellow, keeps its brightness. */
+.bt-bouncing-bubble-wrapper--light {
+  --bubble-even-shade: 0%;
+  --bubble-rim-shade: 30%;
 }
 
-/* In the user's primary color. Its text is readable on the color itself. */
-.bt-bouncing-bubble-wrapper--accent {
-  --bubble-rim-shade: 38%;
-  --bubble-text-color: var(--color-on-accent);
-  --bubble-text-shadow-color: var(--color-accent);
+/* In the user's primary color, which is not darkened. */
+.bt-bouncing-bubble-wrapper--accent { --bubble-even-shade: 0%; }
+
+/* Always white, on every color (user, 2026-12-29). The dark edge around the letters makes
+   it readable, also on yellow. */
+.bt-bouncing-bubble-wrapper--colored .bt-bouncing-bubble-greeting-text {
+  color: var(--color-gloss);
+  text-shadow:
+    0 0 2px color-mix(in srgb, var(--color-shade) 85%, transparent),
+    0 0 3px color-mix(in srgb, var(--color-shade) 55%, transparent),
+    0 2px 6px color-mix(in srgb, var(--color-shade) 80%, transparent);
 }
 
 .bt-bouncing-bubble-surface {
@@ -77,12 +82,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--bubble-text-color, var(--color-text));
+  color: var(--color-text);
   font-weight: bold;
   text-align: center;
   padding: 2rem;
   pointer-events: none;
-  text-shadow: 0 2px 6px color-mix(in srgb, var(--bubble-text-shadow-color, var(--color-background)) 80%, transparent);
+  text-shadow: 0 2px 6px color-mix(in srgb, var(--color-background) 80%, transparent);
   font-size: 1.4rem;
   animation: bt-bouncing-bubble-text-pop-in 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
 }

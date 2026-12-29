@@ -1,5 +1,5 @@
 {
- "version": "faf5362e8067",
+ "version": "46b1d3e7d956",
  "files": [
   [
    "./",
@@ -118,6 +118,10 @@
    "cEDqxQxoY/wcjAyEXI3k3Yfu+/P36CF0AuOHTjfXOhI="
   ],
   [
+   "./src/colors/checkWhetherBubbleColorIsLight.js",
+   "Lk72T63+zFS89QXKTa8KpX3k5SdE43PjpiM/OMyOXT8="
+  ],
+  [
    "./src/colors/convertHexColorToHsv.js",
    "cyhNtBqvdz+GGa+Zu37j6n62X6AmQVQpFPMXf6fMFJQ="
   ],
@@ -138,16 +142,12 @@
    "rzjcwxagl5peVWkjMIk1oZAARe9+ogqltHO45cKp0Rc="
   ],
   [
-   "./src/colors/pickBubbleTextColor.js",
-   "yzIMS231SkMO8FH8hPtRY5gXZDu5Cmv/R2sWgYTnmBM="
-  ],
-  [
    "./src/colors/pickReadableTextColor.js",
    "bsyyBTnLPIvYHeujkzsA7zFPgNdWPydwrgDDBh9XZ6c="
   ],
   [
    "./src/colors/topicColorPalette.js",
-   "2Bqkvg4vkTnTBA5WazSDzc4zRfLBfIWBNRtGYZGhXm0="
+   "DdFJKPCkChfL5HS+Fa+YVaiBRE9IueLM/VBAd6JkV2M="
   ],
   [
    "./src/constants/topicTemplateAccessor/loadAllDefaultTopicTemplates.js",
@@ -159,7 +159,7 @@
   ],
   [
    "./src/constants/topicTemplates.json",
-   "CHmuVEEZFNbkOqeQ+Yo3enw78vGKL+cU+52FVO6Botk="
+   "bWA7yntjIfJaGcGEaq1wylbYuQyJfbpxPYFsY5QrdtI="
   ],
   [
    "./src/csv/createCsvArchiveFile.js",
@@ -1419,7 +1419,7 @@
   ],
   [
    "./src/temperature/temperature.json",
-   "JH+ewTax//DXdKmSYDghpjbqLMsH6M7XtinR43xAGvA="
+   "aiUM6LDizqBv1SEPUefkGNx6YsoKodlJAn9lE+/LrOE="
   ],
   [
    "./src/topics/addTopicToUserData.js",
@@ -1967,11 +1967,11 @@
   ],
   [
    "./src/ui/widgets/bouncingBubble/bouncingBubble.css",
-   "l6q6ywXD7xoqQW8ZkZIJau9b/FfwTzwKsa+HwpTPcS0="
+   "VHjErdyk05ycavvvddH8MmYvr+RC7aNzV3qepCDL+Qo="
   ],
   [
    "./src/ui/widgets/bouncingBubble/renderBouncingBubble.js",
-   "1Y5/nvfsUNmfBECRA2lmJZ4ly39tc0nWuUfFDOIBLWQ="
+   "5eB+ROV7D5AZ1vpgDIAnWZgMXNx3Kp+aj2acx2TMHFk="
   ],
   [
    "./src/ui/widgets/calendarDayPicker/calendarDayPicker.css",
