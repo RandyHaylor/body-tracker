@@ -1,5 +1,5 @@
 {
- "version": "7fd60a2bf969",
+ "version": "0879910c78aa",
  "files": [
   [
    "./",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "OyHxOCMOchJytxKitGYLqvvVUTPhpcp8Yxlp3tyOutU="
+   "eMY2scL6ONLphIH4GN2HwfI+iNKPrriFzTWuiU/48QE="
   ],
   [
    "./src/app/askAboutDriveData.js",
@@ -138,12 +138,8 @@
    "rzjcwxagl5peVWkjMIk1oZAARe9+ogqltHO45cKp0Rc="
   ],
   [
-   "./src/colors/pickAreaShadeColor.js",
-   "IiHh3YNfruOpWFufyREP4CPIlxDfv12XJe6huKP6q9Q="
-  ],
-  [
    "./src/colors/pickBubbleTextColor.js",
-   "ye96g3r5njMk0GI5YRBhw6TMsu7CAqon1sZirHwRAwk="
+   "yzIMS231SkMO8FH8hPtRY5gXZDu5Cmv/R2sWgYTnmBM="
   ],
   [
    "./src/colors/pickReadableTextColor.js",
@@ -999,7 +995,7 @@
   ],
   [
    "./src/options/buildAccentColors.js",
-   "vWWFddY0ooLOMpxHliBikqOzHoraLW30JarqS+2QHY8="
+   "kW9x8C/Cj/xmJjTmluTF4guw+T6y1xfMnSD0aB4dyDY="
   ],
   [
    "./src/options/buildReadableTopicColor.js",
@@ -1395,7 +1391,7 @@
   ],
   [
    "./src/styles/main.css",
-   "mgvCQlDc4uSuz8O7gPAiBcKQXyXwp3iKrjRcYtLN4Oo="
+   "W8gecV8Qa5BWP+/FnWz93C9nxn1qs0VO/RIw7Sc1puc="
   ],
   [
    "./src/temperature/convertTemperature.js",
@@ -1827,11 +1823,11 @@
   ],
   [
    "./src/ui/views/introScreen/introScreen.css",
-   "ttbUHJN3lUmXLN1kEbZwB8NZoFRZ/hZStcu/rApPo+c="
+   "CpxBJneblN+WoRlCksBNHjsIrQPqHk59nxQBqykJRoU="
   ],
   [
    "./src/ui/views/introScreen/renderIntroScreen.js",
-   "KUKhwkwIyuGSfZ/8RasZRDRHLi+v258JMG2fzrJLQkY="
+   "c2MMJaCICO1AYVCNiFyNbp7phr6BsBc+W6Xnx48E+RM="
   ],
   [
    "./src/ui/views/lockScreen/lockScreen.css",
@@ -1971,11 +1967,11 @@
   ],
   [
    "./src/ui/widgets/bouncingBubble/bouncingBubble.css",
-   "J5Q/6gR6kmUYRLECBFLTsA+dxdGk9W8qcOd/a1K5HRU="
+   "pPnNr/MbLrcVYnhbwj25jkSWTFSuzfdRZ/+nN6wEeuQ="
   ],
   [
    "./src/ui/widgets/bouncingBubble/renderBouncingBubble.js",
-   "aDbk6/8N1MHsPf/21CVEaLUBkxOZN0EDD3D6M6KX9ko="
+   "1Y5/nvfsUNmfBECRA2lmJZ4ly39tc0nWuUfFDOIBLWQ="
   ],
   [
    "./src/ui/widgets/calendarDayPicker/calendarDayPicker.css",

@@ -43,20 +43,6 @@
   gap: 1.25rem;
 }
 
-.bt-intro-screen-start-fresh-link {
-  background: transparent;
-  color: var(--color-text-muted);
-  border: none;
-  font-size: 0.85rem;
-  cursor: pointer;
-  text-decoration: underline;
-  padding: 0.5rem 1rem;
-}
-
-.bt-intro-screen-start-fresh-link:hover {
-  color: var(--color-text);
-}
-
 .bt-intro-screen-get-tracking-button {
   width: 160px;
   height: 160px;

@@ -60,6 +60,7 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
       bubbleWrapperElement.classList.add('bt-bouncing-bubble-wrapper--accent')
     } else {
       const textColor = pickBubbleTextColor(bubbleColorHex)
+      bubbleWrapperElement.classList.toggle('bt-bouncing-bubble-wrapper--white-text', textColor === '#ffffff')
       bubbleWrapperElement.style.setProperty('--bubble-text-color', textColor)
       bubbleWrapperElement.style.setProperty('--bubble-text-shadow-color', textColor === '#ffffff' ? '#000000' : '#ffffff')
     }

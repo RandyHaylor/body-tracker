@@ -681,10 +681,6 @@ const SCREEN_DISPATCH_TABLE = {
   intro: function dispatchIntro(context) {
     context.renderFunctions.renderIntroScreen(context.mountElement, context.applicationState, {
       onUserChoseExistingUserPath() { context.transitionToScreen('login', {}) },
-      onUserChoseNewUserPath() { context.transitionToScreen('passcodeCreation', {}) },
-      onUserChoseNewUserPathAfterAcknowledgingExistingDataLoss() {
-        context.transitionToScreen('deleteLocalFiles', { postDeletionContext: 'createNewUser' })
-      }
     })
   },
   passcodeCreation: function dispatchPasscodeCreation(context) {

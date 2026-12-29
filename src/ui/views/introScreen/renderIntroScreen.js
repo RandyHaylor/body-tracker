@@ -2,15 +2,10 @@
 // shows the "Body Tracker" title and a single "Get Tracking" BouncingBubble
 // affordance that funnels the user into the existing-user login path.
 //
-// v1 also defines an unused `new-user` emit; we expose
-// onUserChoseNewUserPath in the event-callbacks contract so a future caller
-// can wire it without breaking this view, but the screen itself currently
-// only invokes onUserChoseExistingUserPath (when the bubble is popped).
+// New users start there too, with "New Local User".
 
 import { renderBouncingBubble } from '../../widgets/bouncingBubble/renderBouncingBubble.js'
 import { renderInstallPromptButton } from '../../widgets/installPromptButton/renderInstallPromptButton.js'
-import { renderOverwriteExistingLocalUserDataWarningOverlay } from '../../widgets/overwriteWarningOverlay/renderOverwriteExistingLocalUserDataWarningOverlay.js'
-import { checkWhetherLocalEncryptedUserDataExists } from '../../../persistence/checkWhetherLocalEncryptedUserDataExists.js'
 
 const SCREEN_TITLE_TEXT = 'Body Tracker'
 const GET_TRACKING_GREETING_TEXT = 'Get Tracking'
@@ -56,44 +51,6 @@ export function renderIntroScreen(rootElement, applicationState, eventCallbacks)
     }
   )
 
-  const startFreshLinkButton = ownerDocument.createElement('button')
-  startFreshLinkButton.type = 'button'
-  startFreshLinkButton.className = 'bt-intro-screen-start-fresh-link'
-  startFreshLinkButton.textContent = "I'm new — start fresh (no Drive backup)"
-  bubblesContainer.appendChild(startFreshLinkButton)
-
-  // Mirrors v1 App.vue:141-148 handleNewUser: check for existing local
-  // user data, and if present, show the overwrite warning overlay before
-  // continuing into the new-user creation flow.
-  let cleanupActiveOverwriteWarningOverlay = null
-  function dismissActiveOverwriteWarningOverlayIfMounted() {
-    if (typeof cleanupActiveOverwriteWarningOverlay === 'function') {
-      cleanupActiveOverwriteWarningOverlay()
-      cleanupActiveOverwriteWarningOverlay = null
-    }
-  }
-  async function handleStartFreshLinkClicked() {
-    const localDataExists = await checkWhetherLocalEncryptedUserDataExists()
-    if (!localDataExists) {
-      if (eventCallbacks && typeof eventCallbacks.onUserChoseNewUserPath === 'function') {
-        eventCallbacks.onUserChoseNewUserPath()
-      }
-      return
-    }
-    cleanupActiveOverwriteWarningOverlay = renderOverwriteExistingLocalUserDataWarningOverlay(rootElement, {
-      onUserAcknowledgedDataLossAndConfirmedDeletion() {
-        dismissActiveOverwriteWarningOverlayIfMounted()
-        if (eventCallbacks && typeof eventCallbacks.onUserChoseNewUserPathAfterAcknowledgingExistingDataLoss === 'function') {
-          eventCallbacks.onUserChoseNewUserPathAfterAcknowledgingExistingDataLoss()
-        }
-      },
-      onUserCancelledDestructiveAction() {
-        dismissActiveOverwriteWarningOverlayIfMounted()
-      }
-    })
-  }
-  startFreshLinkButton.addEventListener('click', handleStartFreshLinkClicked)
-
   const installPromptButtonHost = ownerDocument.createElement('div')
   installPromptButtonHost.className = 'bt-intro-screen-install-prompt-button-host'
   screenContainer.appendChild(installPromptButtonHost)
@@ -105,8 +62,6 @@ export function renderIntroScreen(rootElement, applicationState, eventCallbacks)
   )
 
   return function cleanupIntroScreen() {
-    startFreshLinkButton.removeEventListener('click', handleStartFreshLinkClicked)
-    dismissActiveOverwriteWarningOverlayIfMounted()
     if (typeof cleanupGetTrackingBubble === 'function') {
       cleanupGetTrackingBubble()
     }

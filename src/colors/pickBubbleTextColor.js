@@ -1,7 +1,6 @@
 // Black or white for the name on a bubble, whichever is easier to read there.
-// Behind the name a bubble goes from its own color to a darker one at the lower
-// right (bouncingBubble.css). White has the least contrast on the color itself,
-// black on the darkest part.
+// Behind a white name a bubble is darker than its own color (bouncingBubble.css). So
+// both hold even in the worst case: white on the color itself, black on the darker one.
 
 import { calculateColorContrast } from './calculateColorContrast.js'
 import { darkenHexColor } from './darkenHexColor.js'

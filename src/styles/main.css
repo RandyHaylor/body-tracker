@@ -19,7 +19,6 @@
   /* Text and icons on the two above. */
   --color-on-accent: #ffffff;
   /* The shade on a bubble in the primary color, as strong as that text can take. */
-  --color-accent-shade: #00000051;
 
   /* The primary color as text. */
   --color-accent-text: #b49ccc;
@@ -253,7 +252,6 @@ button {
 .bt-guided-tour-back-button,
 .bt-guided-tour-skip-button,
 .bt-home-screen-add-button,
-.bt-intro-screen-start-fresh-link,
 .bt-my-entries-screen-entry-row,
 .bt-open-entries-icon-button,
 .bt-open-entries-open-button,
