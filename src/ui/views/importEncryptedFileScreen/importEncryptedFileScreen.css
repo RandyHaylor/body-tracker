@@ -14,7 +14,8 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 2rem 1.5rem 1rem;
+  scrollbar-gutter: stable both-edges;
+  padding: 2rem calc(1.5rem - var(--scrollbar-space)) 1rem;
   text-align: center;
   color: var(--color-text);
 }

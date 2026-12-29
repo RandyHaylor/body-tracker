@@ -29,7 +29,7 @@
   color: var(--color-text);
   font-size: 1rem;
   line-height: 1.5;
-  margin: 0;
+  margin: 0 calc(-1 * var(--scrollbar-space));
   text-align: center;
 }
 
@@ -48,25 +48,15 @@
   font-weight: 600;
   cursor: pointer;
   border: 2px solid var(--color-outline);
-  transition: background 200ms, color 200ms;
 }
 
 .bt-refresh-app-overlay-refresh-button {
   background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.bt-refresh-app-overlay-refresh-button:hover {
-  background: var(--color-accent-hover);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }
 
 .bt-refresh-app-overlay-cancel-button {
   background: var(--color-background);
   color: var(--color-text);
-}
-
-.bt-refresh-app-overlay-cancel-button:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
 }

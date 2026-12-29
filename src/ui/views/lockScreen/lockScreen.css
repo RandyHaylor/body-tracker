@@ -88,14 +88,8 @@
   cursor: pointer;
   border: 2px solid var(--color-accent);
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
-  transition: background var(--hover-fade-duration) ease;
-}
-
-.bt-lock-screen-unlock-button:hover:not(:disabled) {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
-  border-color: var(--color-accent-hover);
 }
 
 .bt-lock-screen-unlock-button:disabled {

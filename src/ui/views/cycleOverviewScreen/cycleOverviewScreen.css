@@ -29,7 +29,9 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 0.5rem 0.9rem;
+  scrollbar-gutter: stable both-edges;
+  margin-inline: 0;
+  padding: 0.5rem calc(0.9rem - var(--scrollbar-space));
 }
 
 .bt-cycle-overview-days-tab {
@@ -80,7 +82,7 @@
 }
 
 .bt-cycle-overview-strip-day[aria-current] { border-color: var(--color-text); }
-.bt-cycle-overview-strip-day[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); }
+.bt-cycle-overview-strip-day[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); --button-hover-tint: var(--color-accent-hover); }
 .bt-cycle-overview-strip-day:disabled { opacity: 0.3; cursor: default; }
 
 .bt-cycle-overview-strip-weekday { font-size: 0.7rem; opacity: 0.75; }
@@ -160,6 +162,7 @@
   border: none;
   border-radius: 999px;
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
   font-size: 1rem;
   font-weight: 700;
@@ -466,6 +469,7 @@
 
 .bt-cycle-reports-phase-button[aria-pressed="true"] {
   background: var(--phase-color);
+  --button-hover-tint: color-mix(in srgb, var(--color-gloss) 10%, transparent);
   color: var(--phase-text-color, var(--color-on-phase));
 }
 

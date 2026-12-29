@@ -9,7 +9,7 @@
   flex-direction: column;
   align-items: center;
   gap: 2rem;
-  width: 100%;
+  width: calc(100% + 2 * var(--scrollbar-space));
 }
 
 .bt-welcome-back-screen-container > * { flex: none; }
@@ -76,12 +76,8 @@
   cursor: pointer;
   border: 0;
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
-  transition: filter var(--hover-fade-duration) ease;
-}
-
-.bt-welcome-back-screen-login-button:hover {
-  background: var(--color-accent-hover);
 }
 
 .bt-welcome-back-screen-action-buttons {
@@ -102,12 +98,6 @@
   border: 2px solid var(--color-outline);
   background: var(--color-background);
   color: var(--color-text);
-  transition: background var(--hover-fade-duration) ease;
-}
-
-.bt-welcome-back-screen-other-ways-button:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
 }
 
 .bt-welcome-back-screen-keyboard-host {

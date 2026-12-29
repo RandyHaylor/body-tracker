@@ -2,7 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  padding: 1rem;
+  margin-inline: 0;
+  padding: 1rem calc(1rem - var(--scrollbar-space));
   width: 100%;
 }
 
@@ -49,11 +50,6 @@
   border: 2px solid var(--color-outline);
   background: var(--color-background);
   color: var(--color-text);
-}
-
-.bt-export-data-help-screen-close-button:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
 }
 
 .bt-export-data-help-screen-action-button {

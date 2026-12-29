@@ -25,12 +25,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background 200ms, color 200ms;
-}
-
-.bt-numeric-dial-arrow:hover:not(:disabled) {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
 }
 
 .bt-numeric-dial-arrow:disabled {

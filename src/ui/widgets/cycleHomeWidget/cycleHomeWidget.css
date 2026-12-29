@@ -120,6 +120,7 @@
 .bt-cycle-home-widget-new-symptoms-button {
   flex: 1.2 1 auto;
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }
 

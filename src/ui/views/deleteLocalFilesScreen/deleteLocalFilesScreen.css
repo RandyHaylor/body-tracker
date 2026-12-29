@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: safe center;
   gap: 1rem;
-  width: 100%;
+  width: calc(100% + 2 * var(--scrollbar-space));
   padding: 2rem 0;
 }
 
@@ -68,13 +68,8 @@
   cursor: pointer;
   border: 2px solid var(--color-danger-fill);
   background: var(--color-danger-fill);
+  --button-hover-tint: var(--color-danger-fill-hover);
   color: var(--color-on-danger);
-}
-
-.bt-delete-local-files-screen-confirm-button:hover:not(:disabled) {
-  background: var(--color-danger-fill-hover);
-  color: var(--color-on-danger);
-  border-color: var(--color-danger-fill-hover);
 }
 
 .bt-delete-local-files-screen-confirm-button:disabled {
@@ -101,9 +96,4 @@
   border: 2px solid var(--color-outline);
   background: var(--color-background);
   color: var(--color-text);
-}
-
-.bt-delete-local-files-screen-back-button:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
 }

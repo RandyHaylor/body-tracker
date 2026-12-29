@@ -36,7 +36,6 @@ import { KEY_PROBLEM_TEXTS } from '../../keyProblemTexts.js'
 import { renderAppTitle } from '../../widgets/appTitle/renderAppTitle.js'
 import { createWrongPasscodeAnnouncer } from '../../widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js'
 import { logStep } from '../../../logging/logStep.js'
-import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
 
 const NEW_LOCAL_USER_TITLE_TEXT = 'New Local User'
 const NEW_LOCAL_USER_HINT_TEXT = '(start here!)'
@@ -91,9 +90,8 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
   rootElement.appendChild(screenContainer)
 
   const optionsListContainer = ownerDocument.createElement('div')
-  optionsListContainer.className = 'bt-login-screen-options-list bt-non-displacing-scrollbar'
+  optionsListContainer.className = 'bt-login-screen-options-list'
   screenContainer.appendChild(optionsListContainer)
-  const uninstallAutoHidingScrollbarOnLoginOptionsList = installAutoHidingScrollbarBehaviorOnElement(optionsListContainer)
 
   // Scrolls with the choices, so it takes no room from them while typing.
   renderAppTitle(optionsListContainer)
@@ -373,9 +371,6 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
     importGoogleDriveButton.removeEventListener('click', handleImportGoogleDriveButtonClick)
     deleteLocalFilesButton.removeEventListener('click', handleDeleteLocalFilesButtonClick)
     backButtonElement.removeEventListener('click', handleBackButtonClick)
-    if (typeof uninstallAutoHidingScrollbarOnLoginOptionsList === 'function') {
-      uninstallAutoHidingScrollbarOnLoginOptionsList()
-    }
     dismissActiveOverwriteWarningOverlayIfMounted()
     unsubscribeFromActiveFieldChanges()
     passcodeField.destroy()

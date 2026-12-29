@@ -20,7 +20,6 @@
 //   }
 
 import { renderBouncingBubble } from '../../widgets/bouncingBubble/renderBouncingBubble.js'
-import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
 import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
 import { getDeviceSpecificUserSettings } from '../../../persistence/getDeviceSpecificUserSettings.js'
 import { saveDeviceSpecificUserSettings } from '../../../persistence/saveDeviceSpecificUserSettings.js'
@@ -206,14 +205,6 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
     }
   })
 
-  let cleanupScrollbar = null
-  try {
-    cleanupScrollbar = installAutoHidingScrollbarBehaviorOnElement(bubbleListContainer)
-  } catch (scrollbarInstallError) {
-    void scrollbarInstallError
-    cleanupScrollbar = null
-  }
-
   // First-visit Google Drive backup prompt (mirrors v1 App.vue:935-946).
   // Show the overlay if device settings have newUserVisitedHome=false AND
   // Drive sync is not yet enabled. Mark visited regardless of choice so
@@ -256,9 +247,6 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
     dismissFirstVisitDriveBackupPromptIfMounted()
     for (const cleanupBubble of perBubbleCleanupCallbacks) {
       try { cleanupBubble() } catch (perBubbleCleanupError) { void perBubbleCleanupError }
-    }
-    if (typeof cleanupScrollbar === 'function') {
-      try { cleanupScrollbar() } catch (scrollbarCleanupError) { void scrollbarCleanupError }
     }
     rootElement.classList.remove('bt-home-screen-shell')
     rootElement.replaceChildren()

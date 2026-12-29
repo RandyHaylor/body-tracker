@@ -103,5 +103,6 @@
 
 .bt-tutorial-screen-choice-button--main {
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }

@@ -1,10 +1,12 @@
-/* One row, each status right after its name. On a narrow phone the names take
+/* One row: the sync status in the left corner, the data status at the right, each right
+   after its name. On a narrow phone the names take
    two lines, so a status never moves away from its name. Always as high as a
    status of two lines, so Home does not move when the status changes. */
 .bt-unsaved-data-warning-bar-row {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  width: 100%;
   min-width: 0;
   min-height: 1.25rem;
 }
@@ -20,7 +22,8 @@
 }
 
 .bt-unsaved-data-warning-bar-export-status-label {
-  margin-left: 0.25rem;
+  margin-left: auto;
+  padding-left: 0.25rem;
 }
 
 .bt-unsaved-data-warning-bar-google-drive-sync-state {
@@ -78,11 +81,13 @@ button.bt-unsaved-data-warning-bar-google-drive-sync-state--problem {
 .bt-unsaved-data-warning-bar-status--warning {
   border: 2px solid var(--color-status-unsaved);
   background: linear-gradient(135deg, var(--color-status-unsaved-light) 0%, var(--color-status-unsaved) 50%, var(--color-status-unsaved-dark) 100%);
+  --button-hover-tint: color-mix(in srgb, var(--color-gloss) 15%, transparent);
   color: var(--color-on-status-unsaved);
 }
 
 .bt-unsaved-data-warning-bar-status--success {
   border: 2px solid var(--color-status-saved);
   background: linear-gradient(135deg, var(--color-status-saved-light) 0%, var(--color-status-saved) 50%, var(--color-status-saved-dark) 100%);
+  --button-hover-tint: color-mix(in srgb, var(--color-gloss) 15%, transparent);
   color: var(--color-on-status-saved);
 }

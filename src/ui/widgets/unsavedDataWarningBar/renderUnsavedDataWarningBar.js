@@ -54,12 +54,13 @@ const NOT_KNOWN_LABEL_TEXTS = {
   changes_waiting: 'CHANGES WAITING'
 }
 
-// The time for today, else the day. No line break splits it.
+// The time for the first 24 hours, then the day (user, 2026-12-29). No line break splits it.
+const DAY_MILLISECONDS = 24 * 60 * 60 * 1000
+
 function describeLastSync(lastDriveSyncTimestamp) {
   if (!lastDriveSyncTimestamp) return 'ENABLED'
-  const syncDate = convertIsoTimestampToLocalCalendarDateString(lastDriveSyncTimestamp)
-  const isToday = syncDate === convertIsoTimestampToLocalCalendarDateString(new Date().toISOString())
-  const momentText = isToday ? formatClockTime(lastDriveSyncTimestamp) : formatShortCalendarDate(syncDate)
+  const isRecent = Date.now() - new Date(lastDriveSyncTimestamp).getTime() <= DAY_MILLISECONDS
+  const momentText = isRecent ? formatClockTime(lastDriveSyncTimestamp) : formatShortCalendarDate(convertIsoTimestampToLocalCalendarDateString(lastDriveSyncTimestamp))
   return 'SYNCED ' + momentText.replace(/\s/g, '\u00a0')
 }
 

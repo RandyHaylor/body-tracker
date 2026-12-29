@@ -10,10 +10,11 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem calc(1rem - var(--scrollbar-space));
 }
 
 .bt-cycle-symptom-entry-heading {
@@ -101,6 +102,7 @@
 
 .bt-cycle-symptom-entry-choice-button[aria-pressed="true"] {
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }
 
@@ -120,6 +122,7 @@
   padding: 0.75rem;
   font-weight: 700;
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
   cursor: pointer;
 }
@@ -177,7 +180,7 @@
   touch-action: manipulation;
 }
 
-.bt-cycle-symptom-entry-add-button[aria-expanded="true"] { background: var(--color-accent); color: var(--color-on-accent); }
+.bt-cycle-symptom-entry-add-button[aria-expanded="true"] { background: var(--color-accent); color: var(--color-on-accent); --button-hover-tint: var(--color-accent-hover); }
 
 .bt-cycle-symptom-entry-more-backdrop {
   position: fixed;
@@ -196,6 +199,8 @@
   max-width: calc(100% - 1.6rem);
   max-height: 50dvh;
   overflow-y: auto;
+  /* A small menu, like the app menu. */
+  scrollbar-width: none;
   padding: 5px;
   border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
   border-radius: 14px;

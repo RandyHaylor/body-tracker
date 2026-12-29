@@ -10,8 +10,8 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  width: 100%;
-  max-width: 600px;
+  width: calc(100% + 2 * var(--scrollbar-space));
+  max-width: calc(600px + 2 * var(--scrollbar-space));
   flex: 0 1 auto;
   max-height: 80vh;
 }

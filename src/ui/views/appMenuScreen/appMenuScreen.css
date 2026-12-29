@@ -74,7 +74,6 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: background var(--hover-fade-duration);
 }
 
 .bt-app-menu-screen-item-icon {
@@ -88,7 +87,6 @@
   stroke-linejoin: round;
 }
 
-.bt-app-menu-screen-item:hover,
 .bt-app-menu-screen-item:active { background: var(--color-surface-raised); }
 
 .bt-app-menu-screen-item:focus-visible {
@@ -97,8 +95,7 @@
 }
 
 /* Lighter than --color-danger, to be readable as small text on the panel. */
-.bt-app-menu-screen-item--danger { color: var(--color-danger-light); }
+.bt-app-menu-screen-item--danger { color: var(--color-danger-light); --button-hover-tint: var(--color-danger-soft); }
 .bt-app-menu-screen-item--danger .bt-app-menu-screen-item-icon { stroke: currentColor; }
 
-.bt-app-menu-screen-item--danger:hover,
 .bt-app-menu-screen-item--danger:active { background: var(--color-danger-soft); }

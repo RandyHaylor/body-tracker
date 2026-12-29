@@ -3,7 +3,8 @@
   grid-auto-rows: max-content;
   align-content: start;
   gap: 1rem;
-  padding: 1rem;
+  margin-inline: 0;
+  padding: 1rem calc(1rem - var(--scrollbar-space));
 }
 
 .bt-backups-screen-title {

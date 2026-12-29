@@ -7,7 +7,7 @@
 }
 
 .bt-create-import-topic-screen-scrollable-content-region {
-  width: 100%;
+  width: calc(100% + 2 * var(--scrollbar-space));
   display: flex;
   flex-direction: column;
 }
@@ -278,6 +278,7 @@
 
 .bt-create-import-topic-screen-review-detail-next-button {
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }
 
@@ -355,6 +356,7 @@ button.bt-create-import-topic-screen-summary-detail-item {
 /* The topic that was just brought back. */
 .bt-create-import-topic-screen-restored-topic {
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }
 
@@ -408,5 +410,6 @@ button.bt-create-import-topic-screen-summary-detail-item {
 
 .bt-create-import-topic-screen-summary-save-button {
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }

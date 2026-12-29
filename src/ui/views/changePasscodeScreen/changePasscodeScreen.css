@@ -5,7 +5,7 @@
   width: 100%;
   max-width: 24rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 1rem calc(1rem - var(--scrollbar-space));
 }
 
 .bt-change-passcode-screen-content > * { flex: none; }

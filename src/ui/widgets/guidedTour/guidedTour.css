@@ -107,5 +107,6 @@
 
 .bt-guided-tour-next-button {
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }

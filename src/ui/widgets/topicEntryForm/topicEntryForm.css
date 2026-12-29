@@ -11,11 +11,11 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  margin-inline: calc(-1 * var(--scrollbar-space));
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-scrollbar) transparent;
 }
 
 .bt-topic-entry-form-times,
@@ -121,6 +121,7 @@
 
 .bt-topic-entry-form-timing-choice[aria-pressed="true"] {
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }
 

@@ -21,6 +21,8 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  margin-inline: calc(-1 * var(--scrollbar-space));
 }
 
 .bt-my-entries-screen-heading {
@@ -88,10 +90,6 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
-}
-
-.bt-my-entries-screen-entry-row:hover {
-  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
 }
 
 .bt-my-entries-screen-entry-row-date {

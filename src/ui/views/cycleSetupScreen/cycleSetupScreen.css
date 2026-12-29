@@ -10,10 +10,11 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
-  padding: 0.75rem 1rem 6rem;
+  padding: 0.75rem calc(1rem - var(--scrollbar-space)) 6rem;
 }
 
 .bt-cycle-setup-question-title {
@@ -97,6 +98,7 @@
 
 .bt-cycle-setup-choice-button[aria-pressed="true"] {
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }
 
@@ -112,6 +114,7 @@
   border: none;
   border-radius: 999px;
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
   font-weight: 700;
   cursor: pointer;

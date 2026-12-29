@@ -19,7 +19,6 @@ import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
 import { describeMissingEnd } from '../../formatting/describeMissingEnd.js'
 import { describeAutomaticEnd } from '../../formatting/describeAutomaticEnd.js'
 import { describeNumbersOfDetails } from '../../formatting/describeNumbersOfDetails.js'
-import { installAutoHidingScrollbarBehaviorOnElement } from '../../scrollbar/installAutoHidingScrollbarBehaviorOnElement.js'
 
 const HEADING_PRIMARY_TEXT = 'MY ENTRIES'
 const HEADING_SUBTITLE_TEXT = '(select an entry to modify or delete it)'
@@ -203,20 +202,9 @@ export function renderMyEntriesScreen(rootElement, applicationState, eventCallba
   }
   backButton.addEventListener('click', handleBackButtonClick)
 
-  let cleanupScrollbar = null
-  try {
-    cleanupScrollbar = installAutoHidingScrollbarBehaviorOnElement(contentWrapper)
-  } catch (scrollbarInstallError) {
-    void scrollbarInstallError
-    cleanupScrollbar = null
-  }
-
   return function cleanupMyEntriesScreen() {
     topicFilterSelectElement.removeEventListener('change', handleTopicFilterChanged)
     backButton.removeEventListener('click', handleBackButtonClick)
-    if (typeof cleanupScrollbar === 'function') {
-      try { cleanupScrollbar() } catch (scrollbarCleanupError) { void scrollbarCleanupError }
-    }
     rootElement.classList.remove('bt-my-entries-screen-shell')
     rootElement.replaceChildren()
   }

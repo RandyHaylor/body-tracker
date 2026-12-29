@@ -1,1 +1,1 @@
-.bt-cycle-setup-forward-button.bt-remove-cycle-question-clear-button { background: var(--color-danger-fill); color: var(--color-on-danger); }
+.bt-cycle-setup-forward-button.bt-remove-cycle-question-clear-button { background: var(--color-danger-fill); color: var(--color-on-danger); --button-hover-tint: var(--color-danger-fill-hover); }

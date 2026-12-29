@@ -11,7 +11,7 @@
 /* The handles reach over the edges of the square and the bar. */
 .bt-custom-color-picker-card > .bt-custom-color-picker-content {
   margin: -4px -14px;
-  padding: 4px 14px;
+  padding: 4px calc(14px - var(--scrollbar-space));
 }
 
 .bt-custom-color-picker-card {
@@ -96,6 +96,7 @@
   border: none;
   border-radius: 2rem;
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
   font-size: 0.95rem;
   font-weight: 600;

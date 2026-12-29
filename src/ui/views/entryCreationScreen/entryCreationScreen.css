@@ -54,14 +54,9 @@
   border: 2px solid var(--color-accent);
   border-radius: 2rem;
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-}
-
-.bt-entry-creation-screen-save-button:hover {
-  border-color: var(--color-accent-hover);
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
 }

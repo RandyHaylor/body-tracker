@@ -63,6 +63,7 @@
 .bt-app-options-choice[aria-pressed="true"] {
   border-color: var(--color-accent-bright);
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }
 

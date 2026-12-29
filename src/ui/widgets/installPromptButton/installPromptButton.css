@@ -10,12 +10,6 @@
   border: 2px solid var(--color-outline);
   background: var(--color-background);
   color: var(--color-text);
-  transition: background 200ms;
-}
-
-.bt-install-prompt-button-install-button:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
 }
 
 .bt-install-prompt-button-ios-hint {

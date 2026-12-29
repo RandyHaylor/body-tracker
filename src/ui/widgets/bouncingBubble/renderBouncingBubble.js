@@ -32,6 +32,11 @@ const SAME_TAP_DISTANCE_PX = 10
 const SAME_TAP_DURATION_MS = 400
 const MINIMUM_HORIZONTAL_SWIPE_DISTANCE_PX = 50
 const DEFAULT_BUBBLE_SIZE_PX = 200
+// A bubble pulses about every 7 seconds, each at its own moment and a little faster or
+// slower than the others, so they never pulse all together (user, 2026-12-29).
+const SHORTEST_HEARTBEAT_SECONDS = 6
+const LONGEST_HEARTBEAT_SECONDS = 8
+const POP_IN_SECONDS = 0.3
 const DEFAULT_GREETING_TEXT = 'Hello'
 
 export function renderBouncingBubble(rootElement, applicationState, eventCallbacks) {
@@ -52,6 +57,9 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
 
   const bubbleWrapperElement = ownerDocument.createElement('div')
   bubbleWrapperElement.className = 'bt-bouncing-bubble-wrapper'
+  const heartbeatSeconds = SHORTEST_HEARTBEAT_SECONDS + Math.random() * (LONGEST_HEARTBEAT_SECONDS - SHORTEST_HEARTBEAT_SECONDS)
+  bubbleWrapperElement.style.setProperty('--heartbeat-seconds', heartbeatSeconds.toFixed(2) + 's')
+  bubbleWrapperElement.style.setProperty('--heartbeat-delay', (POP_IN_SECONDS + Math.random() * heartbeatSeconds).toFixed(2) + 's')
   bubbleWrapperElement.style.setProperty('--bubble-size', applicationState?.fillsItsPlace ? '100%' : `${bubbleSizePx}px`)
   if (bubbleColorHex) {
     bubbleWrapperElement.classList.add('bt-bouncing-bubble-wrapper--colored')

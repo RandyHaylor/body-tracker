@@ -23,11 +23,10 @@
   /* As high as its content; it scrolls when there is less room. */
   flex: 0 1 auto;
   min-height: 0;
-  /* The same space left and right, with and without a scrollbar. */
+  overflow-y: auto;
   scrollbar-gutter: stable both-edges;
   margin-bottom: 0.75rem;
-  padding: 1rem 0 0.7rem;
-  padding-left: 0 !important;
+  padding: 1rem calc(10px - var(--scrollbar-space)) 0.7rem;
   border-radius: 1.25rem;
   background: color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
@@ -42,17 +41,12 @@
   background: var(--color-background);
   cursor: pointer;
   text-align: left;
-  transition: background var(--hover-fade-duration) ease;
   color: var(--color-text);
-}
-
-.bt-login-screen-option-button:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
 }
 
 .bt-login-screen-option-button--danger {
   border-color: var(--color-danger);
+  --button-hover-tint: var(--color-danger-soft);
 }
 
 .bt-login-screen-option-button--disabled {
@@ -124,12 +118,8 @@
   cursor: pointer;
   border: 0;
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
-  transition: filter var(--hover-fade-duration) ease;
-}
-
-.bt-login-screen-local-login-button:hover {
-  background: var(--color-accent-hover);
 }
 
 .bt-login-screen-local-login-button:disabled {
@@ -154,12 +144,6 @@
   border: 1px solid var(--color-outline-soft);
   background: var(--color-background);
   color: var(--color-text);
-  transition: background var(--hover-fade-duration) ease;
-}
-
-.bt-login-screen-back-button:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
 }
 
 .bt-login-screen-keyboard-host {

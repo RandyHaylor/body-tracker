@@ -62,26 +62,16 @@
   border: 2px solid var(--color-accent);
   border-radius: 2rem;
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-.bt-entry-edit-overlay-update-button:hover {
-  border-color: var(--color-accent-hover);
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
-}
-
 .bt-entry-edit-overlay-delete-button {
   border-color: var(--color-danger-fill);
   background: var(--color-danger-fill);
-  color: var(--color-on-danger);
-}
-
-.bt-entry-edit-overlay-delete-button:hover {
-  border-color: var(--color-danger-fill-hover);
-  background: var(--color-danger-fill-hover);
+  --button-hover-tint: var(--color-danger-fill-hover);
   color: var(--color-on-danger);
 }

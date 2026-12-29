@@ -9,8 +9,9 @@
   border: none;
   border-radius: 50%;
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
-  box-shadow: var(--button-shading), 0 6px 18px var(--color-shadow);
+  box-shadow: var(--button-shading), 0 6px 18px var(--color-shadow), var(--button-tint-layer);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;

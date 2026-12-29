@@ -8,7 +8,7 @@
   width: 100%;
   max-width: 320px;
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: 1.5rem calc(1rem - var(--scrollbar-space));
   color: var(--color-text);
 }
 
@@ -68,13 +68,6 @@
   border: 2px solid var(--color-outline);
   background: var(--color-background);
   color: var(--color-text);
-  transition: background var(--hover-fade-duration) ease;
-}
-
-.bt-passcode-creation-screen-back-button:hover,
-.bt-passcode-creation-screen-go-back-button:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
 }
 
 .bt-passcode-creation-screen-acknowledge-button {
@@ -84,6 +77,7 @@
   font-weight: 600;
   border: 2px solid var(--color-accent);
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
   cursor: pointer;
 }
@@ -100,6 +94,7 @@
   font-weight: 600;
   border: 2px solid var(--color-accent);
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
   cursor: pointer;
 }

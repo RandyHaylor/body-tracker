@@ -12,6 +12,8 @@
   gap: 0.6rem;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  margin-inline: calc(-1 * var(--scrollbar-space));
   padding-bottom: 1rem;
 }
 
@@ -176,6 +178,7 @@
 .bt-graph-panel-choice[aria-pressed="true"] {
   border-color: var(--color-accent-light);
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }
 

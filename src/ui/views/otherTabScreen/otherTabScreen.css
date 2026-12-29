@@ -1,9 +1,10 @@
 .bt-other-tab-screen {
-  --pop-up-space: 2rem;
+  --pop-up-space: calc(2rem - var(--scrollbar-space));
   z-index: 2000;
   justify-content: safe center;
   gap: 1.25rem;
   overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
   background: var(--color-background);
   color: var(--color-text);
   text-align: center;
@@ -40,6 +41,7 @@
   border: 2px solid var(--color-accent);
   border-radius: 2rem;
   background: var(--color-accent);
+  --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
   font-size: 1rem;
   font-weight: 600;
