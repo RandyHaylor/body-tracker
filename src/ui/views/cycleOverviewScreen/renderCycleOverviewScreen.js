@@ -109,7 +109,7 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     return appendElement(rootElement, 'div', 'bt-cycle-overview-footer bt-fixed-bottom-action-bar')
   }
   function appendTodayAndNavigation(footerElement) {
-    const { cleanupNavigation } = renderCycleNavigation(footerElement, { cycleStatus, todayDate, cycleWords, shownViewName }, {
+    const { cleanupNavigation } = renderCycleNavigation(footerElement, { cycleStatus, todayDate, cycleWords, shownViewName, leaveText: 'Home' }, {
       onViewPicked(viewName) {
         if (viewName === 'Reports') eventCallbacks.onReportsRequested()
         else if (viewName === 'Settings') eventCallbacks.onSettingsRequested()

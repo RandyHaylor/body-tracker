@@ -169,6 +169,9 @@ function saveCycleChangeThenContinue(context, cycleIdentifier, changedCycleField
   }, continueAfterSave)
 }
 
+// The user's words.
+const OPENS_ON_CALENDAR_TEXT = 'The Cycle calendar view will load when you log in. To disable and default to the app\'s main home screen, disable this in cycle settings. Hit home any time to see the app\'s main home screen.'
+
 const buildSaveOptions = () => ({ generateIdentifier: () => globalThis.crypto.randomUUID(), currentTime: new Date().toISOString() })
 
 // The tutorial asks about Drive sync, so home does not ask again.
@@ -244,18 +247,24 @@ function buildDriveDataReceiver(context) {
 }
 
 // Silent if the data is the same (user, 2026-12-27). What the user has to decide is
-// asked on Home, also later: the status there leads to it.
+// asked on Home, also later: the status there leads to it. The calendar that opened at
+// login shows new data and gives way to a question too, but only until it is touched:
+// nobody is interrupted while entering something.
 function startSyncInBackground(context) {
   const { applicationState } = context
+  const checkWhetherCalendarIsUntouched = () => applicationState.currentScreenName === 'cycleOverview' && Boolean(applicationState.untouchedCalendar)
   const receiveDriveData = buildDriveDataReceiver(context)
   return syncWithGoogleDriveInBackground(applicationState, {
     async onDataStored(storedUserData) {
       await receiveDriveData(storedUserData)
       // Home would otherwise keep showing the data from before the merge.
-      if (applicationState.userData && applicationState.currentScreenName === 'home') context.transitionToScreen('home', {})
+      if (!applicationState.userData) return
+      if (applicationState.currentScreenName === 'home') context.transitionToScreen('home', {})
+      else if (checkWhetherCalendarIsUntouched()) context.transitionToScreen('cycleOverview', applicationState.untouchedCalendar)
     },
     onQuestionWaiting() {
-      if (applicationState.currentScreenName === 'home' && !applicationState.driveQuestionIsPutOff) context.transitionToScreen('home', {})
+      if (applicationState.driveQuestionIsPutOff) return
+      if (applicationState.currentScreenName === 'home' || checkWhetherCalendarIsUntouched()) context.transitionToScreen('home', {})
     }
   })
 }
@@ -424,14 +433,22 @@ async function takeOverTravelingSettings(applicationState) {
   }
 }
 
+// The calendar of the cycle, if there is one and its setting is on; else Home (user,
+// 2026-12-30).
+function openFirstScreen(context) {
+  const cycle = readUserCyclesFromApplicationState(context.applicationState).find((oneCycle) => oneCycle.setupAnswers)
+  if (cycle && cycle.opensOnCalendar !== false) context.transitionToScreen('cycleOverview', { cycleId: cycle.id, openedAtLogin: true })
+  else context.transitionToScreen('home', {})
+}
+
 // After the passcode opened the data.
-async function openHomeWithData(context, decryptedUserData) {
+async function openFirstScreenWithData(context, decryptedUserData) {
   populateApplicationStateWithDecryptedUserData(context.applicationState, decryptedUserData)
   renewGoogleSignInThenSync(context)
   await takeOverTravelingSettings(context.applicationState)
   context.applicationState.lastDriveSyncTimestamp = (await readDriveSyncState()).lastSyncTimestamp
   startSyncInBackground(context)
-  context.transitionToScreen('home', { decryptedUserData })
+  openFirstScreen(context)
 }
 
 // Removes a root topic and its detail definitions (childPropertyIds).
@@ -554,7 +571,7 @@ const SCREEN_DISPATCH_TABLE = {
     askMergeQuestionsAgain(context.applicationState)
     context.renderFunctions.renderLoginScreen(context.mountElement, context.applicationState, {
       onLoginCompleted(decryptedUserData) {
-        return openHomeWithData(context, decryptedUserData)
+        return openFirstScreenWithData(context, decryptedUserData)
       },
       onAllAttemptsExhaustedAndDataWiped() {
         endUserSession(context.applicationState, { storedDataWasWiped: true })
@@ -630,7 +647,7 @@ const SCREEN_DISPATCH_TABLE = {
             context.transitionToScreen('login', {})
             return
           }
-          await openHomeWithData(context, decryptedUserData)
+          await openFirstScreenWithData(context, decryptedUserData)
         } catch (decryptionError) {
           if (decryptionError.code === 'WRONG_PIN') return { passcodeIsWrong: true }
           if (decryptionError.code === 'KEY_NOT_CALCULATED') return { keyWasNotCalculated: true }
@@ -979,7 +996,10 @@ const SCREEN_DISPATCH_TABLE = {
   // The transition parameters beside cycleId are the place to show: see
   // renderCycleOverviewScreen.
   cycleOverview: function dispatchCycleOverview(context) {
-    const { cycleId, ...shownPlace } = context.transitionParameters
+    const { cycleId, openedAtLogin, ...shownPlace } = context.transitionParameters
+    // See startSyncInBackground.
+    context.applicationState.untouchedCalendar = openedAtLogin ? context.transitionParameters : null
+    if (openedAtLogin) context.mountElement.addEventListener('pointerdown', () => { context.applicationState.untouchedCalendar = null }, { capture: true, once: true })
     const requestedCycle = findUserCycle(context, cycleId)
     const { userData = {}, deviceSpecificSettings } = context.applicationState
     const cycleEntries = readCycleEntriesFromApplicationState(context.applicationState)
@@ -1086,6 +1106,16 @@ const SCREEN_DISPATCH_TABLE = {
     }
     const requestedCycle = readUserCyclesFromApplicationState(context.applicationState)
       .find((oneUserCycle) => oneUserCycle.id === requestedCycleIdentifier)
+    const isFirstSetup = !requestedCycle?.setupAnswers
+    // The last window of adding a cycle, on its own.
+    function sayWhereAppOpens() {
+      if (!isFirstSetup || requestedCycle?.opensOnCalendar === false) {
+        leaveScreen()
+        return
+      }
+      context.mountElement.replaceChildren()
+      renderInfoMessageOverlay(context.mountElement, { title: 'Cycle calendar', message: OPENS_ON_CALENDAR_TEXT }, { onClosed: leaveScreen })
+    }
     context.renderFunctions.renderCycleSetupScreen(context.mountElement, {
       cycle: requestedCycle,
       cycleEntries: readCycleEntriesFromApplicationState(context.applicationState),
@@ -1095,7 +1125,7 @@ const SCREEN_DISPATCH_TABLE = {
         saveCycleChangeThenContinue(context, requestedCycleIdentifier, (latestCycle, { cycleEntries }) => {
           const answeredFields = { setupAnswers, timingMode, ...(acceptedCycleLengths ? { acceptedCycleLengths } : {}) }
           return { ...answeredFields, ...saveMarkedDays(latestCycle, readArrayOrEmpty(cycleEntries), markedDays, buildSaveOptions()) }
-        }, leaveScreen)
+        }, sayWhereAppOpens)
       },
       onCancelled: leaveScreen
     })

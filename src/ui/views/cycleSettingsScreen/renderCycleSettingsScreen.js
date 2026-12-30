@@ -102,6 +102,12 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
   appendElement(infoCard, 'button', 'bt-cycle-settings-enter-info-button', 'Enter cycle info')
     .addEventListener('click', () => eventCallbacks.onEnterCycleInfoRequested())
 
+  const openingCard = appendCard('When you log in')
+  const opensOnCalendarNow = cycle.opensOnCalendar !== false
+  appendSwitchRow(openingCard, 'Go to cycle calendar when app opens', opensOnCalendarNow, false, (opensOnCalendar) => requestChange({ opensOnCalendar }))
+  appendElement(openingCard, 'p', 'bt-cycle-settings-note', opensOnCalendarNow
+    ? 'Tap Home on the calendar for the app’s main home screen.' : 'The app opens on its main home screen.')
+
   renderCycleColorsCard(appendCard('Colors'), cycle, { onColorsChanged: (pickedColors) => requestChange({ pickedColors }) })
   const wordSwapsCard = renderWordSwapsCard(appendCard('Word swaps'), cycle, {
     onWordSwapsChanged(wordSwaps) {
@@ -222,7 +228,7 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
 
   const footerElement = appendElement(rootElement, 'div', 'bt-cycle-overview-footer bt-fixed-bottom-action-bar')
   const navigation = renderCycleNavigation(footerElement, {
-    cycleStatus: applicationState.cycleStatus, todayDate: applicationState.todayDate, cycleWords: readCycleWords(cycle), shownViewName: 'Settings'
+    cycleStatus: applicationState.cycleStatus, todayDate: applicationState.todayDate, cycleWords: readCycleWords(cycle), shownViewName: 'Settings', leaveText: 'Back'
   }, {
     onViewPicked(viewName) {
       wordSwapsCard.saveTypedWords()

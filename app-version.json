@@ -1,5 +1,5 @@
 {
- "version": "8afab568e86e",
+ "version": "c6ee8a2b73ed",
  "files": [
   [
    "./",
@@ -31,11 +31,11 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "azg4/gZYmppPf9ME3+xy4FfhXwl99A62/DZyXrVY71s="
+   "e5rElySZo+DbUtAs0NVmVxPHny0hZl/TrDZ5EFT4PlU="
   ],
   [
    "./src/app/askAboutDriveData.js",
-   "tVVGo8UKxOWc1qbUI+J2//wVlYCI2N0UbS7UPObJ1oQ="
+   "rLTKzccrKXO77h6xwfx/zAX8XlvzToV9S/jTE4O9v+0="
   ],
   [
    "./src/app/askOpenMergeQuestions.js",
@@ -219,7 +219,7 @@
   ],
   [
    "./src/cycles/createMenstrualCycleFromPreset.js",
-   "HOd9ycACSrJfvRXojKdhrF3G9y+2FYVG+oL44mnFrEA="
+   "TN8650Q0dR8esqUMMCStDmfGWYHHvFLp+jMaok6yXg0="
   ],
   [
    "./src/cycles/detectUsualLengths.js",
@@ -479,7 +479,7 @@
   ],
   [
    "./src/deviceSwitching/syncWithActiveDriveFile.js",
-   "tMAM3lRw6/V8VDfsCGhQ25ST/dvVSasn2TC66xqsvEQ="
+   "lF2yciKJZIWbdAtohtaZTzKjCTIla/ncBeXHJ4Xc7tA="
   ],
   [
    "./src/deviceSwitching/takeMaintenanceLock.js",
@@ -1783,11 +1783,11 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleNavigation.js",
-   "Zt0ChmXixMO65rd1uoZC6qliwpgJf6DsIFDLOfSk0Zc="
+   "XW4a9W8zFegXZt4VUrpVMYADMtUnBZa4+jnu06Fx1Ag="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js",
-   "TkeYexRRRFM43/myGWPPu6lEL00geK31ybpE7b5s4Tc="
+   "AA67SD6xmwNixszA1+9MrjGk3E8osEkQH5Phvx2JWLU="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderDayMarking.js",
@@ -1815,7 +1815,7 @@
   ],
   [
    "./src/ui/views/cycleSettingsScreen/renderCycleSettingsScreen.js",
-   "W+dKFJDZKkNC8nL+aEVbnW11AaIx5GYFWjikLcEhI2w="
+   "c/m+jtbqEZq3Uep91W2QGbOKFAtzVsE8DhmGiNf/zLA="
   ],
   [
    "./src/ui/views/cycleSettingsScreen/renderWordSwapsCard.js",
@@ -2367,7 +2367,7 @@
   ],
   [
    "./src/ui/widgets/syncQuestion/describeSyncQuestion.js",
-   "VGJTH+Z5qrkUx9/ko5ECuz2vCQRgdOLbY0ILxQJz0ng="
+   "fSth0w6KYHicGjNi6Dyxr0RFZSiOd6wWNepW78vbdTQ="
   ],
   [
    "./src/ui/widgets/syncQuestion/renderSyncQuestion.js",

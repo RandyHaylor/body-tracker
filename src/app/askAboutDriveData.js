@@ -15,7 +15,6 @@ import { formatDateAndTime } from '../ui/formatting/formatDateAndTime.js'
 import { formatShortCalendarDate } from '../ui/formatting/formatShortCalendarDate.js'
 import { agreeToReplaceDriveFile } from '../deviceSwitching/agreeToReplaceDriveFile.js'
 import { countUnsyncedChanges } from '../deviceSwitching/countUnsyncedChanges.js'
-import { forgetActiveDriveFile } from '../deviceSwitching/forgetActiveDriveFile.js'
 import { keepCopyOnDrive } from '../deviceSwitching/keepCopyOnDrive.js'
 import { keepStoredRecordOnDrive } from '../deviceSwitching/keepStoredRecordOnDrive.js'
 import { mergeDriveDataAfterAnswer } from '../deviceSwitching/mergeDriveDataAfterAnswer.js'
@@ -227,7 +226,6 @@ export async function askAboutDriveData(context, comparison, { isTurningOn = fal
   const askBySituation = {
     severalFiles: askWhichFile,
     fileToMerge: askWhetherToMergeFile,
-    missingFile: () => askAboutFile('driveFileMissing', 'save', forgetActiveDriveFile),
     damagedFile: () => askAboutFile('driveFileDamaged', 'replace', () => agreeToReplaceDriveFile(driveFile)),
     passcodeChangedElsewhere: askForSameData,
     passcodeChangedHere: askForSameData,

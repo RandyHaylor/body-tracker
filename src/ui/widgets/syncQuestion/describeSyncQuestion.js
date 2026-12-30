@@ -102,11 +102,6 @@ const DESCRIPTIONS = {
   }),
   openFileToMerge: ({ fileDate }) => askForPasscode('Enter the passcode of that file',
     'The file from ' + fileDate + ' was saved with another passcode.', CANCEL_BUTTON),
-  driveFileMissing: () => ({
-    titleText: 'File missing',
-    explanationText: "Your data file is missing on Google Drive. Save this device's data there again?\n\nIf you signed in with another Google account, choose Not now.",
-    buttons: [buildButton('save', 'Save again', 'main'), NOT_NOW_BUTTON]
-  }),
   driveFileDamaged: () => ({
     titleText: "File can't be read",
     explanationText: "The data on Google Drive can't be read. Replace it with the data on this device? The damaged file is kept.",

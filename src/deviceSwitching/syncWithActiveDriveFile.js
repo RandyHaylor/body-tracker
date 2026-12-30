@@ -19,7 +19,6 @@
 //   'ok'                     in step
 //   'sync_off', 'sign_in_needed', 'nothing_stored'
 //   'question_waiting'       comparison: see compareWithActiveDriveFile.js, or
-//                            { situation: 'missingFile' }, or
 //                            { situation: 'severalFiles', driveFiles }: each with its
 //                            record, or null if it can't be read, or in step
 //                            { situation: 'fileToMerge', driveFile }: not chosen before
@@ -114,8 +113,9 @@ async function syncOnce(accessToken, onDataStored) {
   }
 
   const [activeFile] = activeFiles
+  // Also if there was one before: the data in the browser must not be the only copy (user,
+  // 2026-12-30).
   if (!activeFile) {
-    if (syncState.fileId) return { status: 'question_waiting', comparison: { situation: 'missingFile' } }
     return saveOnDrive(storedRecord, [], (savedFile) => createDriveFile(accessToken, { ...savedFile, marks: { role: 'active' } }))
   }
 

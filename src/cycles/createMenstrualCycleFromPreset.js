@@ -16,6 +16,8 @@ export function createMenstrualCycleFromPreset({ generateIdentifier, createdAtIs
     setupAnswers: null,
     predictionsAreShown: true,
     ovulationEstimateIsShown: true,
+    // After login the app opens on the calendar instead of Home.
+    opensOnCalendar: true,
     // How far past the last known period to predict.
     predictAheadDays: loadMenstrualCyclePolicyRuleValuesById('menstrual.prediction.daysAhead').days,
     // The days the person marked as period days, one record for each unbroken range:
