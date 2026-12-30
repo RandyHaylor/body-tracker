@@ -39,7 +39,8 @@ export function renderConfirmationOverlay(rootElement, overlayOptions, eventCall
     contentElement.appendChild(fieldHostElement)
     textField = renderSecureVisibleTextField(fieldHostElement, {
       placeholder: "Type '" + textToType + "' to confirm",
-      onContentChanged() { yesButtonElement.disabled = !checkWhetherTextIsTyped() }
+      onContentChanged() { yesButtonElement.disabled = !checkWhetherTextIsTyped() },
+      onReturnPressed: () => yesButtonElement.click()
     })
   }
   const checkWhetherTextIsTyped = () => !textField || textField.readBufferedContent().trim().toLowerCase() === textToType.toLowerCase()

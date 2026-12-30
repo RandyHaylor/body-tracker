@@ -151,8 +151,6 @@
   margin: 1rem;
 }
 
-.bt-question-window--with-field > .secure-keyboard-host-at-bottom { width: 100%; }
-
 /* So that the next question is noticed as another one. */
 @media (prefers-reduced-motion: no-preference) {
   .bt-question-window-card { animation: bt-question-window-appear 350ms ease-out; }

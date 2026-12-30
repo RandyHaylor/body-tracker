@@ -3,10 +3,12 @@
 // turned the secure keyboard off, and never for a passcode or a password.
 // Pasting works; copying, cutting and dragging text out do not.
 //
-// Signature: renderNativeTextField(parentElement, { placeholder }, { onTextChanged(text), onFocused() })
+// Signature: renderNativeTextField(parentElement, { placeholder, allowsLineBreaks },
+//                                  { onTextChanged(text), onEnterPressed(), onFocused() })
+// onEnterPressed: only where no line breaks are allowed.
 // Returns { showText(text), focus() }.
 
-export function renderNativeTextField(parentElement, { placeholder }, eventCallbacks) {
+export function renderNativeTextField(parentElement, { placeholder, allowsLineBreaks }, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
   const fieldElement = ownerDocument.createElement('textarea')
   fieldElement.className = 'secure-native-field'
@@ -36,8 +38,8 @@ export function renderNativeTextField(parentElement, { placeholder }, eventCallb
     }).observe(fieldElement)
   }
   fieldElement.addEventListener('input', function readField() {
-    // One line of text that wraps, like the secure field.
-    if (/[\r\n]/.test(fieldElement.value)) {
+    // Else one line of text that wraps, like the secure field.
+    if (!allowsLineBreaks && /[\r\n]/.test(fieldElement.value)) {
       const cursorPosition = fieldElement.selectionStart
       fieldElement.value = fieldElement.value.replace(/\r\n|\r|\n/g, ' ')
       fieldElement.setSelectionRange(cursorPosition, cursorPosition)
@@ -45,9 +47,11 @@ export function renderNativeTextField(parentElement, { placeholder }, eventCallb
     fitHeightToText()
     eventCallbacks.onTextChanged(fieldElement.value)
   })
-  fieldElement.addEventListener('keydown', function ignoreEnter(keyEvent) {
+  fieldElement.addEventListener('keydown', function handleEnter(keyEvent) {
     // While a character is being composed, Enter confirms it.
-    if (keyEvent.key === 'Enter' && !keyEvent.isComposing) keyEvent.preventDefault()
+    if (allowsLineBreaks || keyEvent.key !== 'Enter' || keyEvent.isComposing) return
+    keyEvent.preventDefault()
+    if (!keyEvent.repeat) eventCallbacks.onEnterPressed()
   })
   for (const eventName of ['copy', 'cut', 'dragstart']) {
     fieldElement.addEventListener(eventName, (blockedEvent) => blockedEvent.preventDefault())

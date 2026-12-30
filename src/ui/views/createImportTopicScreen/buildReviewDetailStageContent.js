@@ -42,7 +42,7 @@ export function buildReviewDetailStageContent(ownerDocument, stageData, stageEve
   const detailNameFieldHost = ownerDocument.createElement('div')
   detailNameFieldHost.className = 'bt-create-import-topic-screen-review-detail-name-field-host'
   stageContainer.appendChild(detailNameFieldHost)
-  const detailNameField = renderSecureVisibleTextField(detailNameFieldHost, { placeholder: DETAIL_NAME_LABEL_TEXT })
+  const detailNameField = renderSecureVisibleTextField(detailNameFieldHost, { placeholder: DETAIL_NAME_LABEL_TEXT, onReturnPressed: () => nextButton.click() })
   for (const oneCharacter of stageData.currentDetail.name || '') {
     detailNameField.fieldRegistration.appendCharacter(oneCharacter)
   }
@@ -106,7 +106,7 @@ export function buildReviewDetailStageContent(ownerDocument, stageData, stageEve
   const textDefaultFieldHost = ownerDocument.createElement('div')
   textDefaultFieldHost.className = 'bt-create-import-topic-screen-review-detail-text-default-field-host'
   stageContainer.appendChild(textDefaultFieldHost)
-  const textDefaultField = renderSecureVisibleTextField(textDefaultFieldHost, { placeholder: TEXT_DEFAULT_LABEL_TEXT })
+  const textDefaultField = renderSecureVisibleTextField(textDefaultFieldHost, { placeholder: TEXT_DEFAULT_LABEL_TEXT, allowsLineBreaks: true })
   for (const oneCharacter of stageData.currentDetail.enabledFields.text.defaultValue || '') {
     textDefaultField.fieldRegistration.appendCharacter(oneCharacter)
   }

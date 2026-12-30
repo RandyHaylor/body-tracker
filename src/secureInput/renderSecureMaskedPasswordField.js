@@ -2,7 +2,7 @@
 // for passcodes and the passwords of files. It always uses that keyboard,
 // whatever the user has set.
 // Signature: renderSecureMaskedPasswordField(hostElement, options), options:
-//   { placeholder, onContentChanged() }
+//   { placeholder, onContentChanged(), onReturnPressed() }
 // See renderSwitchableField.js for the rest and for what is returned.
 //
 // NOTE: No copy/cut/contextmenu suppression beyond the `user-select: none` in

@@ -8,7 +8,6 @@
 .secure-keyboard {
   /* Rapid key taps must not trigger double-tap-to-zoom (iOS). Pinch-zoom stays available. */
   touch-action: manipulation;
-  width: 100%;
   padding: 0.5rem 0.25rem;
   background: var(--color-background);
   border-top: 1px solid var(--color-surface);
@@ -32,18 +31,20 @@
   0% { opacity: 1; }
   100% { opacity: 0; }
 }
+/* As wide as the app (user, 2026-12-30): over the padding of <main>, and at the
+   bottom of a screen down to its edge. See main.css. */
+.secure-keyboard-host {
+  flex: 0 0 auto;
+  width: 100%;
+}
+.secure-keyboard-host > .secure-keyboard { margin-inline: -1rem; }
+.secure-keyboard-host:last-child > .secure-keyboard { margin-bottom: -1rem; }
+/* A window over the screen has no padding around its keyboard. */
+.bt-pop-up > .secure-keyboard-host > .secure-keyboard { margin: 0; }
 .secure-keyboard-host-at-bottom {
   position: sticky;
   bottom: 0;
   z-index: 5;
-  flex: 0 0 auto;
-}
-/* As wide as ten keys and the gaps between them, so all rows end at the same
-   place on every screen. */
-.secure-keyboard-rows,
-.secure-keyboard-bottom-row {
-  max-width: calc(10 * 2.25rem + 9 * 0.25rem);
-  margin-inline: auto;
 }
 .secure-keyboard-rows {
   display: flex;
@@ -62,8 +63,9 @@
 .secure-keyboard-space {
   touch-action: manipulation;
 }
+/* Ten keys and the gaps between them fill a row. */
 .secure-keyboard-key {
-  flex: 0 1 2.25rem;
+  flex: 0 1 calc((100% - 9 * 0.25rem) / 10);
   aspect-ratio: 1;
   border-radius: 9999px;
   border: none;
@@ -122,8 +124,12 @@
   background-color: var(--color-accent-hover);
   color: var(--color-on-accent);
 }
+/* The space bar is in the middle (user, 2026-12-30): return is as wide as the gear,
+   123 and the gap between them. The gear is as wide as a letter, 123 half as much more. */
 .secure-keyboard-bottom-row {
-  display: flex;
+  --letter-width: calc((100% - 9 * 0.25rem) / 10);
+  display: grid;
+  grid-template-columns: var(--letter-width) calc(1.5 * var(--letter-width)) minmax(0, 1fr) calc(2.5 * var(--letter-width) + 0.25rem);
   gap: 0.25rem;
   margin-top: 0.625rem;
 }
@@ -140,12 +146,15 @@
   text-shadow: 0 1px 3px color-mix(in srgb, var(--color-background) 40%, transparent);
   transition: filter var(--hover-fade-duration), transform 100ms;
 }
-/* Twice as wide as it was: 2 x 48px. */
-.secure-keyboard-mode {
-  flex: 0 0 6rem;
-}
+.secure-keyboard-mode { padding-inline: 0; }
 .secure-keyboard-gear {
+  padding-inline: 0;
   font-size: 1.05rem;
+  line-height: 1;
+}
+.secure-keyboard-return {
+  font-size: 1.4rem;
+  font-weight: 700;
   line-height: 1;
 }
 .secure-keyboard-action:active {
@@ -153,7 +162,6 @@
   filter: brightness(0.85);
 }
 .secure-keyboard-space {
-  flex: 1;
   padding: 0.5rem;
   border-radius: 9999px;
   border: none;
@@ -168,6 +176,14 @@
 .secure-keyboard-space:active {
   transform: scale(0.95);
   filter: brightness(0.85);
+}
+
+/* On a phone held sideways the rows stay low. */
+@media (max-height: 480px) {
+  .secure-keyboard-key {
+    aspect-ratio: auto;
+    height: 2.25rem;
+  }
 }
 
 /* ---- Visible text field ---- */

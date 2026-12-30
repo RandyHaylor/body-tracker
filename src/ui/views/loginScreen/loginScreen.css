@@ -145,7 +145,3 @@
   background: var(--color-background);
   color: var(--color-text);
 }
-
-.bt-login-screen-keyboard-host {
-  width: 100%;
-}

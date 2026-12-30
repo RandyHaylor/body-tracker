@@ -45,7 +45,7 @@ export function buildReviewParentStageContent(ownerDocument, currentTemplate, st
   const topicNameFieldHost = ownerDocument.createElement('div')
   topicNameFieldHost.className = 'bt-create-import-topic-screen-topic-name-field-host'
   stageContainer.appendChild(topicNameFieldHost)
-  const topicNameField = renderSecureVisibleTextField(topicNameFieldHost, { placeholder: TOPIC_NAME_LABEL_TEXT })
+  const topicNameField = renderSecureVisibleTextField(topicNameFieldHost, { placeholder: TOPIC_NAME_LABEL_TEXT, onReturnPressed: () => nextButton.click() })
   // Seed with the current template name by appending each character.
   for (const oneCharacter of currentTemplate.name || '') {
     topicNameField.fieldRegistration.appendCharacter(oneCharacter)

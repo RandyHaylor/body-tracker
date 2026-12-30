@@ -116,7 +116,7 @@ export function renderLoginScreen(rootElement, applicationState, eventCallbacks)
   passcodeFieldHost.className = 'bt-login-screen-passcode-field-host'
   localLoginBlock.appendChild(passcodeFieldHost)
   const passcodeField = renderSecureMaskedPasswordField(passcodeFieldHost, {
-    placeholder: PASSCODE_FIELD_PLACEHOLDER_TEXT
+    placeholder: PASSCODE_FIELD_PLACEHOLDER_TEXT, onReturnPressed: () => localLoginButton.click()
   })
 
   const validationErrorElement = ownerDocument.createElement('p')

@@ -29,8 +29,6 @@
   gap: 1.5rem;
 }
 
-.bt-confirmation-overlay-root > .secure-keyboard-host-at-bottom { width: 100%; }
-
 .bt-confirmation-overlay-field-host {
   width: 100%;
   max-width: 280px;

@@ -46,8 +46,8 @@ export function renderProtectedFileForm(parentElement, formOptions, eventCallbac
     })
     return choiceButton
   })
-  const passwordField = renderSecureMaskedPasswordField(appendElement(cardElement, 'div', ''), { placeholder: formOptions.passwordPlaceholder })
-  const repeatedPasswordField = renderSecureMaskedPasswordField(appendElement(cardElement, 'div', ''), { placeholder: 'Repeat the password' })
+  const passwordField = renderSecureMaskedPasswordField(appendElement(cardElement, 'div', ''), { placeholder: formOptions.passwordPlaceholder, onReturnPressed: () => createButton.click() })
+  const repeatedPasswordField = renderSecureMaskedPasswordField(appendElement(cardElement, 'div', ''), { placeholder: 'Repeat the password', onReturnPressed: () => createButton.click() })
   const messageElement = appendElement(cardElement, 'p', 'bt-cycle-overview-note')
   messageElement.setAttribute('role', 'status')
 

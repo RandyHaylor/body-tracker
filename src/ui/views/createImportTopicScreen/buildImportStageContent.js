@@ -29,7 +29,8 @@ export function buildImportStageContent(ownerDocument, stageEventHandlers) {
   importFieldHostElement.className = 'bt-create-import-topic-screen-import-field-host'
   stageContainer.appendChild(importFieldHostElement)
   const importJsonField = renderSecureVisibleTextField(importFieldHostElement, {
-    placeholder: IMPORT_FIELD_PLACEHOLDER_TEXT, placeholderForPasting: IMPORT_FIELD_PLACEHOLDER_FOR_PASTING_TEXT
+    placeholder: IMPORT_FIELD_PLACEHOLDER_TEXT, placeholderForPasting: IMPORT_FIELD_PLACEHOLDER_FOR_PASTING_TEXT,
+    onReturnPressed: () => submitImportButton.click()
   })
 
   const submitImportButton = ownerDocument.createElement('button')

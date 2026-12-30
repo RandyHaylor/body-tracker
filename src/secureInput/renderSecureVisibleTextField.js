@@ -1,6 +1,7 @@
 // A text field that shows what is typed on the app's own keyboard.
 // Signature: renderSecureVisibleTextField(hostElement, options), options:
-//   { placeholder, placeholderForPasting, fontFamily, fontSize, onContentChanged() }
+//   { placeholder, placeholderForPasting, fontFamily, fontSize, allowsLineBreaks,
+//     onContentChanged(), onReturnPressed() }
 // See renderSwitchableField.js for the rest and for what is returned.
 
 import { renderSwitchableField } from './renderSwitchableField.js'

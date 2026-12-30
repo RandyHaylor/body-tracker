@@ -46,7 +46,9 @@ export function renderChangePasscodeScreen(rootElement, { currentPasscodeIsAsked
 
   function appendField(labelText, placeholder) {
     appendElement(contentElement, 'div', 'bt-change-passcode-screen-label', labelText)
-    return renderSecureMaskedPasswordField(appendElement(contentElement, 'div', ''), { placeholder, onContentChanged() { updateScreen() } })
+    return renderSecureMaskedPasswordField(appendElement(contentElement, 'div', ''), {
+      placeholder, onContentChanged() { updateScreen() }, onReturnPressed: () => changeButton.click()
+    })
   }
   const currentField = currentPasscodeIsAsked ? appendField('Current passcode', 'Enter current passcode') : null
   const newField = appendField('New passcode', 'Enter new passcode')

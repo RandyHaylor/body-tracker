@@ -126,7 +126,7 @@ export function renderTopicEntrySymptom(parentElement, { detail, enabledFields, 
   }
   let textField = null
   if (hasText) {
-    textField = renderSecureVisibleTextField(appendElement(symptomElement, 'div', 'bt-topic-entry-form-text-host'), { placeholder: 'Text' })
+    textField = renderSecureVisibleTextField(appendElement(symptomElement, 'div', 'bt-topic-entry-form-text-host'), { placeholder: 'Text', allowsLineBreaks: true })
     for (const oneCharacter of detail.textValue || '') textField.fieldRegistration.appendCharacter(oneCharacter)
   }
   setTimes(detail)

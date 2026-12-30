@@ -1,5 +1,5 @@
 {
- "version": "b98a884087e6",
+ "version": "560308e4849e",
  "files": [
   [
    "./",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "e5rElySZo+DbUtAs0NVmVxPHny0hZl/TrDZ5EFT4PlU="
+   "ACI2Ac1KnkcyqGvzsv+gWVmnDGTbfYJgMHFxLN8Mrxw="
   ],
   [
    "./src/app/askAboutDriveData.js",
@@ -1299,7 +1299,7 @@
   ],
   [
    "./src/report/layOutReportPages.js",
-   "WvgkxnM+3n0M7ilgQVYvgNWiL9j2ESSzmfkK4dSKYKw="
+   "cS6xmK6rj0N0vbukQcVQzW9IS/oA1sCBgui0ddDUKQ8="
   ],
   [
    "./src/report/layOutSymptomDayGrid.js",
@@ -1347,7 +1347,7 @@
   ],
   [
    "./src/secureInput/closeSecureKeyboardOnTapOutside.js",
-   "cynjeJxImNPbPVwWD5KoFdAp/0MNTqD+1npyebVFecY="
+   "u3VLQP575WvWr8d/3Tdpq07IDFyCNbzJ2Ti7oo3jXT8="
   ],
   [
    "./src/secureInput/createPictureKeys.js",
@@ -1371,7 +1371,7 @@
   ],
   [
    "./src/secureInput/renderNativeTextField.js",
-   "+Pmjshhs/xpUHfpdCHWI3bYVxpluEGVzWUOUubhwXkA="
+   "fT+KXCNswZIPpwLlJP1kfg0fP0y0SQ62iHJBqgfHp3w="
   ],
   [
    "./src/secureInput/renderSecureKeyboardForFields.js",
@@ -1387,19 +1387,19 @@
   ],
   [
    "./src/secureInput/renderSecureMaskedPasswordField.js",
-   "nziZSjQsxu6Z4uFzfHG49FstkYBictUkbcOUOFXcshI="
+   "66dgIWT1TC5PFKfS8cmuZ1FeAq5m0eClyQ8FoJ8fbEs="
   ],
   [
    "./src/secureInput/renderSecureOnScreenKeyboard.js",
-   "x61BJlOMJWQfLxIkDCOPmdKw1d5rrBSIyeF/aGZ6pRY="
+   "glBWs8b5GYN6O+IdbG3V2UqnHCbIe42we+Mp3bTtZtU="
   ],
   [
    "./src/secureInput/renderSecureVisibleTextField.js",
-   "VBWKvd0uwSWFbYrazLdTHNsXEs2NQzxHNmDRebhu85o="
+   "pWgexD7/BIYozcN2jxsuxqwnaZwZ3zsQUMY7bKkJNA0="
   ],
   [
    "./src/secureInput/renderSwitchableField.js",
-   "NqpT8gCKWqEKEtzOTt+x6M/Spk84J3qEze8ap+tpaDk="
+   "TlGupOgBNmqjHxOiSzkSDhxMG6iLT3b/IWKE3gf1ohQ="
   ],
   [
    "./src/secureInput/repaintKeysWhenLooksChange.js",
@@ -1415,7 +1415,7 @@
   ],
   [
    "./src/secureInput/styles/secureInput.css",
-   "373cfFQbolPavokQE1BukgCrKQoMzJ1AhaEVaCgDLzg="
+   "4aYEVsI9qybroCLuKMCq4J94T5Eg8iw95bQ5u9K123s="
   ],
   [
    "./src/security/checkWhetherPasscodesAreEqual.js",
@@ -1447,7 +1447,7 @@
   ],
   [
    "./src/styles/main.css",
-   "bbmdQLvGlx7Ubt1nDKxWPVIUNvnbna1Skj46Pk2UhB8="
+   "HmMVpB/STuBwmPYShMbq2ORIyjSdrqQPzRxqKP1bbFU="
   ],
   [
    "./src/temperature/convertTemperature.js",
@@ -1695,7 +1695,7 @@
   ],
   [
    "./src/ui/views/changePasscodeScreen/renderChangePasscodeScreen.js",
-   "SoMmqoKED9BebE7oPoIxTd/pBeNeuYQKth7tvg/TyhE="
+   "LFt1B2hON9rbXxi2wcEXxDhY3zYIY4Q8cjXlHWeqd1c="
   ],
   [
    "./src/ui/views/connectViaGoogleDriveScreen/connectViaGoogleDriveScreen.css",
@@ -1715,15 +1715,15 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildImportStageContent.js",
-   "tuIOD8xB0WpoUBmCcJMC6jh0qoYvPg3QvLWHESorTL0="
+   "UE9CnWICd3dFBsgMOrrjOVVaIlN+6ylkirHTiEik84A="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewDetailStageContent.js",
-   "OJ4xbBOsbE3hZDFVdNsQDvYBwemHuPsRXtzmGYIMkZA="
+   "xN7i/0Vr4SDdFn3FMHR/KusuuEYGk6BrMA/QU8gyWIY="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildReviewParentStageContent.js",
-   "QvZ3BWykiyA9VJ2ojZnj0tuvIGWEcokA5ms6pEJSXMw="
+   "3btLNc5iy43SjIk49YtEEW1IjDpTv7QZtwV6iAngx9w="
   ],
   [
    "./src/ui/views/createImportTopicScreen/buildSummaryStageContent.js",
@@ -1735,7 +1735,7 @@
   ],
   [
    "./src/ui/views/createImportTopicScreen/createImportTopicScreen.css",
-   "f8vJDfZMiIReZcNw8OSvBDkaCHnysO+/a+xeUst8ek8="
+   "GlH84j+BYQMdyGj/9G8+y2eCBC/uOjQ09Ep9V69x7Ug="
   ],
   [
    "./src/ui/views/createImportTopicScreen/renderCreateImportTopicScreen.js",
@@ -1747,7 +1747,7 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
-   "YTnVL0Eqj3W2aB/exucvpBfmoD4pW22eqeJmdecYJKQ="
+   "74o0sgJHHY9EiOd+Hw4jHch5oiFvfqDaQfabNgOzBFs="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/describeCycleToday.js",
@@ -1799,7 +1799,7 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderSymptomEntryPanel.js",
-   "rnrxzK07CGPWGhHvd1aZVzwO1eqYh2LocGqO2tI6TZ8="
+   "5rfMu4j8bAXoDkeDVdcXaMW3Z6q6OLPr1ngqRny/A7g="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderViewMenu.js",
@@ -1847,7 +1847,7 @@
   ],
   [
    "./src/ui/views/deleteLocalFilesScreen/renderDeleteLocalFilesScreen.js",
-   "yGNb51DaQr+uTZEO5Un20wMauRF6TFA77VHR6kQuXh4="
+   "qLatOjql5+SEqJ5OT69rc+dr8/A7VA7lUMp+jpfo8vA="
   ],
   [
    "./src/ui/views/enableGoogleDriveSyncScreen/enableGoogleDriveSyncScreen.css",
@@ -1883,7 +1883,7 @@
   ],
   [
    "./src/ui/views/exportDataHelpScreen/renderExportDataHelpScreen.js",
-   "9xtD0nGo8jOvUh329xJe/euJ9diV2SNfl9U32oSPr5c="
+   "wDWCOfn5Yjpr06/BYg6r+t6NAtaj1IxTrwRFBIHgW3M="
   ],
   [
    "./src/ui/views/exportTopicTemplateScreen/exportTopicTemplateScreen.css",
@@ -1907,7 +1907,7 @@
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/renderImportEncryptedFileFromLocalFileSystemScreen.js",
-   "cr95TEY+fQ7mVDw1Re1JmoKbOuWOXMk1HzhfI7DJuB0="
+   "yXaAJpvjQXz3Tr7U3UnHji++zaYRfUC2ZGgEvRUd8lY="
   ],
   [
    "./src/ui/views/introScreen/introScreen.css",
@@ -1919,19 +1919,19 @@
   ],
   [
    "./src/ui/views/lockScreen/lockScreen.css",
-   "ZbH/7dtAaKJWjExGBATNWUjjo36PApfpxrVWyXl8/uY="
+   "GuQgKJbe1ZOGY30V2bmmG6Gi7De9/0OlWM9rLrRUjZ4="
   ],
   [
    "./src/ui/views/lockScreen/renderLockScreen.js",
-   "YDP/wt0AwZUFuqTpQ9JXTXMydZjWhnAacUPQdMqve7I="
+   "zQa/uvqFNl5It2zF/vrrmtMzFzMUoNixcYY2XMzP2N8="
   ],
   [
    "./src/ui/views/loginScreen/loginScreen.css",
-   "S+S2mjGbohhoSA9jdKoWJedP810E4hJnXDVRZsmRJk4="
+   "XTTBOnjVKzSIWxI4Z1/Wo66Ojq7op7UISQ87tCAVzTU="
   ],
   [
    "./src/ui/views/loginScreen/renderLoginScreen.js",
-   "y+uApdXWq05cJbWgd7xDns0vxfTJIrCt/akEFyTAKpU="
+   "Gf5ZtCWBK89eVPvPafepu1Wy9+RSQksx74e3xyiSzkQ="
   ],
   [
    "./src/ui/views/myEntriesScreen/myEntriesScreen.css",
@@ -1955,11 +1955,11 @@
   ],
   [
    "./src/ui/views/passcodeCreationScreen/passcodeCreationScreen.css",
-   "37MBu9JMQ73yIGb3f3wBb2MrTjXyxaagRsk1GQL1nvM="
+   "dazPett8XdVSoA4ncwWwHSYB6XykPM9AVpEHk7rko/M="
   ],
   [
    "./src/ui/views/passcodeCreationScreen/renderPasscodeCreationScreen.js",
-   "kXmvy7CyeMEjC9lB5K3XsCCO0WD54uKskj+laS1T6ec="
+   "1i/HaCd8CikhGsWVMG6T7Ml70tQ1msqy/yMUzfgEIGY="
   ],
   [
    "./src/ui/views/privacyPolicyScreen/privacyPolicyScreen.css",
@@ -2019,11 +2019,11 @@
   ],
   [
    "./src/ui/views/welcomeBackScreen/renderWelcomeBackScreen.js",
-   "oFIXnXwsPc9eMj5ycQPCnrZ373WArouWDnYsTfuCv5o="
+   "8F4BhAG2QWI+zDh/C/7PKfc1pypqzDW5XLXwPQvwAIY="
   ],
   [
    "./src/ui/views/welcomeBackScreen/welcomeBackScreen.css",
-   "dv76D8PLJX64RpFMBVNtNdsCPCxgkF5hCUU97dvPiyc="
+   "WyM7iruO8lwBYOPRcMUzSacGITWyE8gQxEl899xrcG0="
   ],
   [
    "./src/ui/widgets/appTitle/appTitle.css",
@@ -2079,11 +2079,11 @@
   ],
   [
    "./src/ui/widgets/confirmationOverlay/confirmationOverlay.css",
-   "ug/8HvRonaaYpB7Eq6E2AIG+V6q6V4l/0cVmL5417ok="
+   "dcul8n8tOab2KmleFulog9zb5KaRAxBg8nk5AMTGcuo="
   ],
   [
    "./src/ui/widgets/confirmationOverlay/renderConfirmationOverlay.js",
-   "A9tyG4rDyqMoZX0njBDTRzG9U7HlS3fRXR5j8qYoV98="
+   "WwXk6vtpi9IG/QcneQxE2yJ5asKPGljBuh2yNC/bndE="
   ],
   [
    "./src/ui/widgets/customColorPicker/customColorPicker.css",
@@ -2287,7 +2287,7 @@
   ],
   [
    "./src/ui/widgets/protectedFileForm/renderProtectedFileForm.js",
-   "zsX1wZgSsTDUxnqhaIGQHamc0EeVcu/HZIysDZeDEp4="
+   "N2tcBN6QyZ/QLZw6N7eHCdQgy1XbujUe15Wj+9I0A5g="
   ],
   [
    "./src/ui/widgets/questionWindow/describeTaskProblem.js",
@@ -2295,11 +2295,11 @@
   ],
   [
    "./src/ui/widgets/questionWindow/questionWindow.css",
-   "P9X11IzZPtIngEkOwUiYelgwvn32AYF9SLmNo3jBV5I="
+   "N16H/tRhordnHcxAreiR5HThsUP+SkftR08ibz1HEUY="
   ],
   [
    "./src/ui/widgets/questionWindow/renderQuestionWindow.js",
-   "W5Atvy6PSS8WP/ZLygb49kAEI3UOfcByYyR1ItASbPc="
+   "TxeEFAED0ZCxgQNnZOJB8PTWv+3BkjFyjNQBIMnaxug="
   ],
   [
    "./src/ui/widgets/refreshAppOverlay/refreshAppOverlay.css",
@@ -2391,7 +2391,7 @@
   ],
   [
    "./src/ui/widgets/topicEntryForm/renderTopicEntrySymptom.js",
-   "w38qmH9rgJqjMMQ3Tua64ZSkxBqzbJ88vGmLAuFyC+I="
+   "ZgKrZoN3b4lcPNSdQ/rK/0f/a2PjrDydMpR237YQA24="
   ],
   [
    "./src/ui/widgets/topicEntryForm/topicEntryForm.css",

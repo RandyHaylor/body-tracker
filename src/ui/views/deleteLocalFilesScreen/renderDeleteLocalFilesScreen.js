@@ -62,7 +62,8 @@ export function renderDeleteLocalFilesScreen(rootElement, applicationState, even
   confirmationFieldHostElement.className = 'bt-delete-local-files-screen-field-host'
   deleteBlockElement.appendChild(confirmationFieldHostElement)
   const confirmationField = renderSecureVisibleTextField(confirmationFieldHostElement, {
-    placeholder: FIELD_PLACEHOLDER_TEXT, onContentChanged: recomputeConfirmButtonEnabledState
+    placeholder: FIELD_PLACEHOLDER_TEXT, onContentChanged: recomputeConfirmButtonEnabledState,
+    onReturnPressed: () => confirmButtonElement.click()
   })
 
   const confirmButtonElement = ownerDocument.createElement('button')

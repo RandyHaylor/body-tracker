@@ -66,6 +66,7 @@ export function renderExportDataHelpScreen(rootElement, applicationState, eventC
       }
       fileButton.disabled = false
     })
+    return fileButton
   }
 
   const googleDriveSection = appendSection(
@@ -95,9 +96,9 @@ export function renderExportDataHelpScreen(rootElement, applicationState, eventC
     'csv', 'CSV Table',
     'Your entries, periods and estimates (marked as estimated) as a table for Excel, Google Sheets or other programs, in a password-protected zip file. On Windows it needs a program like 7-Zip. It cannot be loaded back into the app.'
   )
-  const passwordField = renderSecureMaskedPasswordField(appendElement(csvSection, 'div', ''), { placeholder: 'Password for this file' })
-  const repeatedPasswordField = renderSecureMaskedPasswordField(appendElement(csvSection, 'div', ''), { placeholder: 'Repeat the password' })
-  appendFileButton(csvSection, 'Save CSV archive', {
+  const passwordField = renderSecureMaskedPasswordField(appendElement(csvSection, 'div', ''), { placeholder: 'Password for this file', onReturnPressed: () => csvButton.click() })
+  const repeatedPasswordField = renderSecureMaskedPasswordField(appendElement(csvSection, 'div', ''), { placeholder: 'Repeat the password', onReturnPressed: () => csvButton.click() })
+  const csvButton = appendFileButton(csvSection, 'Save CSV archive', {
     findProblem: () => describeFilePasswordProblem(
       passwordField.readBufferedContent(), repeatedPasswordField.readBufferedContent(), eventCallbacks.checkWhetherIsAppPasscode
     ),

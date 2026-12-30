@@ -514,6 +514,16 @@ main.application-main-content-region {
   padding: 1rem calc(1rem - var(--scrollbar-space));
 }
 
+/* A screen with a keyboard scrolls inside, so with a mouse <main> needs no lane for a
+   scrollbar, and the keyboard can reach both edges. */
+@media (hover: hover) and (pointer: fine) {
+  main.application-main-content-region:has(.secure-keyboard-host:not(.bt-pop-up > *)) {
+    overflow: hidden;
+    scrollbar-gutter: auto;
+    padding-inline: 1rem;
+  }
+}
+
 footer.application-bottom-keyboard-region {
   flex: 0 0 auto;
 }

@@ -17,10 +17,13 @@ const LEFT_COLUMN_WIDTH = 150
 const BODY_SIZE = 10
 const LINE_HEIGHT = 14
 const LEGEND_SQUARE_SIZE = 8
-function wrapText(text, maximumWidth, fontSize) {
+// The line breaks of a note stay.
+const wrapText = (text, maximumWidth, fontSize) => String(text).split('\n').flatMap((oneLine) => wrapLine(oneLine, maximumWidth, fontSize))
+
+function wrapLine(text, maximumWidth, fontSize) {
   const wrappedLines = []
   let currentLine = ''
-  for (const oneWord of String(text).split(/\s+/).filter(Boolean)) {
+  for (const oneWord of text.split(/\s+/).filter(Boolean)) {
     let remainingWord = oneWord
     const joinedLine = currentLine ? currentLine + ' ' + remainingWord : remainingWord
     if (measurePdfText(joinedLine, fontSize) <= maximumWidth) {

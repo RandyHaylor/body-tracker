@@ -110,7 +110,7 @@ export function renderSymptomEntryPanel(parentElement, panelState, eventCallback
   }
 
   const noteField = isFlow ? null : renderSecureVisibleTextField(appendElement(panelElement, 'div', 'bt-cycle-entry-note'), {
-    placeholder: isOnlyText ? 'Write a note' : '+ Add a note', onContentChanged: noteChange
+    placeholder: isOnlyText ? 'Write a note' : '+ Add a note', allowsLineBreaks: true, onContentChanged: noteChange
   })
   appendElement(panelElement, 'p', 'bt-cycle-overview-note', 'Tap another day in the calendar to change the date.')
   if (noteField && formerNote) noteField.fieldRegistration.appendCharacter(formerNote)

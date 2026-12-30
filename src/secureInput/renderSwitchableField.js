@@ -7,7 +7,10 @@
 // Signature: renderSwitchableField(hostElement, fieldOptions)
 //   fieldOptions: { className, isMasked, placeholder?,
 //                   placeholderForPasting? (for the normal text field),
-//                   onContentChanged? }
+//                   onContentChanged?, allowsLineBreaks? (for notes),
+//                   onReturnPressed? (the screen's button for this field) }
+// The return key, or Enter: a line break if the field allows them, else
+// onReturnPressed, else typing is done and the keyboard closes.
 // Returns { rootElement, fieldRegistration, readBufferedContent(), clearBuffer(), destroy() }
 
 import {
@@ -21,7 +24,7 @@ import { renderSecureKeyboardSettings } from './renderSecureKeyboardSettings.js'
 import { getSecureKeyboardSettings, subscribeToSecureKeyboardSettings } from './secureKeyboardSettingsState.js'
 
 export function renderSwitchableField(hostElement, fieldOptions) {
-  const { className, isMasked, placeholder = '', placeholderForPasting = placeholder, onContentChanged } = fieldOptions
+  const { className, isMasked, placeholder = '', placeholderForPasting = placeholder, onContentChanged, allowsLineBreaks = false, onReturnPressed = clearActiveSecureFieldRegistration } = fieldOptions
   const ownerDocument = hostElement.ownerDocument || globalThis.document
   let bufferedContent = ''
   // Only while it is a normal text field.
@@ -52,6 +55,10 @@ export function renderSwitchableField(hostElement, fieldOptions) {
     appendCharacter(character) { changeContent(bufferedContent + character) },
     deleteLastCharacter() { changeContent(bufferedContent.slice(0, -1)) },
     clearBuffer() { changeContent('') },
+    pressReturn() {
+      if (allowsLineBreaks) changeContent(bufferedContent + '\n')
+      else onReturnPressed()
+    },
     readBufferedContent() { return bufferedContent }
   }
 
@@ -90,8 +97,9 @@ export function renderSwitchableField(hostElement, fieldOptions) {
   }
 
   function buildNativeContent() {
-    nativeField = renderNativeTextField(fieldRoot, { placeholder: placeholderForPasting }, {
+    nativeField = renderNativeTextField(fieldRoot, { placeholder: placeholderForPasting, allowsLineBreaks }, {
       onTextChanged: changeContent,
+      onEnterPressed: onReturnPressed,
       // The keyboard of another field, such as a passcode, goes away.
       onFocused: clearActiveSecureFieldRegistration
     })

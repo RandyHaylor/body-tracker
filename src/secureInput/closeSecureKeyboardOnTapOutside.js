@@ -2,8 +2,8 @@
 // taps anywhere outside the on-screen secure keyboard and outside any
 // registered secure field root, clears the active secure field registration.
 // Tapping on the keyboard itself or on a secure field root does NOT clear --
-// those have their own click handlers (key-press, focus-swap, hide button,
-// clear button) which continue to work.
+// those have their own click handlers (key-press, focus-swap, clear button)
+// which continue to work.
 
 import { clearActiveSecureFieldRegistration } from './secureInputActiveFieldRegistry.js'
 

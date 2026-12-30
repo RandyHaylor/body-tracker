@@ -1,6 +1,5 @@
 import {
   getActiveSecureFieldRegistration,
-  clearActiveSecureFieldRegistration,
   subscribeToActiveSecureFieldChanges
 } from './secureInputActiveFieldRegistry.js'
 import { appendCharacterToActiveSecureField } from './appendCharacterToActiveSecureField.js'
@@ -41,6 +40,7 @@ export function renderSecureOnScreenKeyboard(hostElement) {
   keyboardRoot.className = 'secure-keyboard'
   keyboardRoot.setAttribute('data-testid', 'secure-keyboard')
   keyboardRoot.style.display = 'none'
+  hostElement.classList.add('secure-keyboard-host')
   hostElement.appendChild(keyboardRoot)
 
   const pictureKeys = createPictureKeys(keyboardRoot, handlePressKey)
@@ -120,8 +120,9 @@ export function renderSecureOnScreenKeyboard(hostElement) {
     clickEvent.currentTarget.setAttribute('aria-label', activeCharacterSetName === 'numbers' ? 'More symbols' : 'Numbers and symbols')
   }
 
-  function handleHideKeyboard() {
-    clearActiveSecureFieldRegistration()
+  // What it does belongs to the field: see renderSwitchableField.js.
+  function handlePressReturn() {
+    getActiveSecureFieldRegistration()?.pressReturn()
   }
 
   function buildActionButton(className, labelText, spokenName, handlePress) {
@@ -176,10 +177,10 @@ export function renderSecureOnScreenKeyboard(hostElement) {
     const bottomRow = ownerDocument.createElement('div')
     bottomRow.className = 'secure-keyboard-bottom-row'
     bottomRow.append(
+      buildActionButton('secure-keyboard-action secure-keyboard-gear', '⚙\uFE0E', 'Keyboard settings', handleOpenSettings),
       modeButton,
       buildActionButton('secure-keyboard-space', 'space', 'Space', handlePressSpace),
-      buildActionButton('secure-keyboard-action secure-keyboard-gear', '⚙\uFE0E', 'Keyboard settings', handleOpenSettings),
-      buildActionButton('secure-keyboard-action', '▼', 'Hide keyboard', handleHideKeyboard)
+      buildActionButton('secure-keyboard-action secure-keyboard-return', '↵', 'Return', handlePressReturn)
     )
     keyboardRoot.replaceChildren(buildRows(), bottomRow)
     pictureKeys.paintKeys()

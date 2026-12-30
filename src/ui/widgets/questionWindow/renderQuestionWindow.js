@@ -72,7 +72,8 @@ export function renderQuestionWindow(rootElement, { titleText, explanationText, 
     windowElement.classList.add('bt-question-window--with-field')
     const renderField = field.isMasked ? renderSecureMaskedPasswordField : renderSecureVisibleTextField
     textField = renderField(appendElement(contentElement, 'div', 'bt-question-window-field'), {
-      placeholder: field.placeholder, onContentChanged() { updateButtons() }
+      placeholder: field.placeholder, onContentChanged() { updateButtons() },
+      onReturnPressed: () => answerButtons[buttons.findIndex(({ answer }) => answer === field.answer)].click()
     })
   }
   const readFieldText = () => (textField ? textField.readBufferedContent() : '')

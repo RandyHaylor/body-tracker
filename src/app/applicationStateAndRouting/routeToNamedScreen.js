@@ -1133,6 +1133,13 @@ const SCREEN_DISPATCH_TABLE = {
   cycleSettings: function dispatchCycleSettings(context) {
     const settingsParameters = context.transitionParameters
     const { cycleId, openedFromAppOptions } = settingsParameters
+    // Resolves to whether the words are saved; null when nothing is being saved.
+    let savingWords = null
+    // The next screen shows the words, so it waits for them.
+    async function leaveWhenWordsAreSaved(openNextScreen) {
+      if (savingWords && !await savingWords) return
+      openNextScreen()
+    }
     const cycle = findUserCycle(context, cycleId)
     const todayDate = readTodayLocalCalendarDate()
     context.renderFunctions.renderCycleSettingsScreen(context.mountElement, {
@@ -1144,15 +1151,26 @@ const SCREEN_DISPATCH_TABLE = {
           context.transitionToScreen('cycleSettings', { ...settingsParameters, scrollPosition })
         })
       },
-      onWordSwapsChanged(wordSwaps) { saveCycleChangeThenContinue(context, cycleId, { wordSwaps }, () => {}) },
-      onEnterCycleInfoRequested() { context.transitionToScreen('cycleSetup', { cycleId, settingsParameters }) },
+      onWordSwapsChanged(wordSwaps) {
+        let isSaved = false
+        const thisSaving = saveCycleChangeThenContinue(context, cycleId, { wordSwaps }, () => { isSaved = true }).then(function endSaving() {
+          if (savingWords === thisSaving) savingWords = null
+          return isSaved
+        })
+        savingWords = thisSaving
+      },
+      onEnterCycleInfoRequested() { leaveWhenWordsAreSaved(() => context.transitionToScreen('cycleSetup', { cycleId, settingsParameters })) },
       onViewPicked(viewName) {
-        if (viewName === 'Reports') context.transitionToScreen('reports', { returnTo: { screenName: 'cycleSettings', transitionParameters: settingsParameters } })
-        else context.transitionToScreen('cycleOverview', { cycleId, shownViewName: viewName })
+        leaveWhenWordsAreSaved(function showPickedView() {
+          if (viewName === 'Reports') context.transitionToScreen('reports', { returnTo: { screenName: 'cycleSettings', transitionParameters: settingsParameters } })
+          else context.transitionToScreen('cycleOverview', { cycleId, shownViewName: viewName })
+        })
       },
       onBackRequested() {
-        if (openedFromAppOptions) context.transitionToScreen('appOptions', {})
-        else context.transitionToScreen('cycleOverview', { cycleId })
+        leaveWhenWordsAreSaved(function goBack() {
+          if (openedFromAppOptions) context.transitionToScreen('appOptions', {})
+          else context.transitionToScreen('cycleOverview', { cycleId })
+        })
       }
     })
   },

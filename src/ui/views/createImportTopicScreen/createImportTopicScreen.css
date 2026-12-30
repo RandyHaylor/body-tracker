@@ -12,11 +12,6 @@
   flex-direction: column;
 }
 
-.bt-create-import-topic-screen-keyboard-host {
-  flex: 0 0 auto;
-  width: 100%;
-}
-
 .bt-create-import-topic-screen-container {
   display: flex;
   flex-direction: column;

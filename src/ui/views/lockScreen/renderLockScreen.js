@@ -70,7 +70,7 @@ export function renderLockScreen(rootElement, applicationState, eventCallbacks) 
   passcodeFieldHost.className = 'bt-lock-screen-passcode-field-host'
   screenContainer.appendChild(passcodeFieldHost)
   const passcodeField = renderSecureMaskedPasswordField(passcodeFieldHost, {
-    placeholder: PASSCODE_FIELD_PLACEHOLDER_TEXT
+    placeholder: PASSCODE_FIELD_PLACEHOLDER_TEXT, onReturnPressed: () => unlockButtonElement.click()
   })
 
   const actionButtonsContainer = ownerDocument.createElement('div')
