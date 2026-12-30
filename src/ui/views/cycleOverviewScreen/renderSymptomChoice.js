@@ -7,7 +7,7 @@
 import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
 import { readSymptomLabel } from './readSymptomLabel.js'
 
-const ITEMS_WITH_OWN_BUTTON = ['flow', 'spotting', 'menstrualCramp']
+const ITEMS_WITH_OWN_BUTTON = ['flow', 'spotting']
 
 export function renderSymptomChoice(parentElement, { topics, cycleWords }, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument

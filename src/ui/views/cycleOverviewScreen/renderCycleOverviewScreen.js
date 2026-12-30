@@ -167,7 +167,6 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     }
     appendAddButton(cycleWords.spotting + ' days', 'spotting', () => showDayMarking(true))
     appendAddButton(cycleWords.period + ' days', 'period', () => showDayMarking(false))
-    appendAddButton(cycleWords.menstrualCramp, 'cramps', () => showSymptomEntry({ itemName: 'menstrualCramp' }))
     appendAddButton('Log ' + cycleWords.flow, 'flow', () => showSymptomEntry({ itemName: 'flow' }))
     appendAddButton('•••', 'more', showSymptomChoice)
     addRow.lastChild.setAttribute('aria-label', 'Log something else')
@@ -216,17 +215,21 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     const returnToView = editedEntry ? 'Entries' : 'Calendar'
     const contentElement = appendContent()
     const cardElement = appendElement(contentElement, 'div', 'bt-cycle-calendar')
+    const footerElement = appendFooter()
+    const levelsSave = itemName === 'flow' && !editedEntry
     let saveButton = null
     const isPeriodDay = (calendarDate) => periods.some(({ startDate, endDate }) => startDate <= calendarDate && calendarDate <= endDate)
     const entryPanel = renderSymptomEntryPanel(contentElement, {
-      itemName, editedEntry, chosenDate, todayDate, isPeriodDay: isPeriodDay(chosenDate), cycleWords, screenElement: rootElement
+      itemName, editedEntry, chosenDate, todayDate, isPeriodDay: isPeriodDay(chosenDate), cycleWords, screenElement: rootElement,
+      ...(levelsSave ? { savingLevelsParentElement: footerElement } : {})
     }, {
       onChanged() { if (saveButton) saveButton.disabled = entryPanel.readSymptom() === null },
       onDateChanged(calendarDate) {
         chosenDate = calendarDate
         shownMonthFirstDate = chosenDate.slice(0, 7) + '-01'
         rerenderCard()
-      }
+      },
+      onSubmitted: saveSymptom
     })
     cleanupCallbacks.push(entryPanel.cleanupPanel)
     function rerenderCard() {
@@ -240,6 +243,7 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     rerenderCard()
 
     function saveSymptom() {
+      entryPanel.settleTime()
       const pickedSymptom = entryPanel.readSymptom()
       if (!pickedSymptom) return
       const symptomDate = convertIsoTimestampToLocalCalendarDateString(pickedSymptom.when)
@@ -251,10 +255,11 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
       if (convertsSpotting) askThenContinue('Convert from ' + cycleWords.spotting.toLowerCase() + ' to ' + cycleWords.period.toLowerCase() + ' day?', true, continueSaving)
       else continueSaving()
     }
-    saveButton = appendCancelAndSave(appendFooter(), {
-      questionText: 'Discard this entry?', checkWhetherIsChanged: entryPanel.checkWhetherIsChanged, handleSave: saveSymptom, returnToView
+    saveButton = appendCancelAndSave(footerElement, {
+      questionText: 'Discard this entry?', checkWhetherIsChanged: entryPanel.checkWhetherIsChanged, returnToView,
+      handleSave: levelsSave ? null : saveSymptom
     })
-    saveButton.disabled = entryPanel.readSymptom() === null
+    if (saveButton) saveButton.disabled = entryPanel.readSymptom() === null
   }
 
   function showSymptomChoice() {

@@ -1,12 +1,16 @@
 // Logging or changing one symptom, below the calendar (user, 2026-12-29). Every one
 // works the same: when, how severe from 0 to 10, and a note. Flow has its own levels and
-// "Period-related", on unless the person turns it off; an ovulation test and cervical
-// mucus have their results; "Note" is only a text. Tapping a level only marks it.
+// "Period-related", on unless the person turns it off, and no note; an ovulation test and
+// cervical mucus have their results; "Note" is only a text. Tapping a level only marks it,
+// but for new flow the levels are the buttons that save (user, 2026-12-29), so they are at
+// the bottom of the screen like every Save.
 //
-// Signature: renderSymptomEntryPanel(parentElement, panelState, { onChanged(), onDateChanged(calendarDate) })
-//   panelState: { itemName, editedEntry?, chosenDate, todayDate, isPeriodDay, cycleWords, screenElement }
+// Signature: renderSymptomEntryPanel(parentElement, panelState, { onChanged(), onDateChanged(calendarDate), onSubmitted() })
+//   panelState: { itemName, editedEntry?, chosenDate, todayDate, isPeriodDay, cycleWords, screenElement,
+//                 savingLevelsParentElement?: for new flow, where its levels go }
 // Returns { readSymptom(): { item, value, note, when, isPeriodRelated? } or null while something
-//           is missing, showDate(calendarDate), checkWhetherIsChanged(), cleanupPanel() }.
+//           is missing, settleTime(): takes over a time that is still being set, for saving,
+//           showDate(calendarDate), checkWhetherIsChanged(), cleanupPanel() }.
 
 import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
 import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
@@ -30,9 +34,11 @@ export function renderSymptomEntryPanel(parentElement, panelState, eventCallback
   const ownerDocument = parentElement.ownerDocument
   const { itemName, editedEntry, chosenDate, todayDate, isPeriodDay, cycleWords, screenElement } = panelState
   const { choices, isNumeric, isOnlyText, absentValue } = CYCLE_ITEM_DEFINITIONS[itemName]
+  const isFlow = itemName === 'flow'
+  const levelsSave = Boolean(panelState.savingLevelsParentElement)
   const formerNote = (editedEntry && editedEntry.note) || ''
   let chosenValue = editedEntry ? editedEntry.value : null
-  let isPeriodRelated = itemName === 'flow' && (editedEntry ? isPeriodDay : true)
+  let isPeriodRelated = isFlow && (editedEntry ? isPeriodDay : true)
   // null: now.
   let startedAt = editedEntry ? editedEntry.when : chosenDate === todayDate ? null : moveToDate(null, chosenDate)
   let isChanged = false
@@ -63,13 +69,22 @@ export function renderSymptomEntryPanel(parentElement, panelState, eventCallback
     }
   })
 
+  if (isFlow) appendPeriodRelatedSwitch()
   if (!isOnlyText) {
-    appendElement(panelElement, 'p', 'bt-cycle-entry-panel-question', isNumeric ? SEVERITY_QUESTION_TEXT : QUESTION_TEXTS[itemName])
-    const levelsElement = appendElement(panelElement, 'div', 'bt-cycle-entry-levels' + (isNumeric ? ' bt-cycle-entry-levels--numbers' : ''))
+    const levelsParentElement = panelState.savingLevelsParentElement || panelElement
+    appendElement(levelsParentElement, 'p', 'bt-cycle-entry-panel-question', isNumeric ? SEVERITY_QUESTION_TEXT : QUESTION_TEXTS[itemName])
+    const levelsElement = appendElement(levelsParentElement, 'div', 'bt-cycle-entry-levels' + (isNumeric ? ' bt-cycle-entry-levels--numbers' : '') + (isFlow ? ' bt-cycle-entry-levels--flow' : ''))
     // Flow that was not there is nothing to log; a level of 0 is.
-    const shownChoices = choices.filter(([choiceValue]) => itemName !== 'flow' || choiceValue !== absentValue)
+    const shownChoices = choices.filter(([choiceValue]) => !isFlow || choiceValue !== absentValue)
     for (const [choiceValue, choiceLabel] of shownChoices) {
-      const levelButton = appendElement(levelsElement, 'button', 'bt-cycle-entry-level-button', choiceLabel)
+      const levelButton = appendElement(levelsElement, 'button', 'bt-cycle-entry-level-button' + (levelsSave ? ' bt-cycle-entry-level-button--saves' : ''), choiceLabel)
+      if (levelsSave) {
+        levelButton.addEventListener('click', function saveLevel() {
+          chosenValue = choiceValue
+          eventCallbacks.onSubmitted()
+        })
+        continue
+      }
       levelButton.setAttribute('aria-pressed', String(choiceValue === chosenValue))
       levelButton.addEventListener('click', function markLevel() {
         chosenValue = choiceValue
@@ -79,7 +94,7 @@ export function renderSymptomEntryPanel(parentElement, panelState, eventCallback
     }
   }
 
-  if (itemName === 'flow') {
+  function appendPeriodRelatedSwitch() {
     const switchRow = appendElement(panelElement, 'div', 'bt-cycle-entry-switch-row')
     const switchName = cycleWords.period + '-related'
     appendElement(switchRow, 'span', '', switchName)
@@ -94,23 +109,24 @@ export function renderSymptomEntryPanel(parentElement, panelState, eventCallback
     })
   }
 
-  const noteField = renderSecureVisibleTextField(appendElement(panelElement, 'div', 'bt-cycle-entry-note'), {
+  const noteField = isFlow ? null : renderSecureVisibleTextField(appendElement(panelElement, 'div', 'bt-cycle-entry-note'), {
     placeholder: isOnlyText ? 'Write a note' : '+ Add a note', onContentChanged: noteChange
   })
   appendElement(panelElement, 'p', 'bt-cycle-overview-note', 'Tap another day in the calendar to change the date.')
-  if (formerNote) noteField.fieldRegistration.appendCharacter(formerNote)
+  if (noteField && formerNote) noteField.fieldRegistration.appendCharacter(formerNote)
   isChanged = false
-  const cleanupKeyboard = renderSecureKeyboardForFields(screenElement, [noteField])
+  const cleanupKeyboard = noteField && renderSecureKeyboardForFields(screenElement, [noteField])
 
   return {
     readSymptom() {
-      const noteText = noteField.readBufferedContent().trim()
+      const noteText = noteField ? noteField.readBufferedContent().trim() : formerNote
       if (isOnlyText ? !noteText : chosenValue === null) return null
       return {
         item: itemName, value: isOnlyText ? '' : chosenValue, ...(noteText ? { note: noteText } : {}),
-        when: startedAt || new Date().toISOString(), ...(itemName === 'flow' ? { isPeriodRelated } : {})
+        when: startedAt || new Date().toISOString(), ...(isFlow ? { isPeriodRelated } : {})
       }
     },
+    settleTime: () => timeEntry.settleTimes(),
     showDate(calendarDate) {
       startedAt = calendarDate === todayDate && !editedEntry ? null : moveToDate(startedAt, calendarDate)
       if (startedAt && new Date(startedAt).getTime() > Date.now()) startedAt = null
@@ -119,8 +135,10 @@ export function renderSymptomEntryPanel(parentElement, panelState, eventCallback
     },
     checkWhetherIsChanged: () => isChanged,
     cleanupPanel() {
-      cleanupKeyboard()
-      noteField.destroy()
+      if (noteField) {
+        cleanupKeyboard()
+        noteField.destroy()
+      }
       panelElement.remove()
     }
   }

@@ -1,5 +1,5 @@
 {
- "version": "e2743f326e5f",
+ "version": "2e7925d1e7b7",
  "files": [
   [
    "./",
@@ -1627,7 +1627,7 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
-   "2KEjdV89ydao9hXcuXIB6c3WRaxJMdhixCpO+6qUDdE="
+   "YTnVL0Eqj3W2aB/exucvpBfmoD4pW22eqeJmdecYJKQ="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/describeCycleToday.js",
@@ -1667,7 +1667,7 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js",
-   "NtUG7LpotAFGzyX8H74YWRTSgp/Tk0t3Ljc/J75qWZY="
+   "TkeYexRRRFM43/myGWPPu6lEL00geK31ybpE7b5s4Tc="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderDayMarking.js",
@@ -1675,11 +1675,11 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderSymptomChoice.js",
-   "uzPiu4DVjxRDbIK1SBZev3RYwXwH3Qwj8G4GlbqG5s4="
+   "G2/hM/TOt+fnQ0fT7K32EgTbU9FJyLNrkNF/GaxfPmI="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderSymptomEntryPanel.js",
-   "J1ENBFxiRqOW3ZpT1WbbgmtkkC16TL1yefnUbE7l1aI="
+   "rnrxzK07CGPWGhHvd1aZVzwO1eqYh2LocGqO2tI6TZ8="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderViewMenu.js",

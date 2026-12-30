@@ -195,9 +195,9 @@
 /* What can be entered, below the calendar */
 .bt-cycle-add-row {
   display: grid;
-  grid-template-columns: repeat(20, 1fr) 2.75rem;
-  grid-auto-rows: 2.75rem;
-  gap: 0.4rem 0;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 1.15fr) 2.75rem;
+  grid-template-rows: repeat(2, 2.75rem);
+  gap: 0.4rem;
 }
 
 .bt-cycle-add-button {
@@ -214,11 +214,21 @@
   touch-action: manipulation;
 }
 
-.bt-cycle-add-button--spotting { grid-column: 1 / 12; margin-right: 0.2rem; }
-.bt-cycle-add-button--period { grid-column: 12 / 22; margin-left: 0.2rem; }
-.bt-cycle-add-button--cramps { grid-column: 1 / 10; margin-right: 0.4rem; }
-.bt-cycle-add-button--flow { grid-column: 10 / 21; margin-right: 0.4rem; border-width: 3px; font-weight: 750; }
-.bt-cycle-add-button--more { border-radius: 50%; }
+/* Left the days, one above the other; beside them flow, as high as both; ••• at its lower right. */
+.bt-cycle-add-button--spotting { grid-area: 1 / 1; padding: 0 0.5rem; }
+.bt-cycle-add-button--period { grid-area: 2 / 1; padding: 0 0.5rem; }
+.bt-cycle-add-button--more { grid-area: 2 / 3; border-radius: 50%; }
+
+.bt-cycle-add-button--flow {
+  grid-area: 1 / 2 / 3 / 3;
+  padding: 0 0.4rem;
+  border-width: 4px;
+  border-radius: 2rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: normal;
+}
 
 .bt-cycle-add-today-button {
   display: grid;
@@ -258,16 +268,30 @@
 .bt-cycle-entry-panel-question { line-height: 1.35; }
 .bt-cycle-entry-panel-heading { font-size: 0.85rem; color: var(--color-text-muted); }
 
-/* The time is beside the title; while it is being set, it has a line of its own. */
+/* The time is beside the title. */
 .bt-cycle-entry-panel-header {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
-.bt-cycle-entry-panel-time:has([aria-expanded="true"]) { flex-basis: 100%; }
+/* Setting the time opens upward, over the calendar, so the form below stays where
+   it is (user, 2026-12-29). As wide as the form. */
+.bt-cycle-entry-panel-time .bt-date-and-time-entry-panel {
+  position: absolute;
+  z-index: 5;
+  right: -0.8rem;
+  bottom: calc(100% + 0.4rem);
+  left: -0.8rem;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1.5px solid var(--color-outline);
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 30px var(--color-shadow-strong);
+}
 
 .bt-cycle-entry-panel-time .bt-date-and-time-entry-times--one .bt-date-and-time-entry-button {
   min-height: 2.4rem;
@@ -286,6 +310,8 @@
   gap: 0.35rem;
 }
 
+.bt-cycle-entry-levels--flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 .bt-cycle-entry-level-button,
 .bt-cycle-entry-choice-button {
   min-width: 0;
@@ -301,6 +327,14 @@
   touch-action: manipulation;
 }
 
+.bt-cycle-entry-level-button--saves {
+  min-height: 3.6rem;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.bt-cycle-entry-level-button--saves,
 .bt-cycle-entry-level-button[aria-pressed="true"] {
   background: var(--color-accent);
   --button-hover-tint: var(--color-accent-hover);
