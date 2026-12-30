@@ -109,12 +109,12 @@ const DESCRIPTIONS = {
   }),
   driveFileOfOtherVersion: () => ({
     titleText: 'Sync is waiting',
-    explanationText: "The data on Google Drive was saved by another version of the app. This version can't open it. Your data is safe on this device.",
+    explanationText: "The data on Google Drive was saved by another version of the app, and this version can't open it. For now, your latest changes aren't backed up.\n\nUpdate the app on all your devices. To be safe, save a data file from the app menu.",
     buttons: [OK_BUTTON]
   }),
   driveIsFull: () => ({
     titleText: 'Google storage full',
-    explanationText: "Your Google storage is full. Your data is safe on this device, but it isn't synced.",
+    explanationText: "Your Google storage is full, so your latest changes aren't backed up. Save a data file from the app menu to be safe.",
     buttons: [OK_BUTTON]
   }),
   restoredElsewhere: ({ unsyncedChangeCount }) => ({

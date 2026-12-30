@@ -1,5 +1,5 @@
 {
- "version": "c6ee8a2b73ed",
+ "version": "b98a884087e6",
  "files": [
   [
    "./",
@@ -2367,7 +2367,7 @@
   ],
   [
    "./src/ui/widgets/syncQuestion/describeSyncQuestion.js",
-   "fSth0w6KYHicGjNi6Dyxr0RFZSiOd6wWNepW78vbdTQ="
+   "aU8MKvFlRffWJ4jOljETFY1TC4K1of+ynMIFPtBvUWI="
   ],
   [
    "./src/ui/widgets/syncQuestion/renderSyncQuestion.js",
