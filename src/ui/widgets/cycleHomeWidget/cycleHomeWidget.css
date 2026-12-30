@@ -1,5 +1,7 @@
 /* ☾ycle home widget: one line. No idle animation. */
 .bt-cycle-home-widget {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -44,7 +46,6 @@
 
 /* The day, the phase and the next period, in one frame. */
 .bt-cycle-home-widget-calendar-button {
-  position: relative;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
@@ -57,11 +58,12 @@
   line-height: 1.2;
 }
 
-/* A larger area to tap than the one-line button shows. */
+/* A tap anywhere on the widget opens the calendar (user, 2026-12-29). The gear lies above. */
 .bt-cycle-home-widget-calendar-button::after {
   content: '';
   position: absolute;
-  inset: -0.5rem -0.4rem -0.3rem;
+  inset: 0;
+  border-radius: 22px;
 }
 
 .bt-cycle-home-widget-calendar-icon {
@@ -93,6 +95,8 @@
 
 /* Only the gear; the area to tap is larger. */
 .bt-cycle-home-widget-settings-button {
+  position: relative;
+  z-index: 1;
   flex: none;
   display: grid;
   place-items: center;

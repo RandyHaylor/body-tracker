@@ -1,5 +1,5 @@
 {
- "version": "2e7925d1e7b7",
+ "version": "e51760186745",
  "files": [
   [
    "./",
@@ -1975,11 +1975,11 @@
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/cycleHomeWidget.css",
-   "1zHiLB9Wsaw/0dy+9pihn+OquyDI2eP2VOkkUgaVMUo="
+   "soxWA/mGYxTCXQoeS7V5HeAjQ0VUtaP0jM2qiveqbaw="
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/renderCycleHomeWidget.js",
-   "GgT+HJH2OkoS+X9FA91sunGOf0YmcT1GjwJsVR1oIwA="
+   "GUfpu81d5gOU2LviopJvR0DuiTa8sV5cy/xtLy+2eiM="
   ],
   [
    "./src/ui/widgets/cycleWordmark/buildMoonAsLetterCSvgMarkup.js",

@@ -1,6 +1,7 @@
 // Home-screen ☾ycle widget (one line since 2026-12-29): a rounded panel two
 // bubble-columns wide. Moon-as-C wordmark, one button that opens the calendar, and the
-// gear. The button says "Day 13/follicular*" and "Next ● in 12 days*". A star:
+// gear. A tap anywhere but on the gear opens the calendar too: the area of the button
+// covers the widget (cycleHomeWidget.css). The button says "Day 13/follicular*" and "Next ● in 12 days*". A star:
 // estimated. Day and phase go past the longest cycle that counts; with nothing to say it
 // is only "Calendar". Until setup is finished there is a "Set up" button instead.
 //
