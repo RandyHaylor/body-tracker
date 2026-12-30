@@ -8,7 +8,7 @@
 //
 // Signature: renderQuestionWindow(rootElement, windowState, eventCallbacks)
 //   windowState:    { titleText, explanationText, countText? (like '1 of 3'),
-//                     buttons: [{ answer, text, look: 'main' | 'danger' | 'quiet',
+//                     buttons: [{ answer, text, noteText?: a second line, look: 'main' | 'danger' | 'quiet',
 //                                 isWide? (has a row of its own) }],
 //                     field?: { placeholder, isMasked, answer: which one needs it,
 //                               neededText?: what must be typed },
@@ -141,8 +141,9 @@ export function renderQuestionWindow(rootElement, { titleText, explanationText, 
     const runningTask = eventCallbacks.onAnswered(answer, { fieldText: readFieldText(), isChecked: Boolean(checkboxElement?.checked) })
     if (typeof runningTask?.then === 'function') waitForResult(runningTask)
   }
-  const answerButtons = buttons.map(function appendAnswerButton({ answer, text, look, isWide }) {
+  const answerButtons = buttons.map(function appendAnswerButton({ answer, text, noteText, look, isWide }) {
     const answerButton = appendElement(actionBar, 'button', CLASS_NAME_BY_LOOK[look] + (isWide ? ' bt-question-window-button--wide' : ''), text)
+    if (noteText) appendElement(answerButton, 'span', 'bt-question-window-button-note', noteText)
     answerButton.addEventListener('pointerdown', notePressStart)
     answerButton.addEventListener('click', () => giveAnswer(answer))
     return answerButton

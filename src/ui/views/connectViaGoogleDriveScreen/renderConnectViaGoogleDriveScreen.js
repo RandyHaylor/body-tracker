@@ -8,7 +8,8 @@
 //     showStatus: 'checking' | 'saving' | 'syncIsOn' | 'noData' | 'failed' (offers to
 //     try again, which calls onSignedIn once more), 'otherVersion' | 'notADataFile'
 //     (a chosen backup can't be used; another one can be chosen)
-//     showBackups([{ id, kind, calendarDate }]), newest first
+//     showBackups([{ id, kind, calendarDate }], statusName?), newest first. statusName:
+//     'backups' or 'severalFiles'
 //     syncIsWanted(): whether the checkbox is ticked
 // Returns a cleanup function.
 
@@ -25,7 +26,8 @@ const STATUS_TEXTS = {
   syncIsOn: 'Your data is on this device.',
   noData: 'No data files found. You need existing data to connect via Google Drive. Hit back to create a new user instead.',
   failed: 'Your data could not be loaded. Please try again.',
-  backups: 'Your current data was not found on Google Drive, but these backups were. Select one to import your data.'
+  backups: 'Your current data was not found on Google Drive, but these backups were. Select one to import your data.',
+  severalFiles: 'There is more than one data file on Google Drive. Select the one to use.'
 }
 const AUTO_BACKUP_LABEL_TEXT = "Automatically back up to this account's Google Drive"
 
@@ -67,9 +69,9 @@ export function renderConnectViaGoogleDriveScreen(rootElement, applicationState,
     if (statusName === 'checking') backupsElement.replaceChildren()
     for (const oneButton of backupsElement.querySelectorAll('button')) oneButton.disabled = statusName === 'saving'
   }
-  function showBackups(backups) {
+  function showBackups(backups, statusName = 'backups') {
     if (isClosed) return
-    showStatus('backups')
+    showStatus(statusName)
     backupsElement.replaceChildren()
     renderBackupList(backupsElement, { backups }, { onBackupChosen(oneBackup) { eventCallbacks.onBackupChosen(oneBackup) } })
   }

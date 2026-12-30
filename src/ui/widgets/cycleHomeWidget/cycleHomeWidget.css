@@ -1,27 +1,40 @@
-/* ☾ycle home widget: one line. No idle animation. */
+/* ☾ycle home widget, as high as a bubble is wide (--topic-bubble-size, homeScreen.css), and
+   all sizes in it follow that. No idle animation. */
 .bt-cycle-home-widget {
-  position: relative;
-  isolation: isolate;
+  --widget-height: var(--topic-bubble-size, 128px);
+  --widget-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-gloss) 8%, transparent), 0 10px 24px -12px var(--color-shadow-strong);
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  min-width: 0;
-  /* Below the line there is room for the menu button to lie over the corner. */
-  padding: 0.75rem 0.7rem 1rem 0.85rem;
-  border-radius: 22px;
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
-  border: 1px solid var(--color-line);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-gloss) 8%, transparent), 0 10px 24px -12px var(--color-shadow-strong);
+  justify-content: space-between;
+  gap: calc(var(--widget-height) * 0.05);
   box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--widget-height);
+  /* Below the block there is room for the menu button to lie over the corner. */
+  padding: calc(var(--widget-height) * 0.09) calc(var(--widget-height) * 0.09) calc(var(--widget-height) * 0.14) calc(var(--widget-height) * 0.1);
+  border: 1px solid var(--color-line);
+  border-radius: 26px;
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  box-shadow: var(--widget-shadow);
+  color: var(--color-text);
+}
+
+/* All of it lights up under the mouse, also the block (user, 2026-12-30). */
+.bt-cycle-home-widget--button {
+  box-shadow: var(--widget-shadow), var(--button-tint-layer);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .bt-cycle-home-widget-wordmark {
   display: inline-flex;
   align-items: center;
-  font-weight: 800;
-  font-size: 1.1rem;
-  color: var(--color-text);
   flex: 0 0 auto;
+  font-size: calc(var(--widget-height) * 0.31);
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .bt-cycle-home-widget-wordmark svg {
@@ -32,101 +45,71 @@
   margin-right: -0.12em;
 }
 
-.bt-cycle-home-widget-button {
-  border: none;
-  border-radius: 999px;
-  padding: 0.55rem 0.9rem;
-  font-weight: 650;
-  font-size: 0.85rem;
-  color: var(--color-text);
-  background: var(--color-surface-light);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
 /* The day, the phase and the next period, in one frame. */
-.bt-cycle-home-widget-calendar-button {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 0.15rem 0.35rem;
-  margin-left: auto;
-  padding: 0.28rem 0.65rem;
+.bt-cycle-home-widget-day-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 calc(var(--widget-height) * 0.09);
   border: 1.5px solid color-mix(in srgb, var(--color-ink) 28%, transparent);
-  border-radius: 12px;
-  font-size: 0.75rem;
-  line-height: 1.2;
+  border-radius: 18px;
+  background: var(--color-surface-light);
+  box-shadow: inset 0 0 0 100vmax var(--button-tint);
+  transition: box-shadow var(--hover-fade-duration) ease;
+  line-height: 1.25;
 }
 
-/* A tap anywhere on the widget opens the calendar (user, 2026-12-29). The gear lies above. */
-.bt-cycle-home-widget-calendar-button::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 22px;
+.bt-cycle-home-widget-line {
+  font-size: calc(var(--widget-height) * 0.108);
+  font-weight: 650;
 }
+
+.bt-cycle-home-widget-line--day {
+  font-size: calc(var(--widget-height) * 0.2);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.bt-cycle-home-widget-line--phase {
+  margin-bottom: 0.15em;
+  font-size: calc(var(--widget-height) * 0.14);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.bt-cycle-home-widget-line--next { white-space: nowrap; }
+.bt-cycle-home-widget-line--only { font-size: calc(var(--widget-height) * 0.15); }
 
 .bt-cycle-home-widget-calendar-icon {
-  width: 0.95rem;
-  height: 0.95rem;
-}
-
-.bt-cycle-home-widget-calendar-line {
-  text-align: left;
-  white-space: pre;
-}
-
-/* The second line starts below the icon. */
-.bt-cycle-home-widget-calendar-line + .bt-cycle-home-widget-calendar-line { grid-column: 1 / -1; }
-
-.bt-cycle-home-widget-phase-name {
-  margin-left: 1px;
-  font-weight: 500;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.3em;
+  vertical-align: -0.06em;
 }
 
 .bt-cycle-home-widget-period-dot {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 0.65em;
+  height: 0.65em;
   margin: 0 1px;
   border-radius: 50%;
   background: currentColor;
 }
 
-/* Only the gear; the area to tap is larger. */
-.bt-cycle-home-widget-settings-button {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.75rem;
-  margin: 0 -0.2rem 0 0.1rem;
-  padding: 0;
-  border: none;
-  background: none;
-  box-shadow: none;
-  color: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-background));
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.bt-cycle-home-widget-settings-button svg {
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
 .bt-cycle-home-widget-setup-button {
   flex: 1;
-  min-height: 2.75rem;
-  margin-left: 0.4rem;
+  align-self: stretch;
+  margin-left: 0.6rem;
+  border: none;
+  border-radius: 18px;
   background: var(--color-accent);
   --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
-}
-
-@media (max-width: 349px) {
-  .bt-cycle-home-widget { padding-inline: 0.5rem; }
-  .bt-cycle-home-widget-calendar-button { padding-inline: 0.45rem; font-size: 0.7rem; }
+  font-size: calc(var(--widget-height) * 0.15);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
 }

@@ -1,17 +1,21 @@
-// Which backups on Google Drive the schedule lets go. Returns their IDs.
+// What the schedule changes among the backups on Google Drive. Returns
+// { idsToRemove, filesToRename: [{ id, name }] }.
 //
-// driveFiles: [{ id, role, day, createdTime }]
+// driveFiles: [{ id, role, day, createdTime, name }]
 //   role         'backup'. A file with any other role is never named, least of
 //                all 'kept', the permanent one-off copies
 //   day          'YYYY-MM-DD', the day of the content, written down once when the
 //                copy was made
 //   createdTime  Google's own time for the file
+//   name         see buildDataFileName.js
 //
 // What is removed is gone for good. So a file is only named if everything about it
 // is clear, and a file that isn't clear has no say about the others.
 
 import { addCalendarDaysToDateString } from '../cycles/addCalendarDaysToDateString.js'
-import { chooseBackupDaysToKeep } from './chooseBackupDaysToKeep.js'
+import { buildDataFileName } from '../googleDrive/buildDataFileName.js'
+import { chooseBackupTiers } from './chooseBackupTiers.js'
+import { readDataFileNameParts } from './readDataFileNameParts.js'
 
 function checkIsCalendarDate(dayText) {
   if (typeof dayText !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dayText)) return false
@@ -51,12 +55,18 @@ function compareByCreationThenId(oneFile, otherFile) {
   return millisecondsBetween || (oneFile.id < otherFile.id ? -1 : 1)
 }
 
-export function listBackupsToRemove(driveFiles) {
+export function planBackupMaintenance(driveFiles) {
   const clearBackups = collectClearBackups(driveFiles)
-  const daysToKeep = chooseBackupDaysToKeep(clearBackups.map((driveFile) => driveFile.day))
-  const keptIdOfDay = new Map()
+  const tiersByDate = chooseBackupTiers(clearBackups.map((driveFile) => driveFile.day))
+  const keptFileOfDay = new Map()
   for (const driveFile of [...clearBackups].sort(compareByCreationThenId)) {
-    if (daysToKeep.has(driveFile.day) && !keptIdOfDay.has(driveFile.day)) keptIdOfDay.set(driveFile.day, driveFile.id)
+    if (tiersByDate.has(driveFile.day) && !keptFileOfDay.has(driveFile.day)) keptFileOfDay.set(driveFile.day, driveFile)
   }
-  return clearBackups.filter((driveFile) => keptIdOfDay.get(driveFile.day) !== driveFile.id).map((driveFile) => driveFile.id)
+  return {
+    idsToRemove: clearBackups.filter((driveFile) => keptFileOfDay.get(driveFile.day)?.id !== driveFile.id).map((driveFile) => driveFile.id),
+    filesToRename: [...keptFileOfDay.values()]
+      .map((driveFile) => ({ id: driveFile.id, formerName: driveFile.name, name: buildDataFileName({ ...readDataFileNameParts(driveFile), tier: tiersByDate.get(driveFile.day) }) }))
+      .filter(({ formerName, name }) => formerName !== name)
+      .map(({ id, name }) => ({ id, name }))
+  }
 }

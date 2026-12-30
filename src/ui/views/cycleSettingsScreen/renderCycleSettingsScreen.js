@@ -1,4 +1,4 @@
-// Cycle settings, one of the views of the cycle and behind the gear on Home. Every
+// Cycle settings, one of the views of the cycle, also behind a link in App settings. Every
 // change is saved at once. "Enter cycle info" runs the setup wizard again.
 //
 // Signature: renderCycleSettingsScreen(rootElement, applicationState, eventCallbacks)

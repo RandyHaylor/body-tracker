@@ -1,7 +1,7 @@
 // Copies a file on Google Drive, without an upload. The marks go into the same
 // request: otherwise a copy of the active file would be a second active file until the
 // next request arrives. Gives back the description of the copy.
-//   newCopy: { name, marks: { role, day, keptFrom } }, see readDriveFileDescription.js
+//   newCopy: { name, marks: { role, day } }, see readDriveFileDescription.js
 
 import { askForNewDriveFileId } from './askForNewDriveFileId.js'
 import { DRIVE_FILE_FIELDS, readDriveFileDescription } from './readDriveFileDescription.js'

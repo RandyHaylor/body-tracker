@@ -5,5 +5,5 @@
 import { changeDriveSyncState } from '../persistence/changeDriveSyncState.js'
 
 export function forgetActiveDriveFile() {
-  return changeDriveSyncState({ fileId: null, version: null, dataIdOnDrive: null, recordOnDrive: null, replacementAgreed: null })
+  return changeDriveSyncState({ fileId: null, uploadTimestamps: [], contentOnDrive: null, recordOnDrive: null, replacementAgreed: null, filesToOffer: [] })
 }

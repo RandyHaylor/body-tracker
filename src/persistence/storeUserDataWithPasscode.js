@@ -51,7 +51,9 @@ export async function storeUserDataWithPasscode(userData, passcode, {
       key: DRIVE_SYNC_STATE_KEY,
       buildValue(storedState) {
         const formerState = completeDriveSyncState(storedState)
-        return { ...formerState, ...driveSyncState, formerSalts: listFormerSalts(formerState.formerSalts, formerRecord, storedRecord) }
+        // Other data was never uploaded.
+        const uploadsOfOtherData = formerRecord?.dataId === storedRecord.dataId ? {} : { uploadTimestamps: [], contentOnDrive: null }
+        return { ...formerState, ...uploadsOfOtherData, ...driveSyncState, formerSalts: listFormerSalts(formerState.formerSalts, formerRecord, storedRecord) }
       }
     },
     {

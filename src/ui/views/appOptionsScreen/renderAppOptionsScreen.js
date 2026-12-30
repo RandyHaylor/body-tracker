@@ -1,10 +1,10 @@
-// "App settings", for the whole app: when it locks, the temperature
+// "App settings", for the whole app: a link to the cycle's own settings, when it locks, the temperature
 // unit, the keyboard, signing in to Google again, and its colors. The choices are in
 // src/options/appOptions.json, those of the keyboard in src/secureInput/. Every tap is saved and used right away.
 //
 // Signature: renderAppOptionsScreen(rootElement, applicationState, eventCallbacks)
-//   applicationState: { deviceSpecificSettings|null }
-//   eventCallbacks:   { onOptionChangeRequested(changedSettings), onBackRequested() }
+//   applicationState: { deviceSpecificSettings|null, hasCycle: a cycle is set up }
+//   eventCallbacks:   { onOptionChangeRequested(changedSettings), onCycleSettingsRequested(), onBackRequested() }
 // Returns a cleanup function.
 
 import appOptions from '../../../options/appOptions.json' with { type: 'json' }
@@ -18,7 +18,7 @@ const OWN_COLOR_ROLES = [
   ['secondary', 'Secondary', 'Outlines, switches and links.']
 ]
 
-const RECONNECT_NOTE = 'Google ends the sign-in after a while. The app then signs in again when you log in, unlock or save, and Google’s window opens for a moment. If this is off, tap the sync status at the top of Home instead.'
+const RECONNECT_NOTE = 'Google ends the sign-in after a while. The app then signs in again at your next tap, and Google’s window opens for a moment. If this is off, tap the sync status at the top of Home instead.'
 
 export function renderAppOptionsScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
@@ -52,6 +52,13 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
 
   const contentElement = appendElement(rootElement, 'div', 'bt-app-options-content bt-scrolling-content')
   appendElement(contentElement, 'h2', 'bt-app-options-title', 'App settings')
+
+  if (applicationState.hasCycle) {
+    const cycleButton = appendElement(contentElement, 'button', 'bt-app-options-card bt-app-options-link')
+    appendElement(cycleButton, 'span', 'bt-app-options-card-title', 'Cycle settings')
+    appendElement(cycleButton, 'span', 'bt-app-options-note', 'Estimates, colors and words of your cycle.')
+    cycleButton.addEventListener('click', () => eventCallbacks.onCycleSettingsRequested())
+  }
 
   const lockChoices = appendCard('Lock after', 'How long the app can be left alone before it locks and asks for your passcode.')
   for (const oneMinuteCount of appOptions.lockAfterMinutes.choices) {

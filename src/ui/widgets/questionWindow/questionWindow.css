@@ -98,6 +98,14 @@
 
 .bt-question-window-buttons > button:disabled { opacity: 0.5; }
 
+.bt-question-window-button-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
 .bt-question-window-buttons > .bt-question-window-button--danger {
   background: var(--color-danger-fill);
   --button-hover-tint: var(--color-danger-fill-hover);

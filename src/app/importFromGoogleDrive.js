@@ -1,11 +1,13 @@
 // "Import from Google Drive" at the first start, on a device without data: the active
-// file, or, if there is none, a backup that the user chooses. It is stored as it is;
+// file, or, if there is none or more than one, a file that the user chooses. It is stored as it is;
 // its passcode is asked for on the next screen.
 
 import { copyImportContextAccessTokenIntoSyncContext } from '../auth/copyImportContextAccessTokenIntoSyncContext.js'
 import { clearStoredGoogleDriveAccessTokenForContext } from '../auth/clearStoredGoogleDriveAccessTokenForContext.js'
-import { findActiveDriveFile } from '../deviceSwitching/findActiveDriveFile.js'
+import { findActiveDriveFiles } from '../deviceSwitching/findActiveDriveFiles.js'
 import { listDriveBackups } from '../deviceSwitching/listDriveBackups.js'
+import { readDataFileNameParts } from '../deviceSwitching/readDataFileNameParts.js'
+import { readDayOfDriveFile } from '../deviceSwitching/readDayOfDriveFile.js'
 import { downloadDriveFile } from '../googleDrive/downloadDriveFile.js'
 import { completeDriveSyncState } from '../persistence/completeDriveSyncState.js'
 import { DRIVE_SYNC_STATE_KEY } from '../persistence/driveSyncStateKey.js'
@@ -25,9 +27,11 @@ async function storeFile(driveFile, { isActive, syncIsWanted }) {
   const parsedFile = parseDataFileText(fileText)
   if (parsedFile.kind !== 'dataFile') return parsedFile.kind
   const { record } = parsedFile
-  const syncState = isActive
-    ? { fileId: driveFile.id, version: driveFile.version, dataIdOnDrive: record.dataId, recordOnDrive: record.iv, lastSyncTimestamp: new Date().toISOString() }
-    : {}
+  const uploadTimestamp = parsedFile.uploadTimestamp ?? readDataFileNameParts(driveFile).uploadTimestamp
+  const syncState = isActive ? {
+    fileId: driveFile.id, uploadTimestamps: [uploadTimestamp], contentOnDrive: { uploadTimestamp, contentMark: driveFile.contentMark },
+    recordOnDrive: record.iv, lastSyncTimestamp: new Date().toISOString()
+  } : {}
   await runUserDataStorageTaskExclusively(() => saveImportedEncryptedUserDataToIndexedDb(record, [
     { key: DRIVE_SYNC_STATE_KEY, value: completeDriveSyncState(syncState) }
   ]))
@@ -47,12 +51,17 @@ export async function importFromGoogleDrive(screen, chosenBackup, onImported) {
     let driveFile = chosenBackup?.driveFile
     const accessToken = await readAccessToken()
     if (!driveFile) {
-      driveFile = (await findActiveDriveFile(accessToken)).activeFile
+      const activeFiles = await findActiveDriveFiles(accessToken)
+      if (activeFiles.length > 1) {
+        screen.showBackups(activeFiles.map((oneFile) => ({ id: oneFile.id, kind: 'kept', calendarDate: readDayOfDriveFile(oneFile), driveFile: oneFile })), 'severalFiles')
+        return
+      }
+      driveFile = activeFiles[0]
     }
     let result = 'noData'
     if (driveFile) {
       screen.showStatus('saving')
-      result = await storeFile(driveFile, { isActive: !chosenBackup, syncIsWanted: screen.syncIsWanted() })
+      result = await storeFile(driveFile, { isActive: driveFile.role === 'active', syncIsWanted: screen.syncIsWanted() })
       if (result === 'stored') {
         onImported()
         return

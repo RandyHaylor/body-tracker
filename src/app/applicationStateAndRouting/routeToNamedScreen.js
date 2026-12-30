@@ -312,6 +312,8 @@ function syncNow(context) {
 }
 
 function signInToGoogleAgainThenSync(context) {
+  // It opens Google's window itself, so the same tap must not open another one.
+  context.applicationState.driveSignInIsPutOff = true
   renderSignInAgainOverlay(context.mountElement, {
     requestSignIn: () => signInWithGoogleForEnablingDriveSyncContext({ isSigningInAgain: true })
   }, {
@@ -325,14 +327,14 @@ function signInToGoogleAgainThenSync(context) {
 
 // The data of a file takes the place of the stored data, and its passcode opens
 // the app from then on. Rejects, with nothing changed, when that does not work.
-// With sync on, the file on Drive is replaced too, and kept as a copy, but only in the
-// version that this device has seen. Before, the latest changes go up, so that they are
+// With sync on, the file on Drive is replaced too, and kept as a copy, but only with the
+// content that this device has seen. Before, the latest changes go up, so that they are
 // in that copy.
 async function replaceDataWithFileThenGoHome(context, encryptedRecord, passcode) {
   if (context.applicationState.userData) await startSyncInBackground(context)
-  const { version } = await readDriveSyncState()
+  const { contentOnDrive } = await readDriveSyncState()
   const loadedUserData = await replaceStoredUserDataWithEncryptedRecord(encryptedRecord, passcode, {
-    driveSyncState: { recordOnDrive: null, replacementAgreed: version ? { version, keepsCopy: true } : null }
+    driveSyncState: { recordOnDrive: null, replacementAgreed: contentOnDrive ? { contentMark: contentOnDrive.contentMark, keepsCopy: true } : null }
   })
   recordCorrectPasscodeAttemptToResetWipeCounter()
   await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
@@ -823,7 +825,10 @@ const SCREEN_DISPATCH_TABLE = {
   // Those that travel go into the user data, with a copy on this device: the colors are
   // needed before login. The others are only kept on this device.
   appOptions: function dispatchAppOptions(context) {
-    context.renderFunctions.renderAppOptionsScreen(context.mountElement, context.applicationState, {
+    // A cycle that is not set up yet has no settings.
+    const cycle = readArrayOrEmpty(context.applicationState.userData?.userCycles).find((oneCycle) => oneCycle.setupAnswers)
+    context.renderFunctions.renderAppOptionsScreen(context.mountElement, { ...context.applicationState, hasCycle: Boolean(cycle) }, {
+      onCycleSettingsRequested() { context.transitionToScreen('cycleSettings', { cycleId: cycle.id, openedFromAppOptions: true }) },
       async onOptionChangeRequested(changedSettings) {
         logStep('A setting was changed', { 'setting': Object.keys(changedSettings)[0] })
         await saveDeviceSpecificUserSettings({
@@ -1028,7 +1033,7 @@ const SCREEN_DISPATCH_TABLE = {
       onHiddenTopicsChangeRequested(hiddenOverviewTopicIds, placeToShow) {
         saveCycleChangeThenContinue(context, cycleId, { hiddenOverviewTopicIds }, () => showPlace(placeToShow))
       },
-      onSettingsRequested() { context.transitionToScreen('cycleSettings', { cycleId, openedFromOverview: true }) },
+      onSettingsRequested() { context.transitionToScreen('cycleSettings', { cycleId }) },
       onReportsRequested() { context.transitionToScreen('reports', { returnTo: { screenName: 'cycleOverview', transitionParameters: { cycleId } } }) },
       onBackRequested() { context.transitionToScreen('home', {}) }
     })
@@ -1097,7 +1102,7 @@ const SCREEN_DISPATCH_TABLE = {
   },
   cycleSettings: function dispatchCycleSettings(context) {
     const settingsParameters = context.transitionParameters
-    const { cycleId, openedFromOverview } = settingsParameters
+    const { cycleId, openedFromAppOptions } = settingsParameters
     const cycle = findUserCycle(context, cycleId)
     const todayDate = readTodayLocalCalendarDate()
     context.renderFunctions.renderCycleSettingsScreen(context.mountElement, {
@@ -1116,8 +1121,8 @@ const SCREEN_DISPATCH_TABLE = {
         else context.transitionToScreen('cycleOverview', { cycleId, shownViewName: viewName })
       },
       onBackRequested() {
-        if (openedFromOverview) context.transitionToScreen('cycleOverview', { cycleId })
-        else context.transitionToScreen('home', {})
+        if (openedFromAppOptions) context.transitionToScreen('appOptions', {})
+        else context.transitionToScreen('cycleOverview', { cycleId })
       }
     })
   },
@@ -1174,9 +1179,6 @@ const SCREEN_DISPATCH_TABLE = {
     context.applicationState.driveQuestionVisit = thisDriveVisit
     const checkWhetherHomeIsOpen = () => context.applicationState.driveQuestionVisit === thisDriveVisit && context.applicationState.currentScreenName === 'home'
     context.renderFunctions.renderHomeScreen(context.mountElement, homeScreenState, {
-      onCycleSettingsRequested(requestedCycle) {
-        context.transitionToScreen('cycleSettings', { cycleId: requestedCycle.id })
-      },
       onCycleCalendarRequested(requestedCycle) { context.transitionToScreen('cycleOverview', { cycleId: requestedCycle.id }) },
       onCycleSetupRequested(requestedCycle) {
         context.transitionToScreen('cycleTour', { cycleId: requestedCycle && requestedCycle.id })
@@ -1308,22 +1310,28 @@ const SCREEN_DISPATCH_TABLE = {
 }
 
 export function routeToNamedScreen(routingContext) {
+  let latestScreenContext = routingContext
   const screenName = routingContext.screenName
   const applicationShellHandle = routingContext.applicationShellHandle
   const dispatchHandler = SCREEN_DISPATCH_TABLE[screenName]
-  if (routingContext.applicationState) routingContext.applicationState.currentScreenName = screenName
+  if (routingContext.applicationState) {
+    routingContext.applicationState.currentScreenName = screenName
+    // For renewGoogleSignInAtEveryTap.js.
+    routingContext.applicationState.renewGoogleSignIn = () => renewGoogleSignInThenSync(latestScreenContext)
+  }
 
   applicationShellHandle.replaceCurrentScreenInMainRegionWith(function mountChosenScreen(mountElement) {
     if (typeof dispatchHandler !== 'function') {
       mountPlaceholder(mountElement, 'bt-unknown-screen-placeholder', 'Screen "' + screenName + '" not implemented')
       return
     }
-    dispatchHandler({
+    latestScreenContext = {
       mountElement: mountElement,
       applicationState: routingContext.applicationState,
       transitionToScreen: routingContext.transitionToScreen,
       renderFunctions: routingContext.renderFunctions,
       transitionParameters: routingContext.transitionParameters || {}
-    })
+    }
+    dispatchHandler(latestScreenContext)
   })
 }

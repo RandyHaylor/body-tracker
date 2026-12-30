@@ -20,6 +20,7 @@ import { syncWithActiveDriveFile } from './syncWithActiveDriveFile.js'
 
 export async function restoreUserData(restoredData, { newPasscode, onDataStored = async () => {} } = {}) {
   const syncResult = await syncWithActiveDriveFile({ onDataStored })
+  const isUpToDate = syncResult.status === 'ok' || syncResult.comparison?.situation === 'fileToMerge'
   return runUserDataStorageTaskExclusively(async function storeRestoredData() {
     const storedRecord = await readStoredRecord()
     const sessionPasscode = getEncryptedUserDataSessionPasscode()
@@ -27,14 +28,14 @@ export async function restoreUserData(restoredData, { newPasscode, onDataStored 
     const syncState = await readDriveSyncState()
     // In step with Drive, the active file is what gets replaced, and the sync keeps a
     // copy of it. Otherwise this device has something of its own.
-    const isInStep = syncResult.status === 'ok' && syncState.recordOnDrive === storedRecord.iv
+    const isInStep = isUpToDate && syncState.recordOnDrive === storedRecord.iv
     if (!isInStep) await keepStoredRecordOnDrive((await getDeviceSpecificUserSettings()).googleDriveAutoSyncAccessToken, storedRecord)
     const presentData = giveDataNewId(restoredData, storedRecord)
     await storeUserDataWithPasscode(presentData, newPasscode ?? sessionPasscode, {
       salt: newPasscode === undefined ? storedRecord.salt : undefined,
       driveSyncState: {
         recordOnDrive: null,
-        replacementAgreed: syncResult.status === 'ok' ? { version: syncState.version, keepsCopy: true } : null
+        replacementAgreed: isUpToDate ? { contentMark: syncState.contentOnDrive.contentMark, keepsCopy: true } : null
       }
     })
     await onDataStored(presentData)

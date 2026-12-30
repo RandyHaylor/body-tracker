@@ -167,11 +167,6 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
     cycleWidgetHostElement.className = 'bt-home-screen-cycle-widget-host'
     rootElement.appendChild(cycleWidgetHostElement)
     perBubbleCleanupCallbacks.push(renderCycleHomeWidget(cycleWidgetHostElement, oneCycleWidget, {
-      onSettingsRequested(requestedCycle) {
-        if (eventCallbacks && typeof eventCallbacks.onCycleSettingsRequested === 'function') {
-          eventCallbacks.onCycleSettingsRequested(requestedCycle)
-        }
-      },
       onCalendarRequested(requestedCycle) {
         if (eventCallbacks && typeof eventCallbacks.onCycleCalendarRequested === 'function') {
           eventCallbacks.onCycleCalendarRequested(requestedCycle)

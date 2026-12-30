@@ -53,6 +53,7 @@ import { renderCycleSettingsScreen } from '../ui/views/cycleSettingsScreen/rende
 import { createApplicationRoutingState } from './applicationStateAndRouting/createApplicationRoutingState.js'
 import { decideInitialScreenBasedOnLocalDataPresence } from './applicationStateAndRouting/decideInitialScreenBasedOnLocalDataPresence.js'
 import { endUserSession } from './endUserSession.js'
+import { renewGoogleSignInAtEveryTap } from './renewGoogleSignInAtEveryTap.js'
 import { routeToNamedScreen } from './applicationStateAndRouting/routeToNamedScreen.js'
 import { loadGoogleSignInScript } from '../auth/loadGoogleSignInScript.js'
 import { checkWhetherKeyCanBeCalculated } from '../encryption/checkWhetherKeyCanBeCalculated.js'
@@ -197,6 +198,7 @@ export async function bootApplication() {
   routingState.transitionToScreen(initialScreenName, { reason: 'boot' })
 
   closeSecureKeyboardOnTapOutsideKeyboardAndSecureFields(document)
+  renewGoogleSignInAtEveryTap(window, applicationState)
 
   // Only with sync on, so signing in again is quick. If it can't load now, the
   // Drive screens load it.

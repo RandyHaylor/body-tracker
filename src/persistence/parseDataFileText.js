@@ -1,5 +1,6 @@
 // Reads the text of a data file (.btenc). Returns
-//   { kind: 'dataFile', record }  record: see encryptedRecordFormat.js
+//   { kind: 'dataFile', record, uploadTimestamp?, encryptedTimestamps? }
+//     record: see encryptedRecordFormat.js, the others: see writeDataFileText.js
 //   { kind: 'otherVersion' }      a data file saved by another version of the app
 //   { kind: 'notADataFile' }      anything else
 
@@ -16,5 +17,7 @@ export function parseDataFileText(fileText) {
   if (parsedFile?.salt === undefined) return { kind: 'notADataFile' }
   if (parsedFile.format !== ENCRYPTED_RECORD_FORMAT) return { kind: 'otherVersion' }
   const record = readEncryptedRecord(parsedFile)
-  return record ? { kind: 'dataFile', record } : { kind: 'notADataFile' }
+  if (!record) return { kind: 'notADataFile' }
+  const { uploadTimestamp, encryptedTimestamps } = parsedFile
+  return { kind: 'dataFile', record, ...(Number.isSafeInteger(uploadTimestamp) ? { uploadTimestamp, encryptedTimestamps } : {}) }
 }

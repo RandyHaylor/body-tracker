@@ -10,7 +10,8 @@ import { KEY_DERIVATION_PARAMETERS } from './keyDerivationParameters.js'
 const SALT_BYTE_LENGTH = 16
 const INITIALIZATION_VECTOR_BYTE_LENGTH = 12
 const SHORTEST_CIPHERTEXT_BYTE_LENGTH = 17
-const ID_PATTERN = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/
+// A creation time (createDataId.js), or a random UUID.
+const ID_PATTERN = /^(\d{13}|[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12})$/
 const BASE64_PATTERN = /^[A-Za-z\d+/]+={0,2}$/
 
 const checkWhetherIsId = (value) => typeof value === 'string' && ID_PATTERN.test(value)

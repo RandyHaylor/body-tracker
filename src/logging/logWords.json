@@ -52,6 +52,7 @@
     "drive_replace": "saving the data",
     "drive_copy": "a copy of a file",
     "drive_details": "changing details of a file",
+    "drive_remove": "removing a file for good",
     "accepted": "accepted",
     "refused": "refused",
     "unknown": "not known",

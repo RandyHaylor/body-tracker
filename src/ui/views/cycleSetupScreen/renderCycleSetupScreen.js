@@ -1,6 +1,6 @@
 // Cycle setup wizard: one question per screen, read from
 // src/policy/menstrualCycleSetup.questions.json. Nothing is preselected; every
-// question except the timing choice has "Not sure". Reopened from the gear, it
+// question except the timing choice has "Not sure". Reopened from the settings, it
 // starts from the saved answers. No native inputs: only buttons.
 //
 // Signature: renderCycleSetupScreen(rootElement, applicationState, eventCallbacks)

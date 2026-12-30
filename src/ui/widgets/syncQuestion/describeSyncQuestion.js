@@ -3,8 +3,11 @@
 //
 // Signature: describeSyncQuestion({ questionName, ...facts })
 //   facts: entryCount (mergeDeviceData), unsyncedChangeCount (restoredElsewhere),
-//          calendarDate (openBackup, restoreBackup)
-// Returns { titleText, explanationText, buttons: [{ answer, text, look, isWide? }],
+//          calendarDate (openBackup, restoreBackup), files (severalFiles: { savedText,
+//          sizeInKB, relation, isLatestSave, startedText } of each. The answer is its place
+//          in the list, as text), fileDate, relation, startedText (mergeFile).
+//          relation: see recognizeDataRelation.js
+// Returns { titleText, explanationText, buttons: [{ answer, text, noteText?, look, isWide? }],
 //           field?, checkText? }, see renderQuestionWindow.js.
 
 import { formatWeekdayAndDate } from '../../formatting/formatWeekdayAndDate.js'
@@ -31,6 +34,14 @@ const askToTypeDelete = (titleText, explanationText, answer, buttonText) => ({
   buttons: [buildButton(answer, buttonText, 'danger'), CANCEL_BUTTON]
 })
 
+function describeRelation({ relation, isLatestSave, startedText }) {
+  if (relation === 'same') return 'Same data as on this device, ' + (isLatestSave ? 'the latest save' : 'an older save')
+  return {
+    beforeRestore: 'Same data as on this device, from before a restore',
+    restoredElsewhere: 'Same data as on this device, restored from a backup',
+    unreadable: "Can't be read"
+  }[relation] || 'Different data' + (startedText ? ', started ' + startedText : '')
+}
 function describeEntries(entryCount) {
   if (!entryCount) return 'data'
   return entryCount + (entryCount === 1 ? ' entry' : ' entries')
@@ -74,6 +85,23 @@ const DESCRIPTIONS = {
     ...askToTypeDelete('Overwrite the data on Google Drive?', 'The data on this device takes its place.', 'overwrite', 'Overwrite'),
     checkText: 'Keep a copy of it on Google Drive'
   }),
+  severalFiles: ({ files }) => ({
+    titleText: 'Which file should be used?',
+    explanationText: 'There are ' + files.length + ' Body Tracker files on your Google Drive, and only one can be in use. Next you choose whether to merge the others into it.',
+    buttons: [...files.map((oneFile, fileIndex) => ({
+      ...buildButton(String(fileIndex), 'Saved ' + oneFile.savedText + ' · ' + oneFile.sizeInKB + ' KB', 'quiet', true), noteText: describeRelation(oneFile)
+    })), WIDE_NOT_NOW_BUTTON]
+  }),
+  mergeFile: ({ fileDate, relation, startedText }) => ({
+    titleText: 'Merge the file from ' + fileDate + '?',
+    explanationText: (relation === 'same' ? 'It is another save of the same data. Merging adds anything that is missing in the file you chose.'
+      : relation === 'beforeRestore' ? 'It is your data from before a backup was restored. ' + FORMER_DATA_WARNING_TEXT
+        : 'It is different data' + (startedText ? ', started ' + startedText : '') + '. Merging adds all its entries and topics to the file you chose. If it was saved with another passcode, you need that one.')
+      + '\n\nThe file stays as a backup either way.',
+    buttons: [buildButton('merge', 'Merge', 'main', true), buildButton('dontMerge', "Don't merge, keep it as a backup", 'quiet', true)]
+  }),
+  openFileToMerge: ({ fileDate }) => askForPasscode('Enter the passcode of that file',
+    'The file from ' + fileDate + ' was saved with another passcode.', CANCEL_BUTTON),
   driveFileMissing: () => ({
     titleText: 'File missing',
     explanationText: "Your data file is missing on Google Drive. Save this device's data there again?\n\nIf you signed in with another Google account, choose Not now.",

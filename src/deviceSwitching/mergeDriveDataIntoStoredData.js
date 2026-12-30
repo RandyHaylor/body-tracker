@@ -1,6 +1,6 @@
 // Merges opened data from Google Drive with the data on this device and stores it.
 //   driveData   the opened data of the file
-//   driveFile   { id, version, record }: record is its encrypted record
+//   driveFile   see compareWithActiveDriveFile.js
 //   options:
 //     base            'device': IDs, salt and passcode of this device stay
 //                     'drive': those of the file count from now on
@@ -17,7 +17,9 @@ import { openEncryptedRecord } from '../persistence/openEncryptedRecord.js'
 import { runUserDataStorageTaskExclusively } from '../persistence/runUserDataStorageTaskExclusively.js'
 import { storeUserDataWithPasscode } from '../persistence/storeUserDataWithPasscode.js'
 import { changeDriveSyncState } from '../persistence/changeDriveSyncState.js'
+import { readDriveSyncState } from '../persistence/readDriveSyncState.js'
 import { checkWhetherContentIsSame } from './checkWhetherContentIsSame.js'
+import { combineUploadTimestamps } from './combineUploadTimestamps.js'
 import { noteThatDriveHasRecord } from './noteThatDriveHasRecord.js'
 import { readStoredRecord } from './readStoredRecord.js'
 
@@ -33,10 +35,13 @@ export async function mergeDriveDataIntoStoredData(driveData, driveFile, { base,
     // After a restore on this device, Drive still has the former data. It is merged in
     // now, so the file may be replaced.
     const isOtherIdOnDrive = base === 'device' && storedRecord.dataId !== driveFile.record.dataId
-    const seenOnDrive = {
-      fileId: driveFile.id, version: driveFile.version, dataIdOnDrive: driveFile.record.dataId,
-      replacementAgreed: isOtherIdOnDrive ? { version: driveFile.version, keepsCopy: true } : null
-    }
+    const ownTimestamps = storedRecord.dataId === driveFile.record.dataId ? (await readDriveSyncState()).uploadTimestamps : []
+    const seenOnDrive = isOtherIdOnDrive
+      ? { fileId: driveFile.id, contentOnDrive: null, replacementAgreed: { contentMark: driveFile.contentMark, keepsCopy: true } }
+      : {
+          fileId: driveFile.id, contentOnDrive: { uploadTimestamp: driveFile.uploadTimestamp, contentMark: driveFile.contentMark },
+          uploadTimestamps: combineUploadTimestamps(ownTimestamps, driveFile.uploadTimestamps), replacementAgreed: null
+        }
 
     let presentRecord = storedRecord
     if (usesDrivePasscode || !checkWhetherContentIsSame(mergedData, deviceData)) {

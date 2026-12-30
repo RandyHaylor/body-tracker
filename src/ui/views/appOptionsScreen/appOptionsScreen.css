@@ -25,6 +25,29 @@
   background: var(--color-surface);
 }
 
+/* Opens another screen. */
+.bt-app-options-link {
+  position: relative;
+  gap: 0.2rem;
+  padding-right: 2.6rem;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-app-options-link .bt-app-options-card-title { font-weight: 700; }
+
+.bt-app-options-link::after {
+  content: '\203A';
+  position: absolute;
+  top: 50%;
+  right: 1.1rem;
+  transform: translateY(-55%);
+  color: var(--color-accent-text);
+  font-size: 1.7rem;
+}
+
 .bt-app-options-keyboard {
   gap: 0.9rem;
 }
