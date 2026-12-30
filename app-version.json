@@ -1,5 +1,5 @@
 {
- "version": "32672ce69bb7",
+ "version": "8afab568e86e",
  "files": [
   [
    "./",
@@ -1227,7 +1227,7 @@
   ],
   [
    "./src/report/buildDoctorReport.js",
-   "Mp1XbXgHj8d9LDAhSzJis7VBBnyskmorU0PSbQcTiYE="
+   "66gLECk8iBrpgPEa7/5Rsa9KXK6IC/qeMSEtLCjp0S8="
   ],
   [
    "./src/report/buildGraphReport.js",
@@ -1242,12 +1242,24 @@
    "54OVoh5JjGoOgh8cw8bIhzR1oWvqlAvD0xKHnDzgF7Y="
   ],
   [
+   "./src/report/buildReportSummary.js",
+   "MPIzEsJ3BaZ60VyKB91NjVgw9j1PM3hNP7OSxuKvrsg="
+  ],
+  [
+   "./src/report/calculateAverageNumber.js",
+   "IDX7rVN8mFeTVNLtwgF8WjeIH+qAZPTsQj5YCCv+qLQ="
+  ],
+  [
    "./src/report/calculatePdfPasswordHash.js",
    "5DQwSoZqbNzu2i1O0yHQEWgTNO9xY5M/mXPQAvvRxyo="
   ],
   [
    "./src/report/createReportFile.js",
    "frHq0WfWkFpuNy3ud+2mvw2byzgr0GBphGI3ZKzyZK8="
+  ],
+  [
+   "./src/report/describeCycleRemarks.js",
+   "FxpBVT5DEXgCvLaQvaH5K2n31glOx8JOFc7c1T++EqA="
   ],
   [
    "./src/report/describeFilePasswordProblem.js",
@@ -1266,16 +1278,48 @@
    "qXM0jtfsCgIilOGlIj2BqeaaZntaEcBazCetrR2/WMs="
   ],
   [
+   "./src/report/formatDateRangeWithYear.js",
+   "kGt3FwcuTi44d5rW51z0+ygRas/6402FCLApsOZAVtg="
+  ],
+  [
+   "./src/report/formatDayCount.js",
+   "vq70SQMZDlggMxN+95onnYpfeLidbhwnWFPt4WHL1tM="
+  ],
+  [
+   "./src/report/groupItemsBySymptom.js",
+   "kVHTXKcrO+izFjj1cJFaVDbD7EPmSHnp33riQfA3+fQ="
+  ],
+  [
    "./src/report/joinByteArrays.js",
    "wQHhqlTn6bnygak1xnh/CxyWvAwH+1k5RKJ1tw8kBEk="
   ],
   [
+   "./src/report/layOutCycleTable.js",
+   "yfdAhGMYcy++Bb+N/ADosujo0mOF+R6JGQj/ibRmCWo="
+  ],
+  [
    "./src/report/layOutReportPages.js",
-   "UaBjFb7eRb+0dRp8hNWRWNEubzZspgmosXqPL44Sqbw="
+   "WvgkxnM+3n0M7ilgQVYvgNWiL9j2ESSzmfkK4dSKYKw="
+  ],
+  [
+   "./src/report/layOutSymptomDayGrid.js",
+   "iDIqNcBgUcMDcOBACSf5lDyRIJc+gyCdYuW6K/X/Zc0="
+  ],
+  [
+   "./src/report/listBasicFacts.js",
+   "Y/H+wDbz05CoPPCQtkMaq2tH9KMXMqv396PP+AhVbLI="
   ],
   [
    "./src/report/listPhaseAverages.js",
    "XCZzRXEQRvujcyIMAY/1rDmN4m4u9zeSY0XqYjWgd8Y="
+  ],
+  [
+   "./src/report/listReportCycles.js",
+   "o5lEZwVKMNoC30tbOyfgJmGv7Tk+u/cTsn6YCM4VXrg="
+  ],
+  [
+   "./src/report/listSymptomsByCycleDay.js",
+   "WYmQBZ9dfUMUdPjSYaNaBf/YyNfkjB/QxHrxrHS3fc8="
   ],
   [
    "./src/report/measurePdfText.js",
@@ -1939,7 +1983,7 @@
   ],
   [
    "./src/ui/views/reportsScreen/renderDoctorReportForm.js",
-   "ZaQi6lX/C1LorNfYe96eVb0B+IZq3ifi6PH4wmSmnSg="
+   "jkM+iYvFgFC/Azh1ogsaY4ykz5GP+2FuDToN/SCHiw4="
   ],
   [
    "./src/ui/views/reportsScreen/renderGraphExportForm.js",

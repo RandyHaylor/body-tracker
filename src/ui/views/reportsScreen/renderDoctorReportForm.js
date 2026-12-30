@@ -2,7 +2,8 @@
 // the dates and, one by one, what goes in: parts of the cycle, topics, and the
 // temperature graph. It starts with the choices of the last report (user,
 // 2026-12-27); only what was switched off is known, so anything new is on.
-// The first one has no estimates in it (user, 2026-12-29).
+// The first one has no estimates in it (user, 2026-12-29). Without the detailed entries it
+// is only the basic facts and the summary.
 //
 // Signature: renderDoctorReportForm(parentElement, applicationState, eventCallbacks)
 //   applicationState: { cycle|null, cyclePhases, listedItems, todayDate, cycleWords,
@@ -35,6 +36,8 @@ const GRAPH_WIDTH = 400
 const EARLIEST_DATE_DAYS_AGO = 3650
 const CYCLE_GROUP_NAME = 'Your cycle'
 const TOPICS_GROUP_NAME = 'Your topics'
+const PARTS_GROUP_NAME = 'After the summary'
+const DETAILED_ENTRIES_KEY = 'detailedEntries'
 const KEYS_LEFT_OUT_AT_FIRST = ['phaseAverages']
 
 export function renderDoctorReportForm(parentElement, applicationState, eventCallbacks) {
@@ -66,6 +69,7 @@ export function renderDoctorReportForm(parentElement, applicationState, eventCal
     })
   }
   if (temperatureSources.length > 0) addChoice('temperatureGraph', 'Temperature graph', TOPICS_GROUP_NAME)
+  addChoice(DETAILED_ENTRIES_KEY, 'Detailed entries, every one by date', PARTS_GROUP_NAME)
   const includedKeys = new Set([...choicesByKey.keys()].filter((oneKey) => !reportKeysLeftOut.includes(oneKey)))
   // A choice that is not offered now, such as a topic without entries, stays.
   const listKeysLeftOut = () => reportKeysLeftOut.filter((oneKey) => !choicesByKey.has(oneKey))
@@ -126,7 +130,7 @@ export function renderDoctorReportForm(parentElement, applicationState, eventCal
     }
   }
 
-  for (const oneGroupName of [CYCLE_GROUP_NAME, TOPICS_GROUP_NAME]) {
+  for (const oneGroupName of [CYCLE_GROUP_NAME, TOPICS_GROUP_NAME, PARTS_GROUP_NAME]) {
     const choicesOfGroup = [...choicesByKey].filter(([, oneChoice]) => oneChoice.groupName === oneGroupName)
     if (choicesOfGroup.length === 0) continue
     appendElement(includeCard, 'h3', 'bt-cycle-overview-panel-label', 'Include · ' + oneGroupName)
@@ -150,15 +154,15 @@ export function renderDoctorReportForm(parentElement, applicationState, eventCal
     buttonText: 'Create report', passwordPlaceholder: 'Password for this report',
     createdText: 'Report created. Give the password separately from the file, for example by phone, never in the same email.'
   }, {
-    findProblem: () => (includedKeys.size === 0 ? 'Choose something to include.' : null),
+    findProblem: () => ([...includedKeys].every((oneKey) => oneKey === DETAILED_ENTRIES_KEY) ? 'Choose something to include.' : null),
     createFile(fileFormat, password) {
       const reportOptions = { cycle, cyclePhases, listedItems: exportedItems, cycleWords: reportWords, includedKeys, startDate: chosenDates.Start, endDate: chosenDates.End, todayDate }
       const phaseTypes = [...(includedKeys.has('periodAverages') ? ['menstrual'] : []), ...(includedKeys.has('phaseAverages') ? ['follicular', 'luteal'] : [])]
       const report = buildDoctorReport({
         ...reportOptions,
-        phaseAverages: phaseTypes.length > 0 ? listPhaseAverages({ ...reportOptions, phaseTypes, temperatureReadings, temperatureUnit }) : null
+        phaseAverages: phaseTypes.length > 0 ? listPhaseAverages({ ...reportOptions, phaseTypes, temperatureReadings, temperatureUnit }) : null,
+        graphSections: includedKeys.has('temperatureGraph') ? [buildTemperatureSection()] : []
       })
-      if (includedKeys.has('temperatureGraph')) report.sections.push(buildTemperatureSection())
       return createReportFile(report, fileFormat, password, 'report')
     },
     onFileReady(createdFile) {

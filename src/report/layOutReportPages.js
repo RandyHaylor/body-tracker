@@ -2,7 +2,8 @@
 // per page. Built-in Helvetica only, so nothing has to be embedded.
 //   report: { title, introLines: [text], sections: [{ heading,
 //     graphLayout? (see layOutGraph), legendItems?: [{ itemName, color }],
-//     rows: [{ left, right }] }] }
+//     noteText? (small, below the graph), rows: [{ left, right }] }
+//     or { partHeading, startsNewPage? }: the heading of what follows] }
 // Characters Helvetica's standard encoding lacks are shown as "?".
 
 import { convertGraphLayoutToPdfCommands } from '../graphs/convertGraphLayoutToPdfCommands.js'
@@ -57,6 +58,20 @@ export function layOutReportPages(report) {
     currentCommands.push('BT /' + fontName + ' ' + fontSize + ' Tf ' + horizontalPosition + ' ' + currentHeight + ' Td ' + encodePdfText(text) + ' Tj ET')
   }
 
+  function writeParagraph(text, fontSize, lineHeight) {
+    for (const oneLine of wrapText(text, TEXT_WIDTH, fontSize)) {
+      reserveHeight(lineHeight)
+      writeText(oneLine, MARGIN, 'F1', fontSize)
+    }
+  }
+  function writePartHeading({ partHeading, startsNewPage: isOnNewPage }) {
+    if (isOnNewPage || currentHeight - 5 * LINE_HEIGHT < MARGIN) startNewPage()
+    reserveHeight(isOnNewPage ? 16 : 34)
+    writeText(partHeading, MARGIN, 'F2', 15)
+    currentCommands.push('q 0.6 w 0.7 G ' + MARGIN + ' ' + (currentHeight - 5) + ' m ' + (MARGIN + TEXT_WIDTH) + ' ' + (currentHeight - 5) + ' l S Q')
+    currentHeight -= 5
+  }
+
   const measureGraph = (graphLayout) => graphLayout.height * TEXT_WIDTH / graphLayout.width + 10
   function drawGraph(graphLayout, legendItems) {
     const graphScale = TEXT_WIDTH / graphLayout.width
@@ -73,19 +88,21 @@ export function layOutReportPages(report) {
 
   reserveHeight(20)
   writeText(report.title, MARGIN, 'F2', 18)
-  for (const oneIntroLine of report.introLines) {
-    for (const oneLine of wrapText(oneIntroLine, TEXT_WIDTH, BODY_SIZE)) {
-      reserveHeight(LINE_HEIGHT)
-      writeText(oneLine, MARGIN, 'F1', BODY_SIZE)
-    }
-  }
+  for (const oneIntroLine of report.introLines) writeParagraph(oneIntroLine, BODY_SIZE, LINE_HEIGHT)
   for (const oneSection of report.sections) {
+    if (oneSection.partHeading) {
+      writePartHeading(oneSection)
+      continue
+    }
     // Never leaves a heading alone at the bottom of a page.
     const heightBelowHeading = oneSection.graphLayout ? measureGraph(oneSection.graphLayout) : 2 * LINE_HEIGHT
     if (currentHeight - LINE_HEIGHT - 12 - heightBelowHeading < MARGIN) startNewPage()
-    reserveHeight(LINE_HEIGHT + 12)
-    writeText(oneSection.heading, MARGIN, 'F2', 12)
+    if (oneSection.heading !== undefined) {
+      reserveHeight(LINE_HEIGHT + 12)
+      writeText(oneSection.heading, MARGIN, 'F2', 12)
+    } else reserveHeight(4)
     if (oneSection.graphLayout) drawGraph(oneSection.graphLayout, oneSection.legendItems)
+    if (oneSection.noteText) writeParagraph(oneSection.noteText, 8, 11)
     for (const { left, right } of oneSection.rows) {
       const leftLines = wrapText(left, LEFT_COLUMN_WIDTH - 10, BODY_SIZE)
       const rightLines = wrapText(right, TEXT_WIDTH - LEFT_COLUMN_WIDTH, BODY_SIZE)
