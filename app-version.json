@@ -1,5 +1,5 @@
 {
- "version": "560308e4849e",
+ "version": "51b417bb3cfa",
  "files": [
   [
    "./",
@@ -2079,11 +2079,11 @@
   ],
   [
    "./src/ui/widgets/confirmationOverlay/confirmationOverlay.css",
-   "dcul8n8tOab2KmleFulog9zb5KaRAxBg8nk5AMTGcuo="
+   "826ByKVhayT8XKRw+daweKqvkqA0qlKfYs6pw7mHoms="
   ],
   [
    "./src/ui/widgets/confirmationOverlay/renderConfirmationOverlay.js",
-   "WwXk6vtpi9IG/QcneQxE2yJ5asKPGljBuh2yNC/bndE="
+   "7wsyk9bTu8Ika9BPJIHiR3tXf4aj12rz/Li3gAEudlw="
   ],
   [
    "./src/ui/widgets/customColorPicker/customColorPicker.css",
@@ -2295,11 +2295,11 @@
   ],
   [
    "./src/ui/widgets/questionWindow/questionWindow.css",
-   "N16H/tRhordnHcxAreiR5HThsUP+SkftR08ibz1HEUY="
+   "eaeEnNVdWyeK3puPo3/2w1pa8U+RL5/5s6HD7Ln8Gfk="
   ],
   [
    "./src/ui/widgets/questionWindow/renderQuestionWindow.js",
-   "TxeEFAED0ZCxgQNnZOJB8PTWv+3BkjFyjNQBIMnaxug="
+   "pIrMVTIo1CA8FYuYx4rsxIUUUjpVE8Z4FKvq5fWMM2Y="
   ],
   [
    "./src/ui/widgets/refreshAppOverlay/refreshAppOverlay.css",
@@ -2408,6 +2408,10 @@
   [
    "./src/ui/widgets/trackingChoice/renderTrackingChoice.js",
    "I0wROnUkAvAYhts5yZTCvom6vY4lRdb0Y46RQUHTVQE="
+  ],
+  [
+   "./src/ui/widgets/typeToConfirmLine/appendTypeToConfirmLine.js",
+   "ULw7DZqU3HBtS/Krq8Q7OWuGBNlKvMMAT0LlQqzBcx8="
   ],
   [
    "./src/ui/widgets/unsavedDataWarningBar/renderUnsavedDataWarningBar.js",

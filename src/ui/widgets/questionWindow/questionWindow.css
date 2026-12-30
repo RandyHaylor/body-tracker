@@ -134,6 +134,11 @@
   height: 1.4rem;
 }
 
+.bt-question-window-content > .bt-type-to-confirm-line {
+  margin: 0.9rem 0 0;
+  line-height: 1.4;
+}
+
 .bt-question-window-status {
   margin: 0.7rem 0 0;
   line-height: 1.4;

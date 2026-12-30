@@ -4,6 +4,7 @@
 // `positive: true` to switch it to the accent color. With `textToType`, Yes only
 // works after that text was typed, in capitals or not.
 
+import { appendTypeToConfirmLine } from '../typeToConfirmLine/appendTypeToConfirmLine.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { renderSecureVisibleTextField } from '../../../secureInput/renderSecureVisibleTextField.js'
 
@@ -37,6 +38,7 @@ export function renderConfirmationOverlay(rootElement, overlayOptions, eventCall
     const fieldHostElement = ownerDocument.createElement('div')
     fieldHostElement.className = 'bt-confirmation-overlay-field-host'
     contentElement.appendChild(fieldHostElement)
+    appendTypeToConfirmLine(fieldHostElement, textToType)
     textField = renderSecureVisibleTextField(fieldHostElement, {
       placeholder: "Type '" + textToType + "' to confirm",
       onContentChanged() { yesButtonElement.disabled = !checkWhetherTextIsTyped() },

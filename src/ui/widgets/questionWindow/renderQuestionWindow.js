@@ -19,6 +19,7 @@
 // Returns { recordElement (for what the question is about), updateScrollHint() (to
 // call once that is filled), removeWindow() }.
 
+import { appendTypeToConfirmLine } from '../typeToConfirmLine/appendTypeToConfirmLine.js'
 import { logProblem } from '../../../logging/logProblem.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
@@ -70,6 +71,7 @@ export function renderQuestionWindow(rootElement, { titleText, explanationText, 
   let textField = null
   if (field) {
     windowElement.classList.add('bt-question-window--with-field')
+    if (field.neededText) appendTypeToConfirmLine(contentElement, field.neededText)
     const renderField = field.isMasked ? renderSecureMaskedPasswordField : renderSecureVisibleTextField
     textField = renderField(appendElement(contentElement, 'div', 'bt-question-window-field'), {
       placeholder: field.placeholder, onContentChanged() { updateButtons() },
