@@ -2,7 +2,7 @@
 // and a PDF show the same (see renderGraphLayoutAsSvg and
 // convertGraphLayoutToPdfCommands).
 //   sources:         see listGraphSources; only those on the graph
-//   hiddenSeriesIds: Set of seriesIds, 'cycle phases', and '<sourceId> event'
+//   hiddenSeriesIds: Set of seriesIds, see also listShownPhases, and '<sourceId> event'
 //   colorBySeriesId: also '<sourceId> event' for the shading
 //   view:            { startTime, endTime }, the time shown
 //   graphMode 'line' | 'scatter', graphTheme 'dark' | 'light',
@@ -16,6 +16,7 @@
 import { calculateCurveSegments } from './calculateCurveSegments.js'
 import { calculateTemperatureScale } from './calculateTemperatureScale.js'
 import { calculateTimeTicks } from './calculateTimeTicks.js'
+import { listShownPhases } from './listShownPhases.js'
 
 const THEMES = {
   dark: { background: '#171323', text: '#a0a0a0', grid: '#454250', band: 0.24 },
@@ -23,11 +24,6 @@ const THEMES = {
 }
 // Chart.js's tension for each choice, as in version 1.
 const CURVE_STRENGTHS = { high: 0.4, med: 0.3, low: 0.2, none: 0 }
-const PHASE_BANDS = {
-  menstrual: { bandName: 'Period', color: '#c0504d' },
-  follicular: { bandName: 'Follicular', color: '#3f8f80' },
-  luteal: { bandName: 'Luteal', color: '#5b6ea8' }
-}
 const PLOT_HEIGHT = 200
 const DATE_LABEL_HEIGHT = 52
 const MARK_ROW_HEIGHT = 22
@@ -64,7 +60,7 @@ export function layOutGraph({ sources, hiddenSeriesIds, colorBySeriesId, view, w
   const levelSeries = shownSeries.filter((oneSeries) => oneSeries.kind === 'level')
   const temperatureSeries = shownSeries.filter((oneSeries) => oneSeries.kind === 'temperature')
   const markSeries = shownSeries.filter((oneSeries) => oneSeries.kind === 'marks')
-  const phases = hiddenSeriesIds.has('cycle phases') ? [] : sources.flatMap((oneSource) => oneSource.phases)
+  const phases = listShownPhases(sources, hiddenSeriesIds)
   const temperatureScale = temperatureSeries.length > 0
     ? calculateTemperatureScale(temperatureSeries.flatMap((oneSeries) => oneSeries.points.map((onePoint) => onePoint.value)))
     : null
@@ -90,11 +86,10 @@ export function layOutGraph({ sources, hiddenSeriesIds, colorBySeriesId, view, w
     shapes.push({ kind: 'text', text, positionX, positionY, fontSize: FONT_SIZE, color: theme.text, anchor: 'start', ...otherFields })
   }
 
-  for (const { type, startTime, endTime } of phases) {
+  for (const { bandName, color, startTime, endTime } of phases) {
     const bandLeft = keepInPlot(findPositionX(startTime))
     const bandWidth = keepInPlot(findPositionX(endTime)) - bandLeft
     if (bandWidth <= 0) continue
-    const { bandName, color } = PHASE_BANDS[type]
     shapes.push({ kind: 'rectangle', left: bandLeft, top: plotArea.top, width: bandWidth, height: PLOT_HEIGHT, color: blendColors(color, theme.background, theme.band) })
     shapes.push({ kind: 'rectangle', left: bandLeft, top: 4, width: Math.max(bandWidth - 1, 0.5), height: BAND_NAME_HEIGHT, color })
     if (bandName.length * AVERAGE_CHARACTER_WIDTH <= bandWidth) {

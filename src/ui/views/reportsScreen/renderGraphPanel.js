@@ -24,7 +24,8 @@ export function renderGraphPanel(rootElement, graphSources, eventCallbacks, devi
   const graphChoices = { graphMode: 'line', graphTheme: readShownColorMode(deviceSpecificSettings), lineCurvature: 'med' }
   let shownSourceIds = graphSources.slice(0, 1).map((oneSource) => oneSource.sourceId)
   let colorBySeriesId = {}
-  const hiddenSeriesIds = new Set()
+  // Only what the person entered at first (user, 2026-12-29).
+  const hiddenSeriesIds = new Set(['cycle estimated phases'])
   let sourceListIsOpen = false
   let graphView = null
 
@@ -151,15 +152,17 @@ export function renderGraphPanel(rootElement, graphSources, eventCallbacks, devi
       appendElement(groupElement, 'span', 'bt-graph-panel-legend-title', sourceName)
       const itemsElement = appendElement(groupElement, 'div', 'bt-graph-panel-legend-items')
       const legendItems = [
-        ...(phases.length > 0 ? [{ seriesId: 'cycle phases', itemName: 'Phases', swatchKind: 'phases' }] : []),
+        ...phases.filter((onePhase) => !onePhase.isEstimated).slice(0, 1).map(({ bandName, color }) => ({ seriesId: 'cycle phases', itemName: bandName, swatchKind: 'color', fixedColor: color })),
+        ...(phases.some((onePhase) => onePhase.isEstimated) ? [{ seriesId: 'cycle estimated phases', itemName: 'Estimated phases', swatchKind: 'phases' }] : []),
         ...series.map(({ seriesId, seriesName }) => ({ seriesId, itemName: seriesName, swatchKind: 'color' })),
         ...(eventRanges.length > 0 ? [{ seriesId: sourceId + ' event', itemName: sourceName + ' event', swatchKind: 'shading' }] : [])
       ]
-      for (const { seriesId, itemName, swatchKind } of legendItems) {
+      for (const { seriesId, itemName, swatchKind, fixedColor } of legendItems) {
         const isHidden = hiddenSeriesIds.has(seriesId)
         const itemElement = appendElement(itemsElement, 'span', 'bt-graph-panel-legend-item' + (isHidden ? ' bt-graph-panel-legend-item--hidden' : ''))
-        const swatchElement = appendElement(itemElement, swatchKind === 'phases' ? 'span' : 'button', 'bt-graph-panel-swatch bt-graph-panel-swatch--' + swatchKind)
-        if (swatchKind !== 'phases') {
+        const swatchElement = appendElement(itemElement, swatchKind === 'phases' || fixedColor ? 'span' : 'button', 'bt-graph-panel-swatch bt-graph-panel-swatch--' + swatchKind)
+        if (fixedColor) swatchElement.style.setProperty('--swatch-color', fixedColor)
+        else if (swatchKind !== 'phases') {
           swatchElement.style.setProperty('--swatch-color', colorBySeriesId[seriesId])
           swatchElement.setAttribute('aria-label', 'Change the color of ' + itemName)
           swatchElement.addEventListener('click', () => chooseColor(seriesId))

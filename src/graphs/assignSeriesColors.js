@@ -13,9 +13,9 @@ export function assignSeriesColors(sources, formerColors) {
   for (const { sourceId, series } of sources) {
     const shadingId = sourceId + ' event'
     if (!colorBySeriesId[shadingId]) colorBySeriesId[shadingId] = SHADING_COLOR
-    for (const { seriesId } of series) {
+    for (const { seriesId, color } of series) {
       if (colorBySeriesId[seriesId]) continue
-      const nextColor = STANDARD_COLORS[seriesId] || SERIES_COLORS.find((oneColor) => !usedColors.includes(oneColor))
+      const nextColor = color || STANDARD_COLORS[seriesId] || SERIES_COLORS.find((oneColor) => !usedColors.includes(oneColor))
         || SERIES_COLORS[usedColors.length % SERIES_COLORS.length]
       colorBySeriesId[seriesId] = nextColor
       usedColors.push(nextColor)

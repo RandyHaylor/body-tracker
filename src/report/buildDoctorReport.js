@@ -5,6 +5,7 @@
 //   cycle:             null for someone who does not track one
 //   listedItems:       see listOverviewItems
 //   phaseAverages:     see listPhaseAverages; none if they are not included
+//   cycleWords:        see readCycleWords
 //   includedKeys:      Set of 'periods', 'cycleLengths', 'breaks' and the
 //                      symptomKeys to include
 
@@ -24,32 +25,31 @@ function describeItem(listedItem) {
     const startText = formatDateAndTime(listedItem.startedAt)
     return listedItem.reportText + (listedItem.isOpen ? ', since ' + startText + ', no end yet' : ', from ' + startText + ' to ' + formatDateAndTime(listedItem.endedAt) + (listedItem.endIsAutomatic ? ' (ended automatically)' : ''))
   }
-  if (listedItem.firstDate !== listedItem.lastDate) return listedItem.reportText
+  if (listedItem.isWholeDay || listedItem.firstDate !== listedItem.lastDate) return listedItem.reportText
   const clockTime = new Date(listedItem.startedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
   return listedItem.reportText + ', at ' + clockTime
 }
 
 function describeCycle(finishedCycle) {
   const remarks = []
-  if (finishedCycle.hasPrediction) remarks.push('starts or ends with an estimated period')
   if (finishedCycle.isInterrupted) remarks.push('not counted as one cycle')
   else if (finishedCycle.touchesCloseStart) remarks.push('not part of the averages')
   if (finishedCycle.isLeftOut) remarks.push('marked as unusual')
   return formatDayCount(finishedCycle.lengthDays) + remarks.map((oneRemark) => ', ' + oneRemark).join('')
 }
 
-function describeLengths(cycle, cyclePhases, todayDate) {
+function describeLengths(cycle, cyclePhases, todayDate, cycleWords) {
   const { cycleLength, periodLength } = summarizeCycleLengths(cycle, cyclePhases, todayDate)
   const describeOne = ({ averageDays, shortestDays, longestDays, count }) => (shortestDays === longestDays
     ? formatDayCount(shortestDays) + (count === 1 ? '' : ' each time')
     : 'average ' + averageDays + ' days, from ' + shortestDays + ' to ' + longestDays + ' days') + ' (' + count + ' counted)'
   return [
     ...(cycleLength ? [{ left: 'Cycle length', right: describeOne(cycleLength) }] : []),
-    ...(periodLength ? [{ left: 'Period length', right: describeOne(periodLength) }] : [])
+    ...(periodLength ? [{ left: cycleWords.period + ' length', right: describeOne(periodLength) }] : [])
   ]
 }
 
-export function buildDoctorReport({ cycle, cyclePhases, listedItems, phaseAverages, includedKeys, startDate, endDate, todayDate }) {
+export function buildDoctorReport({ cycle, cyclePhases, listedItems, phaseAverages, cycleWords, includedKeys, startDate, endDate, todayDate }) {
   const checkWhetherInRange = (firstDate, lastDate) => lastDate >= startDate && firstDate <= endDate
   const sections = []
   const tableRows = []
@@ -58,17 +58,16 @@ export function buildDoctorReport({ cycle, cyclePhases, listedItems, phaseAverag
     const periodsInRange = (cycle.periods || []).filter((onePeriod) => checkWhetherInRange(onePeriod.startDate, onePeriod.endDate))
     const cyclesInRange = listFinishedCycles(cycle.periods || [], cycle).filter((oneCycle) => !oneCycle.isBreak && checkWhetherInRange(oneCycle.startDate, oneCycle.endDate))
     const breaksInRange = (cycle.recordedBreaks || []).filter((oneBreak) => checkWhetherInRange(oneBreak.startDate, oneBreak.endDate || todayDate))
-    const lengthRows = describeLengths(cycle, cyclePhases, todayDate)
+    const lengthRows = describeLengths(cycle, cyclePhases, todayDate, cycleWords)
     if (includedKeys.has('cycleLengths') && lengthRows.length > 0) sections.push({ heading: 'Lengths, from everything known', rows: lengthRows })
     if (includedKeys.has('periods') && periodsInRange.length > 0) {
       sections.push({
-        heading: 'Periods',
+        heading: cycleWords.period + ' days',
         rows: periodsInRange.map((onePeriod) => ({
           left: formatRangeWithYear(onePeriod.startDate, onePeriod.endDate),
-          right: (onePeriod.isPredicted || checkWhetherPeriodLengthIsKnown(onePeriod, todayDate)
+          right: checkWhetherPeriodLengthIsKnown(onePeriod, todayDate)
             ? formatDayCount(countCalendarDaysBetweenDateStrings(onePeriod.startDate, onePeriod.endDate) + 1)
-            : 'first day, length not known')
-            + (onePeriod.isPredicted ? ' (estimated, nothing was logged)' : '')
+            : 'first day, length not known'
         }))
       })
     }
@@ -80,32 +79,32 @@ export function buildDoctorReport({ cycle, cyclePhases, listedItems, phaseAverag
     }
     if (includedKeys.has('breaks') && breaksInRange.length > 0) {
       sections.push({
-        heading: 'Not having periods',
+        heading: cycleWords.notHavingPeriods,
         rows: breaksInRange.map((oneBreak) => ({
           left: 'From ' + formatDateWithYear(oneBreak.startDate), right: oneBreak.endDate ? 'until ' + formatDateWithYear(oneBreak.endDate) : 'ongoing'
         }))
       })
       for (const { startDate: breakStart, endDate: breakEnd } of breaksInRange) {
-        tableRows.push([breakEnd ? breakStart + ' to ' + breakEnd : breakStart, 'Not having periods', '', breakEnd ? '' : 'ongoing'])
+        tableRows.push([breakEnd ? breakStart + ' to ' + breakEnd : breakStart, cycleWords.notHavingPeriods, '', breakEnd ? '' : 'ongoing'])
       }
     }
     for (const onePeriod of includedKeys.has('periods') ? periodsInRange : []) {
-      tableRows.push([onePeriod.startDate, onePeriod.isPredicted ? 'Estimated period' : 'Period', 'First day', onePeriod.startDate])
-      tableRows.push([onePeriod.endDate, onePeriod.isPredicted ? 'Estimated period' : 'Period', 'Last day', onePeriod.endDate])
+      tableRows.push([onePeriod.startDate, cycleWords.period, 'First day', onePeriod.startDate])
+      tableRows.push([onePeriod.endDate, cycleWords.period, 'Last day', onePeriod.endDate])
     }
   }
 
   if (phaseAverages) {
-    const { cycleCount, rows } = phaseAverages
+    const { cycleCount, hasEstimatedPhases, rows } = phaseAverages
     sections.push({
       heading: 'Averages by phase',
       rows: cycleCount === 0 ? [{ left: 'None', right: 'No finished cycle lies completely between these dates.' }] : [
-        { left: 'From ' + cycleCount + (cycleCount === 1 ? ' finished cycle' : ' finished cycles'), right: 'Phases are estimated from period dates.' },
+        { left: 'From ' + cycleCount + (cycleCount === 1 ? ' finished cycle' : ' finished cycles'), right: hasEstimatedPhases ? 'Phases other than ' + cycleWords.menstrual.toLowerCase() + ' are estimated.' : 'Days that were marked.' },
         ...rows.map(({ nameText, averageText }) => ({ left: nameText, right: averageText }))
       ]
     })
     for (const { nameText, averageText } of rows) {
-      tableRows.push([startDate + ' to ' + endDate, 'Average by phase (phases are estimated)', nameText, averageText])
+      tableRows.push([startDate + ' to ' + endDate, 'Average by phase' + (hasEstimatedPhases ? ' (phases are estimated)' : ''), nameText, averageText])
     }
   }
 

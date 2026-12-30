@@ -5,17 +5,18 @@
 //     endIsAutomatic (it ended by itself, see readTopicEntryTimes),
 //     firstDate, lastDate, titleText, timeText, openItem(shownDate),
 //     reportText (the value alone, with every detail and its own time),
-//     symptomKey, symptomName, numericValue|null, choiceLabel|null, isAbsent,
+//     storedEntry, isWholeDay (a marked day, without a time), symptomKey, symptomName, numericValue|null, choiceLabel|null, isAbsent,
 //     measurements: [{ name, numericValue, firstDate, lastDate }] }
 // From symptomKey on it is for counting by phase. isAbsent: logged as not there
-// ("None", "No", or a moment where everything is 0), or only a temperature: a
-// measurement, not something that happened, so never counted as a symptom.
+// ("None", "No", or a moment where everything is 0), or only a temperature or a note:
+// not something that happened, so never counted as a symptom.
 // measurements: every number with its own dates, but no temperatures; those are
 // in listTemperatureReadings.
 
 import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
 import notHavingPeriods from '../../../policy/notHavingPeriods.json' with { type: 'json' }
 import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
+import { readCycleWords } from '../../../cycles/readCycleWords.js'
 import { formatTemperature } from '../../../temperature/formatTemperature.js'
 import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
 import { describeMissingEnd } from '../../formatting/describeMissingEnd.js'
@@ -30,21 +31,22 @@ function readDates({ startedAt, endedAt }) {
 }
 
 // Not a symptom, so never counted as one.
-function describeNotHavingPeriods({ item, when, until }, currentTime) {
+function describeNotHavingPeriods({ item, when, until }, currentTime, cycleWords) {
   return {
     sourceType: 'cycle',
     startedAt: when, endedAt: until || currentTime, isOpen: !until, endIsAutomatic: false,
-    titleText: notHavingPeriods.label, reportText: notHavingPeriods.label,
-    symptomKey: 'cycle ' + item, symptomName: notHavingPeriods.label,
+    titleText: cycleWords.notHavingPeriods, reportText: cycleWords.notHavingPeriods,
+    symptomKey: 'cycle ' + item, symptomName: cycleWords.notHavingPeriods,
     numericValue: null, choiceLabel: null, isAbsent: true, measurements: []
   }
 }
 
-function describeReading(cycleEntry) {
+function describeReading(cycleEntry, cycleWords) {
   const itemDefinition = CYCLE_ITEM_DEFINITIONS[cycleEntry.item] || { label: cycleEntry.item, choices: [] }
   const matchingChoice = itemDefinition.choices.find(([choiceValue]) => choiceValue === cycleEntry.value)
   const valueText = matchingChoice ? matchingChoice[1] : cycleEntry.value
-  const describedValue = valueText + (cycleEntry.isNotPartOfPeriod ? ', not part of a period' : '')
+  const itemLabel = cycleWords[cycleEntry.item] || itemDefinition.label
+  const noteText = cycleEntry.note || ''
   // Yes/No says nothing beyond "it happened".
   const hasSeveralChoices = itemDefinition.choices.length > 2
   const numericValue = itemDefinition.isNumeric ? Number(cycleEntry.value) : null
@@ -54,14 +56,15 @@ function describeReading(cycleEntry) {
     ...readingTimes,
     isOpen: false,
     endIsAutomatic: false,
-    titleText: itemDefinition.label + ' · ' + describedValue,
-    reportText: describedValue,
+    isWholeDay: cycleEntry.timing === 'day',
+    titleText: itemDefinition.isOnlyText ? itemLabel + ': ' + noteText : [itemLabel + (valueText ? ' · ' + valueText : ''), noteText].filter(Boolean).join(' — '),
+    reportText: [valueText, noteText].filter(Boolean).join(' — '),
     symptomKey: 'cycle ' + cycleEntry.item,
-    symptomName: itemDefinition.label,
+    symptomName: itemLabel,
     numericValue,
     choiceLabel: !itemDefinition.isNumeric && hasSeveralChoices ? valueText : null,
-    isAbsent: cycleEntry.value === itemDefinition.absentValue,
-    measurements: numericValue === null ? [] : [{ name: itemDefinition.label, numericValue, ...readDates(readingTimes) }]
+    isAbsent: Boolean(itemDefinition.isOnlyText) || cycleEntry.value === itemDefinition.absentValue,
+    measurements: numericValue === null ? [] : [{ name: itemLabel, numericValue, ...readDates(readingTimes) }]
   }
 }
 
@@ -135,20 +138,24 @@ function describeTime({ startedAt, endedAt, isOpen, endIsAutomatic }, { firstDat
     : formatCalendarDateRange(firstDate, lastDate)) + (endIsAutomatic ? ' (ended automatically)' : '')
 }
 
-function buildItem(describedEntry, openItem) {
-  const coveredDates = readDates(describedEntry)
-  return { ...describedEntry, ...coveredDates, timeText: describeTime(describedEntry, coveredDates), openItem }
+// "Not having periods" that ends as a day begins does not cover that day.
+const readMomentBefore = (isoTimestamp) => new Date(new Date(isoTimestamp).getTime() - 1).toISOString()
+
+function buildItem(storedEntry, describedEntry, openItem) {
+  const coversItsEnd = storedEntry.item !== notHavingPeriods.item
+  const coveredDates = readDates(coversItsEnd ? describedEntry : { ...describedEntry, endedAt: readMomentBefore(describedEntry.endedAt) })
+  return { storedEntry, ...describedEntry, ...coveredDates, timeText: describeTime(describedEntry, coveredDates), openItem }
 }
 
 // cycle: null for someone who does not track one.
-export function listOverviewItems(cycle, cycleEntries, userEntries, temperatureUnit, eventCallbacks, currentTime = new Date().toISOString()) {
+export function listOverviewItems(cycle, cycleEntries, userEntries, temperatureUnit, eventCallbacks, currentTime = new Date().toISOString(), cycleWords = readCycleWords(cycle)) {
   const cycleItems = cycleEntries
     .filter((oneEntry) => cycle && oneEntry.cycleId === cycle.id)
-    .map((oneEntry) => buildItem(oneEntry.item === notHavingPeriods.item ? describeNotHavingPeriods(oneEntry, currentTime) : describeReading(oneEntry),
+    .map((oneEntry) => buildItem(oneEntry, oneEntry.item === notHavingPeriods.item ? describeNotHavingPeriods(oneEntry, currentTime, cycleWords) : describeReading(oneEntry, cycleWords),
       (shownDate) => eventCallbacks.onReadingRequested(oneEntry, shownDate)))
   const topicItems = userEntries
     .filter((oneEntry) => oneEntry.timestamp)
-    .map((oneEntry) => buildItem(describeTopicEntry(oneEntry, temperatureUnit, currentTime),
+    .map((oneEntry) => buildItem(oneEntry, describeTopicEntry(oneEntry, temperatureUnit, currentTime),
       (shownDate) => eventCallbacks.onGeneralEntryRequested(oneEntry, shownDate)))
   return cycleItems.concat(topicItems)
     .sort((leftItem, rightItem) => new Date(leftItem.startedAt) - new Date(rightItem.startedAt))

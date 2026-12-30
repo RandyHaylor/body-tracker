@@ -42,17 +42,12 @@ import { renderImportEncryptedFileFromLocalFileSystemScreen } from '../ui/views/
 import { renderPrivacyPolicyScreen } from '../ui/views/privacyPolicyScreen/renderPrivacyPolicyScreen.js'
 import { renderTutorialScreen } from '../ui/views/tutorialScreen/renderTutorialScreen.js'
 import { renderNotHavingPeriodsScreen } from '../ui/views/notHavingPeriodsScreen/renderNotHavingPeriodsScreen.js'
-import { renderCycleSymptomEntryScreen } from '../ui/views/cycleSymptomEntryScreen/renderCycleSymptomEntryScreen.js'
 import { renderCycleTourScreen } from '../ui/views/cycleTourScreen/renderCycleTourScreen.js'
 import { renderCycleSetupScreen } from '../ui/views/cycleSetupScreen/renderCycleSetupScreen.js'
 import { renderCycleOverviewScreen } from '../ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js'
 import { renderReportsScreen } from '../ui/views/reportsScreen/renderReportsScreen.js'
 import { renderDeletedRecordQuestion } from '../ui/widgets/deletedRecordQuestion/renderDeletedRecordQuestion.js'
 import { renderRemovedCycleQuestion } from '../ui/widgets/removedCycleQuestion/renderRemovedCycleQuestion.js'
-import { renderCloseStartDatesQuestion } from '../ui/widgets/closeStartDatesQuestion/renderCloseStartDatesQuestion.js'
-import { renderMissedPeriodsQuestion } from '../ui/widgets/missedPeriodsQuestion/renderMissedPeriodsQuestion.js'
-import { renderPeriodQuestionWizard } from '../ui/widgets/periodQuestionWizard/renderPeriodQuestionWizard.js'
-import { renderUnusualCycleQuestion } from '../ui/widgets/unusualCycleQuestion/renderUnusualCycleQuestion.js'
 import { renderRemoveCycleQuestion } from '../ui/widgets/removeCycleQuestion/renderRemoveCycleQuestion.js'
 import { renderCycleSettingsScreen } from '../ui/views/cycleSettingsScreen/renderCycleSettingsScreen.js'
 import { createApplicationRoutingState } from './applicationStateAndRouting/createApplicationRoutingState.js'
@@ -101,19 +96,14 @@ const SCREEN_RENDER_FUNCTIONS = {
   renderImportEncryptedFileFromLocalFileSystemScreen: renderImportEncryptedFileFromLocalFileSystemScreen,
   renderPrivacyPolicyScreen: renderPrivacyPolicyScreen,
   renderTutorialScreen: renderTutorialScreen,
-  renderCycleSymptomEntryScreen: renderCycleSymptomEntryScreen,
   renderCycleTourScreen: renderCycleTourScreen,
   renderCycleSetupScreen: renderCycleSetupScreen,
   renderCycleOverviewScreen: renderCycleOverviewScreen,
   renderReportsScreen: renderReportsScreen,
   renderCycleSettingsScreen: renderCycleSettingsScreen,
-  renderCloseStartDatesQuestion: renderCloseStartDatesQuestion,
   renderDeletedRecordQuestion: renderDeletedRecordQuestion,
   renderRemovedCycleQuestion: renderRemovedCycleQuestion,
-  renderMissedPeriodsQuestion: renderMissedPeriodsQuestion,
   renderNotHavingPeriodsScreen: renderNotHavingPeriodsScreen,
-  renderPeriodQuestionWizard: renderPeriodQuestionWizard,
-  renderUnusualCycleQuestion: renderUnusualCycleQuestion,
   renderRemoveCycleQuestion: renderRemoveCycleQuestion
 }
 
@@ -151,7 +141,7 @@ export async function bootApplication() {
     'home', 'appMenu', 'entryCreation', 'myEntries', 'entryEditOverlay',
     'createImportTopic', 'topicSettings', 'removeTopics', 'exportTopicTemplate', 'exportDataHelp',
     'enableGoogleDriveSync', 'connectViaGoogleDrive', 'backups', 'changePasscode',
-    'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'cycleSymptomEntry', 'notHavingPeriods', 'cycleTour', 'cycleSetup',
+    'tutorial', 'privacyPolicy', 'deleteLocalFiles', 'notHavingPeriods', 'cycleTour', 'cycleSetup',
     'cycleOverview', 'cycleSettings', 'appOptions', 'reports', 'importUserDataFile'
   ])
   // The first two sign in to Google, and the third had passcodes typed into it, so

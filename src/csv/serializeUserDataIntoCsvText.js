@@ -1,7 +1,7 @@
 // What the user data says, as one CSV table in local time, oldest first: one
 // row for a topic entry with a time range, one per detail of an entry with its
 // own time, and under the name of its cycle one per
-// symptom, period, break, and ovulation. What the app predicts says
+// symptom, period and ovulation. What the app predicts says
 // "Estimated" in Text; what is hidden in settings is not in it. Kept data of a
 // removed cycle is in it, without predictions.
 
@@ -43,15 +43,15 @@ function describeCycleEntry(cycleEntry) {
   const { label, choices, isNumeric } = CYCLE_ITEM_DEFINITIONS[cycleEntry.item] || { label: cycleEntry.item, choices: [] }
   const matchingChoice = choices.find(([choiceValue]) => choiceValue === cycleEntry.value)
   const valueText = matchingChoice ? matchingChoice[1] : cycleEntry.value
-  return isNumeric
-    ? [label, cycleEntry.value, '']
-    : [label, '', valueText + (cycleEntry.isNotPartOfPeriod ? ', not part of a period' : '')]
+  const { note = '' } = cycleEntry
+  return isNumeric ? [label, cycleEntry.value, note] : [label, '', [valueText, note].filter(Boolean).join(', ')]
 }
 
 function buildRowOfCycleEntry(cycleEntry, userCycles) {
   const matchingCycle = userCycles.find((oneCycle) => oneCycle.id === cycleEntry.cycleId)
+  const [entryDate, entryTime] = splitIntoLocalDateAndTime(cycleEntry.when)
   return [
-    ...splitIntoLocalDateAndTime(cycleEntry.when),
+    entryDate, cycleEntry.timing === 'day' ? '' : entryTime,
     cycleEntry.until ? splitIntoLocalDateAndTime(cycleEntry.until).join(' ') : '',
     matchingCycle ? matchingCycle.name : '',
     ...describeCycleEntry(cycleEntry)
@@ -67,7 +67,6 @@ function buildRowsOfCycle(cycle, cycleEntries, todayDate) {
   }
   return [
     ...cyclePhases.filter((onePhase) => onePhase.type === 'menstrual').map((onePhase) => buildRow(onePhase, 'Period', describePeriod(onePhase))),
-    ...(cycle.breaks || []).map((oneBreak) => buildRow(oneBreak, 'No period', '')),
     ...listLikelyOvulationDays(cyclePhases, cycle).map((oneSpan) => buildRow(oneSpan, 'Ovulation', 'Estimated'))
   ]
 }

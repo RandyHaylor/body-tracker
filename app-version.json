@@ -1,9 +1,9 @@
 {
- "version": "01e38592e8bc",
+ "version": "8b2fc7d2fcec",
  "files": [
   [
    "./",
-   "QvK7thyLqXYhPPyNA62P47crqJjS/aAaUW1BNzMYhJk="
+   "bFw8bgih+Ke7SVf8Ba4jrJPIRnMpfn6eqftLQRIr04o="
   ],
   [
    "./manifest.json",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "eMY2scL6ONLphIH4GN2HwfI+iNKPrriFzTWuiU/48QE="
+   "JQyMdlWZRkI3vBiFwqLe/1ejfv+zqnstgPyWPO8+Ohs="
   ],
   [
    "./src/app/askAboutDriveData.js",
@@ -47,7 +47,7 @@
   ],
   [
    "./src/app/bootApplication.js",
-   "qVRp/yGZ+gev6dQTYdO+LkkgvqwGnopw5BtrG3dPRYk="
+   "x7U0UIzFbbQ1Q/XVYU2tmk4BDBLCeiVJXHBArLwwT0E="
   ],
   [
    "./src/app/checkGoogleDriveSignIn.js",
@@ -171,31 +171,11 @@
   ],
   [
    "./src/csv/serializeUserDataIntoCsvText.js",
-   "wkYPTmDg5IIoTs1e67m4BQW2u1DAreFkrNhmkAupskU="
+   "lWoBbBHTNh+Hv1oVK6/XY+IXkQ/YA9BT1mtgT1W3NXU="
   ],
   [
    "./src/cycles/addCalendarDaysToDateString.js",
    "SQ8BRf+6cgXOchMy01V8FkWP426FPQ501JgrEjmCw+Y="
-  ],
-  [
-   "./src/cycles/addConfirmedPeriod.js",
-   "ZMOno0u2U5lkokvlBXCIt//r4LTPr3p5fEOYnTBL3iU="
-  ],
-  [
-   "./src/cycles/adjustPeriodsToLoggedFlow.js",
-   "6WnIRC1mupSyUy72WKav1ypf4fiTsemQoW2xtz03Etk="
-  ],
-  [
-   "./src/cycles/answerCloseStarts.js",
-   "J8HSkKI2u7kRIVi79ArbRS3AQmzE6cQ5pTpy/XT7mJI="
-  ],
-  [
-   "./src/cycles/answerMissedPeriods.js",
-   "/U+U+lzOcVLwXHnKgZBhP01HUPlLgtdbu9G47wHOkX4="
-  ],
-  [
-   "./src/cycles/applyLoggedFlowToPeriods.js",
-   "DHsLYS69vRklovxia2k07NIV0HiUlLDF5qfgwZ3UI1k="
   ],
   [
    "./src/cycles/attachRecordedBreaks.js",
@@ -203,35 +183,23 @@
   ],
   [
    "./src/cycles/averageReadingsByPhase.js",
-   "K4N44g0O5qu9BsOkGYp0aA1v1RPivwpF5rA1j0fs714="
+   "jl1S/IcK3CyGEP8EKCDmt3v/D4oo8DX/VvdC5cdfReQ="
   ],
   [
    "./src/cycles/buildCycleEntryFromPickedReading.js",
-   "MWzZ7jkr6V2d7F0Uh1zBiTo4bmKyHpXdSk0ozoA4lkU="
+   "PvvMjz7xJ1zLjl4eeuyMItmdJUzKdDj9b2R9R0W/eOU="
   ],
   [
    "./src/cycles/calculateCyclePattern.js",
-   "y3e0fc1enIDg8/H638eyRvENWoQV33DkdvPUFqEZVF0="
+   "qDSIqLMmr2liqbCidTcFwPLlFYRdXuvbfCYlxiucQfk="
   ],
   [
-   "./src/cycles/changeNotHavingPeriods.js",
-   "mCvZQeig62t2x2+PJln0QO+dsjjl/xBpkqHNXj+gUBQ="
-  ],
-  [
-   "./src/cycles/checkWhetherDateSpansTouch.js",
-   "NTg9zlQu1WGTwRSjc1NGFUhT1fZ8OnUE8mkP+oJOkt4="
+   "./src/cycles/changeWordSwap.js",
+   "LfUR2v29s4+rct5cFXmTMQgUWJ6JYaKwztps0+cpFsI="
   ],
   [
    "./src/cycles/checkWhetherPeriodLengthIsKnown.js",
-   "tR6hCWwyHXznnVUuJrZ3nKGmBoiZcaXWVb0FERDu42w="
-  ],
-  [
-   "./src/cycles/checkWhetherPeriodStartFits.js",
-   "8xR1ymwHWjzuixou9CVBniY7OL2XAXjvvwoidsI+qyM="
-  ],
-  [
-   "./src/cycles/confirmBleedingAsPeriod.js",
-   "hWzRCXUiXj1gaaJUgB1i4YaPKdAZoJz/dcorKta0peo="
+   "9tLwE4O3CbGAolyPkOgs44DZEWYdB610MijEbuqoQ6o="
   ],
   [
    "./src/cycles/convertIsoTimestampToLocalCalendarDateString.js",
@@ -243,7 +211,7 @@
   ],
   [
    "./src/cycles/createMenstrualCycleFromPreset.js",
-   "KFIyGKmTj6EEZBPvXQBL/mMLMuTIkxCBlflId1LEXhU="
+   "HOd9ycACSrJfvRXojKdhrF3G9y+2FYVG+oL44mnFrEA="
   ],
   [
    "./src/cycles/detectUsualLengths.js",
@@ -251,123 +219,91 @@
   ],
   [
    "./src/cycles/endNotHavingPeriodsOnDate.js",
-   "PQa78Kl9hw87t2KDMsGGn3/ZUsZ0CAbWXkGVfyjk2hM="
+   "tbl3nCBV7xQPxUv8jpLCZppUx6M0Y6oyMkNzA6S5F6I="
   ],
   [
    "./src/cycles/enterPeriodStartsFromSetup.js",
-   "xtAx+uvbvh/u79DKF0ZY6gJg93JHMzJXvlVsPnTGMYc="
+   "3EduoU4ttH1d5kIDoNeHIWE7HmthQ5UL1aknnP5t+Hc="
   ],
   [
    "./src/cycles/estimateMenstrualCycleStatusForDate.js",
-   "H1rnVwY7SBw9+U0J/pMIEXA5Jsg1rcnxccxjjqNtgUA="
-  ],
-  [
-   "./src/cycles/estimatePeriodsInGap.js",
-   "LsUuUzsy2oaiot4tAQphTXQ61xjK8q0NLmPNUOEb2wI="
-  ],
-  [
-   "./src/cycles/fillGapsBesideNewStarts.js",
-   "1xJ1VSscTSAvP3CqlXJI7eJLYwt2vnfWqkW8zGSTvPU="
+   "Y1pSDMZZXe6cgGX5RmBDxelq+4EFOoKml+o6bt1c9qg="
   ],
   [
    "./src/cycles/findBlockingBreak.js",
    "0qlV8ndG8fG1vPAeJ/QFaewPwVc0Qvnjs+UcwvsurpA="
   ],
   [
-   "./src/cycles/findCloseStartsToAskAbout.js",
-   "lIcBukY24ls3cjcK6f5HvK2OWzSMrguHIOoLlclDbYg="
-  ],
-  [
-   "./src/cycles/findLastDayFlowBelongsToPeriod.js",
-   "b8N+WD2mrfLHJzyTebeLUsBzTAGQBVd7oxWADt17zdA="
+   "./src/cycles/findPickedColor.js",
+   "EwIfz3F0i2TdMJwAwzF1r1x+SFDgAkYVKIjstcZlMCc="
   ],
   [
    "./src/cycles/findRecordedBreakOnDate.js",
    "ZXDwIEJ0aeJbzKZqoThPE1J7dz1Uk2UQSphPXaq4YPo="
   ],
   [
-   "./src/cycles/findUnusualCycleToAskAbout.js",
-   "VmMsHkHBHq3dRJGkHpUCfUnxKndf9RlxmdAIhpGttq0="
-  ],
-  [
-   "./src/cycles/groupDatesIntoBleedings.js",
-   "9F2tooNG8t5s/ciFUQFP565ZvuzlZnZfEU5xB96BRC4="
-  ],
-  [
-   "./src/cycles/keepPeriodsApart.js",
-   "awJNw2VrZvAeT8DC7X2dcUtnWDX7G4HDpKepVr0Kvn8="
+   "./src/cycles/joinPeriodsAfterMerge.js",
+   "czS3tDQ8YxR9VFimqMYif6Oa+Jr8EDAQdNipu/LOKUU="
   ],
   [
    "./src/cycles/listCloseStartGroups.js",
-   "sM04zD0Mfuvg39h9e/gPy5TyXgmSjLtEt0sKoQPFbOk="
+   "ipg29DBo0bB29NZF3dQryKV3UPRCqSxWvpCRLaC+2O4="
   ],
   [
    "./src/cycles/listCountedCycleStartDates.js",
-   "UeC/QrYP0Ym9mfa6KwD0pCqRlK40zgsR1BsXAZ2NH5A="
+   "u+vw88f7tKJL5ysUji73NQ+dQT9/667oOegqK6tySzU="
   ],
   [
    "./src/cycles/listCyclePhases.js",
-   "Mc+5zPnpkvEvm+qS54oqhu2VdcJhuIFzG+gW8NLo8X4="
+   "OU8s4YNAYLcQhFTrv+VuVoOxSZwwdZSb4OHtLugoFRc="
   ],
   [
    "./src/cycles/listCycleRoundsFromPhases.js",
    "9+mrqjiXJigAcwtIpLq7eS/x3B6Zun6Y/tK22ymMe5s="
   ],
   [
+   "./src/cycles/listDatesOfPeriods.js",
+   "Hhe1jwKK/YUDE7EibsU5r1sDaG2PE4W8pYPWIpg3G10="
+  ],
+  [
    "./src/cycles/listEstimatedPeriodStarts.js",
-   "U5/k9EatCiMA+tIjFt/mwhxHkhvO53cFtPeAxqReN74="
+   "ijcY2CO0cMbE9VvMCWyVfHiCeOcspwbPOEjFSCTkG1A="
   ],
   [
    "./src/cycles/listFinishedCycles.js",
-   "N67QiXVOhhvXiQFh8vZRNomCU5SvESTchHr+jalAil0="
-  ],
-  [
-   "./src/cycles/listFlowDatesFromCycleEntries.js",
-   "L0qVVfPDBLQHPuDkNmZZOPxd5mZnlUzGAAVfdS9mx7A="
+   "mV7JlaSjY6QIOWVTUAR+z1hsTtZUodmSIZpwYI4xpGE="
   ],
   [
    "./src/cycles/listLikelyOvulationDays.js",
    "D1VpYL2EJhc82q3aBgOmKhVAoJ+CnSMIxrh0DDYq5hc="
   ],
   [
-   "./src/cycles/listNeighborPeriods.js",
-   "OYmLUZK0k29tHjW9pjDqr2ekoDs6SSGCXOI5ad5YnIM="
+   "./src/cycles/listPhaseBands.js",
+   "2/HBPL/zhuo7rvKBzKaivTKf9Hn2RkODc+Ri5ike+Zw="
   ],
   [
-   "./src/cycles/listNotPeriodSpans.js",
-   "FEvGyF6SxgYkaPBPShQqCoU+KGr57N/AqExY0Z4xjDI="
-  ],
-  [
-   "./src/cycles/listUnusualCyclesToAskAbout.js",
-   "8ikVGLRPqyOl9iMWDWU8Cu49TjPGa0ZXmyvp/b+Z8tE="
-  ],
-  [
-   "./src/cycles/markFlowAsNotPartOfPeriod.js",
-   "hvak7U2NhJDfAbIK9MQCserDFnTgNSmoF9leuQPebcE="
+   "./src/cycles/listSpottingDates.js",
+   "0N2aJ2oX2ELjwQ11JmDbc5KsogNp5J4yTL1a9H68vuw="
   ],
   [
    "./src/cycles/markPeriodAsOutlier.js",
    "pDwnKYyRAo7nVzEnepJNEwxPlaWZ93eAcgywyV/uuTs="
   ],
   [
-   "./src/cycles/pickNextPeriodExplanationId.js",
-   "5DWYPIiapAw4W4k03+hH02FMjVhf+j9HPvdFihdbJF8="
-  ],
-  [
-   "./src/cycles/pickPhaseExplanationId.js",
-   "s8vmww955SoM4cM8Fun1/l+bAf7Fd1VtMcH7kMfLG5o="
-  ],
-  [
    "./src/cycles/predictNextPeriodRange.js",
-   "rdAKvnjKzQw2RPKWWea9vFdnpmFH7pRkv+vcYmEwXTE="
+   "eXtLLnTp+O7I+trWJhwDQtpOZpcX3q0gh3u37Iie84g="
   ],
   [
    "./src/cycles/predictPeriodsAhead.js",
-   "ST4TE2Fdk3pltWJ+adbho3Bw7Q+taO1B/2NQ7Ki1Ttw="
+   "MYZnlf2oiso/sohhN0j+Mjsy+FkEhyG/w1g2MFDdS3k="
   ],
   [
    "./src/cycles/readAcceptedCycleLengths.js",
    "FpNgDdS9Hkv/jYVy1flAhQegpxQYpPI8BNIGfWT6DvY="
+  ],
+  [
+   "./src/cycles/readCycleWords.js",
+   "vqZEnYCx17BiIfcCQXBl3A2T3Ro1df4KWowHM3S1WAo="
   ],
   [
    "./src/cycles/readMinimumCyclesWithSymptom.js",
@@ -383,35 +319,39 @@
   ],
   [
    "./src/cycles/readUsualPeriodLengthDays.js",
-   "rbpjkbjYv7QCF2rKLkojHczj3xYZsPUUxs/6MbWRzVE="
-  ],
-  [
-   "./src/cycles/rejectPeriod.js",
-   "3t4VfPoD7fjnAsnJaKpHvYLz+cTrr5rcQnkBMFOblJY="
+   "RYM0vkrhFi8gqnwBrerXxeIce8Kqu+JtTIxib9mu4v8="
   ],
   [
    "./src/cycles/removeCycleFromUserData.js",
    "RXeirqdXlKIIzwiLztESZkIMMstrZba8fYQG8jZ89sk="
   ],
   [
-   "./src/cycles/restoreRemovedEstimate.js",
-   "zQXwNxvvYBcR6bmCZZgO96d2xfi8/q+SXGCF05SOExY="
+   "./src/cycles/saveCycleSymptom.js",
+   "KkpnpZ47llPZeH+QVHw4fQ1j3sHflWtfyPYadoN5TcQ="
   ],
   [
-   "./src/cycles/setPeriodDatesByUser.js",
-   "zsbeaeBovL0pNDFalhaUrGh2wliXvPJ7WEulyj79bto="
+   "./src/cycles/saveMarkedDays.js",
+   "gN4p6lqFU5ixE2gx414HiVkOQBK9hlyrmXxEJ9OgsS4="
+  ],
+  [
+   "./src/cycles/showCycleColors.js",
+   "+JFZOLAj2bMHw/K5dCQ6h98SBftFr9HTCvpci4grXuQ="
   ],
   [
    "./src/cycles/summarizeCycleLengths.js",
-   "veB5meDhbP9bVBiYfYRVBc8YJQCvwBtzIh/f8oBUUbY="
+   "+eqmVOpSeCcTV4tYpgyBiL4zsJdLpoveG4ckKKnf/aU="
   ],
   [
    "./src/cycles/summarizeSymptomsByPhase.js",
-   "XznvHXOVIgX3lPiE495Lgg5Tixmk8TDbw+e6X9y3tzU="
+   "SE1ApN/w0k5E4MmLsiMV9jpBRcLX211UJwRNrj9lpXc="
   ],
   [
-   "./src/cycles/workOutPeriodsAfterMerge.js",
-   "a7w3qzyFY0Cb6i9plPH5nRImaQgkhxENqo25CWd9qzI="
+   "./src/cycles/togglePeriodDay.js",
+   "vX+/q8QmRC3SX4Dl5wKi2wpjD+1cyWZcMdKTKwouVCM="
+  ],
+  [
+   "./src/cycles/unmarkPeriodDay.js",
+   "OmJqNeQu7zk3I+rdJgakHc6sxpD5/12mjGoEKN5WgBI="
   ],
   [
    "./src/deviceSwitching/agreeToReplaceDriveFile.js",
@@ -643,7 +583,7 @@
   ],
   [
    "./src/graphs/assignSeriesColors.js",
-   "Xlo/n3pNnuHm+c8bag3JMvoD6y+Q7J0hOjOvnRZbMCE="
+   "dkzhzpt0tdf8fuODjZWxBtjA2RLdSNf6kMVHgSF5+kU="
   ],
   [
    "./src/graphs/calculateCurveSegments.js",
@@ -667,11 +607,15 @@
   ],
   [
    "./src/graphs/layOutGraph.js",
-   "QzMuiCGt/ae8czQc1AkCnIUpdpIdE2/YtnORlPRnPDI="
+   "KgaNCVNZsRt2E3vgGEPSiB0L4+bE4XZZaIkP6RMdpGU="
   ],
   [
    "./src/graphs/listGraphSources.js",
-   "BiBUJeY8H+Ij/A470CyRpxRiYRYWOIu78Qf/45jY2Dw="
+   "PcfRH2MhZ3SaT3OiJaB2abrdgmjWhvrPeefwDX10Qjc="
+  ],
+  [
+   "./src/graphs/listShownPhases.js",
+   "r3TQZXMMbpmT8nZkKBqjz/s3gCQO6/QznRRhdlXtP+o="
   ],
   [
    "./src/graphs/listShownSeries.js",
@@ -755,7 +699,7 @@
   ],
   [
    "./src/logging/logWords.json",
-   "x7h8LOXNqgJ3UxQLRBAbzVyU6OfNsX97aXvSy8Q5/aE="
+   "j73ZH461zLen/wKZyFaW0UFgwNzygCG7I6xGcoade0s="
   ],
   [
    "./src/logging/recordUncaughtProblems.js",
@@ -763,11 +707,11 @@
   ],
   [
    "./src/merge/answerMergeQuestion.js",
-   "cIUeWp65mXsMVmNQOMjem8//HGOqmmYgOJAXBhgtMlQ="
+   "oM/kcTa7wqkgFdo6Siw6yVh+l+QmzkYnzQ5SCV0mNAU="
   ],
   [
    "./src/merge/answerRemovedCycleQuestion.js",
-   "xt7BO18lVP6reTppRG5YMdTzk/rrXUDu4MSeSo1ccy8="
+   "Cc67mmc/Kd4dA2Wex/Enxfw1zrFZARmBSEoMYhqGzJo="
   ],
   [
    "./src/merge/buildMergeReport.js",
@@ -778,16 +722,12 @@
    "hF3E1IH+3VBcRGHooBVJe4kd0uFCk64Nc0huS1f33/w="
   ],
   [
-   "./src/merge/checkWhetherPeriodIsReported.js",
-   "GL/hNAKsuuYRcIyM+Pm8ZXULoTzgxtMfWUe2ii8Rtcs="
-  ],
-  [
    "./src/merge/createIdJoiner.js",
    "7McxNa5JqGIwYdWBHvSrc289MIFxtsmQCZ3Ns4RwOEQ="
   ],
   [
    "./src/merge/fitReportedBreaksToPeriods.js",
-   "2JkBZAqMd77LIunVbTpZWtzfhdHiMt/HIaI/wenvaM4="
+   "9ysBP9kyYnOSKmsqjivPcFEW8jiEZqAYNfchGGh4t38="
   ],
   [
    "./src/merge/joinCycles.js",
@@ -799,7 +739,7 @@
   ],
   [
    "./src/merge/listCycleRecords.js",
-   "zGYt1SWAjr2OZlz9sdtPPBwgDACXJ+OQ57i6J6YFpgM="
+   "XVukgGofqX+A2aCA/11xrqdNl8HX5k4nS9ylsBBrBvA="
   ],
   [
    "./src/merge/listCyclesWithState.js",
@@ -819,11 +759,11 @@
   ],
   [
    "./src/merge/mergeCycleVersions.js",
-   "E+zoYc/hoT0MmtF98EL3aUET+wqU8rEMatXftxZXkLY="
+   "s/WFICeyBrEsEGGYc4flHf65S5sF83iGXJaOI+WqTRs="
   ],
   [
    "./src/merge/mergeCycles.js",
-   "iKVBqM5GqJFC5wBhQXAXF/8T4rBWfwZ2aaZ04bkEwBg="
+   "jlC/9jS2O75JVxmVBJkwjWN6DXPGclfAGn0A5V3nBus="
   ],
   [
    "./src/merge/mergeDeletedRecords.js",
@@ -846,10 +786,6 @@
    "E2FHGLKiQ2McHwM4UL38oJC5Pl/dhJE2ePKbREbuhYE="
   ],
   [
-   "./src/merge/mergeSymptomVersions.js",
-   "+MMx9Hb3GQ5K8LxuqzW2R1IrNcDiyyEs9os/LZAYLm0="
-  ],
-  [
    "./src/merge/mergeTopicVersions.js",
    "7p+4tvluaS4uEOkEVZCdLwZVELGhmPgmb0SlBIdZt/A="
   ],
@@ -863,7 +799,7 @@
   ],
   [
    "./src/merge/mergeUserData.js",
-   "5WQF7xub2SZB+tkfkZvPkDZWGL7DgI5zlZoaj1BMhck="
+   "cRD9JPfMeqZkvGHTSmjGBkTxC0fQGDtFef/bMq+8ZgU="
   ],
   [
    "./src/merge/noteChangesInAppSettings.js",
@@ -871,15 +807,15 @@
   ],
   [
    "./src/merge/noteChangesInCycleSymptoms.js",
-   "zG0y2vGOYT9fS88gOmANdd6HZ8QXldBWzxMto0hUDqc="
+   "8wg48ng3p2RJR84nFBbJ1J1AgG8i+XztgqwkDIl5c8k="
   ],
   [
    "./src/merge/noteChangesInCycles.js",
-   "GR6Z+RCn3sQLdTdAucg5uXvzB4MkDCjc0PyEFLZ0ChU="
+   "sLzhnWt1letsOoWVR8AVAx6wSOShClAK/vG4m1I3DdU="
   ],
   [
    "./src/merge/noteChangesInPeriods.js",
-   "j4D92KKvpOV6wZ+u8IWhxSPWfnSx9COIE7gF07WzQ0Y="
+   "5CYvhl9IGUnkVQx3ceXMfPOsuxYfgj7P9oid+0B+m/c="
   ],
   [
    "./src/merge/noteChangesInRecords.js",
@@ -903,7 +839,7 @@
   ],
   [
    "./src/merge/readCycleSettings.js",
-   "DNbEkpsCXlqD02wQaIKvR0bm+dFEibG2YZ763ptwI3k="
+   "AhQlyY+uIC3D8K4w0CVblmBuFUlrWJPnQ8O+LiINcnY="
   ],
   [
    "./src/merge/readLatestKeptAfter.js",
@@ -931,7 +867,7 @@
   ],
   [
    "./src/merge/writeCycleSettings.js",
-   "Pe6OYBUN61rLmYCQKGed2SFwJdDGT+yXiscBVR2s7Dc="
+   "32R/PI4ap9/1ZhQ1Td1IGiNnc5vwtKxWCm5Y5VnXUCU="
   ],
   [
    "./src/merge/writeFormerTopicIds.js",
@@ -1162,8 +1098,12 @@
    "FDuIE3fE9aHT9zQb4h7HiwkRBUZNjs6zaXYrKU6MThk="
   ],
   [
+   "./src/policy/cycleColors.json",
+   "jTGlyGWEpAAvhqeXifaJjIPU6QEM8Jhf/Kz9/aHXICI="
+  ],
+  [
    "./src/policy/cycleItems.json",
-   "1S1bs3sKnAc9PFRnt6r9uyGS9wJwa7Nwbk2ZqIXZel0="
+   "4sDGsrKAkTYSHi/2jtZX9A4Zh5lejTOGH4mv41QE+A8="
   ],
   [
    "./src/policy/loadMenstrualCyclePolicyRuleValuesById.js",
@@ -1171,7 +1111,7 @@
   ],
   [
    "./src/policy/menstrualCycle.policy.json",
-   "YHFjvVBljqPyH8gYTogIUc29FrIlrV5eJwbIRik7fac="
+   "KTdKa9sWLRMgAnSHrlRt19BL2tEudZRpuROQGyY6+WY="
   ],
   [
    "./src/policy/menstrualCycleSetup.questions.json",
@@ -1215,11 +1155,11 @@
   ],
   [
    "./src/report/buildDoctorReport.js",
-   "WnFcR3nIDrk5mv3tzafGHo8aGCr9IfOIbIXq3jsBuTs="
+   "Mp1XbXgHj8d9LDAhSzJis7VBBnyskmorU0PSbQcTiYE="
   ],
   [
    "./src/report/buildGraphReport.js",
-   "jcShtOfBLCgojhP42SXVT5qO2XM5Vhvhvbw2T6LAzEM="
+   "oj9hQMXS5ynlY7mYCyYx4HXwvQuhNowUvapcQgrUESw="
   ],
   [
    "./src/report/buildPasswordProtectedPdf.js",
@@ -1263,7 +1203,7 @@
   ],
   [
    "./src/report/listPhaseAverages.js",
-   "mIGOp7FEIIEJ7BtzNTpOF4YoW04YaFDgQTBzzysEkbI="
+   "XCZzRXEQRvujcyIMAY/1rDmN4m4u9zeSY0XqYjWgd8Y="
   ],
   [
    "./src/report/measurePdfText.js",
@@ -1391,7 +1331,7 @@
   ],
   [
    "./src/styles/main.css",
-   "BQucQQY0pvg3fYxj0ESLNrZ0Nkc8K7SHEvJvhAaqiKs="
+   "bbmdQLvGlx7Ubt1nDKxWPVIUNvnbna1Skj46Pk2UhB8="
   ],
   [
    "./src/temperature/convertTemperature.js",
@@ -1531,7 +1471,7 @@
   ],
   [
    "./src/tutorials/cycleTour.tutorial.json",
-   "dcDk34VGgAKY/R4cUMy63ujITkoQbXNdu+MdWn+6Sxc="
+   "iQWP6cozPQosKPOTZwwx9IExDUj4QQzRrxfsI2GCKI0="
   ],
   [
    "./src/tutorials/newUser.tutorial.json",
@@ -1686,32 +1626,76 @@
    "RsbOaDlSs1xWgqs90MCKDT/KJNy7LUkqWmxdngDD/H0="
   ],
   [
+   "./src/ui/views/cycleOverviewScreen/createDayMarking.js",
+   "ur0qdCRfOgi+JErFfyRsKWdhKSZmB4C6opodtHEqdNA="
+  ],
+  [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
-   "PYffLVwn+eHAIZeJClTPpt915GXTEnJ3+A9tVa230eM="
+   "2KEjdV89ydao9hXcuXIB6c3WRaxJMdhixCpO+6qUDdE="
+  ],
+  [
+   "./src/ui/views/cycleOverviewScreen/describeCycleToday.js",
+   "rfZp36x8asIlN1xEdLkxTiqDKB8MaG5hSMFeezZtnDM="
+  ],
+  [
+   "./src/ui/views/cycleOverviewScreen/findStartNearDate.js",
+   "yCjBbWCsMKpXqx6w0r5GURmzx8+45ThoyHJ1mHJEwyU="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/listOverviewItems.js",
-   "7XarduHfNJMGqrDm12hIN2z4bEp0W0wsixA8iDiZ1sA="
+   "rCQsuv3E0Tles6FMo2DEicmm5GssnyZziEtrpvhIyU4="
   ],
   [
-   "./src/ui/views/cycleOverviewScreen/renderCycleCalendarTab.js",
-   "vvpLnCPxlAY2s2OZFju09sScQAhW28PRQ/zhC+v0YAM="
+   "./src/ui/views/cycleOverviewScreen/readSymptomLabel.js",
+   "R9uysJhwtNe7cdpmPCAiMvI89LyE/nMNM9zlwoAEI1g="
   ],
   [
-   "./src/ui/views/cycleOverviewScreen/renderCycleDaysTab.js",
-   "o9IT2/s2NdS4GzvWKWL9UJTvohYCX3GpwNZyZku7wEI="
+   "./src/ui/views/cycleOverviewScreen/renderCycleEntriesView.js",
+   "QeGBBAnRjNqd1yRp/NvuJ6IxWoJTG6Zr4hUwrfJsI90="
+  ],
+  [
+   "./src/ui/views/cycleOverviewScreen/renderCycleLegend.js",
+   "Ihm08bmzh3+lDTsD2oqZpBhFBn2DJj2+BBoybHwMTnQ="
+  ],
+  [
+   "./src/ui/views/cycleOverviewScreen/renderCycleMonth.js",
+   "iHp/g2F37MeyoY/7M3J1ytSt9NwtPepQ7UrYF8HZPkY="
+  ],
+  [
+   "./src/ui/views/cycleOverviewScreen/renderCycleNavigation.js",
+   "Zt0ChmXixMO65rd1uoZC6qliwpgJf6DsIFDLOfSk0Zc="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js",
-   "qS1aagQ8p9OBOf45GsOyicrJFegXj8Eghywd00DCgxA="
+   "T8XQXqC14wtgqn33ye5aYg4xT/VSpdteVoW5/fdgm40="
+  ],
+  [
+   "./src/ui/views/cycleOverviewScreen/renderSymptomChoice.js",
+   "uzPiu4DVjxRDbIK1SBZev3RYwXwH3Qwj8G4GlbqG5s4="
+  ],
+  [
+   "./src/ui/views/cycleOverviewScreen/renderSymptomEntryPanel.js",
+   "J1ENBFxiRqOW3ZpT1WbbgmtkkC16TL1yefnUbE7l1aI="
+  ],
+  [
+   "./src/ui/views/cycleOverviewScreen/renderViewMenu.js",
+   "+pTcjyVF3/Y6Ol6NcTlh3JBETgFbnyp3edqPYnw/PwQ="
   ],
   [
    "./src/ui/views/cycleSettingsScreen/cycleSettingsScreen.css",
-   "zr67sw5Do8bTvyp6XDKIZ8eP/iBDDEwY/lJqwe3VWjw="
+   "wcLRB7N042XpwSfYYoCyT9XhVl2AYQvN8fSPqWyMxdI="
+  ],
+  [
+   "./src/ui/views/cycleSettingsScreen/renderCycleColorsCard.js",
+   "2REjhFCWmdJ9gIQwR2gnB0cXLhxX5vVYbLH992XeKqY="
   ],
   [
    "./src/ui/views/cycleSettingsScreen/renderCycleSettingsScreen.js",
-   "96+gcPMjxsZEwhkEXwBk3T3YxqCJ2q1xCxKvIRyeouo="
+   "1fGB+cR7zRzVrzvZBH/UkhewTUZKB3v17KCcL6shdMU="
+  ],
+  [
+   "./src/ui/views/cycleSettingsScreen/renderWordSwapsCard.js",
+   "uAu1B0OjJ61bznOvi63CzhDtAtgfW9uPm3qNJUkh3j0="
   ],
   [
    "./src/ui/views/cycleSetupScreen/cycleSetupScreen.css",
@@ -1719,15 +1703,11 @@
   ],
   [
    "./src/ui/views/cycleSetupScreen/renderCycleSetupScreen.js",
-   "PEkTnAZAttPDIUNvVlshVlXJ3IbmZ3mPudY4jR5ipjw="
+   "O74ehgTz3dFCYMuBEpl0AcAvk3yNvymLmuwSPIZWGEw="
   ],
   [
    "./src/ui/views/cycleSymptomEntryScreen/cycleSymptomEntryScreen.css",
-   "2ws/lO3zB3EIkYn0UJODSpN9mvgrjziHj4ZQd5w5af8="
-  ],
-  [
-   "./src/ui/views/cycleSymptomEntryScreen/renderCycleSymptomEntryScreen.js",
-   "oRplnXOEf4Lg2F3PhQ8KGNQLw8ROgN/5gw/WWQOaWzY="
+   "5zg0ubd2R0DcsPztrOxDLBZ6S8Rst/YaJXNBX9caUUg="
   ],
   [
    "./src/ui/views/cycleTourScreen/cycleTourScreen.css",
@@ -1735,7 +1715,7 @@
   ],
   [
    "./src/ui/views/cycleTourScreen/renderCycleTourScreen.js",
-   "1G80Gi3K5DExOhRZAARDAgJWvEkMcd1R+RpEuTKc+rI="
+   "8PJ/Dr+/xGguSKOxxgIwIVj/epyCcv/D+dtaT4t17xc="
   ],
   [
    "./src/ui/views/deleteLocalFilesScreen/deleteLocalFilesScreen.css",
@@ -1795,7 +1775,7 @@
   ],
   [
    "./src/ui/views/homeScreen/renderHomeScreen.js",
-   "g9qQZPtnp8j4zLOrYk0iRWLgK5RhR5gzBBhtJ+ZV8NM="
+   "Xkreo9DVOWfIWMPcpEeXKh8LXts9I4ayrholTEAOY5E="
   ],
   [
    "./src/ui/views/importEncryptedFileScreen/importEncryptedFileScreen.css",
@@ -1839,7 +1819,7 @@
   ],
   [
    "./src/ui/views/notHavingPeriodsScreen/renderNotHavingPeriodsScreen.js",
-   "ihT06plgvjBpWm6VTYtBNnKgKjZmVvKngdiR2rejSfk="
+   "eLNnJC4bPrTmizssKVR/o7OISvDFDabirpfGTwEoCjw="
   ],
   [
    "./src/ui/views/otherTabScreen/otherTabScreen.css",
@@ -1875,11 +1855,11 @@
   ],
   [
    "./src/ui/views/reportsScreen/renderCycleLengthsReport.js",
-   "E6rNma0WqApFtXLEBxM0MNdTaGcRgUi/CgIuAPJW0dU="
+   "8LMcjmrE7GTvNxdegtXs1WlMq4Pzwu33D84/Ia1YQkM="
   ],
   [
    "./src/ui/views/reportsScreen/renderDoctorReportForm.js",
-   "364Y1WSeepLwLhFBOVzsXAZsKAqvon4Fes2fIGn/8Xg="
+   "ZaQi6lX/C1LorNfYe96eVb0B+IZq3ifi6PH4wmSmnSg="
   ],
   [
    "./src/ui/views/reportsScreen/renderGraphExportForm.js",
@@ -1887,7 +1867,7 @@
   ],
   [
    "./src/ui/views/reportsScreen/renderGraphPanel.js",
-   "mm7XLjKHjVvJY6tB5CcLrYUQaZtV07SwtZ+GqJRnlbY="
+   "ksRQH1Q6w47QFQ04FWgKLZJ3BwhLVp5YE++APCnlLp0="
   ],
   [
    "./src/ui/views/reportsScreen/renderPhaseSymptomsReport.js",
@@ -1895,7 +1875,7 @@
   ],
   [
    "./src/ui/views/reportsScreen/renderReportsScreen.js",
-   "PfSXaWOjY/jxc/oKKyHB7ZBygIe/OeyLugdCENA8CzU="
+   "s8VzYd1CXCaGx/QV30ykukqDR8W1bhsUSLCuAswDzT0="
   ],
   [
    "./src/ui/views/reportsScreen/reportsScreen.css",
@@ -1966,14 +1946,6 @@
    "O6P8nJkYc1uog2OsJcO0ODsSNqKZFzm2ROOctQgbpoM="
   ],
   [
-   "./src/ui/widgets/closeStartDatesQuestion/closeStartDatesQuestion.css",
-   "ippCXMNj0iIW7eNYVFb6pkssTQdSia6dLIQ7iXAqkFs="
-  ],
-  [
-   "./src/ui/widgets/closeStartDatesQuestion/renderCloseStartDatesQuestion.js",
-   "ZR2rLhQeEPveTu4hevBuhEPhwVcXi3d8gGJPXNQAO9k="
-  ],
-  [
    "./src/ui/widgets/colorPickerOverlay/colorPickerOverlay.css",
    "ahEiWuItvyaDcNfFORL7Po/+9t2qd+z1cbKo9vGnVP0="
   ],
@@ -1999,11 +1971,11 @@
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/cycleHomeWidget.css",
-   "6LURFUYfd+hn8jruddTtBt7HaFstqQbj427IAkhJcYU="
+   "1zHiLB9Wsaw/0dy+9pihn+OquyDI2eP2VOkkUgaVMUo="
   ],
   [
    "./src/ui/widgets/cycleHomeWidget/renderCycleHomeWidget.js",
-   "qaOCwjBu2MKNFpCCR2XPG6P0BS5SmWemPEeoqMPVVa4="
+   "GgT+HJH2OkoS+X9FA91sunGOf0YmcT1GjwJsVR1oIwA="
   ],
   [
    "./src/ui/widgets/cycleWordmark/buildMoonAsLetterCSvgMarkup.js",
@@ -2063,7 +2035,7 @@
   ],
   [
    "./src/ui/widgets/deletedRecordQuestion/describeRecordInQuestion.js",
-   "43LArJUJwL0XBfA6rCMs0mbFsJNCnTKbb6s9WVIMIy8="
+   "onBKzZZH0VxOtOh/pxqPmXoijicwXXKqSSfA1w9BPpY="
   ],
   [
    "./src/ui/widgets/deletedRecordQuestion/renderDeletedRecordQuestion.js",
@@ -2088,10 +2060,6 @@
   [
    "./src/ui/widgets/errorBubbleOverlay/renderErrorBubbleOverlay.js",
    "FpKNS/maagk4K7zCQwpqOFGX60U7F7EaD2nqQ+WNOMs="
-  ],
-  [
-   "./src/ui/widgets/estimatedPeriodPopOver/openEstimatedPeriodPopOver.js",
-   "6W8V/IlrRO/RpUgSMLkXtRxLlnPd/vR33xulr0vkrTo="
   ],
   [
    "./src/ui/widgets/floatingMenuButton/floatingMenuButton.css",
@@ -2146,10 +2114,6 @@
    "Y/spGvnINnUiQReM36YMg1azvQiEImcAevxeg/G9/0U="
   ],
   [
-   "./src/ui/widgets/missedPeriodsQuestion/renderMissedPeriodsQuestion.js",
-   "zTv0WjyF+gG1kxr3RcNVd2yeJqG1KRg5yw6Xk0/LwuA="
-  ],
-  [
    "./src/ui/widgets/numericDial/numericDial.css",
    "yA+iGY8tAxJKCico6oNTvA5J3H/4/Uujla7Rh+B2K3Y="
   ],
@@ -2182,28 +2146,16 @@
    "PEFgdKGvnYwh+bPy//KpNOWnijTpHWGzIbtovNhTUdE="
   ],
   [
-   "./src/ui/widgets/periodDatesEditor/periodDatesEditor.css",
-   "rc+9XK8Qwk2fndYAz3oyt3UKPaQNkpaBgvv6gIw60N0="
-  ],
-  [
-   "./src/ui/widgets/periodDatesEditor/renderPeriodDatesEditor.js",
-   "sLhWuP/WJ9gghs/Z7dFFbB4X5Cyw8MRrKXJ7SmP/dLI="
-  ],
-  [
    "./src/ui/widgets/periodQuestionWizard/periodQuestionWizard.css",
-   "KeN2FYewF349hU7BXIhLH35Un9bw/Dbohg4sUjo0p5U="
-  ],
-  [
-   "./src/ui/widgets/periodQuestionWizard/renderPeriodQuestionWizard.js",
-   "UO8cA/QzLHTMFEBachwtnyXiPO0PWChEirrw2Pni4dc="
+   "TyAX0FgAPJg3wrBZPIZuKMAGS56ng5X4k9rEWENeZAk="
   ],
   [
    "./src/ui/widgets/phaseStatistics/phaseStatistics.css",
-   "/X2PveYDFaNwvw/fTSaClWeKs9O3ekBwnO3ywiOotB0="
+   "+3rsWDqRVRbx0LihxR4CXkwL7eurZ1G88lmHYOOv8tk="
   ],
   [
    "./src/ui/widgets/phaseStatistics/renderPhaseStatistics.js",
-   "hu5XMbIrqtCbWm07cPC505QxgwpJN9PTLX9/Z1WgLxM="
+   "UBEi85aT8TIwBFurtlBm4FowLeqR06wRQAkPd110nDI="
   ],
   [
    "./src/ui/widgets/protectedFileForm/renderProtectedFileForm.js",
@@ -2336,10 +2288,6 @@
   [
    "./src/ui/widgets/unsavedDataWarningBar/unsavedDataWarningBar.css",
    "dZar4A00Yj3KUuO1NmayzkgWmEolEJh+w8P1DyKdFSQ="
-  ],
-  [
-   "./src/ui/widgets/unusualCycleQuestion/renderUnusualCycleQuestion.js",
-   "Mmzm3D3OPTj70nYzMYqizKnaerepIPuqueZYzQatBtQ="
   ],
   [
    "./src/ui/widgets/wrongPasscodeAnnouncer/createWrongPasscodeAnnouncer.js",

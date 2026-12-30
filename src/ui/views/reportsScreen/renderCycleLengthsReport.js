@@ -1,8 +1,8 @@
-// Reports, Stats: averages and ranges of the cycle's lengths (locked design,
-// 2026-12-03).
+// Reports, Stats: averages and ranges of the cycle's lengths. The estimated phases show
+// only after a tap: at first there is only what the person entered (user, 2026-12-29).
 //
 // Signature: renderCycleLengthsReport(parentElement, applicationState)
-//   applicationState: { cycle, cyclePhases, todayDate }
+//   applicationState: { cycle, cyclePhases, todayDate, cycleWords }
 
 import { summarizeCycleLengths } from '../../../cycles/summarizeCycleLengths.js'
 import { loadMenstrualCyclePolicyRuleValuesById } from '../../../policy/loadMenstrualCyclePolicyRuleValuesById.js'
@@ -14,7 +14,7 @@ const describeRange = ({ shortestDays, longestDays }) => (shortestDays === longe
 
 export function renderCycleLengthsReport(parentElement, applicationState) {
   const ownerDocument = parentElement.ownerDocument
-  const { cycle, cyclePhases, todayDate } = applicationState
+  const { cycle, cyclePhases, todayDate, cycleWords } = applicationState
   const { cycleLength, periodLength, follicularLength } = summarizeCycleLengths(cycle, cyclePhases, todayDate)
 
   function appendElement(containerElement, tagName, className, textContent) {
@@ -43,15 +43,21 @@ export function renderCycleLengthsReport(parentElement, applicationState) {
       describeRange(cycleLength) + ' · ' + cycleLength.count + (cycleLength.count === 1 ? ' cycle' : ' cycles'))
   }
   if (periodLength) {
-    appendStatRow('Period length', 'avg ' + periodLength.averageDays + (periodLength.averageDays === 1 ? ' day' : ' days'),
-      describeRange(periodLength) + ' · ' + periodLength.count + (periodLength.count === 1 ? ' period' : ' periods'))
+    appendStatRow(cycleWords.period + ' length', 'avg ' + periodLength.averageDays + (periodLength.averageDays === 1 ? ' day' : ' days'),
+      describeRange(periodLength) + ' · ' + periodLength.count + ' counted')
   }
   if (follicularLength) {
-    appendSourceNumber(appendStatRow('Follicular length', 'avg ' + follicularLength.averageDays + ' days',
-      describeRange(follicularLength) + ' · *estimated'), 'phases')
-    appendSourceNumber(appendStatRow('Luteal length', loadMenstrualCyclePolicyRuleValuesById('menstrual.luteal.estimatedLengthDays').days + ' days',
-      '*estimated · the usual length, not measured from your data'), 'phases')
+    const estimatesButton = appendElement(statsCard, 'button', 'bt-cycle-overview-text-button', 'Show estimated phase lengths')
+    estimatesButton.type = 'button'
+    estimatesButton.addEventListener('click', function showEstimatedLengths() {
+      const follicularDetail = appendStatRow(cycleWords.follicular + ' length', 'avg ' + follicularLength.averageDays + ' days', describeRange(follicularLength) + ' · *estimated')
+      appendSourceNumber(follicularDetail, 'phases')
+      const lutealDetail = appendStatRow(cycleWords.luteal + ' length', loadMenstrualCyclePolicyRuleValuesById('menstrual.luteal.estimatedLengthDays').days + ' days',
+        '*estimated · the usual length, not measured from your data')
+      appendSourceNumber(lutealDetail, 'phases')
+      estimatesButton.replaceWith(follicularDetail.parentElement, lutealDetail.parentElement)
+    })
   }
   appendElement(statsCard, 'p', 'bt-cycle-overview-note',
-    'Counts cycles within your limits, from one known period to the next. Estimated periods, outliers and breaks are left out.')
+    'Counts cycles within your limits. Those you left out are not in it.')
 }

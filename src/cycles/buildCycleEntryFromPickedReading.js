@@ -1,5 +1,5 @@
-// Builds one cycleEntries record for a reading the user picked on the
-// New symptoms screen. Readings are NOT stored inside phases: each is its
+// Builds one cycleEntries record for a reading the user logged on
+// the calendar. Readings are NOT stored inside phases: each is its
 // own dated record naming its cycle; its date never moves with a phase.
 
 export function buildCycleEntryFromPickedReading({
@@ -10,7 +10,7 @@ export function buildCycleEntryFromPickedReading({
   readingTiming,
   whenIsoTimestamp,
   untilIsoTimestamp,
-  isNotPartOfPeriod,
+  noteText,
   recordedAtIsoTimestamp
 }) {
   return {
@@ -22,8 +22,7 @@ export function buildCycleEntryFromPickedReading({
     when: whenIsoTimestamp,
     // Only time ranges have an end.
     ...(untilIsoTimestamp ? { until: untilIsoTimestamp } : {}),
-    // Only bleeding the user says is not part of a period.
-    ...(isNotPartOfPeriod ? { isNotPartOfPeriod } : {}),
+    ...(noteText ? { note: noteText } : {}),
     recordedAt: recordedAtIsoTimestamp
   }
 }

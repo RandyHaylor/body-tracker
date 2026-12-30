@@ -7,7 +7,7 @@ import { readAcceptedCycleLengths } from './readAcceptedCycleLengths.js'
 
 export function listCloseStartGroups(periods, cycle) {
   const { minimumDays } = readAcceptedCycleLengths(cycle)
-  const knownPeriods = (periods || []).filter((onePeriod) => !onePeriod.isPredicted)
+  const knownPeriods = [...(periods || [])]
     .sort((leftPeriod, rightPeriod) => leftPeriod.startDate.localeCompare(rightPeriod.startDate))
   const linkedGroups = []
   for (const onePeriod of knownPeriods) {

@@ -5,12 +5,12 @@
 //   contentKind: 'picture', 'data' or 'both' (the picture with the numbers below)
 
 import { layOutGraph } from '../graphs/layOutGraph.js'
+import { listShownPhases } from '../graphs/listShownPhases.js'
 import { listShownSeries } from '../graphs/listShownSeries.js'
 import { formatCalendarDateRange } from '../ui/formatting/formatCalendarDateRange.js'
 import { formatDateAndTime } from '../ui/formatting/formatDateAndTime.js'
 
 const PICTURE_WIDTH = 400
-const PHASE_NAMES = { menstrual: 'Period', follicular: 'Follicular', luteal: 'Luteal' }
 
 const padNumber = (oneNumber) => String(oneNumber).padStart(2, '0')
 const formatDate = (moment) => moment.getFullYear() + '-' + padNumber(moment.getMonth() + 1) + '-' + padNumber(moment.getDate())
@@ -30,11 +30,11 @@ export function buildGraphReport(graphState, contentKind) {
     formatDate(new Date(startTime)), formatClock(new Date(startTime)), endTime ? formatDateTime(endTime) : '', ...otherCells
   ]
 
-  const phaseRows = hiddenSeriesIds.has('cycle phases') ? [] : sources.flatMap(({ sourceName, phases }) => phases
+  const shownPhases = sources.flatMap((oneSource) => listShownPhases([oneSource], hiddenSeriesIds).map((onePhase) => ({ ...onePhase, sourceName: oneSource.sourceName })))
     .filter((onePhase) => checkWhetherInView(onePhase.startTime, onePhase.endTime))
-    .map((onePhase) => [
-      formatDate(new Date(onePhase.startTime)), '', formatDate(new Date(onePhase.endTime - 1)), sourceName, 'Phase, estimated', PHASE_NAMES[onePhase.type]
-    ]))
+  const phaseRows = shownPhases.map(({ sourceName, bandName, isEstimated, startTime, endTime }) => [
+    formatDate(new Date(startTime)), '', formatDate(new Date(endTime - 1)), sourceName, isEstimated ? 'Phase, estimated' : 'Marked days', bandName
+  ])
   const eventRows = shownEvents.flatMap(({ sourceName, eventRanges }) => eventRanges
     .filter((oneRange) => checkWhetherInView(oneRange.startTime, oneRange.endTime))
     .map((oneRange) => buildTimedRow(oneRange.startTime, oneRange.endTime, sourceName, 'Event', 'Start to end')))
@@ -59,7 +59,7 @@ export function buildGraphReport(graphState, contentKind) {
     introLines: [
       sources.map((oneSource) => oneSource.sourceName).join(', '),
       formatCalendarDateRange(formatDate(new Date(view.startTime)), lastDate) + ', ' + lastDate.slice(0, 4),
-      ...(phaseRows.length > 0 ? ['Phases are estimated from period dates.'] : [])
+      ...(shownPhases.some((onePhase) => onePhase.isEstimated) ? ['Phases are estimated from period dates.'] : [])
     ],
     sections: contentKind === 'data' ? [] : [pictureSection].concat(contentKind === 'both' ? numberSections : []),
     tableHeadings: ['Date', 'Time', 'Until', 'Topic', 'Detail', 'Value'],

@@ -7,11 +7,13 @@
 // Returns a cleanup function.
 
 import cycleTour from '../../../tutorials/cycleTour.tutorial.json' with { type: 'json' }
-import { estimateMenstrualCycleStatusForDate } from '../../../cycles/estimateMenstrualCycleStatusForDate.js'
 import { listCyclePhases } from '../../../cycles/listCyclePhases.js'
+import { listDatesOfPeriods } from '../../../cycles/listDatesOfPeriods.js'
+import { readCycleWords } from '../../../cycles/readCycleWords.js'
 import { fillTextWithCycleWordmark } from '../../widgets/cycleWordmark/fillTextWithCycleWordmark.js'
 import { renderGuidedTour } from '../../widgets/guidedTour/renderGuidedTour.js'
-import { renderCycleCalendarTab } from '../cycleOverviewScreen/renderCycleCalendarTab.js'
+import { renderCycleLegend } from '../cycleOverviewScreen/renderCycleLegend.js'
+import { renderCycleMonth } from '../cycleOverviewScreen/renderCycleMonth.js'
 
 export function renderCycleTourScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
@@ -23,14 +25,17 @@ export function renderCycleTourScreen(rootElement, applicationState, eventCallba
   titleElement.className = 'bt-cycle-tour-title'
   fillTextWithCycleWordmark(titleElement, 'Example {cycle}')
   rootElement.appendChild(titleElement)
-  const calendarHostElement = ownerDocument.createElement('div')
-  rootElement.appendChild(calendarHostElement)
-  renderCycleCalendarTab(calendarHostElement, {
-    cycle,
-    cyclePhases: listCyclePhases([], cycle, todayDate),
-    cycleStatus: estimateMenstrualCycleStatusForDate([], cycle, todayDate),
-    todayDate
-  }, { onDayRequested() {} })
+  const calendarElement = ownerDocument.createElement('div')
+  calendarElement.className = 'bt-cycle-calendar'
+  rootElement.appendChild(calendarElement)
+  const shownMonthFirstDate = todayDate.slice(0, 7) + '-01'
+  const cyclePhases = listCyclePhases([], cycle, todayDate)
+  const cycleWords = readCycleWords(null)
+  renderCycleMonth(calendarElement, {
+    cycle, cyclePhases, todayDate, shownMonthFirstDate, earliestMonthFirstDate: shownMonthFirstDate, isOnlyMonth: true,
+    datesWithEntries: new Set(listDatesOfPeriods(cycle.periods)), spottingDates: new Set(), cycleWords
+  }, { onDayTapped() {}, onMonthShown() {} })
+  renderCycleLegend(calendarElement, { cycle, cycleWords, hasEstimates: true, hasEstimatedStarts: true, hasOvulation: true })
 
   const removeTour = renderGuidedTour(rootElement, cycleTour, eventCallbacks)
 

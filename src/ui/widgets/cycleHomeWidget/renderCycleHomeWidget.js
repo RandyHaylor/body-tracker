@@ -1,57 +1,40 @@
-// Home-screen ☾ycle widget (locked design, 2026-12-03; its first line
-// 2026-12-27): a rounded panel two bubble-columns wide, no taller than a bubble.
-//   Line 1: moon-as-C wordmark, then one button that opens the calendar:
-//           "Day 13/luteal*" and "Next ● in 12 days*". A star: estimated. Day
-//           and phase go past the longest cycle that counts. The button goes
-//           when nothing is left to say, or when not having periods.
-//   Line 2: ⚙ Settings · Overview · New symptoms (primary).
-// Until setup is finished there is only a "Set up" button and no status.
+// Home-screen ☾ycle widget (one line since 2026-12-29): a rounded panel two
+// bubble-columns wide. Moon-as-C wordmark, one button that opens the calendar, and the
+// gear. The button says "Day 13/follicular*" and "Next ● in 12 days*". A star:
+// estimated. Day and phase go past the longest cycle that counts; with nothing to say it
+// is only "Calendar". Until setup is finished there is a "Set up" button instead.
 //
 // Signature: renderCycleHomeWidget(rootElement, applicationState, eventCallbacks)
 //   applicationState: { cycle, cycleStatus } (see estimateMenstrualCycleStatusForDate)
-//   eventCallbacks:   { onNewSymptomsRequested?(cycle), onSetupRequested?(cycle),
-//                     onSettingsRequested?(cycle), onOverviewRequested?(cycle),
+//   eventCallbacks:   { onSetupRequested?(cycle), onSettingsRequested?(cycle),
 //                     onCalendarRequested?(cycle) }
 
 import { buildMoonAsLetterCSvgMarkup } from '../cycleWordmark/buildMoonAsLetterCSvgMarkup.js'
 import { readAcceptedCycleLengths } from '../../../cycles/readAcceptedCycleLengths.js'
+import { readCycleWords } from '../../../cycles/readCycleWords.js'
 
 const CALENDAR_ICON = '<svg class="bt-cycle-home-widget-calendar-icon" viewBox="0 0 16 16" aria-hidden="true">'
   + '<path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.25 1.75v3M10.75 1.75v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+const TOOTH_COUNT = 8
+const TOOTH_CORNERS = [[-0.27, 7.6], [-0.17, 10.4], [0.17, 10.4], [0.27, 7.6]]
+
+function buildGearSvgMarkup() {
+  const cornerPoints = Array.from({ length: TOOTH_COUNT }, (unusedValue, toothIndex) => TOOTH_CORNERS.map(([turn, radius]) => {
+    const angle = toothIndex * 2 * Math.PI / TOOTH_COUNT + turn
+    return (12 + radius * Math.sin(angle)).toFixed(2) + ',' + (12 - radius * Math.cos(angle)).toFixed(2)
+  })).flat()
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="'
+    + cornerPoints.join(' ') + '"/><circle cx="12" cy="12" r="3.3"/></svg>'
+}
 
 export function renderCycleHomeWidget(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
   rootElement.replaceChildren()
   const displayedCycle = applicationState && applicationState.cycle
   const cycleStatus = (applicationState && applicationState.cycleStatus) || {}
+  const cycleWords = readCycleWords(displayedCycle)
 
-  const widgetPanel = ownerDocument.createElement('div')
-  widgetPanel.className = 'bt-cycle-home-widget'
-  rootElement.appendChild(widgetPanel)
-
-  const statusLine = ownerDocument.createElement('div')
-  statusLine.className = 'bt-cycle-home-widget-status-line'
-  widgetPanel.appendChild(statusLine)
-
-  const wordmarkElement = ownerDocument.createElement('span')
-  wordmarkElement.className = 'bt-cycle-home-widget-wordmark'
-  wordmarkElement.setAttribute('aria-label', 'Cycle')
-  wordmarkElement.innerHTML = buildMoonAsLetterCSvgMarkup() + '<span>ycle</span>'
-  statusLine.appendChild(wordmarkElement)
-
-  function appendButton(parentElement, modifierClassName, buttonText, requestCallbackName) {
-    const createdButton = ownerDocument.createElement('button')
-    createdButton.type = 'button'
-    createdButton.className = 'bt-cycle-home-widget-button ' + modifierClassName
-    createdButton.textContent = buttonText
-    createdButton.addEventListener('click', function reportButtonTap() {
-      if (requestCallbackName && eventCallbacks && typeof eventCallbacks[requestCallbackName] === 'function') {
-        eventCallbacks[requestCallbackName](displayedCycle)
-      }
-    })
-    parentElement.appendChild(createdButton)
-    return createdButton
-  }
   function appendElement(parentElement, tagName, className, textContent) {
     const createdElement = ownerDocument.createElement(tagName)
     createdElement.className = className
@@ -59,44 +42,57 @@ export function renderCycleHomeWidget(rootElement, applicationState, eventCallba
     parentElement.appendChild(createdElement)
     return createdElement
   }
+  const widgetPanel = appendElement(rootElement, 'div', 'bt-cycle-home-widget')
+  const wordmarkElement = appendElement(widgetPanel, 'span', 'bt-cycle-home-widget-wordmark')
+  wordmarkElement.setAttribute('aria-label', 'Cycle')
+  wordmarkElement.innerHTML = buildMoonAsLetterCSvgMarkup() + '<span>ycle</span>'
+
+  function appendButton(className, buttonText, requestCallbackName) {
+    const createdButton = appendElement(widgetPanel, 'button', className, buttonText)
+    createdButton.type = 'button'
+    createdButton.addEventListener('click', function reportButtonTap() {
+      if (eventCallbacks && typeof eventCallbacks[requestCallbackName] === 'function') eventCallbacks[requestCallbackName](displayedCycle)
+    })
+    return createdButton
+  }
 
   function appendCalendarButton() {
     const { dayOfCycle, dayIsEstimated, phaseType, phaseIsEstimated, daysUntilNextPeriod, isNotHavingPeriods } = cycleStatus
-    const dayIsShown = Boolean(dayOfCycle) && dayOfCycle <= readAcceptedCycleLengths(displayedCycle).maximumDays
-    if (isNotHavingPeriods || (!dayIsShown && !daysUntilNextPeriod)) return
-
-    const calendarButton = appendButton(statusLine, 'bt-cycle-home-widget-calendar-button', '', 'onCalendarRequested')
+    const dayIsShown = !isNotHavingPeriods && Boolean(dayOfCycle) && dayOfCycle <= readAcceptedCycleLengths(displayedCycle).maximumDays
+    const nextIsShown = !isNotHavingPeriods && Boolean(daysUntilNextPeriod)
+    const calendarButton = appendButton('bt-cycle-home-widget-button bt-cycle-home-widget-calendar-button', '', 'onCalendarRequested')
     calendarButton.innerHTML = CALENDAR_ICON
+    const appendLine = (lineText) => appendElement(calendarButton, 'span', 'bt-cycle-home-widget-calendar-line', lineText)
     const labelParts = []
     if (dayIsShown) {
       const starText = dayIsEstimated || phaseIsEstimated ? '*' : ''
-      const dayLine = appendElement(calendarButton, 'span', 'bt-cycle-home-widget-calendar-line', 'Day ' + dayOfCycle + (phaseType ? '/' : starText))
-      if (phaseType) appendElement(dayLine, 'i', 'bt-cycle-home-widget-phase-name', phaseType + starText)
-      labelParts.push('Day ' + dayOfCycle + (phaseType ? ', ' + phaseType + ' phase' : '') + (starText ? ', estimated' : ''))
+      const phaseWord = phaseType ? cycleWords[phaseType].toLowerCase() : ''
+      const dayLine = appendLine('Day ' + dayOfCycle + (phaseWord ? '/' : starText))
+      if (phaseWord) appendElement(dayLine, 'i', 'bt-cycle-home-widget-phase-name', phaseWord + starText)
+      labelParts.push('Day ' + dayOfCycle + (phaseWord ? ', ' + phaseWord : '') + (starText ? ', estimated' : ''))
     }
-    if (daysUntilNextPeriod) {
+    if (nextIsShown) {
       const daysText = daysUntilNextPeriod + (daysUntilNextPeriod === 1 ? ' day' : ' days')
-      const nextLine = appendElement(calendarButton, 'span', 'bt-cycle-home-widget-calendar-line', 'Next ')
+      const nextLine = appendLine('Next ')
       appendElement(nextLine, 'i', 'bt-cycle-home-widget-period-dot')
       nextLine.append(' in ' + daysText + '*')
-      labelParts.push((dayIsShown ? 'next' : 'Next') + ' period in ' + daysText + ', estimated')
+      labelParts.push((dayIsShown ? 'next ' : 'Next ') + cycleWords.period.toLowerCase() + ' in ' + daysText + ', estimated')
     }
-    calendarButton.setAttribute('aria-label', labelParts.join(', ') + '. Open the calendar')
+    if (labelParts.length === 0) {
+      const onlyText = isNotHavingPeriods ? cycleWords.notHavingPeriods : 'Calendar'
+      appendLine(onlyText)
+      if (isNotHavingPeriods) labelParts.push(onlyText)
+    }
+    calendarButton.setAttribute('aria-label', (labelParts.length > 0 ? labelParts.join(', ') + '. ' : '') + 'Open the calendar')
   }
 
-  const buttonLine = ownerDocument.createElement('div')
-  buttonLine.className = 'bt-cycle-home-widget-button-line'
-  widgetPanel.appendChild(buttonLine)
-
-  const setupIsFinished = Boolean(displayedCycle && displayedCycle.setupAnswers)
-  if (!setupIsFinished) {
-    appendButton(buttonLine, 'bt-cycle-home-widget-setup-button', 'Set up', 'onSetupRequested')
-  } else {
+  if (displayedCycle && displayedCycle.setupAnswers) {
     appendCalendarButton()
-    appendButton(buttonLine, 'bt-cycle-home-widget-settings-button', '⚙', 'onSettingsRequested')
-      .setAttribute('aria-label', 'Cycle settings')
-    appendButton(buttonLine, 'bt-cycle-home-widget-overview-button', 'Overview', 'onOverviewRequested')
-    appendButton(buttonLine, 'bt-cycle-home-widget-new-symptoms-button', 'New symptoms', 'onNewSymptomsRequested')
+    const settingsButton = appendButton('bt-cycle-home-widget-settings-button', '', 'onSettingsRequested')
+    settingsButton.innerHTML = buildGearSvgMarkup()
+    settingsButton.setAttribute('aria-label', 'Cycle settings')
+  } else {
+    appendButton('bt-cycle-home-widget-button bt-cycle-home-widget-setup-button', 'Set up', 'onSetupRequested')
   }
 
   return function cleanupCycleHomeWidget() {

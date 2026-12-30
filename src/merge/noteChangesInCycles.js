@@ -1,13 +1,11 @@
 // Change times for the cycles: one for each setting (see readCycleSettings.js), and
-// those of its periods and of "I did not have a period". Whether a cycle was removed
+// those of its periods. Whether a cycle was removed
 // with its data kept counts as one of its settings.
 //   formerUserData, changedUserData: with userCycles and removedCycles
 // Returns { userCycles, removedCycles, deletedRecords: the new ones }.
 
-import { checkWhetherPeriodIsReported } from './checkWhetherPeriodIsReported.js'
 import { listCyclesWithState } from './listCyclesWithState.js'
 import { noteChangesInPeriods } from './noteChangesInPeriods.js'
-import { noteChangesInRecords } from './noteChangesInRecords.js'
 import { readCycleSettings } from './readCycleSettings.js'
 import { readNextChangeTime } from './readNextChangeTime.js'
 import { writeInFixedOrder } from './writeInFixedOrder.js'
@@ -33,17 +31,11 @@ export function noteChangesInCycles(formerUserData, changedUserData, { currentTi
     const notedPeriods = noteChangesInPeriods({
       cycleId: cycle.id, formerPeriods: formerCycle.periods || [], changedPeriods: cycle.periods || [], currentTime, generateIdentifier
     })
-    const notedBreaks = noteChangesInRecords({
-      kind: 'break', formerRecords: formerCycle.breaks || [],
-      changedRecords: (cycle.breaks || []).map((oneBreak) => (oneBreak.id ? oneBreak : { ...oneBreak, id: generateIdentifier() })),
-      formerDeletedRecords: [], readContent: (oneBreak) => oneBreak, currentTime
-    })
-    // A break alone is only ever removed by the app, when a period is entered or rejected.
     deletedRecords.push(...notedPeriods.deletedRecords)
     // Only a removal can leave something to ask about.
     const { notSeenAtRemoval, ...otherFields } = cycle
     const keepsQuestion = notSeenAtRemoval && changedListed.isRemoved
-    return { ...otherFields, ...(keepsQuestion ? { notSeenAtRemoval } : {}), fieldsChanged, periods: notedPeriods.periods, breaks: notedBreaks.records }
+    return { ...otherFields, ...(keepsQuestion ? { notSeenAtRemoval } : {}), fieldsChanged, periods: notedPeriods.periods }
   }
 
   const { userCycles = [] } = changedUserData
@@ -51,15 +43,14 @@ export function noteChangesInCycles(formerUserData, changedUserData, { currentTi
   const notedCycles = changedCycles.map(noteChangesInCycle)
 
   // What went into another cycle was not deleted.
-  const presentIds = new Set(notedCycles.flatMap(({ id: cycleId, periods, breaks }) => [cycleId, ...periods.concat(breaks).map((oneRecord) => oneRecord.id)]))
+  const presentIds = new Set(notedCycles.flatMap(({ id: cycleId, periods }) => [cycleId, ...periods.map((oneRecord) => oneRecord.id)]))
   for (const { cycle } of formerCycles.values()) {
     if (presentIds.has(cycle.id)) continue
     const lastEdit = [cycle.createdAt, ...Object.values(cycle.fieldsChanged || {})].filter(Boolean).sort().at(-1)
-    const buildDeletion = ({ id, changed }, kind) => ({ id, kind, cycleId: cycle.id, deletedAt: readNextChangeTime(changed, currentTime), lastEdit: changed })
+    const buildDeletionOfPeriod = ({ id, changed }) => ({ id, kind: 'period', cycleId: cycle.id, deletedAt: readNextChangeTime(changed, currentTime), lastEdit: changed })
     deletedRecords.push(
       { id: cycle.id, kind: 'cycle', ...(cycle.formerIds ? { formerIds: cycle.formerIds } : {}), deletedAt: readNextChangeTime(lastEdit, currentTime), lastEdit },
-      ...(cycle.periods || []).filter((onePeriod) => checkWhetherPeriodIsReported(onePeriod) && !presentIds.has(onePeriod.id)).map((onePeriod) => buildDeletion(onePeriod, 'period')),
-      ...(cycle.breaks || []).filter((oneBreak) => !presentIds.has(oneBreak.id)).map((oneBreak) => buildDeletion(oneBreak, 'break'))
+      ...(cycle.periods || []).filter((onePeriod) => !presentIds.has(onePeriod.id)).map(buildDeletionOfPeriod)
     )
   }
   return { userCycles: notedCycles.slice(0, userCycles.length), removedCycles: notedCycles.slice(userCycles.length), deletedRecords }

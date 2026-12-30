@@ -4,14 +4,18 @@
 
 export function writeCycleSettings(settings) {
   const cycleFields = {}
-  const listedItems = []
+  const partsOfSettings = []
   for (const [settingName, value] of settings) {
     if (value === undefined) continue
-    const [fieldName, listedItem] = settingName.split(' ')
-    if (listedItem) listedItems.push([fieldName, listedItem])
+    const [fieldName, partName] = settingName.split(' ')
+    if (partName) partsOfSettings.push([fieldName, partName, value])
     else cycleFields[fieldName] = value
   }
-  for (const [fieldName, listedItem] of listedItems) cycleFields[fieldName] = (cycleFields[fieldName] || []).concat([listedItem]).sort()
+  for (const [fieldName, partName, value] of partsOfSettings) {
+    cycleFields[fieldName] = Array.isArray(cycleFields[fieldName])
+      ? cycleFields[fieldName].concat([partName]).sort()
+      : { ...cycleFields[fieldName], [partName]: value }
+  }
   const { isRemoved, ...otherFields } = cycleFields
   return { isRemoved: Boolean(isRemoved), cycleFields: otherFields }
 }

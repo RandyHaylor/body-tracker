@@ -3,14 +3,14 @@
 // to a phase, its dates just fall somewhere (user, 2026-12-24).
 //
 //   cyclePhases:  see listCyclePhases
-//   cycleRounds:  see listCycleRoundsFromPhases. Left out: unfinished cycles,
-//                 cycles the user left out, and those before a break. Cycles with a predicted period
-//                 count, and are reported separately.
+//   cycleRounds:  see listCycleRoundsFromPhases; which of them count: see
+//                 listCountedCycleStartDates
 //   minimumCyclesWithSymptom: see readMinimumCyclesWithSymptom
 //   symptoms:     [{ sourceType, symptomKey, symptomName, firstDate, lastDate,
 //                    choiceLabel|null, isAbsent,
 //                    measurements: [{ name, numericValue, firstDate, lastDate }] }]
-// Returns { countedCycleCount, predictedCycleCount, phases: [{ type, symptoms: [{ sourceType, symptomKey,
+// wholeCycles is the same as one of the phases, over whole cycles.
+// Returns { countedCycleCount, wholeCycles, phases: [{ type, symptoms: [{ sourceType, symptomKey,
 //   symptomName, timesLogged, cyclesWithSymptom, cycleCount,
 //   averages: [{ name, averageValue, entryCount }] (each kind of number apart, over the
 //   ones whose dates fall in that phase; a logged 0 counts, though it is no occurrence), usualChoice|null, firstDayOfPhase, lastDayOfPhase }],
@@ -93,22 +93,22 @@ export function summarizeSymptomsByPhase(cyclePhases, cycleRounds, symptoms, min
     if (!recordsBySymptomKey.has(oneSymptom.symptomKey)) recordsBySymptomKey.set(oneSymptom.symptomKey, [])
     recordsBySymptomKey.get(oneSymptom.symptomKey).push(oneSymptom)
   }
+  function summarizeSpans(spanType, spans) {
+    const summaries = [...recordsBySymptomKey.values()]
+      .map((symptomRecords) => summarizeOneSymptom(symptomRecords, spans))
+      .sort((leftSummary, rightSummary) => rightSummary.cyclesWithSymptom - leftSummary.cyclesWithSymptom)
+    const happensOftenEnough = (oneSummary) => oneSummary.cyclesWithSymptom >= minimumCyclesWithSymptom
+    return {
+      type: spanType,
+      symptoms: summaries.filter(happensOftenEnough),
+      symptomsWithOnlyAverage: summaries.filter((oneSummary) => !happensOftenEnough(oneSummary) && oneSummary.averages.length > 0)
+    }
+  }
   return {
+    wholeCycles: summarizeSpans('all', cycleRounds.filter((oneRound) => countedStartDates.has(oneRound.startDate))),
     countedCycleCount: countedStartDates.size,
-    predictedCycleCount: cycleRounds.filter((oneRound) => countedStartDates.has(oneRound.startDate) && oneRound.isPredicted).length,
-    phases: SUMMARIZED_PHASE_TYPES.map((phaseType) => {
-      const phasesOfType = cyclePhases.filter(
-        (onePhase) => onePhase.type === phaseType && countedStartDates.has(onePhase.cycleStartDate)
-      )
-      const summaries = [...recordsBySymptomKey.values()]
-        .map((symptomRecords) => summarizeOneSymptom(symptomRecords, phasesOfType))
-        .sort((leftSummary, rightSummary) => rightSummary.cyclesWithSymptom - leftSummary.cyclesWithSymptom)
-      const happensOftenEnough = (oneSummary) => oneSummary.cyclesWithSymptom >= minimumCyclesWithSymptom
-      return {
-        type: phaseType,
-        symptoms: summaries.filter(happensOftenEnough),
-        symptomsWithOnlyAverage: summaries.filter((oneSummary) => !happensOftenEnough(oneSummary) && oneSummary.averages.length > 0)
-      }
-    })
+    phases: SUMMARIZED_PHASE_TYPES.map((phaseType) => summarizeSpans(phaseType, cyclePhases.filter(
+      (onePhase) => onePhase.type === phaseType && countedStartDates.has(onePhase.cycleStartDate)
+    )))
   }
 }

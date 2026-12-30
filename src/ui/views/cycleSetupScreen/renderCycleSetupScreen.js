@@ -72,7 +72,7 @@ export function renderCycleSetupScreen(rootElement, applicationState, eventCallb
   function listOtherPeriodsToShow() {
     const isLastPeriod = (oneDate) => oneDate === setupAnswers.lastPeriodStartDate
     const knownDates = (savedCycle.periods || [])
-      .filter((onePeriod) => !onePeriod.isPredicted && !isLastPeriod(onePeriod.startDate))
+      .filter((onePeriod) => !isLastPeriod(onePeriod.startDate))
       .map((onePeriod) => onePeriod.startDate)
     return addedPeriodStartDates.filter((oneDate) => !isLastPeriod(oneDate) && !knownDates.includes(oneDate))
       .map((startDate) => ({ startDate, wasAddedHere: true }))

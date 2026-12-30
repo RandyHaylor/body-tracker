@@ -2,8 +2,10 @@
 // then the cycle.
 //   [{ sourceId, sourceName,
 //      series: [{ seriesId, seriesName, kind, points: [{ time, endTime|null, value, valueText }] }],
-//      eventRanges: [{ startTime, endTime }] of entries with a time range, phases: [{ type, startTime, endTime }] }]
-// Times are in milliseconds. kind:
+//      eventRanges: [{ startTime, endTime }] of entries with a time range, phases: [{ bandName, color, isEstimated, startTime, endTime }] }]
+// Times are in milliseconds. A series can have a color of its own.
+//   cycleWords: the words for the parts of the cycle, see readCycleWords
+// kind:
 //   'level':       0 to 10, a line
 //   'temperature': a line with a scale of its own
 //   'marks':       something without a number, like flow. value is how much of
@@ -11,9 +13,15 @@
 //                  is left out.
 
 import CYCLE_ITEM_DEFINITIONS from '../policy/cycleItems.json' with { type: 'json' }
+import { findPickedColor } from '../cycles/findPickedColor.js'
+import { listPhaseBands } from '../cycles/listPhaseBands.js'
+import { readCycleWords } from '../cycles/readCycleWords.js'
 import { convertTemperature } from '../temperature/convertTemperature.js'
 import { formatTemperature } from '../temperature/formatTemperature.js'
 import { readTopicEntryTimes } from '../topics/readTopicEntryTimes.js'
+
+const PHASE_COLORS = { menstrual: '#c0504d', follicular: '#3f8f80', luteal: '#5b6ea8' }
+const PART_NAMES = { menstrual: 'period', follicular: 'follicular', luteal: 'luteal' }
 
 const readTime = (isoTimestamp) => new Date(isoTimestamp).getTime()
 const sortByTime = (points) => points.sort((leftPoint, rightPoint) => leftPoint.time - rightPoint.time)
@@ -53,13 +61,14 @@ function buildTopicSource(topicName, topicEntries, temperatureUnit, currentTime)
   }
 }
 
-function buildCycleSource(cycle, cyclePhases, cycleEntries, todayDate) {
+function buildCycleSource(cycle, cyclePhases, cycleEntries, todayDate, cycleWords) {
   const ownEntries = cycleEntries.filter((oneEntry) => oneEntry.cycleId === cycle.id)
-  const series = Object.entries(CYCLE_ITEM_DEFINITIONS).map(([itemName, { label, choices, isNumeric, absentValue }]) => {
+  const series = Object.entries(CYCLE_ITEM_DEFINITIONS).filter(([, { isOnlyText }]) => !isOnlyText).map(([itemName, { label, choices, isNumeric, absentValue }]) => {
     const shownChoices = choices.filter(([choiceValue]) => choiceValue !== absentValue)
     return {
       seriesId: 'cycle ' + itemName,
-      seriesName: label,
+      seriesName: cycleWords[itemName] || label,
+      ...(itemName === 'spotting' && findPickedColor(cycle, itemName) ? { color: findPickedColor(cycle, itemName).solid } : {}),
       kind: isNumeric ? 'level' : 'marks',
       points: sortByTime(ownEntries
         .filter((oneEntry) => oneEntry.item === itemName && (isNumeric || oneEntry.value !== absentValue))
@@ -80,21 +89,20 @@ function buildCycleSource(cycle, cyclePhases, cycleEntries, todayDate) {
     sourceName: 'Cycle',
     series: series.filter((oneSeries) => oneSeries.points.length > 0),
     eventRanges: [],
-    phases: cyclePhases
-      .filter((onePhase) => onePhase.type !== 'unknown' && onePhase.state !== 'future')
-      .map(({ type, startDate, endDate }) => ({
-        type, startTime: readStartOfDay(startDate, 0), endTime: endDate ? Math.min(readStartOfDay(endDate, 1), endOfToday) : endOfToday
-      }))
+    phases: listPhaseBands(cyclePhases).map(({ type, startDate, endDate, isEstimated }) => ({
+      bandName: cycleWords[PART_NAMES[type]], color: (findPickedColor(cycle, PART_NAMES[type]) || { solid: PHASE_COLORS[type] }).solid, isEstimated,
+      startTime: readStartOfDay(startDate, 0), endTime: endDate ? Math.min(readStartOfDay(endDate, 1), endOfToday) : endOfToday
+    }))
   }
 }
 
-export function listGraphSources({ userEntries, cycle, cyclePhases, cycleEntries, temperatureUnit, todayDate, currentTime }) {
+export function listGraphSources({ userEntries, cycle, cyclePhases, cycleEntries, temperatureUnit, todayDate, currentTime, cycleWords = readCycleWords(cycle) }) {
   const entriesByTopic = new Map()
   for (const oneEntry of userEntries) {
     entriesByTopic.set(oneEntry.topicName, (entriesByTopic.get(oneEntry.topicName) || []).concat([oneEntry]))
   }
   return [...entriesByTopic.keys()].sort()
     .map((topicName) => buildTopicSource(topicName, entriesByTopic.get(topicName), temperatureUnit, currentTime))
-    .concat(cycle ? [buildCycleSource(cycle, cyclePhases, cycleEntries, todayDate)] : [])
+    .concat(cycle ? [buildCycleSource(cycle, cyclePhases, cycleEntries, todayDate, cycleWords)] : [])
     .filter((oneSource) => oneSource.series.length > 0 || oneSource.phases.length > 0)
 }

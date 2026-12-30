@@ -24,27 +24,3 @@
   gap: 0.6rem;
 }
 
-/* The estimates scroll; the title and Save stay where they are. */
-.bt-missed-periods-question-list {
-  display: grid;
-  gap: 1rem;
-  max-height: 55dvh;
-}
-
-.bt-missed-periods-question-row {
-  display: grid;
-  gap: 0.45rem;
-}
-
-.bt-missed-periods-question-name {
-  margin: 0;
-  font-weight: 700;
-}
-
-.bt-missed-periods-question-choice[aria-checked="true"] {
-  background: var(--color-accent);
-  --button-hover-tint: var(--color-accent-hover);
-  color: var(--color-on-accent);
-}
-
-.bt-period-question-wizard-button-row--long { grid-template-columns: 1fr; }

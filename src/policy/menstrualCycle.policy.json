@@ -5,7 +5,7 @@
       "id": "menstrual.cycle.acceptedLengthDays",
       "version": 1,
       "status": "sourced",
-      "description": "The time between two period starts is accepted as one cycle only inside these limits. They decide which cycles count and when logged flow is a period without asking; the user can change them. 21 is the lower limit for every age after the first year of periods. 45 is the upper limit for teens; for adults sources say 35 or 38. 45 was chosen as one default for all (user, 2026-12-24).",
+      "description": "The time between two period starts is accepted as one cycle only inside these limits. They decide which cycles count in averages, and between which periods the other phases are shown; the user can change them. 21 is the lower limit for every age after the first year of periods. 45 is the upper limit for teens; for adults sources say 35 or 38. 45 was chosen as one default for all (user, 2026-12-24).",
       "values": {
         "minimumDays": 21,
         "maximumDays": 45,
@@ -19,45 +19,10 @@
       ]
     },
     {
-      "id": "menstrual.outlier.percentFromUsual",
-      "version": 1,
-      "status": "sourced",
-      "description": "A cycle further from the usual length than this, and outside the shortest and longest the user entered, brings up the question whether it was unusual. In the source 95% of cycles are 24% shorter to 25% longer than the average; for a usual of 28 days it gives 21 to 35, the guideline's adult limits.",
-      "values": {
-        "percent": 25
-      },
-      "referenceIds": [
-        "fehring-2006-cycle-variability",
-        "pcos-guideline-2023"
-      ]
-    },
-    {
-      "id": "menstrual.prediction.daysAroundRemovedEstimate",
-      "version": 1,
-      "status": "app-choice",
-      "description": "After the user removed an estimated period, no other is estimated closer to that date than this: the estimate for the same period moves a little as more is logged. It never says anything about dates the user entered. The app's own choice, without a source.",
-      "values": {
-        "days": 10
-      },
-      "referenceIds": []
-    },
-    {
-      "id": "menstrual.period.maximumGapDays",
-      "version": 1,
-      "status": "sourced",
-      "description": "Flow belongs to the same period over a gap of at most this many days without flow. Within the normal length of a period, see menstrual.period.normalMaximumLengthDays.",
-      "values": {
-        "days": 1
-      },
-      "referenceIds": [
-        "apple-womens-health-study-2023"
-      ]
-    },
-    {
       "id": "menstrual.period.normalMaximumLengthDays",
       "version": 1,
       "status": "sourced",
-      "description": "Flow up to this day of a period, counted from its first day, belongs to it without asking, also after days with nothing logged. A longer usual period length entered in setup counts instead. 8 days is FIGO's upper limit for normal bleeding; using it for this was decided by the user, 2026-12-28.",
+      "description": "Marking a day up to this one, counted from the first day of a period, fills in the days between. A later one is only marked by itself, and the user can fill in the rest. 8 days is FIGO's upper limit for normal bleeding; using it for this was decided by the user, 2026-12-29.",
       "values": {
         "days": 8
       },
@@ -117,7 +82,7 @@
       "id": "menstrual.prediction.daysAhead",
       "version": 1,
       "status": "user-decision",
-      "description": "How many days past the last known period to predict, unless the user picks another of the choices. After that it is a break and the next period starts the cycle over. Decided 2026-12-24.",
+      "description": "How many days past the last known period to predict, unless the user picks another of the choices. After that nothing is estimated until the next period is marked. Decided 2026-12-24.",
       "values": {
         "days": 90,
         "choices": [
@@ -171,30 +136,6 @@
   ],
   "aboutExplanations": "Shown when someone taps a source number: how the app got to what it shows, and the medical source, if there is one. {ruleId.valueName} is filled in from the rules above.",
   "explanations": [
-    {
-      "id": "nextPeriodFromEnteredLength",
-      "text": "The app adds the cycle length you entered to the first day of your latest period. If you entered your shortest and longest cycle, the dates shown cover those too. This comes from your own numbers, not from a medical source.",
-      "referenceIds": []
-    },
-    {
-      "id": "nextPeriodFromEnteredLengthAndLogs",
-      "text": "The app adds your average cycle length to the first day of your latest period. The average uses your latest cycles, up to {menstrual.prediction.recentCyclesUsed.count}, and the cycle length you entered. The dates shown also cover your shortest and longest cycle. Your number counts as {menstrual.prediction.enteredLengthWeightInCycles.count} cycles, which is the app’s own choice, not a medical rule.",
-      "referenceIds": [
-        "li-2021-next-cycle-prediction"
-      ]
-    },
-    {
-      "id": "nextPeriodFromLogs",
-      "text": "The app adds your average cycle length to the first day of your latest period. The average uses your latest cycles, up to {menstrual.prediction.recentCyclesUsed.count}. The dates shown also cover the shortest and longest of them. Estimates start after {menstrual.prediction.minimumCyclesFromLogsOnly.count} full cycles, which is the app’s own choice, not a medical rule.",
-      "referenceIds": [
-        "li-2021-next-cycle-prediction"
-      ]
-    },
-    {
-      "id": "periodDays",
-      "text": "The app uses the period length you entered. This comes from your own numbers, not from a medical source.",
-      "referenceIds": []
-    },
     {
       "id": "phases",
       "text": "The app counts {menstrual.luteal.estimatedLengthDays.days} days back from the start of the next period, known or estimated. Those days are the luteal phase. The days between your period and the luteal phase are the follicular phase. {menstrual.luteal.estimatedLengthDays.days} days is an average, so yours can be shorter or longer.",

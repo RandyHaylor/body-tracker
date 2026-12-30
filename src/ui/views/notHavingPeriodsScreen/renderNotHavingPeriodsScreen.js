@@ -1,13 +1,12 @@
 // "Not having periods": from when, and until when; the end can stay empty (user,
-// 2026-12-27). A screen of its own, because on New symptoms everything has the
-// same time. No native inputs.
+// 2026-12-27). A screen of its own, because it lasts, and
+// symptoms have one time. No native inputs.
 //
 // Signature: renderNotHavingPeriodsScreen(rootElement, applicationState, eventCallbacks)
 //   applicationState: { editedEntry?, otherRecords: [{ when, until|null }], which it can
-//                       not overlap, startOnDate? (else now), endBeforeDate? }
+//                       not overlap, startOnDate? (else now), cycleWords }
 //   eventCallbacks:   { onSaveRequested({ when, until|null }), onDeleteRequested(), onCancelled() }
 
-import notHavingPeriods from '../../../policy/notHavingPeriods.json' with { type: 'json' }
 import { readStartOfDayAsIsoTimestamp } from '../../../cycles/readStartOfDayAsIsoTimestamp.js'
 import { prependSmallMoon } from '../../widgets/cycleWordmark/prependSmallMoon.js'
 import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/renderConfirmationOverlay.js'
@@ -19,7 +18,7 @@ const readMilliseconds = (isoTimestamp) => (isoTimestamp ? new Date(isoTimestamp
 
 export function renderNotHavingPeriodsScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
-  const { editedEntry, otherRecords, startOnDate, endBeforeDate } = applicationState
+  const { editedEntry, otherRecords, startOnDate, cycleWords } = applicationState
   rootElement.replaceChildren()
   rootElement.classList.add('bt-cycle-symptom-entry-shell')
 
@@ -34,11 +33,11 @@ export function renderNotHavingPeriodsScreen(rootElement, applicationState, even
 
   let chosenTimes = editedEntry ? { startedAt: editedEntry.when, endedAt: editedEntry.until } : {
     startedAt: startOnDate ? readStartOfDayAsIsoTimestamp(startOnDate) : null,
-    endedAt: endBeforeDate ? readStartOfDayAsIsoTimestamp(endBeforeDate) : null
+    endedAt: null
   }
 
   const contentElement = appendElement(rootElement, 'div', 'bt-cycle-symptom-entry-container')
-  prependSmallMoon(appendElement(contentElement, 'h2', 'bt-cycle-symptom-entry-heading', notHavingPeriods.label))
+  prependSmallMoon(appendElement(contentElement, 'h2', 'bt-cycle-symptom-entry-heading', cycleWords.notHavingPeriods))
   const timeCard = appendElement(contentElement, 'div', 'bt-cycle-symptom-entry-card')
   const timeEntry = renderDateAndTimeEntry(timeCard, {
     times: chosenTimes, canHaveRange: false, endCanBeEmpty: true, rangeNotes: null, popOverParentElement: rootElement
@@ -50,7 +49,7 @@ export function renderNotHavingPeriodsScreen(rootElement, applicationState, even
   })
   const messageElement = appendElement(contentElement, 'p', 'bt-not-having-periods-message', '')
   messageElement.setAttribute('role', 'status')
-  appendElement(contentElement, 'p', 'bt-cycle-overview-note', 'No periods are estimated in this time. You can leave the end empty and set it later.')
+  appendElement(contentElement, 'p', 'bt-cycle-overview-note', 'Nothing is estimated in this time. You can leave the end empty and set it later.')
 
   const actionBar = appendElement(rootElement, 'div', 'bt-cycle-symptom-entry-action-bar bt-fixed-bottom-action-bar')
   appendElement(actionBar, 'button', 'bt-cycle-symptom-entry-cancel-button bt-themed-back-button', 'Cancel')
@@ -58,7 +57,7 @@ export function renderNotHavingPeriodsScreen(rootElement, applicationState, even
   if (editedEntry) {
     actionBar.classList.add('bt-cycle-symptom-entry-action-bar--editing')
     appendElement(actionBar, 'button', 'bt-cycle-symptom-entry-delete-button', 'Delete').addEventListener('click', function askBeforeDeleting() {
-      const removeOverlay = renderConfirmationOverlay(rootElement, { message: 'Delete this “' + notHavingPeriods.label + '” entry?' }, {
+      const removeOverlay = renderConfirmationOverlay(rootElement, { message: 'Delete this “' + cycleWords.notHavingPeriods + '” entry?' }, {
         onConfirmed() { removeOverlay(); eventCallbacks.onDeleteRequested() },
         onCancelled() { removeOverlay() }
       })

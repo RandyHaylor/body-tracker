@@ -145,4 +145,129 @@
   cursor: default;
 }
 
-.bt-cycle-settings-action-bar { padding: 0.6rem 1rem; }
+/* The colors to pick from */
+.bt-cycle-colors-part {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--color-text);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-colors-chip {
+  box-sizing: border-box;
+  width: 2.6rem;
+  height: 1.6rem;
+  border-radius: 8px;
+}
+
+.bt-cycle-colors-chip--solid { background: var(--phase-color); }
+.bt-cycle-colors-chip--faint { background: var(--phase-faint-color); }
+.bt-cycle-colors-chip--spotting { background: radial-gradient(circle, var(--color-spotting) 1.4px, transparent 1.8px) 0 0 / 6px 6px, var(--color-surface-raised); }
+.bt-cycle-colors-chip--ovulation { border: 2px dashed var(--color-ovulation); }
+.bt-cycle-colors-arrow { color: var(--color-text-muted); }
+
+.bt-cycle-colors-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem 0.4rem;
+  padding: 0.4rem 0 0.6rem;
+}
+
+.bt-cycle-colors-choice {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-cycle-colors-sample {
+  width: min(3.4rem, 90%);
+  height: 2rem;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--sample-solid) 55%, var(--sample-faint) 55%);
+}
+
+.bt-cycle-colors-choice[aria-pressed="true"] { color: var(--color-text); font-weight: 750; }
+
+.bt-cycle-colors-choice[aria-pressed="true"] .bt-cycle-colors-sample {
+  outline: 2.5px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* The person's own words */
+.bt-word-swaps-row {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr) 4.2rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.bt-word-swaps-row--headings {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--color-text-muted);
+}
+
+.bt-word-swaps-row--headings span:last-child { text-align: center; }
+
+.bt-word-swaps-field { min-width: 0; }
+
+/* Room for the word: there is nothing to clear yet. */
+.bt-word-swaps-field .secure-field-clear:not(.secure-field-clear--active) { display: none; }
+
+.bt-word-swaps-field .secure-text-field {
+  box-sizing: border-box;
+  height: 2.5rem;
+  padding: 0 0.5rem;
+  border: 1.5px solid var(--color-outline-soft);
+  border-radius: 10px;
+  background: var(--color-background);
+  white-space: nowrap;
+}
+
+.bt-word-swaps-check {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 2px solid var(--color-outline);
+  border-radius: 7px;
+  background: none;
+  box-shadow: none;
+  color: var(--color-on-accent);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bt-word-swaps-check[aria-checked="true"] { border-color: var(--color-accent); background: var(--color-accent); --button-hover-tint: var(--color-accent-hover); }
+.bt-word-swaps-check:disabled { opacity: 0.35; cursor: default; }
+
+@media (max-width: 349px) {
+  .bt-word-swaps-row { grid-template-columns: 4.4rem minmax(0, 1fr) 3.3rem; gap: 0.35rem; font-size: 0.9rem; }
+  .bt-word-swaps-row--headings { font-size: 0.7rem; }
+  .bt-word-swaps-field .secure-text-field { padding-inline: 0.35rem; }
+}

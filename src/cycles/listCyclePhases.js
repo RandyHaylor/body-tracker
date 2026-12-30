@@ -1,10 +1,10 @@
 // Works out every phase of a cycle, from its first reading to as far ahead as
 // predictions go. Phases are never stored; the known periods they start from
-// are (cycle.periods), and predictPeriodsAhead fills in the rest. Flow outside
-// a period changes no phase. Returned in order, without gaps or overlaps:
+// are (cycle.periods), and predictPeriodsAhead fills in the rest. Only
+// marked days are a period: logged flow changes no phase. Returned in order, without gaps or overlaps:
 //   { type: 'menstrual' | 'follicular' | 'luteal' | 'unknown',
 //     startDate, endDate (null: no known end),
-//     lastFlowDate (menstrual only: later days are estimated; null: predicted),
+//     lastFlowDate (menstrual only, the last marked day: later ones are estimated; null: predicted),
 //     startIsEstimated, endIsEstimated,
 //     cycleStartDate (null: not in a known or predicted cycle),
 //     cycleStartIsPredicted, cycleEndIsPredicted,
@@ -25,22 +25,17 @@ import { listFinishedCycles } from './listFinishedCycles.js'
 import { predictNextPeriodRange } from './predictNextPeriodRange.js'
 import { predictPeriodsAhead } from './predictPeriodsAhead.js'
 import { readPredictAheadDays } from './readPredictAheadDays.js'
+import { readUsualPeriodLengthDays } from './readUsualPeriodLengthDays.js'
 
 const pickLaterDate = (firstDate, secondDate) => (firstDate > secondDate ? firstDate : secondDate)
 const pickEarlierDate = (firstDate, secondDate) => (firstDate < secondDate ? firstDate : secondDate)
 
-// The last day of a known period: the one the user set, else the last logged
-// flow, or the entered usual length if that is later, but never on or after a
-// day logged as flow "none". null: still going, with no usual length to go by.
-function findPeriodEndDate(period, usualPeriodLengthDays, flowFreeDates, todayDate) {
-  if (period.isPredicted || period.endIsSetByUser) return period.endDate
-  if (!usualPeriodLengthDays) return period.endDate >= todayDate ? null : period.endDate
-  const usualEndDate = addCalendarDaysToDateString(period.startDate, usualPeriodLengthDays - 1)
-  const firstFlowFreeDate = flowFreeDates.find((oneDate) => oneDate > period.endDate && oneDate <= todayDate)
-  const latestPossibleEndDate = firstFlowFreeDate
-    ? pickEarlierDate(usualEndDate, addCalendarDaysToDateString(firstFlowFreeDate, -1))
-    : usualEndDate
-  return pickLaterDate(period.endDate, latestPossibleEndDate)
+// The last day of a period: the one the person marked. After a start from setup, or while
+// it still goes on, as long as periods usually are.
+function findPeriodEndDate(period, usualPeriodLengthDays, todayDate) {
+  const mayStillGoOn = !period.isPredicted && period.endDate >= addCalendarDaysToDateString(todayDate, -1)
+  if (!usualPeriodLengthDays || period.isPredicted || (period.endIsSetByUser && !mayStillGoOn)) return period.endDate
+  return pickLaterDate(period.endDate, addCalendarDaysToDateString(period.startDate, usualPeriodLengthDays - 1))
 }
 
 const NOTHING_KNOWN = { nextStartDate: null, expectedDate: null, lastPredictedDate: null }
@@ -70,19 +65,12 @@ function estimateEndOfLastCycle(knownPeriods, cycle, todayDate) {
 
 export function listCyclePhases(cycleEntries, cycle, todayDate) {
   if (!cycle) return []
-  const usualPeriodLengthDays = (cycle.setupAnswers || {}).usualPeriodLengthDays
   const ownEntries = (cycleEntries || []).filter((oneEntry) => oneEntry && oneEntry.cycleId === cycle.id)
   const readingDates = ownEntries
     .map((oneEntry) => convertIsoTimestampToLocalCalendarDateString(oneEntry.when))
     .filter((oneDate) => oneDate <= todayDate)
     .sort()
-  const flowFreeDates = ownEntries
-    .filter((oneEntry) => oneEntry.item === 'flow' && oneEntry.value === 'none')
-    .map((oneEntry) => convertIsoTimestampToLocalCalendarDateString(oneEntry.when))
-    .sort()
-  const knownPeriods = (cycle.periods || []).filter(
-    (onePeriod) => onePeriod.startDate <= todayDate && !(onePeriod.isPredicted && cycle.predictionsAreShown === false)
-  )
+  const knownPeriods = (cycle.periods || []).filter((onePeriod) => onePeriod.startDate <= todayDate)
 
   const cyclePhases = []
   function appendPhase(phaseType, startDate, endDate, phaseDetails) {
@@ -105,6 +93,7 @@ export function listCyclePhases(cycleEntries, cycle, todayDate) {
     if (readingDates.length > 0) appendPhase('unknown', readingDates[0], null, { cycleStartDate: null })
     return addStates(cyclePhases)
   }
+  const usualPeriodLengthDays = readUsualPeriodLengthDays(knownPeriods, cycle)
   const firstPeriodStartDate = knownPeriods[0].startDate
   if (readingDates.length > 0 && readingDates[0] < firstPeriodStartDate) {
     appendPhase('unknown', readingDates[0], addCalendarDaysToDateString(firstPeriodStartDate, -1), { cycleStartDate: null })
@@ -141,13 +130,12 @@ export function listCyclePhases(cycleEntries, cycle, todayDate) {
     }
     const lastDateBeforeNextPeriod = nextStartDate ? addCalendarDaysToDateString(nextStartDate, -1) : null
 
-    let periodEndDate = findPeriodEndDate(onePeriod, usualPeriodLengthDays, flowFreeDates, todayDate)
+    let periodEndDate = findPeriodEndDate(onePeriod, usualPeriodLengthDays, todayDate)
     if (periodEndDate === null && phasesAreKnown) periodEndDate = todayDate
     if (periodEndDate !== null && lastDateBeforeNextPeriod) {
       periodEndDate = pickEarlierDate(periodEndDate, lastDateBeforeNextPeriod)
     }
-    const periodEndIsEstimated = Boolean(onePeriod.isPredicted) || (periodEndDate !== null && !onePeriod.endIsSetByUser
-      && (periodEndDate > onePeriod.endDate || periodEndDate >= todayDate))
+    const periodEndIsEstimated = Boolean(onePeriod.isPredicted) || (periodEndDate !== null && periodEndDate > onePeriod.endDate)
     appendPhase('menstrual', cycleStartDate, periodEndDate, {
       ...cycleDetails,
       lastFlowDate: onePeriod.isPredicted ? null : onePeriod.endDate,

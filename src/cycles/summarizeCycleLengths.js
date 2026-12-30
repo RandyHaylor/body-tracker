@@ -2,7 +2,7 @@
 // { averageDays (one decimal), shortestDays, longestDays, count } or null when
 // nothing is known: { cycleLength, periodLength, follicularLength }.
 //   - Cycles: those that count in the average (see listFinishedCycles).
-//   - Periods: confirmed ones whose last day is known. One close enough to
+//   - Periods: those whose last day is known. One close enough to
 //     today to go on is not over yet. Those too close together are ignored.
 //   - Follicular: an estimate, since luteal is counted back a fixed number of
 //     days. That is also why there is no luteal average: it would only repeat
@@ -35,7 +35,7 @@ export function summarizeCycleLengths(cycle, cyclePhases, todayDate) {
     cycleLength: summarizeLengths(countedCycles.map((oneCycle) => oneCycle.lengthDays)),
     periodLength: summarizeLengths(
       periods
-        .filter((onePeriod) => !onePeriod.isPredicted && !closePeriods.has(onePeriod) && checkWhetherPeriodLengthIsKnown(onePeriod, todayDate))
+        .filter((onePeriod) => !closePeriods.has(onePeriod) && checkWhetherPeriodLengthIsKnown(onePeriod, todayDate))
         .map((onePeriod) => countDays(onePeriod.startDate, onePeriod.endDate))
     ),
     follicularLength: summarizeLengths(

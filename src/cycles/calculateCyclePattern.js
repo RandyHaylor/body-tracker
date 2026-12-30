@@ -1,6 +1,6 @@
 // The person's usual cycle, used to predict periods. A plain average of the most
 // recent cycles that count (see listFinishedCycles): one inside the accepted
-// lengths, with a confirmed period at both ends. Odd cycles and breaks are
+// lengths, with a marked period at both ends. Odd cycles and breaks are
 // simply not counted; the next period starts the cycle over.
 //   timingMode 'fixed':    the entered cycle length only.
 //   timingMode 'adapt':    the entered length counts as several cycles,

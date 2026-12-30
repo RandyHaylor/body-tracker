@@ -6,7 +6,6 @@
 // Returns the fields of the user data to replace.
 
 import { removeCycleFromUserData } from '../cycles/removeCycleFromUserData.js'
-import { checkWhetherPeriodIsReported } from './checkWhetherPeriodIsReported.js'
 import { readNextChangeTime } from './readNextChangeTime.js'
 
 const readArrayOrEmpty = (maybeArray) => (Array.isArray(maybeArray) ? maybeArray : [])
@@ -34,11 +33,11 @@ export function answerRemovedCycleQuestion(userData, { id: cycleId, dataWasKept 
     : oneSymptom))
   const isOther = (oneCycle) => oneCycle.id !== cycleId
   const { waitsForAnswer, ...askedCycle } = keep(userCycles.concat(removedCycles).find((oneCycle) => oneCycle.id === cycleId))
-  const [keptPeriods, keptBreaks] = [askedCycle.periods, askedCycle.breaks].map((records) => readArrayOrEmpty(records).map(keep))
+  const keptPeriods = readArrayOrEmpty(askedCycle.periods).map(keep)
   if (!trackedCycle) {
     return {
       cycleEntries, removedCycles: removedCycles.filter(isOther),
-      userCycles: userCycles.filter(isOther).concat([{ ...askedCycle, periods: keptPeriods, breaks: keptBreaks }])
+      userCycles: userCycles.filter(isOther).concat([{ ...askedCycle, periods: keptPeriods }])
     }
   }
   // Going into another cycle is a change of the record.
@@ -48,7 +47,7 @@ export function answerRemovedCycleQuestion(userData, { id: cycleId, dataWasKept 
   return {
     cycleEntries, removedCycles: removedCycles.filter(isOther),
     userCycles: userCycles.filter(isOther).map((oneCycle) => (oneCycle === trackedCycle
-      ? { ...oneCycle, periods: moveInto(oneCycle.periods, keptPeriods.filter(checkWhetherPeriodIsReported)), breaks: moveInto(oneCycle.breaks, keptBreaks) }
+      ? { ...oneCycle, periods: moveInto(oneCycle.periods, keptPeriods) }
       : oneCycle))
   }
 }

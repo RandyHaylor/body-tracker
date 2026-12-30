@@ -104,6 +104,8 @@
   --color-on-phase: #ffffff;
   --color-on-phase-follicular: #000000;
   --color-ovulation: #e3a440;
+  /* The dots of a spotting day. */
+  --color-spotting: #c0504d;
   --color-logged-dot: #ff8a7a;
 
   /* The window with Google Drive's progress. Dark in every mode. */

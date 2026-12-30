@@ -7,7 +7,6 @@
 import { answerRemovedCycleQuestion } from './answerRemovedCycleQuestion.js'
 
 const FIELD_BY_KIND = { topic: 'userTopics', entry: 'userEntries', cycleSymptom: 'cycleEntries', notHavingPeriods: 'cycleEntries' }
-const FIELD_IN_CYCLE_BY_KIND = { period: 'periods', break: 'breaks' }
 
 export function answerMergeQuestion(userData, question, answer, currentTime) {
   if (question.kind === 'cycle') return answerRemovedCycleQuestion(userData, question, answer, currentTime)
@@ -17,8 +16,7 @@ export function answerMergeQuestion(userData, question, answer, currentTime) {
     ? records.map((oneRecord) => (oneRecord.id === question.id ? { ...oneRecord, keptAfter: deletedAt } : oneRecord))
     : records.filter((oneRecord) => !deletedIds.includes(oneRecord.id)))
 
-  const fieldInCycle = FIELD_IN_CYCLE_BY_KIND[question.kind]
-  if (fieldInCycle) return { userCycles: (userData.userCycles || []).map((oneCycle) => ({ ...oneCycle, [fieldInCycle]: answerInList(oneCycle[fieldInCycle]) })) }
+  if (question.kind === 'period') return { userCycles: (userData.userCycles || []).map((oneCycle) => ({ ...oneCycle, periods: answerInList(oneCycle.periods) })) }
   const fieldName = FIELD_BY_KIND[question.kind]
   return { [fieldName]: answerInList(userData[fieldName]) }
 }

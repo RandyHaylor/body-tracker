@@ -1,6 +1,6 @@
 // A cycle's status today, for the home widget: day number, phase and the next
 // predicted period: its range, and the days until the day itself. The phase comes from listCyclePhases, the same source as
-// the Cycle tab. When a predicted day passes with nothing logged, the day is
+// the calendar. When a predicted day passes with nothing logged, the day is
 // counted from that prediction and marked estimated (user, 2026-12-24).
 
 import { countCalendarDaysBetweenDateStrings } from './countCalendarDaysBetweenDateStrings.js'

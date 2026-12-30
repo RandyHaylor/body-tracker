@@ -4,7 +4,7 @@
 //   oneSide, otherSide: { cycle, isRemoved, records: reported in it on that side }
 // If the cycle was removed with its data kept, notSeenAtRemoval gets the IDs of what
 // was reported or changed without the removing device knowing: the user is asked.
-// Returns { cycle, isRemoved }, the cycle without periods and breaks.
+// Returns { cycle, isRemoved }, the cycle without periods.
 
 import { mergeSettings } from './mergeSettings.js'
 import { readCycleSettings } from './readCycleSettings.js'

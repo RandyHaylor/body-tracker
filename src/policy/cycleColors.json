@@ -1,0 +1,137 @@
+{
+  "about": "Colors the person can give the period, spotting and the other phases (user, 2026-12-29). White text on solid is at least 4.6:1; numbers on faint, the color of estimates, are at least 4.4:1. line is for thin lines, such as ovulation and the dots of spotting.",
+  "colors": [
+    {
+      "colorName": "Red",
+      "solid": "#bc544f",
+      "faint": {
+        "light": "#e9c7c5",
+        "dark": "#5e3437"
+      },
+      "line": {
+        "light": "#bc544f",
+        "dark": "#fb8d85"
+      }
+    },
+    {
+      "colorName": "Orange",
+      "solid": "#ae6136",
+      "faint": {
+        "light": "#e4cbbd",
+        "dark": "#58392d"
+      },
+      "line": {
+        "light": "#ae6136",
+        "dark": "#ed9a6f"
+      }
+    },
+    {
+      "colorName": "Brown",
+      "solid": "#8d704e",
+      "faint": {
+        "light": "#d9d0c5",
+        "dark": "#4b3f37"
+      },
+      "line": {
+        "light": "#8d704e",
+        "dark": "#caab88"
+      }
+    },
+    {
+      "colorName": "Olive",
+      "solid": "#757836",
+      "faint": {
+        "light": "#d1d2bd",
+        "dark": "#41432d"
+      },
+      "line": {
+        "light": "#757836",
+        "dark": "#b2b773"
+      }
+    },
+    {
+      "colorName": "Green",
+      "solid": "#428252",
+      "faint": {
+        "light": "#c1d6c6",
+        "dark": "#2d4738"
+      },
+      "line": {
+        "light": "#428252",
+        "dark": "#82c38f"
+      }
+    },
+    {
+      "colorName": "Teal",
+      "solid": "#278279",
+      "faint": {
+        "light": "#b8d6d3",
+        "dark": "#224748"
+      },
+      "line": {
+        "light": "#278279",
+        "dark": "#6dc3b8"
+      }
+    },
+    {
+      "colorName": "Blue",
+      "solid": "#277bad",
+      "faint": {
+        "light": "#b8d3e4",
+        "dark": "#22445d"
+      },
+      "line": {
+        "light": "#277bad",
+        "dark": "#6bbaf0"
+      }
+    },
+    {
+      "colorName": "Indigo",
+      "solid": "#5d6fbc",
+      "faint": {
+        "light": "#cacfe9",
+        "dark": "#383f63"
+      },
+      "line": {
+        "light": "#5d6fbc",
+        "dark": "#96acfe"
+      }
+    },
+    {
+      "colorName": "Purple",
+      "solid": "#8964b0",
+      "faint": {
+        "light": "#d8cce5",
+        "dark": "#493b5e"
+      },
+      "line": {
+        "light": "#8964b0",
+        "dark": "#c39dee"
+      }
+    },
+    {
+      "colorName": "Pink",
+      "solid": "#b05584",
+      "faint": {
+        "light": "#e5c7d6",
+        "dark": "#59354c"
+      },
+      "line": {
+        "light": "#b05584",
+        "dark": "#ee8dbd"
+      }
+    },
+    {
+      "colorName": "Gray",
+      "solid": "#71747e",
+      "faint": {
+        "light": "#d0d1d4",
+        "dark": "#40414a"
+      },
+      "line": {
+        "light": "#71747e",
+        "dark": "#adb1bb"
+      }
+    }
+  ]
+}

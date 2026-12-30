@@ -1,24 +1,31 @@
-// Cycle settings, behind the gear (locked design, 2026-12-03). Every change is
-// saved at once. "Enter cycle info" runs the setup wizard again.
+// Cycle settings, one of the views of the cycle and behind the gear on Home. Every
+// change is saved at once. "Enter cycle info" runs the setup wizard again.
 //
 // Signature: renderCycleSettingsScreen(rootElement, applicationState, eventCallbacks)
-//   applicationState: { cycle, todayDate, scrollPosition? }
-//   eventCallbacks:   { onCycleChangeRequested(changedCycleFields, scrollPosition),
-//                       onEnterCycleInfoRequested(), onBackRequested() }
+//   applicationState: { cycle, cycleStatus (see estimateMenstrualCycleStatusForDate),
+//                       todayDate, scrollPosition? }
+//   eventCallbacks:   { onCycleChangeRequested(changedCycleFields, scrollPosition): shows the
+//                       screen anew, onWordSwapsChanged(wordSwaps): does not,
+//                       onEnterCycleInfoRequested(), onViewPicked(viewName), onBackRequested() }
 
-import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
 import setupQuestionsJsonContents from '../../../policy/menstrualCycleSetup.questions.json' with { type: 'json' }
 import { detectUsualLengths } from '../../../cycles/detectUsualLengths.js'
 import { listFinishedCycles } from '../../../cycles/listFinishedCycles.js'
 import { markPeriodAsOutlier } from '../../../cycles/markPeriodAsOutlier.js'
 import { readAcceptedCycleLengths } from '../../../cycles/readAcceptedCycleLengths.js'
 import { readMinimumCyclesWithSymptom } from '../../../cycles/readMinimumCyclesWithSymptom.js'
+import { readCycleWords } from '../../../cycles/readCycleWords.js'
 import { readPredictAheadDays } from '../../../cycles/readPredictAheadDays.js'
+import { showCycleColors } from '../../../cycles/showCycleColors.js'
 import { loadMenstrualCyclePolicyRuleValuesById } from '../../../policy/loadMenstrualCyclePolicyRuleValuesById.js'
 import { formatCalendarDateRange } from '../../formatting/formatCalendarDateRange.js'
 import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
 import { fillTextWithCycleWordmark } from '../../widgets/cycleWordmark/fillTextWithCycleWordmark.js'
+import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
 import { createSourceNumbers } from '../../widgets/sourceNumbers/createSourceNumbers.js'
+import { renderCycleNavigation } from '../cycleOverviewScreen/renderCycleNavigation.js'
+import { renderCycleColorsCard } from './renderCycleColorsCard.js'
+import { renderWordSwapsCard } from './renderWordSwapsCard.js'
 
 const TIMING_CHOICES = setupQuestionsJsonContents.questions.find((oneQuestion) => oneQuestion.kind === 'timingChoice').choices
 const NOT_ANSWERED_TEXT = 'Not sure'
@@ -47,6 +54,7 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
 
   rootElement.replaceChildren()
   rootElement.classList.add('bt-cycle-settings-shell')
+  showCycleColors(rootElement, cycle)
 
   function appendElement(parentElement, tagName, className, textContent) {
     const createdElement = ownerDocument.createElement(tagName)
@@ -93,6 +101,15 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
   }
   appendElement(infoCard, 'button', 'bt-cycle-settings-enter-info-button', 'Enter cycle info')
     .addEventListener('click', () => eventCallbacks.onEnterCycleInfoRequested())
+
+  renderCycleColorsCard(appendCard('Colors'), cycle, { onColorsChanged: (pickedColors) => requestChange({ pickedColors }) })
+  const wordSwapsCard = renderWordSwapsCard(appendCard('Word swaps'), cycle, {
+    onWordSwapsChanged(wordSwaps) {
+      navigation.showToday(readCycleWords({ wordSwaps }))
+      eventCallbacks.onWordSwapsChanged(wordSwaps)
+    }
+  })
+  const cleanupKeyboard = renderSecureKeyboardForFields(rootElement, wordSwapsCard.secureFields)
 
   const predictionCard = appendCard('Estimates')
   appendSwitchRow(predictionCard, 'Show estimated periods', cycle.predictionsAreShown !== false, false, function changeShown(predictionsAreShown) {
@@ -178,7 +195,7 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
     { minimumDays: Math.min(acceptedLengths.minimumDays, maximumDays), maximumDays }
   ))
   appendSourceNumber(appendElement(limitsCard, 'p', 'bt-cycle-settings-note',
-    'Days from one period to the next. Flow within these limits is added as a period; outside them the app asks. Cycles outside them do not count in averages.'),
+    'Days from one period to the next. A cycle outside these limits does not count in averages, and no other phases are shown in it.'),
   'cycleLimits')
 
   const patternCard = appendCard('What goes with a phase')
@@ -192,46 +209,38 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
   appendElement(patternCard, 'p', 'bt-cycle-settings-note',
     'In how many cycles something must happen in a phase before it is shown for that phase. A higher number shows less, but what it shows repeats more often.')
 
-  const cyclesLeftOut = listFinishedCycles(cycle.periods || [], cycle).filter((oneCycle) => oneCycle.isLeftOut)
-  if (cyclesLeftOut.length > 0) {
-    const leftOutCard = appendCard('Left out of averages')
-    for (const oneCycle of cyclesLeftOut) {
-      const datesText = formatCalendarDateRange(oneCycle.startDate, oneCycle.endDate)
-      const leftOutRow = appendElement(leftOutCard, 'div', 'bt-cycle-settings-row')
-      appendElement(leftOutRow, 'span', '', datesText)
-      const countAgainButton = appendElement(leftOutRow, 'button', 'bt-cycle-overview-text-button', '✕')
-      countAgainButton.setAttribute('aria-label', 'Count ' + datesText + ' again')
-      countAgainButton.addEventListener('click', () => requestChange({ periods: markPeriodAsOutlier(cycle.periods, oneCycle.nextStartDate, false) }))
-    }
-  }
-
-  const itemsCard = appendCard('Items on New symptoms')
-  const savedItems = cycle.entryScreenItems || []
-  // Every item the app knows, in the saved order, then the ones never saved.
-  const itemSettings = savedItems.filter((oneSetting) => CYCLE_ITEM_DEFINITIONS[oneSetting.item]).concat(
-    Object.keys(CYCLE_ITEM_DEFINITIONS)
-      .filter((itemName) => !savedItems.some((oneSetting) => oneSetting.item === itemName))
-      .map((itemName) => ({ item: itemName, shown: false }))
-  )
-  const shownItemCount = savedItems.filter((oneSetting) => oneSetting.shown).length
-  for (const oneSetting of itemSettings) {
-    const isLastShownItem = oneSetting.shown && shownItemCount === 1
-    appendSwitchRow(itemsCard, CYCLE_ITEM_DEFINITIONS[oneSetting.item].label, oneSetting.shown, isLastShownItem, function changeItemShown(shown) {
-      requestChange({
-        entryScreenItems: savedItems.includes(oneSetting)
-          ? savedItems.map((otherSetting) => (otherSetting === oneSetting ? { ...otherSetting, shown } : otherSetting))
-          : savedItems.concat([{ item: oneSetting.item, shown }])
+  const averagedCycles = listFinishedCycles(cycle.periods || [], cycle).filter((oneCycle) => oneCycle.countsInAverage || oneCycle.isLeftOut)
+  if (averagedCycles.length > 0) {
+    const averagesCard = appendCard('Cycles that count in averages')
+    for (const { startDate, endDate, nextStartDate, lengthDays, isLeftOut } of averagedCycles.reverse()) {
+      appendSwitchRow(averagesCard, formatCalendarDateRange(startDate, endDate) + ' · ' + formatDayCount(lengthDays), !isLeftOut, false, function changeCounted(isCounted) {
+        requestChange({ periods: markPeriodAsOutlier(cycle.periods, nextStartDate, !isCounted) })
       })
-    })
+    }
+    appendElement(averagesCard, 'p', 'bt-cycle-settings-note', 'Turn one off if it was unusual, such as when you were sick.')
   }
 
-  const actionBar = appendElement(rootElement, 'div', 'bt-cycle-settings-action-bar bt-fixed-bottom-action-bar')
-  appendElement(actionBar, 'button', 'bt-themed-back-button', 'Back')
-    .addEventListener('click', () => eventCallbacks.onBackRequested())
+  const footerElement = appendElement(rootElement, 'div', 'bt-cycle-overview-footer bt-fixed-bottom-action-bar')
+  const navigation = renderCycleNavigation(footerElement, {
+    cycleStatus: applicationState.cycleStatus, todayDate: applicationState.todayDate, cycleWords: readCycleWords(cycle), shownViewName: 'Settings'
+  }, {
+    onViewPicked(viewName) {
+      wordSwapsCard.saveTypedWords()
+      eventCallbacks.onViewPicked(viewName)
+    },
+    onBackRequested() {
+      wordSwapsCard.saveTypedWords()
+      eventCallbacks.onBackRequested()
+    }
+  })
 
   contentElement.scrollTop = applicationState.scrollPosition || 0
 
   return function cleanupCycleSettingsScreen() {
+    navigation.cleanupNavigation()
+    cleanupKeyboard()
+    wordSwapsCard.cleanupWordSwaps()
+    showCycleColors(rootElement, null)
     rootElement.classList.remove('bt-cycle-settings-shell')
     rootElement.replaceChildren()
   }

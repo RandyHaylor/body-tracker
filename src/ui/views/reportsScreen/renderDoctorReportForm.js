@@ -2,9 +2,11 @@
 // the dates and, one by one, what goes in: parts of the cycle, topics, and the
 // temperature graph. It starts with the choices of the last report (user,
 // 2026-12-27); only what was switched off is known, so anything new is on.
+// The first one has no estimates in it (user, 2026-12-29).
 //
 // Signature: renderDoctorReportForm(parentElement, applicationState, eventCallbacks)
-//   applicationState: { cycle|null, cyclePhases, listedItems, todayDate,
+//   applicationState: { cycle|null, cyclePhases, listedItems, todayDate, cycleWords,
+//                       exportedItems and reportWords: the same with the words for reports,
 //                       temperatureSources (graph sources, see listGraphSources),
 //                       temperatureReadings (see listTemperatureReadings), temperatureUnit,
 //                       reportKeysLeftOut?, actionBar (for Create report) }
@@ -33,10 +35,11 @@ const GRAPH_WIDTH = 400
 const EARLIEST_DATE_DAYS_AGO = 3650
 const CYCLE_GROUP_NAME = 'Your cycle'
 const TOPICS_GROUP_NAME = 'Your topics'
+const KEYS_LEFT_OUT_AT_FIRST = ['phaseAverages']
 
 export function renderDoctorReportForm(parentElement, applicationState, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
-  const { cycle, cyclePhases, listedItems, temperatureSources, temperatureReadings, temperatureUnit, todayDate, actionBar, reportKeysLeftOut = [] } = applicationState
+  const { cycle, cyclePhases, listedItems, exportedItems, cycleWords, reportWords, temperatureSources, temperatureReadings, temperatureUnit, todayDate, actionBar, reportKeysLeftOut = KEYS_LEFT_OUT_AT_FIRST } = applicationState
   const knownDates = listedItems.map((oneItem) => oneItem.firstDate).concat(((cycle && cycle.periods) || []).map((onePeriod) => onePeriod.startDate)).sort()
   const chosenDates = { Start: knownDates[0] || todayDate, End: todayDate }
   let openedDateName = null
@@ -46,10 +49,11 @@ export function renderDoctorReportForm(parentElement, applicationState, eventCal
     choicesByKey.set(choiceKey, { choiceName, groupName, entryCount: null })
   }
   if (cycle) {
-    addChoice('periods', 'Periods', CYCLE_GROUP_NAME)
+    addChoice('periods', cycleWords.period + ' days', CYCLE_GROUP_NAME)
     addChoice('cycleLengths', 'Cycle lengths', CYCLE_GROUP_NAME)
-    if ((cycle.recordedBreaks || []).length > 0) addChoice('breaks', 'Times of not having periods', CYCLE_GROUP_NAME)
-    addChoice('phaseAverages', 'Averages by phase', CYCLE_GROUP_NAME)
+    if ((cycle.recordedBreaks || []).length > 0) addChoice('breaks', cycleWords.notHavingPeriods, CYCLE_GROUP_NAME)
+    addChoice('periodAverages', 'Averages, ' + cycleWords.menstrual.toLowerCase(), CYCLE_GROUP_NAME)
+    addChoice('phaseAverages', 'Averages, ' + cycleWords.follicular.toLowerCase() + ' and ' + cycleWords.luteal.toLowerCase() + ' (estimated)', CYCLE_GROUP_NAME)
   }
   for (const oneItem of listedItems) {
     // "Not having periods" is a choice of its own, above.
@@ -148,10 +152,11 @@ export function renderDoctorReportForm(parentElement, applicationState, eventCal
   }, {
     findProblem: () => (includedKeys.size === 0 ? 'Choose something to include.' : null),
     createFile(fileFormat, password) {
-      const reportOptions = { cycle, cyclePhases, listedItems, includedKeys, startDate: chosenDates.Start, endDate: chosenDates.End, todayDate }
+      const reportOptions = { cycle, cyclePhases, listedItems: exportedItems, cycleWords: reportWords, includedKeys, startDate: chosenDates.Start, endDate: chosenDates.End, todayDate }
+      const phaseTypes = [...(includedKeys.has('periodAverages') ? ['menstrual'] : []), ...(includedKeys.has('phaseAverages') ? ['follicular', 'luteal'] : [])]
       const report = buildDoctorReport({
         ...reportOptions,
-        phaseAverages: includedKeys.has('phaseAverages') ? listPhaseAverages({ ...reportOptions, temperatureReadings, temperatureUnit }) : null
+        phaseAverages: phaseTypes.length > 0 ? listPhaseAverages({ ...reportOptions, phaseTypes, temperatureReadings, temperatureUnit }) : null
       })
       if (includedKeys.has('temperatureGraph')) report.sections.push(buildTemperatureSection())
       return createReportFile(report, fileFormat, password, 'report')

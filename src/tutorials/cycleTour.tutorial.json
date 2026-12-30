@@ -9,8 +9,7 @@
       "predictAheadDays": 30,
       "periods": [
         { "startDate": "2026-03-01", "endDate": "2026-03-05", "startIsSetByUser": true, "endIsSetByUser": true }
-      ],
-      "breaks": []
+      ]
     }
   },
   "finishButtonText": "Start setup",
@@ -24,7 +23,7 @@
       "id": "period",
       "element": ".bt-cycle-calendar-bar--logged",
       "title": "Your period",
-      "text": "The days you bleed. The first day starts a new cycle, so it is the most useful day to log."
+      "text": "The days you mark as period days. The first one starts a new cycle, so it is the most useful day to mark."
     },
     {
       "id": "follicular",
@@ -46,14 +45,14 @@
     },
     {
       "id": "nextPeriod",
-      "element": ".bt-cycle-calendar-day--near-start",
+      "element": ".bt-cycle-calendar-circle",
       "title": "Your next period",
-      "text": "The thick circle is the day the app estimates. The thinner ones around it are there because it can come earlier or later. Solid days are the ones you logged, faint days are estimates."
+      "text": "The thick circle is the day the app estimates. The thinner ones around it are there because it can come earlier or later. Solid days are the ones you marked, faint days are estimates."
     },
     {
       "id": "whatGoesInCycle",
       "title": "What goes in your cycle",
-      "text": "Flow, spotting, menstrual cramps, ovulation tests and cervical mucus. Log anything else, like migraines or mood, as its own topic. Graphs and reports can show them side by side."
+      "text": "Period days, spotting, flow, cramps, and common symptoms like headache, bloating or nausea. Track anything else as its own topic. Graphs and reports can show them side by side."
     },
     {
       "id": "yourTurn",

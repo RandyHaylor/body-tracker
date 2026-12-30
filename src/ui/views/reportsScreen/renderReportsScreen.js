@@ -10,6 +10,8 @@
 //                       onBackRequested() }
 // Returns a cleanup function.
 
+import { readCycleWords } from '../../../cycles/readCycleWords.js'
+import { showCycleColors } from '../../../cycles/showCycleColors.js'
 import { listGraphSources } from '../../../graphs/listGraphSources.js'
 import { listTemperatureReadings } from '../../../temperature/listTemperatureReadings.js'
 import { readTemperatureUnit } from '../../../temperature/readTemperatureUnit.js'
@@ -29,10 +31,14 @@ export function renderReportsScreen(rootElement, applicationState, eventCallback
   const ownerDocument = rootElement.ownerDocument
   const { cycle, cycleEntries, userEntries, deviceSpecificSettings } = applicationState
   const temperatureUnit = readTemperatureUnit(deviceSpecificSettings)
+  const cycleWords = readCycleWords(cycle)
+  // What leaves the app has the normal words, unless the person wants their own there.
+  const reportWords = readCycleWords(cycle, { isForReport: true })
   const graphSources = listGraphSources({ ...applicationState, temperatureUnit })
   const reportState = {
-    ...applicationState, temperatureUnit,
+    ...applicationState, temperatureUnit, cycleWords, reportWords,
     listedItems: listOverviewItems(cycle, cycleEntries, userEntries, temperatureUnit, {}),
+    exportedItems: listOverviewItems(cycle, cycleEntries, userEntries, temperatureUnit, {}, undefined, reportWords),
     temperatureReadings: listTemperatureReadings(userEntries, temperatureUnit),
     temperatureSources: graphSources
       .map((oneSource) => ({ ...oneSource, series: oneSource.series.filter((oneSeries) => oneSeries.kind === 'temperature'), eventRanges: [], phases: [] }))
@@ -52,6 +58,7 @@ export function renderReportsScreen(rootElement, applicationState, eventCallback
 
   rootElement.replaceChildren()
   rootElement.classList.add('bt-reports-shell')
+  showCycleColors(rootElement, cycle)
   const mainElement = appendElement(rootElement, 'div', 'bt-reports-content bt-scrolling-content')
   const actionBar = appendElement(rootElement, 'div', 'bt-fixed-bottom-action-bar')
   appendElement(actionBar, 'button', 'bt-themed-back-button', 'Back').addEventListener('click', function goBack() {
@@ -77,7 +84,10 @@ export function renderReportsScreen(rootElement, applicationState, eventCallback
   appendElement(mainElement, 'h2', 'bt-reports-title', 'Reports and graphs')
   appendElement(mainElement, 'h3', 'bt-reports-heading', 'Graphs')
   const cleanupGraphPanel = renderGraphPanel(mainElement, graphSources, {
-    onExportRequested: (graphState) => openReport(renderGraphExportForm, graphState)
+    onExportRequested(graphState) {
+      const exportedSources = listGraphSources({ ...applicationState, temperatureUnit, cycleWords: reportWords })
+      openReport(renderGraphExportForm, { ...graphState, sources: graphState.sources.map(({ sourceId }) => exportedSources.find((oneSource) => oneSource.sourceId === sourceId)) })
+    }
   }, applicationState.deviceSpecificSettings)
 
   if (cycle) {
@@ -107,6 +117,7 @@ export function renderReportsScreen(rootElement, applicationState, eventCallback
   return function cleanupReportsScreen() {
     if (leaveOpenedReport) leaveOpenedReport()
     cleanupGraphPanel()
+    showCycleColors(rootElement, null)
     rootElement.classList.remove('bt-reports-shell')
     rootElement.replaceChildren()
   }

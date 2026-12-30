@@ -1,21 +1,17 @@
 // What a merge question shows of a record, so that the person recognizes it:
 // all of it, with full month names, and the year if it is not this year.
-//   kind: 'entry' | 'topic' | 'cycleSymptom' | 'notHavingPeriods' | 'period' | 'break'
-//         ('break': "I did not have a period")
+//   kind: 'entry' | 'topic' | 'cycleSymptom' | 'notHavingPeriods' | 'period'
 // Returns { nameText, timeText, valueTexts }. nameText and timeText are empty for
 // a kind that has none.
 
 import CYCLE_ITEM_DEFINITIONS from '../../../policy/cycleItems.json' with { type: 'json' }
 import notHavingPeriods from '../../../policy/notHavingPeriods.json' with { type: 'json' }
-import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
 import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
 import { formatTemperature } from '../../../temperature/formatTemperature.js'
 import { readTopicEntryTimes } from '../../../topics/readTopicEntryTimes.js'
 import { describeMissingEnd } from '../../formatting/describeMissingEnd.js'
 import { formatClockTime } from '../../formatting/formatClockTime.js'
 import { formatMonthAndYear } from '../../formatting/formatMonthAndYear.js'
-
-const NO_PERIOD_TEXT = 'I did not have a period'
 
 const readYear = (calendarDate) => calendarDate.slice(0, 4)
 const readThisYear = () => String(new Date().getFullYear())
@@ -73,14 +69,14 @@ function describeNotHavingPeriods({ when, until }) {
   return { nameText: notHavingPeriods.label, timeText: formatTimes({ startedAt: when, endedAt: until, isOpen: !until }), valueTexts: [] }
 }
 
-function describeCycleSymptom({ item, value, when, until, isNotPartOfPeriod }) {
+function describeCycleSymptom({ item, value, note, timing, when, until }) {
   const { label, choices } = CYCLE_ITEM_DEFINITIONS[item] || { label: item, choices: [] }
   const matchingChoice = choices.find(([choiceValue]) => choiceValue === value)
   const valueText = matchingChoice ? matchingChoice[1] : String(value)
   return {
     nameText: label,
-    timeText: formatTimes({ startedAt: when, endedAt: until }),
-    valueTexts: [valueText + (isNotPartOfPeriod ? ', not part of a period' : '')]
+    timeText: timing === 'day' ? formatDayAndYear(readDay(when)) : formatTimes({ startedAt: when, endedAt: until }),
+    valueTexts: [valueText, note].filter(Boolean)
   }
 }
 
@@ -89,8 +85,5 @@ export function describeRecordInQuestion(kind, record, temperatureUnit) {
   if (kind === 'cycleSymptom') return describeCycleSymptom(record)
   if (kind === 'notHavingPeriods') return describeNotHavingPeriods(record)
   if (kind === 'topic') return { nameText: record.name, timeText: '', valueTexts: [] }
-  if (kind === 'period') return { nameText: '', timeText: formatDays(record.startDate, record.endDate), valueTexts: [] }
-  // It is stored up to the first day of the next period.
-  const lastDate = record.endDate && addCalendarDaysToDateString(record.endDate, -1)
-  return { nameText: NO_PERIOD_TEXT, timeText: formatDays(record.startDate, lastDate), valueTexts: [] }
+  return { nameText: '', timeText: formatDays(record.startDate, record.endDate), valueTexts: [] }
 }

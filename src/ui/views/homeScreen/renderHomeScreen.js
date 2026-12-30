@@ -172,11 +172,6 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
           eventCallbacks.onCycleSettingsRequested(requestedCycle)
         }
       },
-      onOverviewRequested(requestedCycle) {
-        if (eventCallbacks && typeof eventCallbacks.onCycleOverviewRequested === 'function') {
-          eventCallbacks.onCycleOverviewRequested(requestedCycle)
-        }
-      },
       onCalendarRequested(requestedCycle) {
         if (eventCallbacks && typeof eventCallbacks.onCycleCalendarRequested === 'function') {
           eventCallbacks.onCycleCalendarRequested(requestedCycle)
@@ -185,11 +180,6 @@ export function renderHomeScreen(rootElement, applicationState, eventCallbacks) 
       onSetupRequested(requestedCycle) {
         if (eventCallbacks && typeof eventCallbacks.onCycleSetupRequested === 'function') {
           eventCallbacks.onCycleSetupRequested(requestedCycle)
-        }
-      },
-      onNewSymptomsRequested(requestedCycle) {
-        if (eventCallbacks && typeof eventCallbacks.onNewSymptomsRequested === 'function') {
-          eventCallbacks.onNewSymptomsRequested(requestedCycle)
         }
       }
     }))

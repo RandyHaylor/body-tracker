@@ -33,8 +33,6 @@
   gap: 0.5rem;
 }
 
-.bt-cycle-symptom-entry-item-card > p { margin: 0; }
-
 .bt-cycle-symptom-entry-small-button {
   padding: 0.6rem 0.4rem;
   border: none;
@@ -56,26 +54,6 @@
   color: var(--color-danger-light);
   font-weight: 650;
   cursor: pointer;
-}
-
-.bt-cycle-symptom-entry-message {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-}
-
-.bt-cycle-symptom-entry-message:empty { display: none; }
-.bt-cycle-symptom-entry-message { color: var(--color-danger); }
-
-.bt-cycle-symptom-entry-item-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.bt-cycle-symptom-entry-item-label {
-  font-weight: 700;
-  margin-right: auto;
 }
 
 .bt-cycle-symptom-entry-choice-row {
@@ -132,103 +110,9 @@
   cursor: default;
 }
 
-.bt-cycle-symptom-entry-symptoms {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.bt-cycle-symptom-entry-remove-button {
-  width: 2.2rem;
-  height: 2.2rem;
-  margin: -0.3rem -0.5rem -0.3rem 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: var(--color-text-muted);
-  font-size: 1rem;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-/* Stays above Cancel and Save while the symptoms scroll. */
-.bt-cycle-symptom-entry-add-block {
-  position: relative;
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin: 0.5rem 1rem 0.8rem;
-  padding: 0.8rem;
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
-  background: var(--color-surface);
-}
-
-.bt-cycle-symptom-entry-add-block[hidden] { display: none; }
-
-.bt-cycle-symptom-entry-add-button {
-  padding: 0.6rem 0.8rem;
-  border: 1.5px solid var(--color-outline);
-  border-radius: 999px;
-  background: none;
-  color: var(--color-text);
-  font-size: 0.85rem;
-  font-weight: 650;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.bt-cycle-symptom-entry-add-button[aria-expanded="true"] { background: var(--color-accent); color: var(--color-on-accent); --button-hover-tint: var(--color-accent-hover); }
-
-.bt-cycle-symptom-entry-more-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-}
-
-.bt-cycle-symptom-entry-more-menu {
-  position: absolute;
-  right: 0.8rem;
-  bottom: calc(100% + 6px);
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  min-width: 12rem;
-  max-width: calc(100% - 1.6rem);
-  max-height: 50dvh;
-  overflow-y: auto;
-  /* A small menu, like the app menu. */
-  scrollbar-width: none;
-  padding: 5px;
-  border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
-  border-radius: 14px;
-  background: var(--color-surface-raised);
-  box-shadow: 0 10px 30px var(--color-shadow-strong);
-}
-
-.bt-cycle-symptom-entry-more-item {
-  flex: none;
-  padding: 0.7rem 0.8rem;
-  border: none;
-  border-radius: 9px;
-  background: none;
-  color: var(--color-text);
-  font-size: 0.92rem;
-  font-weight: 600;
-  text-align: left;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.bt-cycle-symptom-entry-more-item:active { background: var(--color-surface-light); }
-
 /* Narrow phones: the date and time rows still fit on one line. */
 @media (max-width: 374px) {
   .bt-cycle-symptom-entry-container { padding-inline: 0.2rem; }
-  .bt-cycle-symptom-entry-add-block { margin-inline: 0.2rem; }
 }
 
 /* "Not having periods": keeps its line, so nothing moves when it says something. */

@@ -1,25 +1,16 @@
-/* ☾ycle home widget — locked design (docs/cycle-planning/mocks/home-widget-LOCKED.html),
-   adapted to the app's current dark theme. No idle animation. */
+/* ☾ycle home widget: one line. No idle animation. */
 .bt-cycle-home-widget {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  /* Below the buttons there is room for the menu button to lie over the corner. */
-  padding: 0.75rem 0.85rem 1.15rem;
-  border-radius: 22px;
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
-  border: 1px solid var(--color-line);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-gloss) 8%, transparent), 0 10px 24px -12px var(--color-shadow-strong);
-  max-height: 160px;
-  box-sizing: border-box;
-}
-
-.bt-cycle-home-widget-status-line,
-.bt-cycle-home-widget-button-line {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   min-width: 0;
+  /* Below the line there is room for the menu button to lie over the corner. */
+  padding: 0.75rem 0.7rem 1rem 0.85rem;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  border: 1px solid var(--color-line);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-gloss) 8%, transparent), 0 10px 24px -12px var(--color-shadow-strong);
+  box-sizing: border-box;
 }
 
 .bt-cycle-home-widget-wordmark {
@@ -49,11 +40,6 @@
   background: var(--color-surface-light);
   cursor: pointer;
   touch-action: manipulation;
-}
-
-.bt-cycle-home-widget-button:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 /* The day, the phase and the next period, in one frame. */
@@ -105,44 +91,38 @@
   background: currentColor;
 }
 
+/* Only the gear; the area to tap is larger. */
 .bt-cycle-home-widget-settings-button {
-  width: 2.25rem;
-  height: 2.25rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.75rem;
+  margin: 0 -0.2rem 0 0.1rem;
   padding: 0;
-  flex: 0 0 auto;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-background));
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
-.bt-cycle-home-widget-overview-button {
-  flex: 1 1 auto;
+.bt-cycle-home-widget-settings-button svg {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
-.bt-cycle-home-widget-setup-button,
-.bt-cycle-home-widget-new-symptoms-button {
-  flex: 1.2 1 auto;
+.bt-cycle-home-widget-setup-button {
+  flex: 1;
+  min-height: 2.75rem;
+  margin-left: 0.4rem;
   background: var(--color-accent);
   --button-hover-tint: var(--color-accent-hover);
   color: var(--color-on-accent);
 }
 
-/* The three buttons stay on one line. */
-.bt-cycle-home-widget-button-line > .bt-cycle-home-widget-button {
-  min-height: 2.25rem;
-  white-space: nowrap;
-}
-
-@media (max-width: 389px) {
-  .bt-cycle-home-widget { padding-inline: 0.7rem; }
-  .bt-cycle-home-widget-overview-button,
-  .bt-cycle-home-widget-new-symptoms-button { padding-inline: 0.5rem; }
-}
-
 @media (max-width: 349px) {
   .bt-cycle-home-widget { padding-inline: 0.5rem; }
-  .bt-cycle-home-widget-button-line { gap: 0.3rem; }
-  .bt-cycle-home-widget-calendar-button { font-size: 0.7rem; }
-  .bt-cycle-home-widget-overview-button,
-  .bt-cycle-home-widget-new-symptoms-button {
-    padding-inline: 0.2rem;
-    font-size: 0.78rem;
-  }
+  .bt-cycle-home-widget-calendar-button { padding-inline: 0.45rem; font-size: 0.7rem; }
 }
