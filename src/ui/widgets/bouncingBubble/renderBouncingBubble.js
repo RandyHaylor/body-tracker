@@ -11,6 +11,7 @@
 // Signature: renderBouncingBubble(rootElement, applicationState, eventCallbacks).
 //   applicationState: {
 //     greetingText?: string,
+//     smallText?: string, on a line of its own below the greeting
 //     useCompactLayout?: boolean,
 //     bubbleSizePx?: number,
 //     fillsItsPlace?: boolean, as large as rootElement instead of bubbleSizePx
@@ -75,7 +76,8 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
   const bubbleSurfaceElement = ownerDocument.createElement('button')
   bubbleSurfaceElement.type = 'button'
   bubbleSurfaceElement.className = 'bt-bouncing-bubble-surface'
-  bubbleSurfaceElement.setAttribute('aria-label', greetingTextValue)
+  const smallText = applicationState?.smallText
+  bubbleSurfaceElement.setAttribute('aria-label', smallText ? greetingTextValue + ' ' + smallText : greetingTextValue)
   if (lockVerticalDrag) {
     bubbleSurfaceElement.style.touchAction = 'pan-y'
   }
@@ -87,6 +89,12 @@ export function renderBouncingBubble(rootElement, applicationState, eventCallbac
     greetingTextElement.classList.add('bt-bouncing-bubble-greeting-text--compact')
   }
   greetingTextElement.textContent = greetingTextValue
+  if (smallText) {
+    const smallTextElement = ownerDocument.createElement('span')
+    smallTextElement.className = 'bt-bouncing-bubble-small-text'
+    smallTextElement.textContent = smallText
+    greetingTextElement.appendChild(smallTextElement)
+  }
   // The button already says it.
   greetingTextElement.setAttribute('aria-hidden', 'true')
   bubbleWrapperElement.appendChild(greetingTextElement)

@@ -65,7 +65,6 @@ import { listOpenEntriesOfTopic } from '../../topics/listOpenEntriesOfTopic.js'
 import { readTemperatureUnit } from '../../temperature/readTemperatureUnit.js'
 import { offerFileForDownload } from '../../report/offerFileForDownload.js'
 import { removeCycleFromUserData } from '../../cycles/removeCycleFromUserData.js'
-import { enterPeriodStartsFromSetup } from '../../cycles/enterPeriodStartsFromSetup.js'
 import { listCyclePhases } from '../../cycles/listCyclePhases.js'
 import { readCycleWords } from '../../cycles/readCycleWords.js'
 import { saveCycleSymptom } from '../../cycles/saveCycleSymptom.js'
@@ -169,6 +168,8 @@ function saveCycleChangeThenContinue(context, cycleIdentifier, changedCycleField
     return changedUserData
   }, continueAfterSave)
 }
+
+const buildSaveOptions = () => ({ generateIdentifier: () => globalThis.crypto.randomUUID(), currentTime: new Date().toISOString() })
 
 // The tutorial asks about Drive sync, so home does not ask again.
 async function rememberThatDriveQuestionIsAsked() {
@@ -978,7 +979,6 @@ const SCREEN_DISPATCH_TABLE = {
     const { userData = {}, deviceSpecificSettings } = context.applicationState
     const cycleEntries = readCycleEntriesFromApplicationState(context.applicationState)
     const todayDate = readTodayLocalCalendarDate()
-    const buildSaveOptions = () => ({ generateIdentifier: () => globalThis.crypto.randomUUID(), currentTime: new Date().toISOString() })
     const showPlace = (placeToShow) => context.transitionToScreen('cycleOverview', { cycleId, ...placeToShow })
     // changeCycle(latestCycle, latestEntries) returns { periods, cycleEntries }.
     function saveThenShowPlace(changeCycle, placeToShow) {
@@ -1081,16 +1081,15 @@ const SCREEN_DISPATCH_TABLE = {
     }
     const requestedCycle = readUserCyclesFromApplicationState(context.applicationState)
       .find((oneUserCycle) => oneUserCycle.id === requestedCycleIdentifier)
-    const lastPeriod = readArrayOrEmpty(requestedCycle && requestedCycle.periods).at(-1)
     context.renderFunctions.renderCycleSetupScreen(context.mountElement, {
       cycle: requestedCycle,
-      lastPeriodStartDate: lastPeriod ? lastPeriod.startDate : null,
+      cycleEntries: readCycleEntriesFromApplicationState(context.applicationState),
       todayDate: readTodayLocalCalendarDate()
     }, {
-      onSaveRequested({ lastPeriodStartDate, earlierPeriodStartDates = [], setupAnswers, timingMode, acceptedCycleLengths }) {
-        saveCycleChangeThenContinue(context, requestedCycleIdentifier, (latestCycle) => {
+      onSaveRequested({ markedDays, setupAnswers, timingMode, acceptedCycleLengths }) {
+        saveCycleChangeThenContinue(context, requestedCycleIdentifier, (latestCycle, { cycleEntries }) => {
           const answeredFields = { setupAnswers, timingMode, ...(acceptedCycleLengths ? { acceptedCycleLengths } : {}) }
-          return { ...answeredFields, ...enterPeriodStartsFromSetup(latestCycle, earlierPeriodStartDates.concat(lastPeriodStartDate || [])) }
+          return { ...answeredFields, ...saveMarkedDays(latestCycle, readArrayOrEmpty(cycleEntries), markedDays, buildSaveOptions()) }
         }, leaveScreen)
       },
       onCancelled: leaveScreen

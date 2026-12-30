@@ -4,22 +4,22 @@
 // starts from the saved answers. No native inputs: only buttons.
 //
 // Signature: renderCycleSetupScreen(rootElement, applicationState, eventCallbacks)
-//   applicationState: { cycle, lastPeriodStartDate|null, todayDate 'YYYY-MM-DD' }
-//   eventCallbacks:   { onSaveRequested({ lastPeriodStartDate|null, earlierPeriodStartDates?,
-//                       setupAnswers, timingMode, acceptedCycleLengths? }), onCancelled() }
-//   earlierPeriodStartDates: only those added here, oldest first, exactly as tapped.
+//   applicationState: { cycle, cycleEntries, todayDate 'YYYY-MM-DD' }
+//   eventCallbacks:   { onSaveRequested({ markedDays: { periods, spottingDates }, setupAnswers,
+//                       timingMode, acceptedCycleLengths? }), onCancelled() }
+//   markedDays: all of the cycle, see saveMarkedDays. Marked as on the calendar.
 //   acceptedCycleLengths only when the usual length was outside the limits.
 //   Periods are period records of the cycle, not among its answers.
 
 import setupQuestionsJsonContents from '../../../policy/menstrualCycleSetup.questions.json' with { type: 'json' }
-import { addCalendarDaysToDateString } from '../../../cycles/addCalendarDaysToDateString.js'
+import { listSpottingDates } from '../../../cycles/listSpottingDates.js'
 import { readAcceptedCycleLengths } from '../../../cycles/readAcceptedCycleLengths.js'
-import { formatShortCalendarDate } from '../../formatting/formatShortCalendarDate.js'
-import { renderCalendarDayPicker } from '../../widgets/calendarDayPicker/renderCalendarDayPicker.js'
+import { readCycleWords } from '../../../cycles/readCycleWords.js'
+import { showCycleColors } from '../../../cycles/showCycleColors.js'
 import { prependSmallMoon } from '../../widgets/cycleWordmark/prependSmallMoon.js'
+import { renderDayMarking } from '../cycleOverviewScreen/renderDayMarking.js'
 
 const NOTHING_ANSWERED = {
-  lastPeriodStartDate: null,
   usualCycleLengthDays: null,
   usualPeriodLengthDays: null,
   shortestCycleDays: null,
@@ -33,16 +33,19 @@ export function renderCycleSetupScreen(rootElement, applicationState, eventCallb
   const formerLimits = readAcceptedCycleLengths(savedCycle)
   const setupAnswers = {
     acceptedMinimumDays: formerLimits.minimumDays, acceptedMaximumDays: formerLimits.maximumDays,
-    ...NOTHING_ANSWERED, ...savedCycle.setupAnswers, lastPeriodStartDate: applicationState.lastPeriodStartDate || null
+    ...NOTHING_ANSWERED, ...savedCycle.setupAnswers
   }
+  const savedDays = { periods: savedCycle.periods || [], spottingDates: listSpottingDates(applicationState.cycleEntries, savedCycle.id) }
+  let markedDays = savedDays
+  let dayMarking = null
   // Without a cycle length the timing question was never asked, so nothing is
   // preselected if one is added now.
   let chosenTimingMode = setupAnswers.usualCycleLengthDays === null ? null : savedCycle.timingMode
   let shownQuestionIndex = 0
-  let addedPeriodStartDates = []
 
   rootElement.replaceChildren()
   rootElement.classList.add('bt-cycle-setup-shell')
+  showCycleColors(rootElement, savedCycle)
 
   function createElementWithClass(tagName, className, textContent) {
     const createdElement = ownerDocument.createElement(tagName)
@@ -65,28 +68,13 @@ export function renderCycleSetupScreen(rootElement, applicationState, eventCallb
     )
   }
 
-  const formatDateWithYear = (calendarDate) => formatShortCalendarDate(calendarDate) + ', ' + calendarDate.slice(0, 4)
-
-  // Known periods and those added here, newest first. Going back and changing the
-  // last period can leave some that are later than it: they stay in the list.
-  function listOtherPeriodsToShow() {
-    const isLastPeriod = (oneDate) => oneDate === setupAnswers.lastPeriodStartDate
-    const knownDates = (savedCycle.periods || [])
-      .filter((onePeriod) => !isLastPeriod(onePeriod.startDate))
-      .map((onePeriod) => onePeriod.startDate)
-    return addedPeriodStartDates.filter((oneDate) => !isLastPeriod(oneDate) && !knownDates.includes(oneDate))
-      .map((startDate) => ({ startDate, wasAddedHere: true }))
-      .concat(knownDates.map((startDate) => ({ startDate, wasAddedHere: false })))
-      .sort((leftPeriod, rightPeriod) => (leftPeriod.startDate > rightPeriod.startDate ? -1 : 1))
-  }
-
   function readAnswerFields(question) {
     return question.kind === 'daysRange' ? [question.shortestField, question.longestField] : [question.answerField]
   }
 
   function checkWhetherQuestionIsAnswered(question) {
     if (question.kind === 'timingChoice') return chosenTimingMode !== null
-    if (question.kind === 'earlierPeriodStarts') return true
+    if (question.kind === 'periodDays') return markedDays.periods.length > 0
     return readAnswerFields(question).every((oneField) => setupAnswers[oneField] !== null)
   }
 
@@ -96,11 +84,9 @@ export function renderCycleSetupScreen(rootElement, applicationState, eventCallb
       rerenderQuestion()
       return
     }
-    const { lastPeriodStartDate, acceptedMinimumDays, acceptedMaximumDays, ...savedSetupAnswers } = setupAnswers
-    const earlierPeriodStartDates = [...addedPeriodStartDates].sort()
+    const { acceptedMinimumDays, acceptedMaximumDays, ...savedSetupAnswers } = setupAnswers
     eventCallbacks.onSaveRequested({
-      lastPeriodStartDate,
-      ...(earlierPeriodStartDates.length > 0 ? { earlierPeriodStartDates } : {}),
+      markedDays,
       setupAnswers: savedSetupAnswers,
       timingMode: setupAnswers.usualCycleLengthDays === null ? 'logsOnly' : chosenTimingMode,
       ...(checkWhetherUsualLengthIsOutsideLimits()
@@ -136,65 +122,18 @@ export function renderCycleSetupScreen(rootElement, applicationState, eventCallb
     parentElement.appendChild(stepperElement)
   }
 
-  // Every tap on a day adds a period; the calendar then shows the month before
-  // the earliest one, where the next is likely to be. After removing one it shows
-  // that one's month, to correct it. The list is below the calendar, so the
-  // calendar stays in place as it grows.
-  function renderEarlierPeriodControls(parentElement, question, removedDate) {
-    parentElement.replaceChildren()
-    const otherPeriods = listOtherPeriodsToShow()
-    const [earliestKnownDate] = otherPeriods.map((onePeriod) => onePeriod.startDate).concat([setupAnswers.lastPeriodStartDate]).sort()
-    const minimumDate = addCalendarDaysToDateString(applicationState.todayDate, -question.earliestDaysAgo)
-    const lastDayOfMonthBefore = addCalendarDaysToDateString(earliestKnownDate.slice(0, 8) + '01', -1)
-    parentElement.appendChild(createElementWithClass('p', 'bt-cycle-setup-add-date-label',
-      otherPeriods.length > 0 ? 'Add another period start date' : 'Add a period start date'))
-    renderCalendarDayPicker(parentElement, {
-      selectedDate: null,
-      minimumDate,
-      maximumDate: addCalendarDaysToDateString(setupAnswers.lastPeriodStartDate, -1),
-      firstShownDate: removedDate || (lastDayOfMonthBefore > minimumDate ? lastDayOfMonthBefore : minimumDate)
-    }, {
-      onDaySelected(calendarDate) {
-        const isListed = otherPeriods.some((onePeriod) => onePeriod.startDate === calendarDate)
-        if (!isListed) addedPeriodStartDates = addedPeriodStartDates.concat([calendarDate])
-        renderEarlierPeriodControls(parentElement, question)
-      }
-    })
-    if (otherPeriods.length === 0) return
-    const dateList = createElementWithClass('ul', 'bt-cycle-setup-date-list')
-    parentElement.appendChild(dateList)
-    for (const { startDate, wasAddedHere } of otherPeriods) {
-      const listItem = createElementWithClass('li', 'bt-cycle-setup-listed-date')
-      listItem.appendChild(createElementWithClass('span', 'bt-cycle-setup-listed-date-text', formatDateWithYear(startDate)))
-      if (wasAddedHere) {
-        const removeButton = createElementWithClass('button', 'bt-cycle-setup-listed-date-remove', '×')
-        removeButton.setAttribute('aria-label', 'Remove ' + formatDateWithYear(startDate))
-        removeButton.addEventListener('click', function removeAddedDate() {
-          addedPeriodStartDates = addedPeriodStartDates.filter((oneDate) => oneDate !== startDate)
-          renderEarlierPeriodControls(parentElement, question, startDate)
-        })
-        listItem.appendChild(removeButton)
-      }
-      dateList.appendChild(listItem)
-    }
-  }
-
   function appendAnswerControls(parentElement, question) {
-    if (question.kind === 'date') {
-      const earliestDate = addCalendarDaysToDateString(applicationState.todayDate, -question.earliestDaysAgo)
-      const savedDate = setupAnswers[question.answerField]
-      renderCalendarDayPicker(parentElement, {
-        selectedDate: savedDate,
-        minimumDate: savedDate && savedDate < earliestDate ? savedDate : earliestDate,
-        maximumDate: applicationState.todayDate
+    if (question.kind === 'periodDays') {
+      const lastPeriod = markedDays.periods.at(-1)
+      dayMarking = renderDayMarking(parentElement, {
+        ...markedDays, cycle: savedCycle, isSpotting: false, todayDate: applicationState.todayDate, cycleWords: readCycleWords(savedCycle), screenElement: rootElement,
+        shownMonthFirstDate: lastPeriod && lastPeriod.startDate.slice(0, 7) + '-01'
       }, {
-        onDaySelected(calendarDate) {
-          setupAnswers[question.answerField] = calendarDate
+        onChanged() {
+          markedDays = dayMarking.readDays()
           updateForwardButton()
         }
       })
-    } else if (question.kind === 'earlierPeriodStarts') {
-      renderEarlierPeriodControls(parentElement, question)
     } else if (question.kind === 'days') {
       appendDaysStepper(parentElement, null, question.answerField, question)
     } else if (question.kind === 'daysRange') {
@@ -233,7 +172,13 @@ export function renderCycleSetupScreen(rootElement, applicationState, eventCallb
     forwardButton.disabled = !checkWhetherQuestionIsAnswered(questionsToAsk[shownQuestionIndex])
   }
 
+  function closeDayMarking() {
+    if (dayMarking) dayMarking.cleanupDayMarking()
+    dayMarking = null
+  }
+
   function rerenderQuestion() {
+    closeDayMarking()
     rootElement.replaceChildren()
     const shownQuestion = listQuestionsToAsk()[shownQuestionIndex]
 
@@ -249,7 +194,8 @@ export function renderCycleSetupScreen(rootElement, applicationState, eventCallb
     if (shownQuestion.kind !== 'timingChoice' && shownQuestion.canBeAnsweredNotSure !== false) {
       const notSureButton = createElementWithClass('button', 'bt-cycle-setup-not-sure-button', 'Not sure')
       notSureButton.addEventListener('click', function answerNotSure() {
-        for (const oneField of readAnswerFields(shownQuestion)) setupAnswers[oneField] = null
+        if (shownQuestion.kind === 'periodDays') markedDays = savedDays
+        else for (const oneField of readAnswerFields(shownQuestion)) setupAnswers[oneField] = null
         goForwardOrSave()
       })
       contentElement.appendChild(notSureButton)
@@ -277,6 +223,8 @@ export function renderCycleSetupScreen(rootElement, applicationState, eventCallb
   rerenderQuestion()
 
   return function cleanupCycleSetupScreen() {
+    closeDayMarking()
+    showCycleColors(rootElement, null)
     rootElement.classList.remove('bt-cycle-setup-shell')
     rootElement.replaceChildren()
   }

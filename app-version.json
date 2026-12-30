@@ -1,5 +1,5 @@
 {
- "version": "8b2fc7d2fcec",
+ "version": "e2743f326e5f",
  "files": [
   [
    "./",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "JQyMdlWZRkI3vBiFwqLe/1ejfv+zqnstgPyWPO8+Ohs="
+   "4WaXzte/fXHZzaU6yYc7UtmkYRzedxnqoedCGHSLVxw="
   ],
   [
    "./src/app/askAboutDriveData.js",
@@ -220,10 +220,6 @@
   [
    "./src/cycles/endNotHavingPeriodsOnDate.js",
    "tbl3nCBV7xQPxUv8jpLCZppUx6M0Y6oyMkNzA6S5F6I="
-  ],
-  [
-   "./src/cycles/enterPeriodStartsFromSetup.js",
-   "3EduoU4ttH1d5kIDoNeHIWE7HmthQ5UL1aknnP5t+Hc="
   ],
   [
    "./src/cycles/estimateMenstrualCycleStatusForDate.js",
@@ -1115,7 +1111,7 @@
   ],
   [
    "./src/policy/menstrualCycleSetup.questions.json",
-   "xPUGfad32DlluJjbl7eofiRSZrOVkLODvnHwzvr46I4="
+   "el9phLRdke7aUj0NkkExNZsBiWZcZsUIixcb79kNeBw="
   ],
   [
    "./src/policy/notHavingPeriods.json",
@@ -1646,6 +1642,10 @@
    "rCQsuv3E0Tles6FMo2DEicmm5GssnyZziEtrpvhIyU4="
   ],
   [
+   "./src/ui/views/cycleOverviewScreen/readEarliestEntryMonth.js",
+   "x68bKuVI2/Twzu4hxM05D2bcJinB92ZVoG4rc/qwy3I="
+  ],
+  [
    "./src/ui/views/cycleOverviewScreen/readSymptomLabel.js",
    "R9uysJhwtNe7cdpmPCAiMvI89LyE/nMNM9zlwoAEI1g="
   ],
@@ -1667,7 +1667,11 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderCycleOverviewScreen.js",
-   "T8XQXqC14wtgqn33ye5aYg4xT/VSpdteVoW5/fdgm40="
+   "NtUG7LpotAFGzyX8H74YWRTSgp/Tk0t3Ljc/J75qWZY="
+  ],
+  [
+   "./src/ui/views/cycleOverviewScreen/renderDayMarking.js",
+   "moIrvI0GwFXWh31kLczprjlj+XeG81rjCvm3WjXXfDA="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/renderSymptomChoice.js",
@@ -1699,11 +1703,11 @@
   ],
   [
    "./src/ui/views/cycleSetupScreen/cycleSetupScreen.css",
-   "Yqwu0r/Iy4fAHwpSzA+m/nlFXDRvOfK5lTdB0m+dRQA="
+   "QRuxacaNdFy1w6lB284IbBkK7wiJigGJUDUO7E8aiaQ="
   ],
   [
    "./src/ui/views/cycleSetupScreen/renderCycleSetupScreen.js",
-   "O74ehgTz3dFCYMuBEpl0AcAvk3yNvymLmuwSPIZWGEw="
+   "mELUuV1gi6JUmZ2WDAlYvEwxkMVLOqe/5v5v0Ot/qyk="
   ],
   [
    "./src/ui/views/cycleSymptomEntryScreen/cycleSymptomEntryScreen.css",
@@ -1787,11 +1791,11 @@
   ],
   [
    "./src/ui/views/introScreen/introScreen.css",
-   "7Fxqts7pLUA5OZlb0oHRuhPuxh3EZ3g4Y/T1xmpi4R0="
+   "QH372xqbJsCFQEty9M/xRiUvUq7t0WBrf4NlQW4WuBA="
   ],
   [
    "./src/ui/views/introScreen/renderIntroScreen.js",
-   "c2MMJaCICO1AYVCNiFyNbp7phr6BsBc+W6Xnx48E+RM="
+   "uQGSUKLouUKLUiD4IeiZENCQyGr6q9esrU4nwFRdq3g="
   ],
   [
    "./src/ui/views/lockScreen/lockScreen.css",
@@ -1931,11 +1935,11 @@
   ],
   [
    "./src/ui/widgets/bouncingBubble/bouncingBubble.css",
-   "0svYwpKL4AwsP8hsdSKF+4dc1JCQt0gXrR9K2cALpH0="
+   "I+tDd5T5FAF/kYeow8TZoYZ0aeK+J43TqglFcToSzek="
   ],
   [
    "./src/ui/widgets/bouncingBubble/renderBouncingBubble.js",
-   "BeriyAozCOsgsF+25hNcbClH4hOa5VvKkHH1tAAS2Bs="
+   "rNTqforex/91ngb9DXO7//gfVY9ine9Sm2pjYG6p4oE="
   ],
   [
    "./src/ui/widgets/calendarDayPicker/calendarDayPicker.css",
@@ -2107,11 +2111,15 @@
   ],
   [
    "./src/ui/widgets/installPromptButton/installPromptButton.css",
-   "jVJFw4lYbKZFB1bAjjXLnbuH9lXiAS5ACCON1TsEGYo="
+   "71ZUvYMAi2bwN5sFPFgVhbVK5j1YC54fuCJ93kem5bY="
+  ],
+  [
+   "./src/ui/widgets/installPromptButton/renderInstallList.js",
+   "cmZ7khj6LH9PJQTdPTQ9GYk06D54YqZo3dvLApJ4pwg="
   ],
   [
    "./src/ui/widgets/installPromptButton/renderInstallPromptButton.js",
-   "Y/spGvnINnUiQReM36YMg1azvQiEImcAevxeg/G9/0U="
+   "KDCQ2AebqO0xOuexUE2Ys3PNmN2xrUxsN2hPkc22h/w="
   ],
   [
    "./src/ui/widgets/numericDial/numericDial.css",

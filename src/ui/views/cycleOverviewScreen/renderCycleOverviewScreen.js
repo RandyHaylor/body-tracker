@@ -1,6 +1,6 @@
 // The cycle: a calendar to look at and to enter things in, averages, and all entries
 // (user, 2026-12-29). Everything is entered on the calendar:
-//   - Period days and spotting days are marked in it (see createDayMarking).
+//   - Period days and spotting days are marked in it (see renderDayMarking).
 //   - A symptom is logged in a panel below it, for the day that is chosen in it.
 // Settings and Reports are in the same menu, and open their own screens.
 //
@@ -36,17 +36,15 @@ import { renderConfirmationOverlay } from '../../widgets/confirmationOverlay/ren
 import { renderPhaseStatistics } from '../../widgets/phaseStatistics/renderPhaseStatistics.js'
 import { createSourceNumbers } from '../../widgets/sourceNumbers/createSourceNumbers.js'
 import { renderTopicSelection } from '../../widgets/topicSelection/renderTopicSelection.js'
-import { createDayMarking } from './createDayMarking.js'
 import { listOverviewItems } from './listOverviewItems.js'
+import { readEarliestEntryMonth } from './readEarliestEntryMonth.js'
 import { renderCycleEntriesView } from './renderCycleEntriesView.js'
 import { renderCycleLegend } from './renderCycleLegend.js'
 import { renderCycleMonth } from './renderCycleMonth.js'
 import { renderCycleNavigation } from './renderCycleNavigation.js'
+import { renderDayMarking } from './renderDayMarking.js'
 import { renderSymptomChoice } from './renderSymptomChoice.js'
 import { renderSymptomEntryPanel } from './renderSymptomEntryPanel.js'
-
-// How far back something can be entered; only keeps the month arrow from going on forever.
-const EARLIEST_ENTRY_YEARS_AGO = 10
 
 export function renderCycleOverviewScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
@@ -128,10 +126,9 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     else if (viewName === 'Entries') showEntries(shownDate)
     else showCalendar()
   }
-  const earliestEntryMonth = (Number(todayDate.slice(0, 4)) - EARLIEST_ENTRY_YEARS_AGO) + todayDate.slice(4, 7) + '-01'
   function renderMonth(parentElement, monthState, onDayTapped, rerender) {
     return renderCycleMonth(parentElement, {
-      cycle, cyclePhases, todayDate, shownMonthFirstDate, earliestMonthFirstDate: earliestEntryMonth, datesWithEntries, spottingDates: new Set(spottingDates), cycleWords, ...monthState
+      cycle, cyclePhases, todayDate, shownMonthFirstDate, earliestMonthFirstDate: readEarliestEntryMonth(todayDate), datesWithEntries, spottingDates: new Set(spottingDates), cycleWords, ...monthState
     }, {
       onDayTapped,
       onMonthShown(monthFirstDate) {
@@ -180,39 +177,21 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
   function showDayMarking(isSpotting) {
     clearScreen()
     const dayWord = (isSpotting ? cycleWords.spotting : cycleWords.period)
-    const otherWord = (isSpotting ? cycleWords.period : cycleWords.spotting)
-    const dayMarking = createDayMarking({ periods, spottingDates, isSpotting, listDatesOfPeriods })
     const contentElement = appendContent()
-    const cardElement = appendElement(contentElement, 'div', 'bt-cycle-calendar')
+    const dayMarking = renderDayMarking(contentElement, { cycle, periods, spottingDates, isSpotting, todayDate, shownMonthFirstDate, cycleWords, screenElement: rootElement })
+    cleanupCallbacks.push(dayMarking.cleanupDayMarking)
     const panelElement = appendElement(contentElement, 'section', 'bt-cycle-entry-panel')
     appendElement(panelElement, 'h3', 'bt-cycle-entry-panel-title', dayWord + ' days')
     appendElement(panelElement, 'p', 'bt-cycle-entry-panel-question', isSpotting
       ? 'Tap any day in the calendar to make it a ' + dayWord.toLowerCase() + ' day, or to undo it.'
       : 'Tap the last day: all days from the start up to it are filled in. Tap a ' + dayWord.toLowerCase() + ' day to remove it and the days after it.')
-
-    function rerenderCard() {
-      cardElement.replaceChildren()
-      renderMonth(cardElement, { markedDays: dayMarking.readMarkedDays() }, (calendarDate) => tapDay(calendarDate, rerenderCard), rerenderCard)
-    }
-    function tapDay(calendarDate, continueAfterTap) {
-      const convertDay = dayMarking.tapDay(calendarDate)
-      if (!convertDay) {
-        continueAfterTap()
-        return
-      }
-      askThenContinue('Convert from ' + otherWord.toLowerCase() + ' to ' + dayWord.toLowerCase() + ' day?', true, function convertThenContinue() {
-        convertDay()
-        continueAfterTap()
-      })
-    }
     const saveDays = () => eventCallbacks.onDaysMarked(dayMarking.readDays(), { shownViewName: 'Calendar' })
-    rerenderCard()
 
     const footerElement = appendFooter()
     const todayButton = appendElement(footerElement, 'button', 'bt-cycle-add-today-button')
     appendElement(todayButton, 'span', '', (dayMarking.checkWhetherIsMarked(todayDate) ? 'Remove' : 'Add') + ' today')
     appendElement(todayButton, 'small', '', 'and close')
-    todayButton.addEventListener('click', () => tapDay(todayDate, saveDays))
+    todayButton.addEventListener('click', () => dayMarking.tapDay(todayDate, saveDays))
     appendCancelAndSave(footerElement, {
       questionText: 'Discard changes to ' + dayWord.toLowerCase() + ' days?', checkWhetherIsChanged: dayMarking.checkWhetherIsChanged, handleSave: saveDays
     })

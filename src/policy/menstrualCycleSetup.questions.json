@@ -2,21 +2,10 @@
   "about": "Questions of the cycle setup wizard, in order. Every question except the timing choice can be answered 'Not sure'. firstShownDays is where a stepper starts on its first tap (medians from 186,106 Clue users, PMC8782440); it is never saved unless the user taps it. Day limits only stop typing errors; they are not medical limits.",
   "questions": [
     {
-      "id": "lastPeriodStart",
-      "kind": "date",
-      "title": "First day of your last period",
-      "help": "The day bleeding started. Close is fine.",
-      "answerField": "lastPeriodStartDate",
-      "earliestDaysAgo": 90
-    },
-    {
-      "id": "earlierPeriodStarts",
-      "kind": "earlierPeriodStarts",
-      "onlyWhenAnswered": "lastPeriodStartDate",
-      "title": "Earlier periods",
-      "help": "Add the first day of any earlier periods you remember, as many as you like. They go in your log and can help estimate the next one. Nothing to add? Tap Next.",
-      "canBeAnsweredNotSure": false,
-      "earliestDaysAgo": 3650
+      "id": "periodDays",
+      "kind": "periodDays",
+      "title": "Your period days",
+      "help": "Tap the first day of your last period, then its last day: the days between are filled in. Go back a month to add earlier ones. If you don’t remember the last day, use how long your periods usually last."
     },
     {
       "id": "usualCycleLength",
