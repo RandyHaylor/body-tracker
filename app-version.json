@@ -1,5 +1,5 @@
 {
- "version": "933f270af83e",
+ "version": "80c4e721b81d",
  "files": [
   [
    "./",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "4pWWOStYTJ0lgCsT9QBmGOIs+/q0b0ye/ocWwJO8P2k="
+   "rtqNFxLM2WHrSkvfWbJZ0LT3RH1lUmvlFpOm9dUge+4="
   ],
   [
    "./src/app/askAboutDriveData.js",
@@ -71,11 +71,11 @@
   ],
   [
    "./src/app/renewGoogleSignInAtEveryTap.js",
-   "30drOxNhL3JLk5CIqa0cTiZZAzaLRKrjhlFklS7qo08="
+   "LHRFxF8iBfc9iP7c3kyjNQ9NIdBk1vcrFIKWPVlXvjU="
   ],
   [
    "./src/app/renewGoogleSignInDuringTap.js",
-   "Clw0nl2XIW/H24NZrXSkDdxPlvcAQTL0tRfl9Hne9RI="
+   "p6pv/X4f5zGkTO8SuuDXidZVng52KQBPq/LG9HNlLdI="
   ],
   [
    "./src/app/restoreDriveBackup.js",
@@ -1715,7 +1715,7 @@
   ],
   [
    "./src/ui/views/appOptionsScreen/renderAppOptionsScreen.js",
-   "zgUZozdcmscy4c3hppE79w9UvwAX8x1cXgNeFEobVcc="
+   "5TUFTb4qPowDxSHDtF20y9Qnnu2zNO0aRG6nwQKRtR8="
   ],
   [
    "./src/ui/views/backupsScreen/backupsScreen.css",
@@ -2383,7 +2383,7 @@
   ],
   [
    "./src/ui/widgets/signInAgainOverlay/renderSignInAgainOverlay.js",
-   "tOuuKxrIKhJTHRcQtS/l4LTeKGsOGNjbgZkSWaRddd0="
+   "W2U7h7H/OVsccTLT6om/pSFUYbTdq6ydmOOOFHTdOxE="
   ],
   [
    "./src/ui/widgets/sourceNumbers/createSourceNumbers.js",

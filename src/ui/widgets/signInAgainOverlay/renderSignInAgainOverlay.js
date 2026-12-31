@@ -2,7 +2,7 @@
 // opens right away. What is seen here is only for when that does not work: then
 // it says why, with a button to try again. Looks like the confirmation overlay.
 //
-// Signature: renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSignedIn, onCancelled })
+// Signature: renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSignedIn })
 //   requestSignIn: see renderGoogleSignInStep.js
 // Closes itself.
 
@@ -10,7 +10,7 @@ import { renderGoogleSignInStep } from '../googleSignInStep/renderGoogleSignInSt
 
 const CANCEL_BUTTON_TEXT = 'Cancel'
 
-export function renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSignedIn, onCancelled }) {
+export function renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSignedIn }) {
   function appendElement(parentElement, tagName, className) {
     const createdElement = rootElement.ownerDocument.createElement(tagName)
     createdElement.className = className
@@ -18,7 +18,7 @@ export function renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSig
     return createdElement
   }
 
-  const overlayElement = appendElement(rootElement, 'div', 'bt-confirmation-overlay-root bt-pop-up')
+  const overlayElement = appendElement(rootElement, 'div', 'bt-sign-in-again-overlay bt-confirmation-overlay-root bt-pop-up')
   overlayElement.setAttribute('role', 'dialog')
   overlayElement.setAttribute('aria-modal', 'true')
   appendElement(overlayElement, 'div', 'bt-confirmation-overlay-backdrop')
@@ -38,10 +38,7 @@ export function renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSig
   const cancelButton = appendElement(buttonRowElement, 'button', 'bt-confirmation-overlay-no-button')
   cancelButton.type = 'button'
   cancelButton.textContent = CANCEL_BUTTON_TEXT
-  cancelButton.addEventListener('click', function cancelSignIn() {
-    removeOverlay()
-    onCancelled()
-  })
+  cancelButton.addEventListener('click', removeOverlay)
 
   function removeOverlay() {
     removeSignInStep()

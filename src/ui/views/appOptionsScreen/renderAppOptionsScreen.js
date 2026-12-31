@@ -21,7 +21,10 @@ const OWN_COLOR_ROLES = [
   ['secondary', 'Secondary', 'Outlines, switches and links.']
 ]
 
-const RECONNECT_NOTE = 'Google ends the sign-in after a while. The app then signs in again at your next tap, and Google’s window opens for a moment. If this is off, tap the sync status at the top of Home instead.'
+const RECONNECT_NOTES = [
+  'Google’s sign-in runs out after about an hour. With this on, your next tap anywhere in the app signs in again and syncs. Google’s window opens for a moment.',
+  'With this off, that window never opens by itself. Once the sign-in has run out, your changes stay only on this device until you tap the sync status at the top of Home.'
+]
 
 export function renderAppOptionsScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
@@ -82,12 +85,12 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
 
   const driveCard = appendElement(contentElement, 'section', 'bt-app-options-card')
   appendElement(driveCard, 'h3', 'bt-app-options-card-title', 'Google Drive sync')
-  const reconnectSwitch = appendElement(driveCard, 'button', 'secure-keyboard-settings-switch')
+  const reconnectSwitch = appendElement(driveCard, 'button', 'bt-app-options-reconnect-switch secure-keyboard-settings-switch')
   reconnectSwitch.setAttribute('role', 'switch')
   reconnectSwitch.setAttribute('aria-checked', String(googleDriveReconnectsAutomatically))
   const reconnectText = appendElement(reconnectSwitch, 'span', 'secure-keyboard-settings-text')
-  appendElement(reconnectText, 'strong', '', 'Automatically reconnect to Google for sync')
-  appendElement(reconnectText, 'span', 'secure-keyboard-settings-note', RECONNECT_NOTE)
+  appendElement(reconnectText, 'strong', '', 'Reconnect to Google and sync on any tap')
+  for (const oneNote of RECONNECT_NOTES) appendElement(reconnectText, 'span', 'secure-keyboard-settings-note', oneNote)
   appendElement(reconnectSwitch, 'span', 'secure-keyboard-settings-knob')
   reconnectSwitch.addEventListener('click', () => requestChange({ googleDriveReconnectsAutomatically: !googleDriveReconnectsAutomatically }))
 

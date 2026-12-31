@@ -3,9 +3,11 @@
 // sync is on and the access has run out. Usually the window closes
 // by itself at once. Call it within the tap, before anything is waited for.
 //
-// If the window is blocked or closed, the next tap tries again (user, 2026-12-30).
-//   applicationState.driveSignInIsOpen: Google's window is open, or the overlay that opens
-//     it, so no other one is opened
+// Every tap opens the window again, whatever became of the one before (user, 2026-12-31):
+// Google's script gives it the same name each time, so the browser uses an open one again.
+//   applicationState.tapNumber, driveSignInTapNumber: the latest tap, counted in
+//     renewGoogleSignInAtEveryTap.js, and the one that opened the window last. One tap can ask
+//     for it twice, as when it also saves something.
 //   userAsksForSync: they tapped the sync status on Home. Also works with the setting off.
 //   onSignedIn: called once the new access is stored
 // Resolves when it is over, whatever came of it. If it did not work, the status on Home
@@ -23,21 +25,11 @@ function checkWhetherAccessHasRunOut({ googleDriveAutoSyncAccessToken, googleDri
     || Boolean(googleDriveAutoSyncAccessTokenRunsOutAt && googleDriveAutoSyncAccessTokenRunsOutAt <= Date.now())
 }
 
-// Google does not always say that its window is gone. Whoever is back in the app is done with it.
-function callOnceUserIsBack(noteReturn) {
-  function noteIfVisible() { if (document.visibilityState === 'visible') noteReturn() }
-  globalThis.addEventListener('focus', noteReturn)
-  document.addEventListener('visibilitychange', noteIfVisible)
-  return function stopWaiting() {
-    globalThis.removeEventListener('focus', noteReturn)
-    document.removeEventListener('visibilitychange', noteIfVisible)
-  }
-}
-
 export async function renewGoogleSignInDuringTap(applicationState, { onSignedIn, userAsksForSync = false }) {
   const deviceSettings = applicationState?.deviceSpecificSettings
   if (!deviceSettings?.googleDriveSyncEnabled || !checkWhetherAccessHasRunOut(deviceSettings)) return
-  if (applicationState.driveSignInIsOpen) return
+  const tapNumber = applicationState.tapNumber ?? 0
+  if (applicationState.driveSignInTapNumber === tapNumber) return
   if (deviceSettings.googleDriveReconnectsAutomatically === false && !userAsksForSync) return
   if (!checkWhetherGoogleWindowCanOpen()) {
     // For the next tap.
@@ -45,9 +37,7 @@ export async function renewGoogleSignInDuringTap(applicationState, { onSignedIn,
     return
   }
 
-  applicationState.driveSignInIsOpen = true
-  const allowNextTry = () => { applicationState.driveSignInIsOpen = false }
-  const stopWaiting = callOnceUserIsBack(allowNextTry)
+  applicationState.driveSignInTapNumber = tapNumber
   try {
     if (!await signInWithGoogleForEnablingDriveSyncContext({ isSigningInAgain: true })) return
     applicationState.deviceSpecificSettings = await getDeviceSpecificUserSettings()
@@ -55,8 +45,5 @@ export async function renewGoogleSignInDuringTap(applicationState, { onSignedIn,
     onSignedIn()
   } catch (signInError) {
     logProblem('Renewing the sign-in to Google failed', signInError)
-  } finally {
-    stopWaiting()
-    allowNextTry()
   }
 }

@@ -302,7 +302,6 @@ function askMergeQuestionsAgain(applicationState) {
   if (!applicationState) return
   applicationState.mergeQuestionsPutOff = []
   applicationState.driveQuestionIsPutOff = false
-  applicationState.driveSignInIsOpen = false
 }
 
 // Within a tap that needs a sync. Without it, or if it does not work, everything goes on
@@ -322,17 +321,14 @@ function syncNow(context) {
 
 function signInToGoogleAgainThenSync(context) {
   // It opens Google's window itself, so the same tap must not open another one.
-  context.applicationState.driveSignInIsOpen = true
+  context.applicationState.driveSignInTapNumber = context.applicationState.tapNumber ?? 0
   renderSignInAgainOverlay(context.mountElement, {
     requestSignIn: () => signInWithGoogleForEnablingDriveSyncContext({ isSigningInAgain: true })
   }, {
     async onSignedIn() {
-      context.applicationState.driveSignInIsOpen = false
       await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
       syncNow(context)
-    },
-    // After this tap: it is not the next one, which tries again.
-    onCancelled() { setTimeout(() => { context.applicationState.driveSignInIsOpen = false }, 0) }
+    }
   })
 }
 
