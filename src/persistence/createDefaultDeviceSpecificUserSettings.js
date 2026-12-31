@@ -16,6 +16,7 @@ export function createDefaultDeviceSpecificUserSettings() {
     secureKeyboardEnabled: true,
     lockAfterMinutes: appOptions.lockAfterMinutes.standard,
     temperatureUnit: appOptions.temperatureUnit.standard,
+    appStyleId: appOptions.appStyles[0].id,
     colorMode: appOptions.colorMode.standard,
     colorPaletteId: appOptions.colorPalettes[0].id,
     customColors: null

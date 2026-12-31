@@ -1,0 +1,249 @@
+/* Strong flat colors, heavy type and square day tiles.
+   Only with data-app-style="boldBlocks" on the page: see applyAppearance.js. :where() adds no
+   weight, so what a screen says about its own states still counts. */
+
+:root[data-app-style="boldBlocks"] {
+  --button-shading: 0 0 transparent;
+  --color-background: light-dark(#ffffff, #000000);
+  --color-surface: light-dark(#e6dcff, #1d1533);
+  --color-surface-raised: light-dark(#ffffff, #33265a);
+  --color-surface-light: light-dark(#ffffff, #3f3070);
+  --color-line: transparent;
+  --color-text: light-dark(#120a24, #ffffff);
+  --color-text-muted: light-dark(#4a4060, #c9bfe4);
+  --color-text-faint: light-dark(#4a4060, #b3a8d0);
+  --color-text-hidden: light-dark(#4a4060, #b3a8d0);
+  --color-danger: light-dark(#a82a1c, #ff8f80);
+  --color-danger-light: light-dark(#a82a1c, #ffa496);
+  --color-phase-menstrual: light-dark(#d81f45, #dd2647);
+  --color-phase-menstrual-faint: light-dark(#ffabb9, #7a1f35);
+  --color-phase-follicular-faint: light-dark(#a5e8c6, #0f5c42);
+  --color-phase-luteal-faint: light-dark(#b3bcff, #3443a8);
+  --color-ovulation: light-dark(#8f5200, #ffc93c);
+  --style-block: light-dark(#efeef3, #2a2a30);
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-calendar-day-picker-month-title {
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar,
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-entry-panel,
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-overview-card,
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-home-widget,
+:where(:root[data-app-style="boldBlocks"]) .bt-app-options-card,
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-settings-card,
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-setup-answer-card,
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-symptom-entry-card,
+:where(:root[data-app-style="boldBlocks"]) .bt-topic-entry-form-times,
+:where(:root[data-app-style="boldBlocks"]) .bt-topic-entry-form-symptom,
+:where(:root[data-app-style="boldBlocks"]) .bt-reports-list,
+:where(:root[data-app-style="boldBlocks"]) .bt-create-import-topic-screen-auto-end,
+:where(:root[data-app-style="boldBlocks"]) .bt-backup-list-item,
+:where(:root[data-app-style="boldBlocks"]) .bt-install-list {
+  border: none;
+  border-radius: 24px;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-phase-statistics--above-tabs {
+  border-radius: 24px 24px 0 0;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-day {
+  color: var(--color-text);
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-tile {
+  font-weight: 700;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-day .bt-cycle-calendar-bar {
+  inset: 1px 2px;
+  border-radius: 10px;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-ovulation {
+  inset: 1px 2px;
+  border: 2.5px solid var(--color-ovulation);
+  border-radius: 10px;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-day--has-entries .bt-cycle-calendar-tile::after {
+  bottom: -0.2rem;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-day[aria-current] .bt-cycle-calendar-tile {
+  outline: none;
+  background: var(--color-text);
+  color: var(--color-background);
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-day--spotting .bt-cycle-calendar-tile {
+  width: 2rem;
+  height: 2rem;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-circle {
+  background: var(--color-phase-menstrual-faint);
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-legend-swatch {
+  border-radius: 3px;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-legend-swatch.bt-cycle-calendar-bar--logged,
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-legend-swatch.bt-cycle-calendar-bar--estimated,
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-legend-swatch--spotting,
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-legend-swatch--ovulation {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-inline: 0.1rem;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-legend-swatch--ovulation {
+  border-style: solid;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-calendar-legend-swatch--entries::after {
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 2.5px;
+  border-radius: 2px;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-add-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-themed-back-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-login-screen-option-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-login-screen-back-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-welcome-back-screen-other-ways-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-passcode-creation-screen-back-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-passcode-creation-screen-go-back-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-delete-local-files-screen-back-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-export-data-help-screen-close-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-export-data-help-screen-action-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-export-topic-template-screen-copy-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-export-topic-template-screen-back-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-import-encrypted-file-screen-action-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-remove-topics-screen-back-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-create-import-topic-screen-import-back-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-create-import-topic-screen-review-parent-cancel-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-create-import-topic-screen-review-parent-next-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-create-import-topic-screen-review-detail-back-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-create-import-topic-screen-review-detail-next-button {
+  border: none;
+  border-radius: 16px;
+  background: var(--style-block);
+  font-weight: 750;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-add-button--flow {
+  --button-hover-tint: color-mix(in srgb, var(--color-phase-menstrual) 85%, var(--color-shade));
+  border-radius: 24px;
+  background: var(--color-phase-menstrual);
+  color: var(--color-on-phase);
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-export-data-help-screen-action-button,
+:where(:root[data-app-style="boldBlocks"]) .bt-source-panel-link,
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-setup-not-sure-button {
+  background: var(--color-surface);
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-view-menu-button {
+  --button-hover-tint: var(--color-text-muted);
+  border-radius: 16px;
+  background: var(--color-text);
+  color: var(--color-background);
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-view-menu-button svg {
+  color: inherit;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-entry-level-button--saves {
+  --button-hover-tint: color-mix(in srgb, var(--color-phase-menstrual) 85%, var(--color-shade));
+  min-height: 4.6rem;
+  border-radius: 20px;
+  background: var(--color-phase-menstrual);
+  color: var(--color-on-phase);
+  font-weight: 850;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-entry-panel-title {
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-overview-day-title {
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-reports-row,
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-entries-row {
+  border: none;
+  border-radius: 14px;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-entries-row--period {
+  background: var(--color-phase-menstrual-faint);
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-entries-row--spotting {
+  border: 2px dotted var(--color-spotting);
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-phase-statistics-tab {
+  border: none;
+  border-radius: 0 0 14px 14px;
+  background: var(--style-block);
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-phase-statistics-tab[aria-selected="true"] {
+  background: var(--color-surface);
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-home-widget {
+  --color-text: #120a24;
+  --color-accent-light: #5b21d6;
+  --color-surface-light: #ffffff;
+  background: light-dark(#d6f36b, #c9ec4f);
+  box-shadow: none;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-home-widget--button {
+  box-shadow: var(--button-tint-layer);
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-cycle-home-widget-day-block {
+  border: none;
+  border-radius: 14px;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-floating-menu-button {
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-home-screen-topic-bubble-item .bt-bouncing-bubble-surface {
+  background: var(--bubble-color-hex);
+  box-shadow: none;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-home-screen-topic-bubble-item .bt-bouncing-bubble-greeting-text {
+  font-weight: 850;
+}
+
+:where(:root[data-app-style="boldBlocks"]) .bt-home-screen-add-button {
+  border: none;
+  background: var(--style-block);
+}

@@ -16,6 +16,15 @@
     ],
     "standard": "system"
   },
+  "aboutAppStyles": "How the app looks beside its colors; the CSS is in src/styles/appStyles/. The first is the standard one. Basic has no CSS of its own. background: for the browser's own bar. ownColors: used instead of the chosen palette.",
+  "appStyles": [
+    { "id": "glass", "name": "Glass", "background": { "light": "#f3ecff", "dark": "#100c1e" } },
+    { "id": "basic", "name": "Basic", "background": { "light": "#f4f4f8", "dark": "#0d0d11" } },
+    { "id": "softTonal", "name": "Soft tonal", "background": { "light": "#fcf8ff", "dark": "#131018" } },
+    { "id": "quietInk", "name": "Quiet ink", "background": { "light": "#fbfaf7", "dark": "#0f0f10" } },
+    { "id": "warmClay", "name": "Warm clay", "background": { "light": "#fbf3ea", "dark": "#1a1412" }, "ownColors": { "primary": "#8c3f5c", "secondary": "#b87358" } },
+    { "id": "boldBlocks", "name": "Bold blocks", "background": { "light": "#ffffff", "dark": "#000000" } }
+  ],
   "colorPalettes": [
     { "id": "purple", "name": "Purple", "primary": "#764ba2", "secondary": "#c77dff" },
     { "id": "blue", "name": "Blue", "primary": "#2f69b3", "secondary": "#5aa9ff" },

@@ -1,0 +1,165 @@
+/* Cream, terracotta and plum, with colors of its own (appOptions.json). Every day of a phase
+   is its own circle.
+   Only with data-app-style="warmClay" on the page: see applyAppearance.js. :where() adds no
+   weight, so what a screen says about its own states still counts. */
+
+:root[data-app-style="warmClay"] {
+  --button-shading: 0 3px 10px -4px light-dark(rgba(120, 70, 50, 0.35), rgba(0, 0, 0, 1));
+  --color-background: light-dark(#fbf3ea, #1a1412);
+  --color-surface: light-dark(#fffdf9, #29201d);
+  --color-surface-raised: light-dark(#f8ebdf, #362a26);
+  --color-surface-light: light-dark(#f3dfd0, #493832);
+  --color-line: light-dark(#f0dfd0, #3a2d28);
+  --color-text: light-dark(#3a2722, #fbefe6);
+  --color-text-muted: light-dark(#66483e, #d6bfb2);
+  --color-text-soft: light-dark(#573c33, #dcc7ba);
+  --color-text-status-label: light-dark(#6d4f44, #a8907f);
+  --color-text-faint: light-dark(#6d4f44, #bfa595);
+  --color-text-hidden: light-dark(#6d4f44, #bfa595);
+  --color-danger: light-dark(#a82a1c, #ff8f80);
+  --color-danger-light: light-dark(#982315, #ffa496);
+  --color-phase-menstrual: light-dark(#bb4a37, #c4503c);
+  --color-phase-menstrual-faint: light-dark(#f7cfc4, #6b382e);
+  --color-phase-follicular-faint: light-dark(#dce7cb, #45512f);
+  --color-phase-luteal-faint: light-dark(#e6d8ee, #4d3c5b);
+  --color-ovulation: light-dark(#a8690a, #eab04f);
+  --color-spotting: light-dark(#c2523f, #e8806c);
+  --style-card-shadow: 0 12px 30px -18px light-dark(rgba(120, 70, 50, 0.45), rgba(0, 0, 0, 1));
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-calendar,
+:where(:root[data-app-style="warmClay"]) .bt-cycle-entry-panel,
+:where(:root[data-app-style="warmClay"]) .bt-cycle-overview-card,
+:where(:root[data-app-style="warmClay"]) .bt-cycle-home-widget,
+:where(:root[data-app-style="warmClay"]) .bt-app-options-card,
+:where(:root[data-app-style="warmClay"]) .bt-cycle-settings-card,
+:where(:root[data-app-style="warmClay"]) .bt-cycle-setup-answer-card,
+:where(:root[data-app-style="warmClay"]) .bt-cycle-symptom-entry-card,
+:where(:root[data-app-style="warmClay"]) .bt-topic-entry-form-times,
+:where(:root[data-app-style="warmClay"]) .bt-topic-entry-form-symptom,
+:where(:root[data-app-style="warmClay"]) .bt-reports-list,
+:where(:root[data-app-style="warmClay"]) .bt-create-import-topic-screen-auto-end,
+:where(:root[data-app-style="warmClay"]) .bt-backup-list-item,
+:where(:root[data-app-style="warmClay"]) .bt-install-list {
+  border: none;
+  border-radius: 30px;
+  background: var(--color-surface);
+  box-shadow: var(--style-card-shadow);
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-home-widget--button,
+:where(:root[data-app-style="warmClay"]) .bt-app-options-link {
+  box-shadow: var(--style-card-shadow), var(--button-tint-layer);
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-phase-statistics--above-tabs {
+  border-radius: 30px 30px 0 0;
+  box-shadow: none;
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-calendar-day .bt-cycle-calendar-bar {
+  inset: calc(50% - 1.1rem) auto auto calc(50% - 1.1rem);
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-calendar-ovulation {
+  inset: calc(50% - 1.3rem) auto auto calc(50% - 1.3rem);
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2px dashed var(--color-ovulation);
+  border-radius: 50%;
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-calendar-day--spotting .bt-cycle-calendar-tile {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-calendar-circle {
+  background: var(--color-phase-menstrual-faint);
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-calendar-legend-swatch {
+  border-radius: 50%;
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-calendar-legend-swatch.bt-cycle-calendar-bar--logged,
+:where(:root[data-app-style="warmClay"]) .bt-cycle-calendar-legend-swatch.bt-cycle-calendar-bar--estimated,
+:where(:root[data-app-style="warmClay"]) .bt-cycle-calendar-legend-swatch--spotting,
+:where(:root[data-app-style="warmClay"]) .bt-cycle-calendar-legend-swatch--ovulation {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-inline: 0.1rem;
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-add-button,
+:where(:root[data-app-style="warmClay"]) .bt-themed-back-button,
+:where(:root[data-app-style="warmClay"]) .bt-login-screen-option-button,
+:where(:root[data-app-style="warmClay"]) .bt-login-screen-back-button,
+:where(:root[data-app-style="warmClay"]) .bt-welcome-back-screen-other-ways-button,
+:where(:root[data-app-style="warmClay"]) .bt-passcode-creation-screen-back-button,
+:where(:root[data-app-style="warmClay"]) .bt-passcode-creation-screen-go-back-button,
+:where(:root[data-app-style="warmClay"]) .bt-delete-local-files-screen-back-button,
+:where(:root[data-app-style="warmClay"]) .bt-export-data-help-screen-close-button,
+:where(:root[data-app-style="warmClay"]) .bt-export-data-help-screen-action-button,
+:where(:root[data-app-style="warmClay"]) .bt-export-topic-template-screen-copy-button,
+:where(:root[data-app-style="warmClay"]) .bt-export-topic-template-screen-back-button,
+:where(:root[data-app-style="warmClay"]) .bt-import-encrypted-file-screen-action-button,
+:where(:root[data-app-style="warmClay"]) .bt-remove-topics-screen-back-button,
+:where(:root[data-app-style="warmClay"]) .bt-create-import-topic-screen-import-back-button,
+:where(:root[data-app-style="warmClay"]) .bt-create-import-topic-screen-review-parent-cancel-button,
+:where(:root[data-app-style="warmClay"]) .bt-create-import-topic-screen-review-parent-next-button,
+:where(:root[data-app-style="warmClay"]) .bt-create-import-topic-screen-review-detail-back-button,
+:where(:root[data-app-style="warmClay"]) .bt-create-import-topic-screen-review-detail-next-button {
+  border: none;
+  background: var(--color-surface);
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-add-button--flow {
+  --button-hover-tint: color-mix(in srgb, var(--color-phase-menstrual) 85%, var(--color-shade));
+  border-radius: 2.6rem;
+  background: var(--color-phase-menstrual);
+  color: var(--color-on-phase);
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-entry-level-button--saves {
+  --button-hover-tint: color-mix(in srgb, var(--color-shade) 12%, transparent);
+  min-height: 4rem;
+  background: var(--color-phase-menstrual);
+  color: var(--color-on-phase);
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-entry-level-button--saves:nth-child(1) {
+  background: light-dark(#f3b9aa, #8f4c3f);
+  color: light-dark(#4a1a10, #ffffff);
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-entry-level-button--saves:nth-child(2) {
+  background: light-dark(#e08d79, #b05340);
+  color: light-dark(#2f0d06, #ffffff);
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-home-widget-day-block {
+  border: none;
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-entries-row,
+:where(:root[data-app-style="warmClay"]) .bt-cycle-reports-row {
+  border: none;
+  border-radius: 18px;
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-entries-row--period {
+  background: var(--color-phase-menstrual-faint);
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-cycle-entries-row--spotting {
+  border: 2px dotted var(--color-spotting);
+}
+
+:where(:root[data-app-style="warmClay"]) .bt-phase-statistics-tab {
+  border-radius: 0 0 20px 20px;
+}

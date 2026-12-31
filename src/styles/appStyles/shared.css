@@ -1,0 +1,63 @@
+/* What all styles but Basic have in common: an entry is a dot below the date instead of a box
+   around it, today is a circle, and the arrows of the calendar are round. The legend shows
+   the same marks as the calendar. */
+
+:where(:root[data-app-style]) .bt-calendar-day-picker-month-title {
+  font-weight: 700;
+}
+
+:where(:root[data-app-style]) .bt-cycle-month-arrow {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+}
+
+:where(:root[data-app-style]) .bt-cycle-calendar-day--has-entries:not(.bt-cycle-calendar-day--spotting) .bt-cycle-calendar-tile {
+  background: none;
+}
+
+:where(:root[data-app-style]) .bt-cycle-calendar-day--has-entries .bt-cycle-calendar-tile::after {
+  content: '';
+  position: absolute;
+  bottom: -0.1rem;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+:where(:root[data-app-style]) .bt-cycle-calendar-day[aria-current] .bt-cycle-calendar-tile {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  outline-width: 2px;
+  outline-offset: 0;
+}
+
+:where(:root[data-app-style]) .bt-cycle-calendar-day[aria-current] .bt-cycle-calendar-tile::after {
+  bottom: 0.15rem;
+}
+
+:where(:root[data-app-style]) .bt-cycle-calendar-day .bt-cycle-calendar-bar--logged ~ .bt-cycle-calendar-tile {
+  color: var(--color-on-phase);
+  font-weight: 750;
+}
+
+:where(:root[data-app-style]) .bt-cycle-calendar-legend-swatch--entries {
+  position: relative;
+  border-color: transparent;
+  background: none;
+  padding-bottom: 0.2rem;
+}
+
+:where(:root[data-app-style]) .bt-cycle-calendar-legend-swatch--entries::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}

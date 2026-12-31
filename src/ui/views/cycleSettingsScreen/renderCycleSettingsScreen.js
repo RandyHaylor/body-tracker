@@ -204,16 +204,19 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
     'Days from one period to the next. A cycle outside these limits does not count in averages, and no other phases are shown in it.'),
   'cycleLimits')
 
-  const patternCard = appendCard('What goes with a phase')
+  const minimumCycles = readMinimumCyclesWithSymptom(cycle)
+  const patternCard = appendCard('Symptoms listed for each phase')
+  appendElement(patternCard, 'span', 'bt-cycle-settings-ahead-label', 'List a symptom after it was in that phase in this many cycles')
   const cycleCountRow = appendElement(patternCard, 'div', 'bt-cycle-settings-ahead-row')
   for (const oneCycleCount of loadMenstrualCyclePolicyRuleValuesById('menstrual.phaseSummary.minimumCyclesWithSymptom').choices) {
     const countButton = appendElement(cycleCountRow, 'button', 'bt-cycle-setup-choice-button', String(oneCycleCount))
-    countButton.setAttribute('aria-label', oneCycleCount + ' cycles')
-    countButton.setAttribute('aria-pressed', String(readMinimumCyclesWithSymptom(cycle) === oneCycleCount))
+    countButton.setAttribute('aria-label', oneCycleCount + (oneCycleCount === 1 ? ' cycle' : ' cycles'))
+    countButton.setAttribute('aria-pressed', String(minimumCycles === oneCycleCount))
     countButton.addEventListener('click', () => requestChange({ minimumCyclesWithSymptom: oneCycleCount }))
   }
-  appendElement(patternCard, 'p', 'bt-cycle-settings-note',
-    'In how many cycles something must happen in a phase before it is shown for that phase. A higher number shows less, but what it shows repeats more often.')
+  appendElement(patternCard, 'p', 'bt-cycle-settings-note', minimumCycles === 1
+    ? 'Overview and Reports list everything you logged in a phase, even if it was only in one finished cycle.'
+    : 'Overview and Reports list a symptom or topic for a phase once you logged it there in at least ' + minimumCycles + ' finished cycles. Before that, only its average shows, if it has one.')
 
   const averagedCycles = listFinishedCycles(cycle.periods || [], cycle).filter((oneCycle) => oneCycle.countsInAverage || oneCycle.isLeftOut)
   if (averagedCycles.length > 0) {

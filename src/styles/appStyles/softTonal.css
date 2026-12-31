@@ -1,0 +1,189 @@
+/* Flat lavender layers without outlines. The buttons for logging form one group.
+   Only with data-app-style="softTonal" on the page: see applyAppearance.js. :where() adds no
+   weight, so what a screen says about its own states still counts. */
+
+:root[data-app-style="softTonal"] {
+  --button-shading: 0 0 transparent;
+  --color-background: light-dark(#fcf8ff, #131018);
+  --color-surface: light-dark(#f1e9fa, #211c2b);
+  --color-surface-raised: light-dark(#fcf8ff, #2e273c);
+  --color-surface-light: light-dark(#dfd0f2, #43385a);
+  --color-line: transparent;
+  --color-text: light-dark(#1e1826, #f1eaf9);
+  --color-text-muted: light-dark(#4b4358, #c4b9d4);
+  --color-text-soft: light-dark(#3d364a, #d3c9e0);
+  --color-text-faint: light-dark(#554c63, #a89cba);
+  --color-text-hidden: light-dark(#5b5269, #a89cba);
+  --color-danger-light: light-dark(#9c2417, #ff9f92);
+  --color-phase-menstrual: light-dark(#c43f56, #cc415a);
+  --color-phase-menstrual-faint: light-dark(#f5c3cb, #6a2f3c);
+  --color-phase-follicular-faint: light-dark(#c3e6d8, #23493f);
+  --color-phase-luteal-faint: light-dark(#cfd2f7, #363b6b);
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-calendar,
+:where(:root[data-app-style="softTonal"]) .bt-cycle-entry-panel,
+:where(:root[data-app-style="softTonal"]) .bt-cycle-overview-card,
+:where(:root[data-app-style="softTonal"]) .bt-cycle-home-widget,
+:where(:root[data-app-style="softTonal"]) .bt-app-options-card,
+:where(:root[data-app-style="softTonal"]) .bt-cycle-settings-card,
+:where(:root[data-app-style="softTonal"]) .bt-cycle-setup-answer-card,
+:where(:root[data-app-style="softTonal"]) .bt-cycle-symptom-entry-card,
+:where(:root[data-app-style="softTonal"]) .bt-topic-entry-form-times,
+:where(:root[data-app-style="softTonal"]) .bt-topic-entry-form-symptom,
+:where(:root[data-app-style="softTonal"]) .bt-reports-list,
+:where(:root[data-app-style="softTonal"]) .bt-create-import-topic-screen-auto-end,
+:where(:root[data-app-style="softTonal"]) .bt-backup-list-item,
+:where(:root[data-app-style="softTonal"]) .bt-install-list {
+  border: none;
+  border-radius: 28px;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-phase-statistics--above-tabs {
+  border-radius: 28px 28px 0 0;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-calendar-bar--start {
+  left: 2px;
+  border-radius: 999px 0 0 999px;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-calendar-bar--end {
+  right: 2px;
+  border-radius: 0 999px 999px 0;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-calendar-bar--start.bt-cycle-calendar-bar--end {
+  border-radius: 999px;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-calendar-ovulation--start {
+  border-radius: 999px 0 0 999px;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-calendar-ovulation--end {
+  border-radius: 0 999px 999px 0;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-add-row {
+  gap: 0.25rem;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-add-button,
+:where(:root[data-app-style="softTonal"]) .bt-themed-back-button,
+:where(:root[data-app-style="softTonal"]) .bt-login-screen-option-button,
+:where(:root[data-app-style="softTonal"]) .bt-login-screen-back-button,
+:where(:root[data-app-style="softTonal"]) .bt-welcome-back-screen-other-ways-button,
+:where(:root[data-app-style="softTonal"]) .bt-passcode-creation-screen-back-button,
+:where(:root[data-app-style="softTonal"]) .bt-passcode-creation-screen-go-back-button,
+:where(:root[data-app-style="softTonal"]) .bt-delete-local-files-screen-back-button,
+:where(:root[data-app-style="softTonal"]) .bt-export-data-help-screen-close-button,
+:where(:root[data-app-style="softTonal"]) .bt-export-data-help-screen-action-button,
+:where(:root[data-app-style="softTonal"]) .bt-export-topic-template-screen-copy-button,
+:where(:root[data-app-style="softTonal"]) .bt-export-topic-template-screen-back-button,
+:where(:root[data-app-style="softTonal"]) .bt-import-encrypted-file-screen-action-button,
+:where(:root[data-app-style="softTonal"]) .bt-remove-topics-screen-back-button,
+:where(:root[data-app-style="softTonal"]) .bt-create-import-topic-screen-import-back-button,
+:where(:root[data-app-style="softTonal"]) .bt-create-import-topic-screen-review-parent-cancel-button,
+:where(:root[data-app-style="softTonal"]) .bt-create-import-topic-screen-review-parent-next-button,
+:where(:root[data-app-style="softTonal"]) .bt-create-import-topic-screen-review-detail-back-button,
+:where(:root[data-app-style="softTonal"]) .bt-create-import-topic-screen-review-detail-next-button {
+  border: none;
+  background: var(--color-surface-light);
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-add-button--spotting {
+  border-radius: 1.5rem 0.5rem 0.5rem 0.5rem;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-add-button--period {
+  border-radius: 0.5rem 0.5rem 0.5rem 1.5rem;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-add-button--flow {
+  --button-hover-tint: var(--color-accent-hover);
+  margin-right: 0.2rem;
+  border-radius: 0.5rem 2.4rem 2.4rem 0.5rem;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-entry-levels--flow {
+  gap: 0.25rem;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-entry-level-button--saves {
+  min-height: 4rem;
+  border-radius: 0.6rem;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-entry-level-button--saves:first-child {
+  border-radius: 2rem 0.6rem 0.6rem 2rem;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-entry-level-button--saves:last-child {
+  border-radius: 0.6rem 2rem 2rem 0.6rem;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-month-arrow,
+:where(:root[data-app-style="softTonal"]) .bt-view-menu-button {
+  border-radius: 1rem;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-home-widget {
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-home-widget--button {
+  box-shadow: var(--button-tint-layer);
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-home-widget-day-block {
+  border: none;
+  border-radius: 1rem;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-floating-menu-button {
+  border-radius: 20px;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-phase-statistics-group {
+  gap: 3px;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-phase-statistics-heading-row {
+  margin-bottom: 0.4rem;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-reports-row,
+:where(:root[data-app-style="softTonal"]) .bt-cycle-entries-row {
+  border: none;
+  border-radius: 6px;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-entries-row {
+  margin-bottom: -0.35rem;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-overview-card > .bt-cycle-entries-row:last-child {
+  margin-bottom: 0;
+  border-radius: 6px 6px 18px 18px;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-entries-row--period {
+  border-left: 5px solid var(--color-phase-menstrual);
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-cycle-entries-row--spotting {
+  border-left: 5px dotted var(--color-spotting);
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-phase-statistics-tab {
+  border-radius: 0 0 16px 16px;
+}
+
+:where(:root[data-app-style="softTonal"]) .bt-calendar-day-picker-month-title,
+:where(:root[data-app-style="softTonal"]) .bt-cycle-overview-day-title {
+  font-weight: 800;
+}

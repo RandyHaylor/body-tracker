@@ -1,5 +1,5 @@
 // "App settings", for the whole app: a link to the cycle's own settings, when it locks, the temperature
-// unit, the keyboard, signing in to Google again, and its colors. The choices are in
+// unit, the keyboard, signing in to Google again, its style and its colors. The choices are in
 // src/options/appOptions.json, those of the keyboard in src/secureInput/. Every tap is saved and used right away.
 //
 // Signature: renderAppOptionsScreen(rootElement, applicationState, eventCallbacks)
@@ -9,6 +9,7 @@
 
 import appOptions from '../../../options/appOptions.json' with { type: 'json' }
 import { checkWhetherLightModeIsSupported } from '../../../options/checkWhetherLightModeIsSupported.js'
+import { readShownAppStyle } from '../../../options/readShownAppStyle.js'
 import { createDefaultDeviceSpecificUserSettings } from '../../../persistence/createDefaultDeviceSpecificUserSettings.js'
 import { renderSecureKeyboardSwitches } from '../../../secureInput/renderSecureKeyboardSwitches.js'
 import { renderCustomColorPicker } from '../../widgets/customColorPicker/renderCustomColorPicker.js'
@@ -85,25 +86,34 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
   appendElement(reconnectSwitch, 'span', 'secure-keyboard-settings-knob')
   reconnectSwitch.addEventListener('click', () => eventCallbacks.onOptionChangeRequested({ googleDriveReconnectsAutomatically: !googleDriveReconnectsAutomatically }))
 
-  // Older browsers can only show the dark mode.
+  const shownStyle = readShownAppStyle(applicationState.deviceSpecificSettings)
+  // Older browsers can only show Basic, in the dark mode.
   if (checkWhetherLightModeIsSupported()) {
+    const styleChoices = appendCard('Style', 'How the whole app looks. Used on all devices with your data.')
+    for (const { id, name } of appOptions.appStyles) appendChoice(styleChoices, name, id === shownStyle.id, { appStyleId: id })
     const modeChoices = appendCard('Appearance', 'System looks the way your phone or computer is set.')
     for (const { id, name } of appOptions.colorMode.choices) appendChoice(modeChoices, name, id === colorMode, { colorMode: id })
   }
 
-  const paletteChoices = appendCard('Colors', 'Used on all devices with your data. Topics and cycle phases keep their own colors.')
+  const paletteChoices = appendCard('Colors', shownStyle.ownColors
+    ? shownStyle.name + ' has its own colors. Pick another style to choose the colors yourself.'
+    : 'Used on all devices with your data. Topics and cycle phases keep their own colors.')
   function appendPalette(paletteId, paletteName, { primary, secondary }, changedSettings) {
     const paletteButton = appendChoice(paletteChoices, paletteName, paletteId === colorPaletteId, changedSettings)
     paletteButton.classList.add('bt-app-options-palette')
     paletteButton.style.setProperty('--palette-primary', primary)
     paletteButton.style.setProperty('--palette-secondary', secondary)
   }
-  for (const onePalette of appOptions.colorPalettes) appendPalette(onePalette.id, onePalette.name, onePalette, { colorPaletteId: onePalette.id })
-  // The user's own colors start as the ones in use.
   const { primary: usedPrimary, secondary: usedSecondary } = appOptions.colorPalettes.find(({ id }) => id === colorPaletteId) || appOptions.colorPalettes[0]
   const ownColors = customColors || { primary: usedPrimary, secondary: usedSecondary }
-  appendPalette('custom', 'Custom', ownColors, { colorPaletteId: 'custom', customColors: ownColors })
-  if (colorPaletteId === 'custom') appendOwnColors()
+  if (!shownStyle.ownColors) appendAllPalettes()
+
+  function appendAllPalettes() {
+    for (const onePalette of appOptions.colorPalettes) appendPalette(onePalette.id, onePalette.name, onePalette, { colorPaletteId: onePalette.id })
+    // The user's own colors start as the ones in use.
+    appendPalette('custom', 'Custom', ownColors, { colorPaletteId: 'custom', customColors: ownColors })
+    if (colorPaletteId === 'custom') appendOwnColors()
+  }
 
   function appendOwnColors() {
     const ownColorsElement = appendElement(paletteChoices.parentElement, 'div', 'bt-app-options-own-colors')

@@ -1,9 +1,9 @@
 {
- "version": "51b417bb3cfa",
+ "version": "ee1e7c5b7a4d",
  "files": [
   [
    "./",
-   "bFw8bgih+Ke7SVf8Ba4jrJPIRnMpfn6eqftLQRIr04o="
+   "aZjR2rsExfO0HmUbTADovD8Lh7tigUgh3slfnBymyEA="
   ],
   [
    "./manifest.json",
@@ -991,11 +991,11 @@
   ],
   [
    "./src/options/appOptions.json",
-   "piJBoBRw10DlIt3VmeVhDzJkduj2JxWOyM/vZi5G2EM="
+   "jrat2b+ZXc5AChgLiRWjTHGPzFCIDrQTatkUwNTy3oE="
   ],
   [
    "./src/options/applyAppearance.js",
-   "DluEr6BUQ3ECo/N6cJeSf8fsKtk1S9Yy8IiRN/O0lh8="
+   "fULMc1v/5+Akbz0t68wHdhE+Vd0sGw5Ipx58wKB+za8="
   ],
   [
    "./src/options/buildAccentColors.js",
@@ -1011,11 +1011,15 @@
   ],
   [
    "./src/options/readAppSettings.js",
-   "wG8usrmgF+0weH8zfp+v7Tgl6McsqHuuO1LRdPHXnwo="
+   "dDYjuslpa3nfnAn6mx3kzkmxuTa3H86mYuu6u82bCyQ="
   ],
   [
    "./src/options/readLockTimeoutMs.js",
    "mTUWouG66x+KPOGf9dYFwjLLvQBbwStloBT9VmkoZng="
+  ],
+  [
+   "./src/options/readShownAppStyle.js",
+   "ueLmuO2iffOm+ET2E1LulM3QltsP19BNI/Kq2EkJRhA="
   ],
   [
    "./src/options/readShownColorMode.js",
@@ -1063,7 +1067,7 @@
   ],
   [
    "./src/persistence/createDefaultDeviceSpecificUserSettings.js",
-   "UDQsJKOm6Ia0FaBHANO34QhZwDyjrxt207tPPmPzfxY="
+   "xmwqfNVRIXsHNtXc7AphclgwEGp0cLajwrbdR57CHj0="
   ],
   [
    "./src/persistence/createEncryptedUserDataFile.js",
@@ -1183,7 +1187,7 @@
   ],
   [
    "./src/policy/menstrualCycle.policy.json",
-   "KTdKa9sWLRMgAnSHrlRt19BL2tEudZRpuROQGyY6+WY="
+   "JJtHU5WDvDIsw+Qydgqjfk/O7TPwmYOIUt8VPxvPngE="
   ],
   [
    "./src/policy/menstrualCycleSetup.questions.json",
@@ -1446,6 +1450,30 @@
    "llCvsbCnpBjlLGGdWLCYYjKy5zhz3mtnNCybvW3k1/M="
   ],
   [
+   "./src/styles/appStyles/boldBlocks.css",
+   "z6bQ/eqwRWXruUEQIbnJrhv3oJmmzrV+6bduMSyflzA="
+  ],
+  [
+   "./src/styles/appStyles/glass.css",
+   "uyktCRik1OAJpt2qxdmmnMttIOVWg6ox6UhSN59UDdY="
+  ],
+  [
+   "./src/styles/appStyles/quietInk.css",
+   "BZJP/ZUuXIIeMQmXg8HoQ5Q6O+AbshpJjp9uqv0sirk="
+  ],
+  [
+   "./src/styles/appStyles/shared.css",
+   "e6nZ7q3+khbeJwoojeVFaMcl268EcFWmrY01mRmqwms="
+  ],
+  [
+   "./src/styles/appStyles/softTonal.css",
+   "YwYpQHYi+Xc7aXeqVdqdj9sweAK4tcBsY/YWIbua2z8="
+  ],
+  [
+   "./src/styles/appStyles/warmClay.css",
+   "TBMFFPbgfyw9mbAhNE+wqraKgXwfr7XTMFkR8tPOmZg="
+  ],
+  [
    "./src/styles/main.css",
    "HmMVpB/STuBwmPYShMbq2ORIyjSdrqQPzRxqKP1bbFU="
   ],
@@ -1679,7 +1707,7 @@
   ],
   [
    "./src/ui/views/appOptionsScreen/renderAppOptionsScreen.js",
-   "+3PK5e58vwHWoAacW5Pkigs635A7YJ28hVbL272cZYI="
+   "d1DR6mRe9s2ej8hpTU6okivL/8rZSHqHU+CCXRKodrI="
   ],
   [
    "./src/ui/views/backupsScreen/backupsScreen.css",
@@ -1815,7 +1843,7 @@
   ],
   [
    "./src/ui/views/cycleSettingsScreen/renderCycleSettingsScreen.js",
-   "c/m+jtbqEZq3Uep91W2QGbOKFAtzVsE8DhmGiNf/zLA="
+   "tUf/E6d/GukOLQuoV1JPP+dZ9CkqTZ13ygVD+JDE5WE="
   ],
   [
    "./src/ui/views/cycleSettingsScreen/renderWordSwapsCard.js",
@@ -2283,7 +2311,7 @@
   ],
   [
    "./src/ui/widgets/phaseStatistics/renderPhaseStatistics.js",
-   "UBEi85aT8TIwBFurtlBm4FowLeqR06wRQAkPd110nDI="
+   "wIC9vt85Z4k345TeAjOWUNz3590o0+JvvkfvY0otAlw="
   ],
   [
    "./src/ui/widgets/protectedFileForm/renderProtectedFileForm.js",

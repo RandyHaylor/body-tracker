@@ -23,6 +23,7 @@ import { summarizeSymptomsByPhase } from '../../../cycles/summarizeSymptomsByPha
 import { describeAverage } from '../../formatting/describeAverage.js'
 
 const NOTHING_REPEATED_TEXT = 'Nothing has repeated in this phase yet.'
+const NOTHING_LOGGED_TEXT = 'Nothing was logged in this phase in a finished cycle.'
 
 // The name is left out if it only repeats the symptom's.
 function listAverageTexts({ symptomName, averages }) {
@@ -33,7 +34,7 @@ function describeHowOften({ timesLogged, usualChoice, ...oneSymptom }) {
   return [
     timesLogged + (timesLogged === 1 ? ' time' : ' times'),
     ...listAverageTexts(oneSymptom),
-    ...(usualChoice === null ? [] : ['usually ' + usualChoice])
+    ...(usualChoice === null ? [] : [(timesLogged === 1 ? '' : 'usually ') + usualChoice])
   ].join(' · ')
 }
 
@@ -85,7 +86,7 @@ export function renderPhaseStatistics(parentElement, applicationState, eventCall
     const shownSymptoms = symptoms.filter(isFromSource)
     const shownAverages = symptomsWithOnlyAverage.filter(isFromSource)
     for (const oneSymptom of shownSymptoms) {
-      appendRow(groupElement, oneSymptom.symptomName, 'in ' + oneSymptom.cyclesWithSymptom + ' of ' + oneSymptom.cycleCount + ' cycles',
+      appendRow(groupElement, oneSymptom.symptomName, 'in ' + oneSymptom.cyclesWithSymptom + ' of ' + oneSymptom.cycleCount + (oneSymptom.cycleCount === 1 ? ' cycle' : ' cycles'),
         describeHowOften(oneSymptom), describeDays(oneSymptom, shownPhaseType))
     }
     for (const oneSymptom of shownAverages) appendRow(groupElement, oneSymptom.symptomName, '', listAverageTexts(oneSymptom).join(' · '))
@@ -96,7 +97,7 @@ export function renderPhaseStatistics(parentElement, applicationState, eventCall
         'average ' + averageValue + '\u00a0°' + temperatureUnit)
     }
     if (shownSymptoms.length + shownAverages.length === 0 && !averageTemperature) {
-      appendElement(groupElement, 'p', 'bt-cycle-overview-note', (sourceType === 'topic' && emptyTopicsText) || NOTHING_REPEATED_TEXT)
+      appendElement(groupElement, 'p', 'bt-cycle-overview-note', (sourceType === 'topic' && emptyTopicsText) || (minimumCycles === 1 ? NOTHING_LOGGED_TEXT : NOTHING_REPEATED_TEXT))
     }
   }
 
@@ -140,8 +141,8 @@ export function renderPhaseStatistics(parentElement, applicationState, eventCall
     if (showsTopics) appendGroup('topic', 'Topics')
 
     const countNote = appendElement(statisticsCard, 'p', 'bt-cycle-overview-note',
-      'From ' + countedCycleCount + (countedCycleCount === 1 ? ' finished cycle' : ' finished cycles') + '. Averages show from the first cycle on, how often something happens from '
-        + minimumCycles + ' cycles on. Phases are estimated from the days you marked.')
+      'From ' + countedCycleCount + (countedCycleCount === 1 ? ' finished cycle' : ' finished cycles') + '. ' + (minimumCycles === 1
+        ? '' : 'Averages show from the first cycle on, how often something happens from ' + minimumCycles + ' cycles on. ') + 'Phases are estimated from the days you marked.')
     eventCallbacks.appendSourceNumber(countNote, 'phases')
   }
   rerenderStatistics()

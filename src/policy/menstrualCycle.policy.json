@@ -124,12 +124,12 @@
     },
     {
       "id": "menstrual.phaseSummary.minimumCyclesWithSymptom",
-      "version": 2,
+      "version": 3,
       "status": "user-decision",
-      "description": "A symptom is shown for a phase only after it fell in that phase in at least this many cycles, unless the user picks another of the choices. Decided 2026-12; choices added 2026-12-27.",
+      "description": "A symptom is shown for a phase only after it fell in that phase in at least this many cycles, unless the user picks another of the choices. Decided 2026-12; choices added 2026-12-27; from 1, which is the default, since 2026-12-30.",
       "values": {
-        "count": 2,
-        "choices": [2, 3, 4, 5, 6]
+        "count": 1,
+        "choices": [1, 2, 3, 4, 5, 6]
       },
       "referenceIds": []
     }

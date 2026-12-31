@@ -1,5 +1,5 @@
 // The app settings that belong to the data and travel with it to the user's other
-// devices: temperature unit, light or dark, and colors. All other settings stay on
+// devices: temperature unit, style, light or dark, and colors. All other settings stay on
 // each device.
 //   maybeSettings: any object; for example the settings in the user data, or a change
 //                  made in "App settings"
@@ -13,6 +13,7 @@ const checkWhetherIsColor = (value) => typeof value === 'string' && HEX_COLOR_PA
 
 const VALUE_CHECKS = {
   temperatureUnit: (value) => appOptions.temperatureUnit.choices.includes(value),
+  appStyleId: (value) => appOptions.appStyles.some(({ id }) => id === value),
   colorMode: (value) => appOptions.colorMode.choices.some(({ id }) => id === value),
   colorPaletteId: (value) => value === 'custom' || appOptions.colorPalettes.some(({ id }) => id === value),
   customColors: (value) => checkWhetherIsColor(value?.primary) && checkWhetherIsColor(value?.secondary)

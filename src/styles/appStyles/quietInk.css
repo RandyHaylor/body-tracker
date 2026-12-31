@@ -1,0 +1,309 @@
+/* Near black and white, with serif headings from the device. A phase is a thin line under
+   its dates; only period days are filled. Outlines are ink, not the secondary color.
+   Only with data-app-style="quietInk" on the page: see applyAppearance.js. :where() adds no
+   weight, so what a screen says about its own states still counts. */
+
+:root[data-app-style="quietInk"] {
+  --button-shading: 0 0 transparent;
+  --color-background: light-dark(#fbfaf7, #0f0f10);
+  --color-surface: light-dark(#fbfaf7, #0f0f10);
+  --color-surface-raised: transparent;
+  --color-surface-light: light-dark(#eeece6, #232325);
+  --color-line: light-dark(#d9d6cd, #333336);
+  --color-text: light-dark(#17161a, #f3f1ec);
+  --color-text-muted: light-dark(#55524e, #a9a69f);
+  --color-outline: light-dark(#17161a, #f3f1ec) !important;
+  --color-phase-menstrual: light-dark(#b23a3a, #c24744);
+  --color-phase-menstrual-faint: light-dark(#e2a09c, #8a4442);
+  --color-phase-follicular-faint: light-dark(#86b8a9, #457d6e);
+  --color-phase-luteal-faint: light-dark(#a4abd6, #59639c);
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-calendar-day-picker-month-title,
+:where(:root[data-app-style="quietInk"]) .bt-cycle-overview-day-title,
+:where(:root[data-app-style="quietInk"]) .bt-cycle-entry-panel-title,
+:where(:root[data-app-style="quietInk"]) .bt-cycle-entry-panel-question,
+:where(:root[data-app-style="quietInk"]) .bt-phase-statistics-heading,
+:where(:root[data-app-style="quietInk"]) .bt-cycle-home-widget-wordmark,
+:where(:root[data-app-style="quietInk"]) .bt-cycle-add-button--flow,
+:where(:root[data-app-style="quietInk"]) .bt-home-screen-topic-bubble-item .bt-bouncing-bubble-greeting-text {
+  font-family: Palatino, 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  font-weight: 400;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-calendar-day-picker-month-title {
+  font-size: 1.55rem;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-overview-day-title,
+:where(:root[data-app-style="quietInk"]) .bt-cycle-entry-panel-title,
+:where(:root[data-app-style="quietInk"]) .bt-cycle-entry-panel-question {
+  font-size: 1.25rem;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-phase-statistics-heading {
+  color: var(--color-text);
+  font-size: 1.1rem;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar {
+  padding-inline: 0.1rem;
+  border-radius: 0;
+  background: none;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-month-arrow {
+  background: none;
+  font-size: 1.5rem;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-day .bt-cycle-calendar-bar--estimated {
+  inset: auto 0 0.1rem;
+  height: 3px;
+  border-radius: 0;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-day .bt-cycle-calendar-bar--estimated.bt-cycle-calendar-bar--start {
+  left: 6px;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-day .bt-cycle-calendar-bar--estimated.bt-cycle-calendar-bar--end {
+  right: 6px;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-day .bt-cycle-calendar-bar--logged {
+  inset: calc(50% - 1.05rem) auto auto calc(50% - 1.05rem);
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-ovulation {
+  inset: auto 0 -0.12rem;
+  height: 3px;
+  border: none;
+  border-top: 3px dotted var(--color-ovulation);
+  border-radius: 0;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-ovulation--start {
+  left: 6px;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-ovulation--end {
+  right: 6px;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-day--spotting .bt-cycle-calendar-tile {
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 2.5px dotted var(--color-spotting);
+  border-radius: 50%;
+  background: none;
+  text-shadow: none;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-tile {
+  height: 2.1rem;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-day--has-entries .bt-cycle-calendar-tile::after {
+  bottom: 0.16rem;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-legend-swatch.bt-cycle-calendar-bar--estimated {
+  height: 3px;
+  border-radius: 0;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-legend-swatch.bt-cycle-calendar-bar--logged {
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-inline: 0.125rem;
+  border-radius: 50%;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-legend-swatch--ovulation {
+  height: 3px;
+  border: none;
+  border-top: 3px dotted var(--color-ovulation);
+  border-radius: 0;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-calendar-legend-swatch--spotting {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-inline: 0.1rem;
+  border: 2px dotted var(--color-spotting);
+  border-radius: 50%;
+  background: none;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-entry-panel {
+  padding: 0.9rem 0.1rem;
+  border: none;
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
+  background: none;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-add-button,
+:where(:root[data-app-style="quietInk"]) .bt-themed-back-button,
+:where(:root[data-app-style="quietInk"]) .bt-login-screen-option-button,
+:where(:root[data-app-style="quietInk"]) .bt-login-screen-back-button,
+:where(:root[data-app-style="quietInk"]) .bt-welcome-back-screen-other-ways-button,
+:where(:root[data-app-style="quietInk"]) .bt-passcode-creation-screen-back-button,
+:where(:root[data-app-style="quietInk"]) .bt-passcode-creation-screen-go-back-button,
+:where(:root[data-app-style="quietInk"]) .bt-delete-local-files-screen-back-button,
+:where(:root[data-app-style="quietInk"]) .bt-export-data-help-screen-close-button,
+:where(:root[data-app-style="quietInk"]) .bt-export-data-help-screen-action-button,
+:where(:root[data-app-style="quietInk"]) .bt-export-topic-template-screen-copy-button,
+:where(:root[data-app-style="quietInk"]) .bt-export-topic-template-screen-back-button,
+:where(:root[data-app-style="quietInk"]) .bt-import-encrypted-file-screen-action-button,
+:where(:root[data-app-style="quietInk"]) .bt-remove-topics-screen-back-button,
+:where(:root[data-app-style="quietInk"]) .bt-create-import-topic-screen-import-back-button,
+:where(:root[data-app-style="quietInk"]) .bt-create-import-topic-screen-review-parent-cancel-button,
+:where(:root[data-app-style="quietInk"]) .bt-create-import-topic-screen-review-parent-next-button,
+:where(:root[data-app-style="quietInk"]) .bt-create-import-topic-screen-review-detail-back-button,
+:where(:root[data-app-style="quietInk"]) .bt-create-import-topic-screen-review-detail-next-button {
+  border: 1px solid var(--color-outline);
+  background: none;
+  font-weight: 500;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-add-button--flow {
+  --button-hover-tint: var(--color-text-muted);
+  border: none;
+  background: var(--color-text);
+  color: var(--color-background);
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-entry-level-button--saves {
+  --button-hover-tint: var(--color-text-muted);
+  background: var(--color-text);
+  color: var(--color-background);
+  font-weight: 500;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-view-menu-button {
+  border: 1px solid var(--color-line);
+  background: none;
+  font-weight: 500;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-view-menu-list,
+:where(:root[data-app-style="quietInk"]) .bt-guided-tour-tip,
+:where(:root[data-app-style="quietInk"]) .bt-guided-tour-arrow {
+  background: var(--color-surface);
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-overview-card {
+  padding: 0.9rem 0.5rem 0.2rem;
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
+  background: none;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-entries-list {
+  gap: 0.9rem;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-entries-row {
+  border: none;
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-entries-row--period {
+  border-left: 3px solid var(--color-phase-menstrual);
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-entries-row--spotting {
+  border-left: 3px dotted var(--color-spotting);
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-overview-item-title {
+  font-weight: 500;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-reports-row {
+  padding-inline: 0;
+  border-top: 1px solid var(--color-line);
+  border-radius: 0;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-phase-statistics--above-tabs {
+  border-top: none;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-phase-statistics-tab {
+  border: none;
+  border-top: 3px solid var(--color-line);
+  border-radius: 0;
+  background: none;
+  font-weight: 500;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-phase-statistics-tab[aria-selected="true"] {
+  height: 2.5rem;
+  border-top-color: var(--phase-color, var(--color-text));
+  background: none;
+  font-weight: 700;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-app-options-card,
+:where(:root[data-app-style="quietInk"]) .bt-cycle-settings-card,
+:where(:root[data-app-style="quietInk"]) .bt-cycle-setup-answer-card,
+:where(:root[data-app-style="quietInk"]) .bt-cycle-symptom-entry-card,
+:where(:root[data-app-style="quietInk"]) .bt-topic-entry-form-times,
+:where(:root[data-app-style="quietInk"]) .bt-topic-entry-form-symptom,
+:where(:root[data-app-style="quietInk"]) .bt-reports-list,
+:where(:root[data-app-style="quietInk"]) .bt-create-import-topic-screen-auto-end,
+:where(:root[data-app-style="quietInk"]) .bt-backup-list-item,
+:where(:root[data-app-style="quietInk"]) .bt-install-list {
+  border-radius: 0;
+  border-width: 1px 0;
+  border-style: solid;
+  border-color: var(--color-line);
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-home-widget {
+  padding-inline: 0;
+  border: none;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-home-widget--button {
+  box-shadow: var(--button-tint-layer);
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-cycle-home-widget-day-block {
+  border: none;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-floating-menu-button {
+  --button-hover-tint: var(--color-text-muted);
+  --color-on-accent: var(--color-background);
+  background: var(--color-text);
+  box-shadow: none;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-home-screen-topic-bubble-item .bt-bouncing-bubble-surface {
+  background: light-dark(#ffffff, #18181a);
+  box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--bubble-color-hex) 75%, var(--color-ink));
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-home-screen-topic-bubble-item .bt-bouncing-bubble-greeting-text {
+  color: var(--color-text);
+  text-shadow: none;
+}
+
+:where(:root[data-app-style="quietInk"]) .bt-home-screen-add-button {
+  border: 1px dashed var(--color-text-muted);
+}
