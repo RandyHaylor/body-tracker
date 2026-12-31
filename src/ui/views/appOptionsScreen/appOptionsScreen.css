@@ -16,6 +16,13 @@
   font-size: 1.3rem;
 }
 
+.bt-app-options-version {
+  margin: -0.8rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
 .bt-app-options-card {
   display: grid;
   gap: 0.5rem;
@@ -133,3 +140,5 @@
   border-radius: 50%;
   background: var(--own-color);
 }
+
+.bt-app-options-update-button:disabled { opacity: 0.5; cursor: default; }

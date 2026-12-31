@@ -1,17 +1,13 @@
 // Renders the first-launch landing screen. Mirrors v1's IntroScreen.vue:
 // shows the "Body Tracker" title and a single "Get Tracking" BouncingBubble
-// affordance that funnels the user into the existing-user login path. In a
-// browser it also says "(use on web)", in the installed app it does not.
+// affordance that funnels the user into the existing-user login path.
 //
 // New users start there too, with "New Local User".
 
-import { detectStandaloneDisplayMode } from '../../../pwa/detectStandaloneDisplayMode.js'
 import { renderBouncingBubble } from '../../widgets/bouncingBubble/renderBouncingBubble.js'
-import { renderInstallPromptButton } from '../../widgets/installPromptButton/renderInstallPromptButton.js'
 
 const SCREEN_TITLE_TEXT = 'Body Tracker'
 const GET_TRACKING_GREETING_TEXT = 'Get Tracking'
-const NOT_INSTALLED_TEXT = '(use on web)'
 const GET_TRACKING_BUBBLE_SIZE_PX = 160
 const GET_TRACKING_BUBBLE_COLOR = 'var(--color-accent)'
 
@@ -41,7 +37,6 @@ export function renderIntroScreen(rootElement, applicationState, eventCallbacks)
     getTrackingBubbleHost,
     {
       greetingText: GET_TRACKING_GREETING_TEXT,
-      smallText: detectStandaloneDisplayMode() ? undefined : NOT_INSTALLED_TEXT,
       useCompactLayout: true,
       bubbleSizePx: GET_TRACKING_BUBBLE_SIZE_PX,
       bubbleColorHex: GET_TRACKING_BUBBLE_COLOR
@@ -55,22 +50,9 @@ export function renderIntroScreen(rootElement, applicationState, eventCallbacks)
     }
   )
 
-  const installPromptButtonHost = ownerDocument.createElement('div')
-  installPromptButtonHost.className = 'bt-intro-screen-install-prompt-button-host'
-  screenContainer.appendChild(installPromptButtonHost)
-
-  const cleanupInstallPromptButton = renderInstallPromptButton(
-    installPromptButtonHost,
-    { isOnSplashScreen: true },
-    {}
-  )
-
   return function cleanupIntroScreen() {
     if (typeof cleanupGetTrackingBubble === 'function') {
       cleanupGetTrackingBubble()
-    }
-    if (typeof cleanupInstallPromptButton === 'function') {
-      cleanupInstallPromptButton()
     }
     rootElement.classList.remove('bt-intro-screen-shell')
     rootElement.replaceChildren()

@@ -6,15 +6,25 @@
 //   applicationState: { deviceSpecificSettings|null, hasCycle: a cycle is set up,
 //                       scrollPosition?: where the screen was before a change }
 //   eventCallbacks:   { onOptionChangeRequested(changedSettings, readScrollPosition): shows the
-//                       screen anew, onCycleSettingsRequested(), onBackRequested() }
+//                       screen anew, onCycleSettingsRequested(), onBackRequested(),
+//                     onUpdateCheckRequested(): Promise, see offerAppUpdateWhenAvailable.js }
 // Returns a cleanup function.
 
 import appOptions from '../../../options/appOptions.json' with { type: 'json' }
+import appVersion from '../../../options/appVersion.json' with { type: 'json' }
 import { checkWhetherLightModeIsSupported } from '../../../options/checkWhetherLightModeIsSupported.js'
 import { readShownAppStyle } from '../../../options/readShownAppStyle.js'
 import { createDefaultDeviceSpecificUserSettings } from '../../../persistence/createDefaultDeviceSpecificUserSettings.js'
 import { renderSecureKeyboardSwitches } from '../../../secureInput/renderSecureKeyboardSwitches.js'
+import { appendHelpLinks } from '../../widgets/helpLinks/appendHelpLinks.js'
 import { renderCustomColorPicker } from '../../widgets/customColorPicker/renderCustomColorPicker.js'
+
+const UPDATE_RESULT_TEXTS = {
+  offered: () => '',
+  latest: () => 'You have the latest version, ' + appVersion.number + '.',
+  noConnection: () => 'It could not be checked. Is there an internet connection?',
+  notReady: () => 'It can\'t be checked yet. Close the app, open it again and try once more.'
+}
 
 const OWN_COLOR_ROLES = [
   ['primary', 'Primary', 'Main buttons, what is selected, and the keyboard.'],
@@ -61,6 +71,7 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
 
   const contentElement = appendElement(rootElement, 'div', 'bt-app-options-content bt-scrolling-content')
   appendElement(contentElement, 'h2', 'bt-app-options-title', 'App settings')
+  appendElement(contentElement, 'p', 'bt-app-options-version', 'Version ' + appVersion.number)
 
   if (applicationState.hasCycle) {
     const cycleButton = appendElement(contentElement, 'button', 'bt-app-options-card bt-app-options-link')
@@ -142,6 +153,20 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
       onCancelled() { removeColorPicker() }
     })
   }
+
+  const aboutCard = appendElement(contentElement, 'section', 'bt-app-options-card')
+  appendElement(aboutCard, 'h3', 'bt-app-options-card-title', 'About Body Tracker')
+  const updateButton = appendElement(aboutCard, 'button', 'bt-app-options-choice bt-app-options-update-button', 'Check for update')
+  const updateStatus = appendElement(aboutCard, 'p', 'bt-app-options-note')
+  updateStatus.setAttribute('role', 'status')
+  updateButton.addEventListener('click', async function checkForUpdate() {
+    updateButton.disabled = true
+    updateStatus.textContent = 'Checking…'
+    const answer = await eventCallbacks.onUpdateCheckRequested()
+    updateStatus.textContent = UPDATE_RESULT_TEXTS[answer.result](answer)
+    updateButton.disabled = false
+  })
+  appendHelpLinks(aboutCard)
 
   const actionBarElement = appendElement(rootElement, 'div', 'bt-fixed-bottom-action-bar')
   appendElement(actionBarElement, 'button', 'bt-themed-back-button', 'Back').addEventListener('click', () => eventCallbacks.onBackRequested())

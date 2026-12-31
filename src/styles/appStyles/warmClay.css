@@ -39,8 +39,7 @@
 :where(:root[data-app-style="warmClay"]) .bt-topic-entry-form-symptom,
 :where(:root[data-app-style="warmClay"]) .bt-reports-list,
 :where(:root[data-app-style="warmClay"]) .bt-create-import-topic-screen-auto-end,
-:where(:root[data-app-style="warmClay"]) .bt-backup-list-item,
-:where(:root[data-app-style="warmClay"]) .bt-install-list {
+:where(:root[data-app-style="warmClay"]) .bt-backup-list-item {
   border: none;
   border-radius: 30px;
   background: var(--color-surface);
@@ -127,7 +126,6 @@
 
 :where(:root[data-app-style="warmClay"]) .bt-cycle-entry-level-button--saves {
   --button-hover-tint: color-mix(in srgb, var(--color-shade) 12%, transparent);
-  min-height: 4rem;
   background: var(--color-phase-menstrual);
   color: var(--color-on-phase);
 }

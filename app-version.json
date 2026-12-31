@@ -1,9 +1,9 @@
 {
- "version": "1ec4083fa08d",
+ "version": "5c5c34ab332d",
  "files": [
   [
    "./",
-   "bhxiBGt/a1HUZg3Jk8Wh0gM4AZXhgAjvo3QVD5EKB+k="
+   "pLtvo9Zpwdr4ZuB/Ip6lHBbXfspHtWB0vPP9kbHId0E="
   ],
   [
    "./manifest.json",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "rtqNFxLM2WHrSkvfWbJZ0LT3RH1lUmvlFpOm9dUge+4="
+   "QvPQvW1liZgyVk+0tWXorB1JFIHCLktRSA+BLBhWmTI="
   ],
   [
    "./src/app/askAboutDriveData.js",
@@ -742,6 +742,30 @@
    "9DCBfvflXdglr7awdlhSUcnTuj6wfyzyFjq468g2AD0="
   ],
   [
+   "./src/install/currentBrowser.json",
+   "mIj7rzLhf3HLzAj8Mytz23NSrq/hCXR/VnZe/NHUk2Y="
+  ],
+  [
+   "./src/install/findInstallGuide.js",
+   "dgQgykRB91bXIRF7ojLvIQeGdMdo3Oa945GJ32hTyDg="
+  ],
+  [
+   "./src/install/installPageTexts.js",
+   "9Rr3xALMp924Fzdp6at/0eZOta8HLHLRuil3SfQ9MI0="
+  ],
+  [
+   "./src/install/needsCurrentBrowser.js",
+   "liVaFzMrOTeRB/Z/tsh3NZeCuT++ht7xC/b8GOTvbCE="
+  ],
+  [
+   "./src/install/startAppIfInstalled.js",
+   "qSvtrUsFOfDm4U3AFqvNl4jKse/AiOK+1GcQC5MnP+0="
+  ],
+  [
+   "./src/install/startAppOrInstallPage.js",
+   "E2a459j6v9J79z0fG+21pCjyf7k1PGCMoKmzSyI+iwQ="
+  ],
+  [
    "./src/jsonSchema/validateValueAgainstJsonSchemaSubset.js",
    "puhSOvhp0lZoWBW+Z1XeTDD1Xrus4Fw+9F0cP63SGb4="
   ],
@@ -994,6 +1018,10 @@
    "jrat2b+ZXc5AChgLiRWjTHGPzFCIDrQTatkUwNTy3oE="
   ],
   [
+   "./src/options/appVersion.json",
+   "Ob/53tbmJnKxKsCu1hnU46KHYbHSFgjhhmfIJCyIq40="
+  ],
+  [
    "./src/options/applyAppearance.js",
    "fULMc1v/5+Akbz0t68wHdhE+Vd0sGw5Ipx58wKB+za8="
   ],
@@ -1210,16 +1238,12 @@
    "wqD4OtcWJ0tlzbMKRIToR9/odif/yLOgMjStuUMkPJo="
   ],
   [
-   "./src/pwa/detectIosSafariRequiringManualInstallHint.js",
-   "LlJy2IewAJ+D/4/5M+bTbDOV2ey8lmzBcX+0dbEYWBw="
-  ],
-  [
    "./src/pwa/detectStandaloneDisplayMode.js",
    "p0hXrGzCkEeDcwFrMf5/Zm6p05pABEAQmWmyLKUSG08="
   ],
   [
    "./src/pwa/offerAppUpdateWhenAvailable.js",
-   "LrD2p0Q2oRJVSPttlx01WWUo2qyLXhtP4CKTOZO+Z5k="
+   "mcm5ZGmQ2WxqE5C6+kt8cgukEfZbfIbEboXJp39T4l4="
   ],
   [
    "./src/pwa/registerServiceWorkerOnWindowLoad.js",
@@ -1459,15 +1483,15 @@
   ],
   [
    "./src/styles/appStyles/boldBlocks.css",
-   "z6bQ/eqwRWXruUEQIbnJrhv3oJmmzrV+6bduMSyflzA="
+   "LrVIdN/tOovGcN7HMN9tb36f9UIIfZ/4Go9HPSG/GRY="
   ],
   [
    "./src/styles/appStyles/glass.css",
-   "uyktCRik1OAJpt2qxdmmnMttIOVWg6ox6UhSN59UDdY="
+   "T7viHfbWvLmkWAphsA/P9A6VOd0kxDqQT2jyk1JDHSY="
   ],
   [
    "./src/styles/appStyles/quietInk.css",
-   "BZJP/ZUuXIIeMQmXg8HoQ5Q6O+AbshpJjp9uqv0sirk="
+   "+G3qMLFhQ9T2ffic8UwOdW2v/kcL4MBBwRYLsuW4scI="
   ],
   [
    "./src/styles/appStyles/shared.css",
@@ -1475,11 +1499,11 @@
   ],
   [
    "./src/styles/appStyles/softTonal.css",
-   "YwYpQHYi+Xc7aXeqVdqdj9sweAK4tcBsY/YWIbua2z8="
+   "PtpBLHeUEY638TBIwVNW79JMYSGQiT2hlMkJISXOMoM="
   ],
   [
    "./src/styles/appStyles/warmClay.css",
-   "TBMFFPbgfyw9mbAhNE+wqraKgXwfr7XTMFkR8tPOmZg="
+   "AiUDi7tZbpB0cqK7MvuNckQuYnyhk3QqDCb9mTyrT7s="
   ],
   [
    "./src/styles/main.css",
@@ -1703,19 +1727,19 @@
   ],
   [
    "./src/ui/views/appMenuScreen/appMenuScreen.css",
-   "z5CVcGuLOUuP29YoIEv5PAqys1MWe78fI7AR2MJ2CkY="
+   "Sv2GNbmkcyUv5b+tuoxTJy+nKy+biwMOj/16akP83AM="
   ],
   [
    "./src/ui/views/appMenuScreen/renderAppMenuScreen.js",
-   "q/3Mtoa0V+bzrfM1tMFH7VWgmiABO22cBPnpfkkDAms="
+   "8WfbBVuW0/HxaEliopLefauhwJ7JweoqWokWJw3NYSE="
   ],
   [
    "./src/ui/views/appOptionsScreen/appOptionsScreen.css",
-   "N+hsUqjusZ9q53C6pNHsTFP83y8FoOHFkoYZdWV2ndk="
+   "URfBA2toRVtmc0QjXOfhzr8rgiyphLcT8hPO58Su7Ew="
   ],
   [
    "./src/ui/views/appOptionsScreen/renderAppOptionsScreen.js",
-   "5TUFTb4qPowDxSHDtF20y9Qnnu2zNO0aRG6nwQKRtR8="
+   "/M9/K7E3QtrIRPVgfc/NoG5IzL7sVVvIPb+ik7VqcRY="
   ],
   [
    "./src/ui/views/backupsScreen/backupsScreen.css",
@@ -1783,7 +1807,7 @@
   ],
   [
    "./src/ui/views/cycleOverviewScreen/cycleOverviewScreen.css",
-   "74o0sgJHHY9EiOd+Hw4jHch5oiFvfqDaQfabNgOzBFs="
+   "6gQh0BJVUObVoUokPhG+dh3+UWl/d/o+YICNbyAgyfI="
   ],
   [
    "./src/ui/views/cycleOverviewScreen/describeCycleToday.js",
@@ -1946,12 +1970,20 @@
    "yXaAJpvjQXz3Tr7U3UnHji++zaYRfUC2ZGgEvRUd8lY="
   ],
   [
+   "./src/ui/views/installScreen/installScreen.css",
+   "NHzPuEuZH1rNPlRMETf4EBT3EpeXX51REld/gpDpHas="
+  ],
+  [
+   "./src/ui/views/installScreen/renderInstallScreen.js",
+   "033UoIAFyMR5i0TBp7zfRyAV2pMasV/P1a2nSr7ZX68="
+  ],
+  [
    "./src/ui/views/introScreen/introScreen.css",
-   "QH372xqbJsCFQEty9M/xRiUvUq7t0WBrf4NlQW4WuBA="
+   "3K930f2AWhtjXmWehfvsj9kdJZN4X9Rzc8/8YjgY2eY="
   ],
   [
    "./src/ui/views/introScreen/renderIntroScreen.js",
-   "uQGSUKLouUKLUiD4IeiZENCQyGr6q9esrU4nwFRdq3g="
+   "uZJwktHlLiEbXsl2/Dsx/qUSJsCZD128pPnTDsgjd3I="
   ],
   [
    "./src/ui/views/lockScreen/lockScreen.css",
@@ -2091,11 +2123,11 @@
   ],
   [
    "./src/ui/widgets/bouncingBubble/bouncingBubble.css",
-   "I+tDd5T5FAF/kYeow8TZoYZ0aeK+J43TqglFcToSzek="
+   "MvAZzy09fljk4dM3LDMVmAlrf3noduKDX8Fp3lazBpc="
   ],
   [
    "./src/ui/widgets/bouncingBubble/renderBouncingBubble.js",
-   "rNTqforex/91ngb9DXO7//gfVY9ine9Sm2pjYG6p4oE="
+   "BeriyAozCOsgsF+25hNcbClH4hOa5VvKkHH1tAAS2Bs="
   ],
   [
    "./src/ui/widgets/calendarDayPicker/calendarDayPicker.css",
@@ -2258,6 +2290,14 @@
    "dt+cDUzc8XeD1XvzD70Oc7jhI9yxTk4b0EqynST+ZgA="
   ],
   [
+   "./src/ui/widgets/helpLinks/appendHelpLinks.js",
+   "FXJjvIJCkeOrLxnB92bRmeTPiZ3ezglsp2RVvl4h5TY="
+  ],
+  [
+   "./src/ui/widgets/helpLinks/helpLinks.css",
+   "M/aXeyGhUQ09/c52mT5MwCCP+5gdj1oB4RVTLndKIm4="
+  ],
+  [
    "./src/ui/widgets/importChoiceQuestion/importChoiceQuestion.css",
    "QrdCpBwMmCsVlNhPjQHZmIHM9NQFF7GyiIOLSIb+kco="
   ],
@@ -2272,18 +2312,6 @@
   [
    "./src/ui/widgets/infoMessageOverlay/renderInfoMessageOverlay.js",
    "e9ms2lP3jIZdZwAQmfa1oT5tAg7dDKyBcabmd0UglVQ="
-  ],
-  [
-   "./src/ui/widgets/installPromptButton/installPromptButton.css",
-   "71ZUvYMAi2bwN5sFPFgVhbVK5j1YC54fuCJ93kem5bY="
-  ],
-  [
-   "./src/ui/widgets/installPromptButton/renderInstallList.js",
-   "cmZ7khj6LH9PJQTdPTQ9GYk06D54YqZo3dvLApJ4pwg="
-  ],
-  [
-   "./src/ui/widgets/installPromptButton/renderInstallPromptButton.js",
-   "KDCQ2AebqO0xOuexUE2Ys3PNmN2xrUxsN2hPkc22h/w="
   ],
   [
    "./src/ui/widgets/numericDial/numericDial.css",

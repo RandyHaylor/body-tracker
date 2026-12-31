@@ -1,0 +1,4 @@
+{
+  "about": "The version number people see in App settings. It goes up with every version that is published, together with the one in package.json: see README.md, Publishing. The app itself notices a new version by app-version.json.",
+  "number": "0.1.0"
+}

@@ -33,8 +33,7 @@
 :where(:root[data-app-style="softTonal"]) .bt-topic-entry-form-symptom,
 :where(:root[data-app-style="softTonal"]) .bt-reports-list,
 :where(:root[data-app-style="softTonal"]) .bt-create-import-topic-screen-auto-end,
-:where(:root[data-app-style="softTonal"]) .bt-backup-list-item,
-:where(:root[data-app-style="softTonal"]) .bt-install-list {
+:where(:root[data-app-style="softTonal"]) .bt-backup-list-item {
   border: none;
   border-radius: 28px;
 }
@@ -65,8 +64,8 @@
   border-radius: 0 999px 999px 0;
 }
 
-:where(:root[data-app-style="softTonal"]) .bt-cycle-add-row {
-  gap: 0.25rem;
+:where(:root[data-app-style="softTonal"]) .bt-cycle-overview-shell {
+  --add-button-gap: 0.25rem;
 }
 
 :where(:root[data-app-style="softTonal"]) .bt-cycle-add-button,
@@ -113,7 +112,6 @@
 }
 
 :where(:root[data-app-style="softTonal"]) .bt-cycle-entry-level-button--saves {
-  min-height: 4rem;
   border-radius: 0.6rem;
 }
 

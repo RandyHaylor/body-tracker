@@ -101,12 +101,6 @@
 
 .bt-bouncing-bubble-greeting-text--compact { font-size: 1.1rem; }
 
-.bt-bouncing-bubble-small-text {
-  margin-top: 0.2rem;
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
 @keyframes bt-bouncing-bubble-pop-in {
   0% { transform: scale(0); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }

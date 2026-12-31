@@ -9,7 +9,6 @@
 //   eventCallbacks: see callbackName below, and onUserRequestedClose()
 // Returns a cleanup function.
 
-import { renderInstallPromptButton } from '../../widgets/installPromptButton/renderInstallPromptButton.js'
 import { renderFloatingMenuButton } from '../../widgets/floatingMenuButton/renderFloatingMenuButton.js'
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
@@ -130,14 +129,11 @@ export function renderAppMenuScreen(rootElement, applicationState, eventCallback
     }
   }
 
-  const removeInstallButton = renderInstallPromptButton(appendElement(panelElement, 'div', 'bt-app-menu-screen-install'), {}, {})
-
   const removeMenuButton = renderFloatingMenuButton(rootElement, {
     isMenuOpen: true, wasJustChanged: Boolean(menuWasJustOpened)
   }, { onTapped: () => callBack('onUserRequestedClose') })
 
   return function cleanupAppMenuScreen() {
-    removeInstallButton()
     removeMenuButton()
     rootElement.replaceChildren()
   }

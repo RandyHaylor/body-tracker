@@ -1,0 +1,15 @@
+.bt-help-links {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.bt-help-links p { margin: 0; }
+
+.bt-help-links a {
+  color: var(--color-accent-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

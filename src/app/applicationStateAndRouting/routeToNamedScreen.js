@@ -40,6 +40,7 @@ import { readAppSettings } from '../../options/readAppSettings.js'
 import { writeAppSettingsIntoDeviceSettings } from '../../options/writeAppSettingsIntoDeviceSettings.js'
 import { changePasscode } from '../../persistence/changePasscode.js'
 import { readDriveSyncState } from '../../persistence/readDriveSyncState.js'
+import { offerAppUpdateWhenAvailable } from '../../pwa/offerAppUpdateWhenAvailable.js'
 import { checkGoogleDriveSignIn } from '../checkGoogleDriveSignIn.js'
 import { renewGoogleSignInDuringTap } from '../renewGoogleSignInDuringTap.js'
 import { setGoogleDriveBackupStatus } from '../../googleDrive/googleDriveBackupStatusState.js'
@@ -858,6 +859,7 @@ const SCREEN_DISPATCH_TABLE = {
         if (Object.keys(travelingSettings).length === 0) showOptionsAnew()
         else saveUserDataChangeThenContinue(context, (latestUserData) => ({ appSettings: { ...latestUserData.appSettings, ...travelingSettings } }), showOptionsAnew)
       },
+      onUpdateCheckRequested: () => offerAppUpdateWhenAvailable(context.mountElement.ownerDocument.body, () => location.reload()),
       onBackRequested() { context.transitionToScreen('appMenu', {}) }
     })
   },

@@ -261,8 +261,7 @@
 :where(:root[data-app-style="quietInk"]) .bt-topic-entry-form-symptom,
 :where(:root[data-app-style="quietInk"]) .bt-reports-list,
 :where(:root[data-app-style="quietInk"]) .bt-create-import-topic-screen-auto-end,
-:where(:root[data-app-style="quietInk"]) .bt-backup-list-item,
-:where(:root[data-app-style="quietInk"]) .bt-install-list {
+:where(:root[data-app-style="quietInk"]) .bt-backup-list-item {
   border-radius: 0;
   border-width: 1px 0;
   border-style: solid;

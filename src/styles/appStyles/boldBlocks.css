@@ -41,8 +41,7 @@
 :where(:root[data-app-style="boldBlocks"]) .bt-topic-entry-form-symptom,
 :where(:root[data-app-style="boldBlocks"]) .bt-reports-list,
 :where(:root[data-app-style="boldBlocks"]) .bt-create-import-topic-screen-auto-end,
-:where(:root[data-app-style="boldBlocks"]) .bt-backup-list-item,
-:where(:root[data-app-style="boldBlocks"]) .bt-install-list {
+:where(:root[data-app-style="boldBlocks"]) .bt-backup-list-item {
   border: none;
   border-radius: 24px;
 }
@@ -171,7 +170,6 @@
 
 :where(:root[data-app-style="boldBlocks"]) .bt-cycle-entry-level-button--saves {
   --button-hover-tint: color-mix(in srgb, var(--color-phase-menstrual) 85%, var(--color-shade));
-  min-height: 4.6rem;
   border-radius: 20px;
   background: var(--color-phase-menstrual);
   color: var(--color-on-phase);

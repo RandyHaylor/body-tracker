@@ -98,8 +98,7 @@
 :where(:root[data-app-style="glass"]) .bt-topic-entry-form-symptom,
 :where(:root[data-app-style="glass"]) .bt-reports-list,
 :where(:root[data-app-style="glass"]) .bt-create-import-topic-screen-auto-end,
-:where(:root[data-app-style="glass"]) .bt-backup-list-item,
-:where(:root[data-app-style="glass"]) .bt-install-list {
+:where(:root[data-app-style="glass"]) .bt-backup-list-item {
   border: 1px solid var(--color-line);
   border-radius: 22px;
   box-shadow: var(--style-card-shadow);
