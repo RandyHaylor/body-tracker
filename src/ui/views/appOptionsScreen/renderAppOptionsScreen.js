@@ -3,8 +3,10 @@
 // src/options/appOptions.json, those of the keyboard in src/secureInput/. Every tap is saved and used right away.
 //
 // Signature: renderAppOptionsScreen(rootElement, applicationState, eventCallbacks)
-//   applicationState: { deviceSpecificSettings|null, hasCycle: a cycle is set up }
-//   eventCallbacks:   { onOptionChangeRequested(changedSettings), onCycleSettingsRequested(), onBackRequested() }
+//   applicationState: { deviceSpecificSettings|null, hasCycle: a cycle is set up,
+//                       scrollPosition?: where the screen was before a change }
+//   eventCallbacks:   { onOptionChangeRequested(changedSettings, readScrollPosition): shows the
+//                       screen anew, onCycleSettingsRequested(), onBackRequested() }
 // Returns a cleanup function.
 
 import appOptions from '../../../options/appOptions.json' with { type: 'json' }
@@ -44,10 +46,13 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
     return appendElement(cardElement, 'div', 'bt-app-options-choices')
   }
 
+  // Read once the change is saved: someone may scroll on until then.
+  const requestChange = (changedSettings) => eventCallbacks.onOptionChangeRequested(changedSettings, () => contentElement.scrollTop)
+
   function appendChoice(choicesElement, choiceText, isChosen, changedSettings) {
     const choiceButton = appendElement(choicesElement, 'button', 'bt-app-options-choice', choiceText)
     choiceButton.setAttribute('aria-pressed', String(isChosen))
-    choiceButton.addEventListener('click', () => eventCallbacks.onOptionChangeRequested(changedSettings))
+    choiceButton.addEventListener('click', () => requestChange(changedSettings))
     return choiceButton
   }
 
@@ -84,7 +89,7 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
   appendElement(reconnectText, 'strong', '', 'Automatically reconnect to Google for sync')
   appendElement(reconnectText, 'span', 'secure-keyboard-settings-note', RECONNECT_NOTE)
   appendElement(reconnectSwitch, 'span', 'secure-keyboard-settings-knob')
-  reconnectSwitch.addEventListener('click', () => eventCallbacks.onOptionChangeRequested({ googleDriveReconnectsAutomatically: !googleDriveReconnectsAutomatically }))
+  reconnectSwitch.addEventListener('click', () => requestChange({ googleDriveReconnectsAutomatically: !googleDriveReconnectsAutomatically }))
 
   const shownStyle = readShownAppStyle(applicationState.deviceSpecificSettings)
   // Older browsers can only show Basic, in the dark mode.
@@ -129,7 +134,7 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
     removeColorPicker()
     removeColorPicker = renderCustomColorPicker(rootElement, { titleText: roleName + ' color', startColor: ownColors[colorRole] }, {
       onColorChosen(pickedColor) {
-        eventCallbacks.onOptionChangeRequested({ colorPaletteId: 'custom', customColors: { ...ownColors, [colorRole]: pickedColor } })
+        requestChange({ colorPaletteId: 'custom', customColors: { ...ownColors, [colorRole]: pickedColor } })
       },
       onCancelled() { removeColorPicker() }
     })
@@ -137,6 +142,7 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
 
   const actionBarElement = appendElement(rootElement, 'div', 'bt-fixed-bottom-action-bar')
   appendElement(actionBarElement, 'button', 'bt-themed-back-button', 'Back').addEventListener('click', () => eventCallbacks.onBackRequested())
+  contentElement.scrollTop = applicationState.scrollPosition || 0
 
   return function cleanupAppOptionsScreen() {
     cleanupKeyboardSwitches()

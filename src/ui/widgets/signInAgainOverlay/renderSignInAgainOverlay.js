@@ -2,7 +2,7 @@
 // opens right away. What is seen here is only for when that does not work: then
 // it says why, with a button to try again. Looks like the confirmation overlay.
 //
-// Signature: renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSignedIn })
+// Signature: renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSignedIn, onCancelled })
 //   requestSignIn: see renderGoogleSignInStep.js
 // Closes itself.
 
@@ -10,7 +10,7 @@ import { renderGoogleSignInStep } from '../googleSignInStep/renderGoogleSignInSt
 
 const CANCEL_BUTTON_TEXT = 'Cancel'
 
-export function renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSignedIn }) {
+export function renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSignedIn, onCancelled }) {
   function appendElement(parentElement, tagName, className) {
     const createdElement = rootElement.ownerDocument.createElement(tagName)
     createdElement.className = className
@@ -38,7 +38,10 @@ export function renderSignInAgainOverlay(rootElement, { requestSignIn }, { onSig
   const cancelButton = appendElement(buttonRowElement, 'button', 'bt-confirmation-overlay-no-button')
   cancelButton.type = 'button'
   cancelButton.textContent = CANCEL_BUTTON_TEXT
-  cancelButton.addEventListener('click', removeOverlay)
+  cancelButton.addEventListener('click', function cancelSignIn() {
+    removeOverlay()
+    onCancelled()
+  })
 
   function removeOverlay() {
     removeSignInStep()

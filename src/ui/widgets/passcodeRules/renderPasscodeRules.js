@@ -1,7 +1,7 @@
 // The two rules for a new passcode, and which of them are met. When it is refused,
 // the second one says why and what to do.
 //
-// Signature: renderPasscodeRules(parentElement, { shortestLength })
+// Signature: renderPasscodeRules(parentElement, { shortestLength, secretName: 'passcode' or 'password' })
 // Returns { rootElement, showResult({ isLongEnough, commonnessState, problemName }) }.
 //   commonnessState: 'open' (not checked yet), 'met', 'refused' with a
 //                    problemName from createPasscodeProblemFinder.js, or
@@ -10,7 +10,6 @@
 const MARKS = { open: '○', met: '✓', refused: '✕', unavailable: '✕' }
 const SPOKEN_MARKS = { open: 'Not met yet', met: 'Met', refused: 'Refused', unavailable: 'Not available' }
 const NOT_COMMON_TEXT = 'Not a common password or pattern'
-const UNAVAILABLE_TEXT = 'This could not be checked, so no passcode can be created now. Go back and try again.'
 const REASON_TEXTS = {
   commonPassword: 'This is a common password, or looks like one. Add a word.',
   repetition: 'This only repeats the same characters. Add a word.',
@@ -19,7 +18,8 @@ const REASON_TEXTS = {
   date: 'This is only a date. Add a word.'
 }
 
-export function renderPasscodeRules(parentElement, { shortestLength }) {
+export function renderPasscodeRules(parentElement, { shortestLength, secretName }) {
+  const unavailableText = 'This could not be checked, so no ' + secretName + ' can be created now. Go back and try again.'
   function appendElement(containerElement, className) {
     const createdElement = parentElement.ownerDocument.createElement(containerElement === parentElement ? 'div' : 'span')
     createdElement.className = className
@@ -49,7 +49,7 @@ export function renderPasscodeRules(parentElement, { shortestLength }) {
 
   function showResult({ isLongEnough, commonnessState, problemName }) {
     showLengthRule(isLongEnough ? 'met' : 'open', 'At least ' + shortestLength + ' characters')
-    showCommonnessRule(commonnessState, { refused: REASON_TEXTS[problemName], unavailable: UNAVAILABLE_TEXT }[commonnessState] || NOT_COMMON_TEXT)
+    showCommonnessRule(commonnessState, { refused: REASON_TEXTS[problemName], unavailable: unavailableText }[commonnessState] || NOT_COMMON_TEXT)
   }
   showResult({ isLongEnough: false, commonnessState: 'open' })
   return { rootElement: rulesElement, showResult }

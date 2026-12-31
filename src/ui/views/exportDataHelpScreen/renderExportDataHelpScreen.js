@@ -9,11 +9,10 @@
 //                     checkWhetherIsAppPasscode(password), onDone() }
 // Returns a cleanup function.
 
-import { describeFilePasswordProblem } from '../../../report/describeFilePasswordProblem.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
-import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
 import { logProblem } from '../../../logging/logProblem.js'
 import { logStep } from '../../../logging/logStep.js'
+import { renderFilePasswordFields } from '../../widgets/filePasswordFields/renderFilePasswordFields.js'
 
 const CREATION_FAILED_TEXT = 'The file could not be created. Nothing was saved.'
 
@@ -96,16 +95,14 @@ export function renderExportDataHelpScreen(rootElement, applicationState, eventC
     'csv', 'CSV Table',
     'Your entries, periods and estimates (marked as estimated) as a table for Excel, Google Sheets or other programs, in a password-protected zip file. On Windows it needs a program like 7-Zip. It cannot be loaded back into the app.'
   )
-  const passwordField = renderSecureMaskedPasswordField(appendElement(csvSection, 'div', ''), { placeholder: 'Password for this file', onReturnPressed: () => csvButton.click() })
-  const repeatedPasswordField = renderSecureMaskedPasswordField(appendElement(csvSection, 'div', ''), { placeholder: 'Repeat the password', onReturnPressed: () => csvButton.click() })
+  const passwordFields = renderFilePasswordFields(csvSection, { placeholder: 'Password for this file' }, {
+    onReturnPressed: () => csvButton.click(), checkWhetherIsAppPasscode: eventCallbacks.checkWhetherIsAppPasscode
+  })
   const csvButton = appendFileButton(csvSection, 'Save CSV archive', {
-    findProblem: () => describeFilePasswordProblem(
-      passwordField.readBufferedContent(), repeatedPasswordField.readBufferedContent(), eventCallbacks.checkWhetherIsAppPasscode
-    ),
+    findProblem: () => passwordFields.describeProblem(),
     async createFile() {
-      await eventCallbacks.onCsvArchiveRequested(passwordField.readBufferedContent())
-      passwordField.clearBuffer()
-      repeatedPasswordField.clearBuffer()
+      await eventCallbacks.onCsvArchiveRequested(passwordFields.readPassword())
+      passwordFields.clearFields()
     },
     createdText: 'Archive created. If you share it, give the password separately, never in the same email.'
   })
@@ -113,12 +110,11 @@ export function renderExportDataHelpScreen(rootElement, applicationState, eventC
   const actionBar = appendElement(rootElement, 'div', 'bt-fixed-bottom-action-bar')
   appendElement(actionBar, 'button', 'bt-export-data-help-screen-close-button', 'Close')
     .addEventListener('click', () => eventCallbacks.onDone())
-  const cleanupKeyboard = renderSecureKeyboardForFields(rootElement, [passwordField, repeatedPasswordField])
+  const cleanupKeyboard = renderSecureKeyboardForFields(rootElement, passwordFields.secureFields)
 
   return function cleanupExportDataHelpScreen() {
     cleanupKeyboard()
-    passwordField.destroy()
-    repeatedPasswordField.destroy()
+    passwordFields.destroy()
     rootElement.replaceChildren()
   }
 }

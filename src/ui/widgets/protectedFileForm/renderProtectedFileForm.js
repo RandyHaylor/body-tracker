@@ -1,5 +1,5 @@
 // The last part of every form that makes a password-protected file: what kind of
-// file, a password typed twice, and the button. The password may not be the app
+// file, its password (see renderFilePasswordFields.js), and the button. The password may not be the app
 // passcode, so sharing a file never gives away the key to everything else.
 //
 // Signature: renderProtectedFileForm(parentElement, formOptions, eventCallbacks)
@@ -11,11 +11,10 @@
 //                     onFileReady(file), checkWhetherIsAppPasscode(password) }
 // Returns a cleanup function.
 
-import { describeFilePasswordProblem } from '../../../report/describeFilePasswordProblem.js'
 import { renderSecureKeyboardForFields } from '../../../secureInput/renderSecureKeyboardForFields.js'
-import { renderSecureMaskedPasswordField } from '../../../secureInput/renderSecureMaskedPasswordField.js'
 import { logProblem } from '../../../logging/logProblem.js'
 import { logStep } from '../../../logging/logStep.js'
+import { renderFilePasswordFields } from '../filePasswordFields/renderFilePasswordFields.js'
 
 export function renderProtectedFileForm(parentElement, formOptions, eventCallbacks) {
   const ownerDocument = parentElement.ownerDocument
@@ -46,8 +45,9 @@ export function renderProtectedFileForm(parentElement, formOptions, eventCallbac
     })
     return choiceButton
   })
-  const passwordField = renderSecureMaskedPasswordField(appendElement(cardElement, 'div', ''), { placeholder: formOptions.passwordPlaceholder, onReturnPressed: () => createButton.click() })
-  const repeatedPasswordField = renderSecureMaskedPasswordField(appendElement(cardElement, 'div', ''), { placeholder: 'Repeat the password', onReturnPressed: () => createButton.click() })
+  const passwordFields = renderFilePasswordFields(cardElement, { placeholder: formOptions.passwordPlaceholder }, {
+    onReturnPressed: () => createButton.click(), checkWhetherIsAppPasscode: eventCallbacks.checkWhetherIsAppPasscode
+  })
   const messageElement = appendElement(cardElement, 'p', 'bt-cycle-overview-note')
   messageElement.setAttribute('role', 'status')
 
@@ -59,9 +59,8 @@ export function renderProtectedFileForm(parentElement, formOptions, eventCallbac
   }
   createButton.addEventListener('click', async function createChosenFile() {
     if (isCreating) return
-    const password = passwordField.readBufferedContent()
-    const problemText = eventCallbacks.findProblem()
-      || describeFilePasswordProblem(password, repeatedPasswordField.readBufferedContent(), eventCallbacks.checkWhetherIsAppPasscode)
+    const password = passwordFields.readPassword()
+    const problemText = eventCallbacks.findProblem() || passwordFields.describeProblem()
     if (problemText) {
       showMessage(problemText)
       return
@@ -72,8 +71,7 @@ export function renderProtectedFileForm(parentElement, formOptions, eventCallbac
     logStep('Creating a password-protected file', { 'kind': chosenName })
     try {
       eventCallbacks.onFileReady(await eventCallbacks.createFile(chosenName, password))
-      passwordField.clearBuffer()
-      repeatedPasswordField.clearBuffer()
+      passwordFields.clearFields()
       showMessage(formOptions.createdText)
       logStep('The file is ready to be saved')
     } catch (creationError) {
@@ -83,12 +81,11 @@ export function renderProtectedFileForm(parentElement, formOptions, eventCallbac
     isCreating = false
     createButton.disabled = false
   })
-  const cleanupKeyboard = renderSecureKeyboardForFields(parentElement, [passwordField, repeatedPasswordField])
+  const cleanupKeyboard = renderSecureKeyboardForFields(parentElement, passwordFields.secureFields)
 
   return function cleanupProtectedFileForm() {
     cleanupKeyboard()
-    passwordField.destroy()
-    repeatedPasswordField.destroy()
+    passwordFields.destroy()
     cardElement.remove()
     createButton.remove()
   }

@@ -1,9 +1,9 @@
 {
- "version": "ee1e7c5b7a4d",
+ "version": "933f270af83e",
  "files": [
   [
    "./",
-   "aZjR2rsExfO0HmUbTADovD8Lh7tigUgh3slfnBymyEA="
+   "bhxiBGt/a1HUZg3Jk8Wh0gM4AZXhgAjvo3QVD5EKB+k="
   ],
   [
    "./manifest.json",
@@ -31,7 +31,7 @@
   ],
   [
    "./src/app/applicationStateAndRouting/routeToNamedScreen.js",
-   "ACI2Ac1KnkcyqGvzsv+gWVmnDGTbfYJgMHFxLN8Mrxw="
+   "4pWWOStYTJ0lgCsT9QBmGOIs+/q0b0ye/ocWwJO8P2k="
   ],
   [
    "./src/app/askAboutDriveData.js",
@@ -75,7 +75,7 @@
   ],
   [
    "./src/app/renewGoogleSignInDuringTap.js",
-   "f2pfsOmNk2f5AUn6a/KGoIdqw0CuHU0d0tEzYwffIn0="
+   "Clw0nl2XIW/H24NZrXSkDdxPlvcAQTL0tRfl9Hne9RI="
   ],
   [
    "./src/app/restoreDriveBackup.js",
@@ -1267,7 +1267,7 @@
   ],
   [
    "./src/report/describeFilePasswordProblem.js",
-   "yP3VH/Nryiko4sNl5O5JPs/LirYfw1/ehJ7aRKw7lYU="
+   "naTjg3ntgVAhg/mnwOkFuNgg4d+HqmPaEOkV+4cm/9o="
   ],
   [
    "./src/report/encodePdfCharacter.js",
@@ -1282,12 +1282,20 @@
    "qXM0jtfsCgIilOGlIj2BqeaaZntaEcBazCetrR2/WMs="
   ],
   [
+   "./src/report/filePasswordRules.js",
+   "xz7qyeq+9+eF51YvXGwFEfrjPuI/us3oio+fE5Q0iRo="
+  ],
+  [
    "./src/report/formatDateRangeWithYear.js",
    "kGt3FwcuTi44d5rW51z0+ygRas/6402FCLApsOZAVtg="
   ],
   [
    "./src/report/formatDayCount.js",
    "vq70SQMZDlggMxN+95onnYpfeLidbhwnWFPt4WHL1tM="
+  ],
+  [
+   "./src/report/generateFilePassword.js",
+   "SFoY3fYRQEJZ5X/rHn3/gV6Md98WDpkflqzuu3W4V+s="
   ],
   [
    "./src/report/groupItemsBySymptom.js",
@@ -1707,7 +1715,7 @@
   ],
   [
    "./src/ui/views/appOptionsScreen/renderAppOptionsScreen.js",
-   "d1DR6mRe9s2ej8hpTU6okivL/8rZSHqHU+CCXRKodrI="
+   "zgUZozdcmscy4c3hppE79w9UvwAX8x1cXgNeFEobVcc="
   ],
   [
    "./src/ui/views/backupsScreen/backupsScreen.css",
@@ -1911,7 +1919,7 @@
   ],
   [
    "./src/ui/views/exportDataHelpScreen/renderExportDataHelpScreen.js",
-   "wDWCOfn5Yjpr06/BYg6r+t6NAtaj1IxTrwRFBIHgW3M="
+   "BWl/Csqn0jORSu+f923GdO3GIgkf6GcpeY9xHynT2Sc="
   ],
   [
    "./src/ui/views/exportTopicTemplateScreen/exportTopicTemplateScreen.css",
@@ -2214,6 +2222,14 @@
    "FpKNS/maagk4K7zCQwpqOFGX60U7F7EaD2nqQ+WNOMs="
   ],
   [
+   "./src/ui/widgets/filePasswordFields/filePasswordFields.css",
+   "iRoILag7tCGrvp5D+ZHMk9zmpJgphXN6lWj42+DBHs4="
+  ],
+  [
+   "./src/ui/widgets/filePasswordFields/renderFilePasswordFields.js",
+   "YtgzYYyMt0U3gW2h4D0mNWS2XbJRAnvKiiI0wjt42u0="
+  ],
+  [
    "./src/ui/widgets/floatingMenuButton/floatingMenuButton.css",
    "cQEM8+1IXukEp7unVD2Qkirgq8P3Fdufaz/JduZxv78="
   ],
@@ -2295,11 +2311,11 @@
   ],
   [
    "./src/ui/widgets/passcodeRules/renderCheckedPasscodeRules.js",
-   "nHa0bWtT0wTbARdHgaRbbivMT8rTCh6G4flywcKBWNg="
+   "QhbB2cInabmMsh8ix2igI0DhWdHv2TWpmx8hDSq+G2I="
   ],
   [
    "./src/ui/widgets/passcodeRules/renderPasscodeRules.js",
-   "PEFgdKGvnYwh+bPy//KpNOWnijTpHWGzIbtovNhTUdE="
+   "BV5y6nXfK4pKlVdbDusRs5PSgWLzLkDl1DT2qC5Ak1U="
   ],
   [
    "./src/ui/widgets/periodQuestionWizard/periodQuestionWizard.css",
@@ -2315,7 +2331,7 @@
   ],
   [
    "./src/ui/widgets/protectedFileForm/renderProtectedFileForm.js",
-   "N2tcBN6QyZ/QLZw6N7eHCdQgy1XbujUe15Wj+9I0A5g="
+   "sf1Hf5T4BATtuvsZsjZhq1cN2EJ9UsiRjEREePj+5fk="
   ],
   [
    "./src/ui/widgets/questionWindow/describeTaskProblem.js",
@@ -2367,7 +2383,7 @@
   ],
   [
    "./src/ui/widgets/signInAgainOverlay/renderSignInAgainOverlay.js",
-   "V9Zz1P1oefmXuPuWX99bxIH5Z/l09fY51f6RtLFpkPg="
+   "tOuuKxrIKhJTHRcQtS/l4LTeKGsOGNjbgZkSWaRddd0="
   ],
   [
    "./src/ui/widgets/sourceNumbers/createSourceNumbers.js",

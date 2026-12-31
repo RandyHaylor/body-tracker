@@ -302,7 +302,7 @@ function askMergeQuestionsAgain(applicationState) {
   if (!applicationState) return
   applicationState.mergeQuestionsPutOff = []
   applicationState.driveQuestionIsPutOff = false
-  applicationState.driveSignInIsPutOff = false
+  applicationState.driveSignInIsOpen = false
 }
 
 // Within a tap that needs a sync. Without it, or if it does not work, everything goes on
@@ -322,15 +322,17 @@ function syncNow(context) {
 
 function signInToGoogleAgainThenSync(context) {
   // It opens Google's window itself, so the same tap must not open another one.
-  context.applicationState.driveSignInIsPutOff = true
+  context.applicationState.driveSignInIsOpen = true
   renderSignInAgainOverlay(context.mountElement, {
     requestSignIn: () => signInWithGoogleForEnablingDriveSyncContext({ isSigningInAgain: true })
   }, {
     async onSignedIn() {
-      context.applicationState.driveSignInIsPutOff = false
+      context.applicationState.driveSignInIsOpen = false
       await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
       syncNow(context)
-    }
+    },
+    // After this tap: it is not the next one, which tries again.
+    onCancelled() { setTimeout(() => { context.applicationState.driveSignInIsOpen = false }, 0) }
   })
 }
 
@@ -844,16 +846,18 @@ const SCREEN_DISPATCH_TABLE = {
   appOptions: function dispatchAppOptions(context) {
     // A cycle that is not set up yet has no settings.
     const cycle = readArrayOrEmpty(context.applicationState.userData?.userCycles).find((oneCycle) => oneCycle.setupAnswers)
-    context.renderFunctions.renderAppOptionsScreen(context.mountElement, { ...context.applicationState, hasCycle: Boolean(cycle) }, {
+    context.renderFunctions.renderAppOptionsScreen(context.mountElement, {
+      ...context.applicationState, hasCycle: Boolean(cycle), scrollPosition: context.transitionParameters.scrollPosition
+    }, {
       onCycleSettingsRequested() { context.transitionToScreen('cycleSettings', { cycleId: cycle.id, openedFromAppOptions: true }) },
-      async onOptionChangeRequested(changedSettings) {
+      async onOptionChangeRequested(changedSettings, readScrollPosition) {
         logStep('A setting was changed', { 'setting': Object.keys(changedSettings)[0] })
         await saveDeviceSpecificUserSettings({
           ...(await getDeviceSpecificUserSettings() || createDefaultDeviceSpecificUserSettings()), ...changedSettings
         })
         await reloadDeviceSpecificSettingsIntoApplicationState(context.applicationState)
         // Opening a screen applies the colors and the lock time.
-        const showOptionsAnew = () => context.transitionToScreen('appOptions', {})
+        const showOptionsAnew = () => context.transitionToScreen('appOptions', { scrollPosition: readScrollPosition() })
         const travelingSettings = readAppSettings(changedSettings)
         if (Object.keys(travelingSettings).length === 0) showOptionsAnew()
         else saveUserDataChangeThenContinue(context, (latestUserData) => ({ appSettings: { ...latestUserData.appSettings, ...travelingSettings } }), showOptionsAnew)
