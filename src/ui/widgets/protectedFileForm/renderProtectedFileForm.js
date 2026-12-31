@@ -4,7 +4,8 @@
 //
 // Signature: renderProtectedFileForm(parentElement, formOptions, eventCallbacks)
 //   formOptions:    { titleText, choices: [{ choiceName, label, helpText }],
-//                     actionBar (the button goes there, so it is always visible),
+//                     actionBar (the button goes there, so it is always visible, and the
+//                     keyboard below it: the form itself scrolls),
 //                     firstChoiceName, buttonText, passwordPlaceholder, createdText }
 //   eventCallbacks: { findProblem(): text for the user or null,
 //                     createFile(choiceName, password): Promise of the file,
@@ -81,7 +82,7 @@ export function renderProtectedFileForm(parentElement, formOptions, eventCallbac
     isCreating = false
     createButton.disabled = false
   })
-  const cleanupKeyboard = renderSecureKeyboardForFields(parentElement, passwordFields.secureFields)
+  const cleanupKeyboard = renderSecureKeyboardForFields(formOptions.actionBar.parentElement, passwordFields.secureFields)
 
   return function cleanupProtectedFileForm() {
     cleanupKeyboard()

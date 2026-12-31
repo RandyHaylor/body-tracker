@@ -1,5 +1,5 @@
 {
- "version": "80c4e721b81d",
+ "version": "1ec4083fa08d",
  "files": [
   [
    "./",
@@ -2331,7 +2331,7 @@
   ],
   [
    "./src/ui/widgets/protectedFileForm/renderProtectedFileForm.js",
-   "sf1Hf5T4BATtuvsZsjZhq1cN2EJ9UsiRjEREePj+5fk="
+   "/+IMmAcqKjB1DFA3HFVFZuzrBvYc0GpTSK+Te76fjzI="
   ],
   [
    "./src/ui/widgets/questionWindow/describeTaskProblem.js",
