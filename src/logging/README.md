@@ -1,7 +1,8 @@
 # The log
 
 What the app did, step by step, and what went wrong: for testing on phones, where
-there are no developer tools. It opens with "Log" in the strip at the top.
+there are no developer tools. It opens with "Log" in the debug bar at the
+top, which App settings can show (off at first). The log is written either way.
 
 **Only what is known to be harmless gets in.** The log opens without the passcode.
 

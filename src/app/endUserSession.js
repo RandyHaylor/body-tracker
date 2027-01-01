@@ -16,5 +16,6 @@ export function endUserSession(applicationState, options = {}) {
   applicationState.rootTopics = []
   // It can hold the opened data from Google Drive.
   applicationState.driveComparison = null
+  applicationState.menuOpenedOn = null
   if (options.storedDataWasWiped) applicationState.deviceSpecificSettings = null
 }

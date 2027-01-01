@@ -1,5 +1,5 @@
 // "App settings", for the whole app: a link to the cycle's own settings, when it locks, the temperature
-// unit, the keyboard, signing in to Google again, its style and its colors. The choices are in
+// unit, the keyboard, signing in to Google again, its style, its colors and the debug bar. The choices are in
 // src/options/appOptions.json, those of the keyboard in src/secureInput/. Every tap is saved and used right away.
 //
 // Signature: renderAppOptionsScreen(rootElement, applicationState, eventCallbacks)
@@ -36,9 +36,14 @@ const RECONNECT_NOTES = [
   'With this off, that window never opens by itself. Once the sign-in has run out, your changes stay only on this device until you tap the sync status at the top of Home.'
 ]
 
+const DEBUG_BAR_NOTES = [
+  'A thin bar at the top of every screen. Its log lists what the app did and what went wrong.',
+  'The log is also kept with this off, until the app is closed.'
+]
+
 export function renderAppOptionsScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument
-  const { lockAfterMinutes, temperatureUnit, colorMode, colorPaletteId, customColors, googleDriveReconnectsAutomatically } = { ...createDefaultDeviceSpecificUserSettings(), ...applicationState.deviceSpecificSettings }
+  const { lockAfterMinutes, temperatureUnit, colorMode, colorPaletteId, customColors, googleDriveReconnectsAutomatically, debugBarIsShown } = { ...createDefaultDeviceSpecificUserSettings(), ...applicationState.deviceSpecificSettings }
   let removeColorPicker = () => {}
   rootElement.replaceChildren()
   rootElement.classList.add('bt-app-options-shell')
@@ -69,6 +74,19 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
     return choiceButton
   }
 
+  function appendSwitchCard(titleText, switchText, noteTexts, settingName, isOn, className = '') {
+    const switchCard = appendElement(contentElement, 'section', 'bt-app-options-card')
+    appendElement(switchCard, 'h3', 'bt-app-options-card-title', titleText)
+    const switchButton = appendElement(switchCard, 'button', (className + ' secure-keyboard-settings-switch').trim())
+    switchButton.setAttribute('role', 'switch')
+    switchButton.setAttribute('aria-checked', String(isOn))
+    const switchTextElement = appendElement(switchButton, 'span', 'secure-keyboard-settings-text')
+    appendElement(switchTextElement, 'strong', '', switchText)
+    for (const oneNote of noteTexts) appendElement(switchTextElement, 'span', 'secure-keyboard-settings-note', oneNote)
+    appendElement(switchButton, 'span', 'secure-keyboard-settings-knob')
+    switchButton.addEventListener('click', () => requestChange({ [settingName]: !isOn }))
+  }
+
   const contentElement = appendElement(rootElement, 'div', 'bt-app-options-content bt-scrolling-content')
   appendElement(contentElement, 'h2', 'bt-app-options-title', 'App settings')
   appendElement(contentElement, 'p', 'bt-app-options-version', 'Version ' + appVersion.number)
@@ -94,16 +112,8 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
   appendElement(keyboardCard, 'h3', 'bt-app-options-card-title', 'Keyboard settings')
   const cleanupKeyboardSwitches = renderSecureKeyboardSwitches(keyboardCard, rootElement)
 
-  const driveCard = appendElement(contentElement, 'section', 'bt-app-options-card')
-  appendElement(driveCard, 'h3', 'bt-app-options-card-title', 'Google Drive sync')
-  const reconnectSwitch = appendElement(driveCard, 'button', 'bt-app-options-reconnect-switch secure-keyboard-settings-switch')
-  reconnectSwitch.setAttribute('role', 'switch')
-  reconnectSwitch.setAttribute('aria-checked', String(googleDriveReconnectsAutomatically))
-  const reconnectText = appendElement(reconnectSwitch, 'span', 'secure-keyboard-settings-text')
-  appendElement(reconnectText, 'strong', '', 'Reconnect to Google and sync on any tap')
-  for (const oneNote of RECONNECT_NOTES) appendElement(reconnectText, 'span', 'secure-keyboard-settings-note', oneNote)
-  appendElement(reconnectSwitch, 'span', 'secure-keyboard-settings-knob')
-  reconnectSwitch.addEventListener('click', () => requestChange({ googleDriveReconnectsAutomatically: !googleDriveReconnectsAutomatically }))
+  // The class: a tap on it signs in to nothing (renewGoogleSignInAtEveryTap.js).
+  appendSwitchCard('Google Drive sync', 'Reconnect to Google and sync on any tap', RECONNECT_NOTES, 'googleDriveReconnectsAutomatically', googleDriveReconnectsAutomatically, 'bt-app-options-reconnect-switch')
 
   const shownStyle = readShownAppStyle(applicationState.deviceSpecificSettings)
   // Older browsers can only show Basic, in the dark mode.
@@ -153,6 +163,8 @@ export function renderAppOptionsScreen(rootElement, applicationState, eventCallb
       onCancelled() { removeColorPicker() }
     })
   }
+
+  appendSwitchCard('Debug bar', 'Show the debug bar', DEBUG_BAR_NOTES, 'debugBarIsShown', debugBarIsShown)
 
   const aboutCard = appendElement(contentElement, 'section', 'bt-app-options-card')
   appendElement(aboutCard, 'h3', 'bt-app-options-card-title', 'About Body Tracker')

@@ -1,7 +1,7 @@
-// Slim collapsible global menu bar mounted at the top of the application
-// shell. Collapsed by default — only a small right-aligned caret is visible.
+// The debug bar: a slim collapsible bar mounted at the top of the application
+// shell, shown only when that is turned on in App settings (see bootApplication). Collapsed by default — only a small right-aligned caret is visible.
 // Clicking the slim bar toggles the `is-expanded` class which reveals the
-// expanded panel containing the Log / Admin / Delete Local Files buttons.
+// expanded panel containing the Log / Delete Local Files buttons.
 
 import { renderApplicationLogOverlay } from '../widgets/applicationLogOverlay/renderApplicationLogOverlay.js'
 import { wipeAllLocallyStoredUserData } from '../../persistence/wipeAllLocallyStoredUserData.js'
@@ -33,12 +33,6 @@ export function renderApplicationGlobalMenuBar(menuBarOptions) {
   logButtonElement.className = 'application-top-menu-log-button'
   logButtonElement.textContent = 'Log'
   expandedPanelElement.appendChild(logButtonElement)
-
-  const adminButtonElement = document.createElement('button')
-  adminButtonElement.type = 'button'
-  adminButtonElement.className = 'application-top-menu-admin-button'
-  adminButtonElement.textContent = 'Admin'
-  expandedPanelElement.appendChild(adminButtonElement)
 
   const deleteLocalFilesButton = document.createElement('button')
   deleteLocalFilesButton.type = 'button'
@@ -74,13 +68,6 @@ export function renderApplicationGlobalMenuBar(menuBarOptions) {
     }
   }
   logButtonElement.addEventListener('click', handleLogButtonClicked)
-
-  function handleAdminButtonClicked() {
-    if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-      window.alert('Admin tools placeholder')
-    }
-  }
-  adminButtonElement.addEventListener('click', handleAdminButtonClicked)
 
   async function handleDeleteLocalFilesButtonClicked() {
     const userConfirmed = confirmDialogFunction('Delete ALL local data? This cannot be undone.')

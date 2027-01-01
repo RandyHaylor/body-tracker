@@ -132,6 +132,7 @@ export async function bootApplication() {
       routingState.transitionToScreen('intro', { reason: 'globalMenuWipe' })
     }
   })
+  applicationShellHandle.topMenuRegionElement.hidden = !deviceSpecificSettings?.debugBarIsShown
 
   // v1 App.vue:78 + 553-573: inactivity timer that locks the app, after the
   // time chosen in App settings.
@@ -183,6 +184,7 @@ export async function bootApplication() {
     setWhetherAppIsUnlockedForLog(screenName !== 'lock' && checkWhetherEncryptedUserDataSessionIsLoggedIn())
     logStep('Screen opened', { 'screen': screenName })
     applyAppearance(document, applicationState.deviceSpecificSettings)
+    applicationShellHandle.topMenuRegionElement.hidden = !applicationState.deviceSpecificSettings?.debugBarIsShown
     routeToNamedScreen({
       screenName: screenName,
       transitionParameters: transitionParameters,

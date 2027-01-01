@@ -9,7 +9,8 @@
 //   markedDays: { markedDates, referenceDates (the other kind, only a border), isSpotting }:
 //             the days are being marked, and nothing else shows.
 //
-// Signature: renderCycleMonth(parentElement, monthState, { onDayTapped(calendarDate), onMonthShown(firstDate) })
+// Signature: renderCycleMonth(parentElement, monthState, { onDayTapped(calendarDate), onMonthShown(firstDate),
+//   onLegendRequested?(): a Legend button is between the month and the next arrow; only shown in landscape })
 //   monthState: { cycle, cyclePhases, todayDate, shownMonthFirstDate, earliestMonthFirstDate,
 //                 datesWithEntries, spottingDates (both Sets), chosenDate?, markedDays?, cycleWords,
 //                 isOnlyMonth?: no other month can be shown }
@@ -142,6 +143,11 @@ export function renderCycleMonth(parentElement, monthState, eventCallbacks) {
   const headerRow = appendElement(monthElement, 'div', 'bt-cycle-month-header')
   appendMonthArrow(headerRow, '‹', 'Previous month', isOnlyMonth || shownMonthFirstDate <= earliestMonthFirstDate, -1)
   appendElement(headerRow, 'span', 'bt-calendar-day-picker-month-title', formatMonthAndYear(shownMonthFirstDate))
+  if (eventCallbacks.onLegendRequested) {
+    const legendButton = appendElement(headerRow, 'button', 'bt-cycle-legend-button', 'Legend')
+    legendButton.setAttribute('aria-expanded', 'false')
+    legendButton.addEventListener('click', () => eventCallbacks.onLegendRequested(legendButton))
+  }
   appendMonthArrow(headerRow, '›', 'Next month', isOnlyMonth || shownMonthFirstDate.slice(0, 7) >= latestDate.slice(0, 7), 31)
   const dayGrid = appendElement(monthElement, 'div', 'bt-cycle-calendar-grid')
   for (const oneInitial of WEEKDAY_INITIALS) appendElement(dayGrid, 'span', 'bt-calendar-day-picker-weekday', oneInitial)

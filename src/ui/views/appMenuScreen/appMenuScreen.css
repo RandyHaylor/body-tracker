@@ -9,10 +9,10 @@
 .bt-app-menu-screen-panel {
   position: fixed;
   right: calc(var(--menu-button-right) + env(safe-area-inset-right));
-  bottom: calc(1.1rem + 58px + 0.7rem + env(safe-area-inset-bottom));
+  bottom: calc(var(--menu-button-bottom) + 58px + 0.7rem + env(safe-area-inset-bottom));
   z-index: 16;
   width: min(18.5rem, calc(100vw - 2.2rem));
-  max-height: calc(100dvh - 58px - 3rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 58px - var(--menu-button-bottom) - 1.9rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;

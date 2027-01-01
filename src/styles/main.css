@@ -119,7 +119,8 @@
   --color-log-other: #cccccc;
 
   /* The round menu button, and the menu above it. */
-  --menu-button-right: 1.1rem;
+  --menu-button-right: 0.55rem;
+  --menu-button-bottom: 0.55rem;
 
   /* Raised buttons, lit from above, and the round keys, lit from the upper left:
      a thin light line, light at the top, shade at the bottom, a drop shadow. All
@@ -429,7 +430,7 @@ body {
   /* Around the app it is black, in light mode too. */
   html { overflow: hidden; background: #0d0d11; }
   /* Still over the corner of the cycle panel, which is further in here. */
-  :root { --menu-button-right: 2.9rem; }
+  :root { --menu-button-right: 1.45rem; }
   body {
     width: 480px;
     margin: 0 auto;
@@ -449,6 +450,8 @@ header.application-top-menu-region {
   top: 0;
   z-index: 10;
 }
+
+header.application-top-menu-region[hidden] { display: none; }
 
 .application-top-menu-slim-bar {
   display: flex;

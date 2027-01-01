@@ -1,6 +1,6 @@
 // The round menu button floating at the bottom right: three lines while the menu
-// is closed, an X while it is open. Home and the menu are separate screens and
-// each draws its own; wasJustChanged makes the new one start in the former shape
+// is closed, an X while it is open. Home, the views of the cycle and the menu are
+// separate screens and each draws its own; wasJustChanged makes the new one start in the former shape
 // and turn into its own, as if it were the same button.
 //
 // Signature: renderFloatingMenuButton(rootElement, { isMenuOpen, wasJustChanged }, { onTapped() })

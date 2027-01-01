@@ -801,3 +801,313 @@ button.bt-cycle-entries-row-open { cursor: pointer; touch-action: manipulation; 
   cursor: pointer;
   touch-action: manipulation;
 }
+
+/* Landscape: the calendar at the left, the rest at the right (user, 2027-01-01). Only the
+   calendar view, and only where there is room for both. --day-height is for six weeks, so the
+   calendar is as high in every month. */
+.bt-cycle-legend-button,
+.bt-cycle-overview-side-note,
+.bt-cycle-legend-cover,
+.bt-cycle-legend-layer { display: none; }
+
+@media (orientation: landscape) and (min-width: 640px) {
+  /* The whole window instead of the width of a phone. */
+  body:has(> .bt-cycle-overview-shell--calendar) {
+    width: 100%;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    border-inline: none;
+  }
+
+  main.bt-cycle-overview-shell.bt-cycle-overview-shell--calendar {
+    --add-button-height: 3.25rem;
+    --add-button-gap: 0.6rem;
+    --day-height: min(6.3rem, calc((100dvh - 14rem) / 6));
+    --day-tile-size: min(2.7rem, calc(var(--day-height) - 1.2rem));
+    --side-padding: 1.3rem;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(23rem, 1fr);
+    align-content: center;
+    gap: 1.5rem;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 77.5rem;
+    margin-inline: auto;
+    padding: 1.5rem;
+    overflow: hidden;
+  }
+
+  .bt-cycle-overview-shell--calendar > .bt-cycle-overview-content {
+    display: grid;
+    align-items: center;
+    min-width: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .bt-cycle-overview-shell--calendar .bt-cycle-calendar,
+  .bt-cycle-overview-shell--calendar .bt-cycle-month { grid-template-columns: minmax(0, 1fr); }
+
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar .bt-cycle-calendar { gap: 1rem; padding: 1.1rem 1.3rem 1.3rem; }
+  /* The month is in the middle, Legend halfway between it and the next arrow (user, 2027-01-01). */
+  .bt-cycle-overview-shell--calendar .bt-cycle-month-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    container-type: inline-size;
+    font-size: 1.25rem;
+  }
+
+  .bt-cycle-overview-shell--calendar .bt-cycle-month-header > .bt-calendar-day-picker-month-title { grid-column: 3; white-space: nowrap; }
+  .bt-cycle-overview-shell--calendar .bt-cycle-month-header > .bt-cycle-legend-button { grid-column: 4; justify-self: center; }
+  .bt-cycle-overview-shell--calendar .bt-cycle-month-header > .bt-cycle-month-arrow:last-child { grid-column: 5; }
+
+  /* A narrow calendar: smaller, so Legend fits in its half. */
+  @container (max-width: 27rem) {
+    .bt-cycle-overview-shell--calendar .bt-cycle-month-header > .bt-calendar-day-picker-month-title { font-size: 0.95rem; }
+    .bt-cycle-overview-shell--calendar .bt-cycle-month-header > .bt-cycle-legend-button { padding: 0 0.5rem; font-size: 0.75rem; }
+  }
+
+  @container (max-width: 22rem) {
+    .bt-cycle-overview-shell--calendar .bt-cycle-month-header > .bt-calendar-day-picker-month-title { font-size: 0.875rem; }
+    .bt-cycle-overview-shell--calendar .bt-cycle-month-header > .bt-cycle-legend-button { padding: 0 0.35rem; }
+    .bt-cycle-overview-shell--calendar .bt-cycle-month-header > .bt-cycle-month-arrow { width: 2rem; height: 2rem; }
+  }
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar .bt-cycle-calendar-day { height: var(--day-height); }
+
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar .bt-cycle-calendar-day .bt-cycle-calendar-tile {
+    width: var(--day-tile-size);
+    height: var(--day-tile-size);
+    font-size: 1.1rem;
+  }
+
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar .bt-cycle-calendar-day .bt-cycle-calendar-bar,
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar .bt-cycle-calendar-no-periods { inset-block: calc((var(--day-height) - var(--day-tile-size) - 0.4rem) / 2); }
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar .bt-cycle-calendar-ovulation { inset-block: calc((var(--day-height) - var(--day-tile-size) - 1rem) / 2); }
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar .bt-cycle-calendar-circle { width: min(100%, calc(var(--day-tile-size) + 0.5rem)); }
+  .bt-cycle-overview-shell--calendar .bt-cycle-calendar > .bt-cycle-calendar-legend,
+  .bt-cycle-overview-shell--calendar .bt-cycle-calendar > .bt-cycle-overview-note { display: none; }
+
+  .bt-cycle-legend-button {
+    position: relative;
+    display: block;
+    min-height: 2.2rem;
+    padding: 0 0.9rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--color-surface-light);
+    color: var(--color-text);
+    font-size: 0.85rem;
+    font-weight: 650;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* A larger area to tap than it shows. */
+  .bt-cycle-legend-button::after {
+    content: '';
+    position: absolute;
+    inset: -0.35rem -0.2rem;
+  }
+
+  .bt-cycle-legend-button[aria-expanded="true"] {
+    background: var(--color-accent);
+    --button-hover-tint: var(--color-accent-hover);
+    color: var(--color-on-accent);
+  }
+
+  /* The right side: today, the buttons in the free height, the row to leave at the bottom. */
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar > .bt-cycle-overview-footer {
+    grid-area: 1 / 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    min-width: 0;
+    padding: var(--side-padding);
+    border: 1px solid var(--color-line);
+    border-radius: var(--style-card-radius, 18px);
+    background: var(--color-surface);
+    box-shadow: var(--style-card-shadow, none);
+  }
+
+  .bt-cycle-overview-shell--calendar .bt-cycle-overview-today {
+    order: 1;
+    color: var(--color-text);
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .bt-cycle-overview-side-note { display: block; order: 2; }
+
+  .bt-cycle-overview-shell--calendar .bt-cycle-add-row {
+    flex: 1;
+    order: 3;
+    grid-template-rows: repeat(2, minmax(var(--add-button-height), 1fr));
+    max-height: 13rem;
+    margin-block: auto;
+  }
+
+  .bt-cycle-overview-shell--calendar .bt-cycle-add-button--spotting,
+  .bt-cycle-overview-shell--calendar .bt-cycle-add-button--period { border-radius: 2.2rem; white-space: normal; }
+  .bt-cycle-overview-shell--calendar .bt-cycle-add-button--more { align-self: end; height: 2.75rem; }
+
+  .bt-cycle-overview-shell--calendar .bt-cycle-overview-navigation-row {
+    order: 4;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-right: calc(58px + 0.75rem);
+  }
+
+  /* The round menu button, at the end of that row. */
+  .bt-cycle-overview-shell--calendar > .bt-floating-menu-button {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    grid-area: 1 / 2;
+    place-self: end;
+    margin: 0 var(--side-padding) calc(var(--side-padding) - 3px) 0;
+  }
+
+  .bt-cycle-legend-cover {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+  }
+
+  .bt-cycle-legend-layer {
+    z-index: 31;
+    grid-area: 1 / 2;
+    display: block;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 0;
+    min-height: 100%;
+    padding: 1.1rem 1rem;
+    border-radius: var(--style-card-radius, 18px);
+    background: color-mix(in srgb, var(--color-shade) 30%, transparent);
+    pointer-events: none;
+  }
+
+  .bt-cycle-legend-panel {
+    display: grid;
+    gap: 0.7rem;
+    padding: 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 24px;
+    background: var(--color-background);
+    box-shadow: 0 24px 48px -12px var(--color-shadow-strong), 0 6px 16px -4px var(--color-shadow);
+  }
+
+  .bt-cycle-legend-panel-title { margin: 0 0.3rem; font-size: 1.2rem; }
+
+  .bt-cycle-legend-panel .bt-cycle-calendar-legend {
+    display: grid;
+    gap: 0.7rem;
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+
+  .bt-cycle-legend-panel .bt-cycle-calendar-legend .bt-cycle-calendar-legend-group {
+    grid-template-columns: auto;
+    grid-auto-rows: auto;
+    gap: 0.15rem;
+    padding: 0.75rem 0.9rem 0.7rem;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
+    border-radius: 17px;
+    background: var(--color-surface);
+  }
+
+  .bt-cycle-legend-panel .bt-cycle-calendar-legend-name {
+    margin-bottom: 0.2rem;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .bt-cycle-legend-panel .bt-cycle-calendar-legend-item { gap: 0.8rem; min-height: 2rem; }
+
+  .bt-cycle-legend-panel .bt-cycle-calendar-legend-item .bt-cycle-calendar-legend-swatch {
+    box-sizing: border-box;
+    justify-content: center;
+    width: 2.3rem;
+    height: 1.25rem;
+    margin: 0;
+    border-radius: 8px;
+  }
+
+  .bt-cycle-legend-panel .bt-cycle-overview-note { margin-top: 0.3rem; line-height: 1.35; }
+}
+
+/* Little height: the legend's parts beside each other. */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 700px) {
+  .bt-cycle-legend-layer { padding: 0.8rem; }
+  .bt-cycle-legend-panel { gap: 0.45rem; padding: 0.7rem; }
+  .bt-cycle-legend-panel-title { font-size: 1.05rem; }
+
+  .bt-cycle-legend-panel .bt-cycle-calendar-legend {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .bt-cycle-legend-panel .bt-cycle-calendar-legend .bt-cycle-calendar-legend-group { padding: 0.55rem 0.65rem; }
+  .bt-cycle-legend-panel .bt-cycle-calendar-legend-item { gap: 0.5rem; min-height: 1.75rem; }
+  .bt-cycle-legend-panel .bt-cycle-calendar-legend-item .bt-cycle-calendar-legend-swatch { width: 1.9rem; }
+  .bt-cycle-legend-panel .bt-cycle-overview-note { margin-top: 0.15rem; font-size: 0.72rem; line-height: 1.25; }
+}
+
+/* A phone held sideways: little height, so no frames. */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 480px) {
+  main.bt-cycle-overview-shell.bt-cycle-overview-shell--calendar {
+    --add-button-height: 2.75rem;
+    --day-height: min(2.7rem, calc((100dvh - 9.4rem) / 6));
+    --day-tile-size: min(1.75rem, calc(var(--day-height) - 0.7rem));
+    --side-padding: 0px;
+    --menu-button-right: 0.55rem;
+    grid-template-columns: minmax(0, 1.25fr) minmax(19rem, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    gap: 1rem;
+    padding: 0.6rem 0.75rem 0.4rem;
+  }
+
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar .bt-cycle-calendar,
+  .bt-cycle-overview-shell--calendar .bt-cycle-month { gap: 0.35rem; }
+
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar .bt-cycle-calendar { padding: 0.5rem 0.7rem 0.6rem; }
+  .bt-cycle-overview-shell--calendar .bt-cycle-month-header { font-size: 1rem; }
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar .bt-cycle-calendar-day .bt-cycle-calendar-tile { font-size: 0.85rem; }
+  .bt-cycle-legend-button { min-height: 1.9rem; }
+
+  .bt-cycle-overview-shell.bt-cycle-overview-shell--calendar > .bt-cycle-overview-footer {
+    gap: 0.55rem;
+    border: none;
+    background: none;
+    box-shadow: none;
+  }
+
+  .bt-cycle-overview-shell--calendar .bt-cycle-overview-today { font-size: 1rem; font-weight: 600; }
+  .bt-cycle-overview-shell--calendar .bt-cycle-add-row { max-height: 7.5rem; }
+
+  /* No room for the moon beside both buttons on a small phone. */
+  .bt-cycle-overview-shell--calendar .bt-view-menu-button { padding-inline: 0.9rem; }
+
+  .bt-cycle-overview-shell--calendar > .bt-floating-menu-button {
+    position: fixed;
+    right: calc(var(--menu-button-right) + env(safe-area-inset-right));
+    bottom: calc(var(--menu-button-bottom) + env(safe-area-inset-bottom));
+    margin: 0;
+  }
+
+  .bt-cycle-legend-layer { margin: -0.3rem -0.4rem -0.2rem -0.5rem; padding: 0.35rem; }
+
+  /* The panel covers this line; its first letter would show at the round corner. */
+  .bt-cycle-overview-shell--calendar:has(> .bt-cycle-legend-layer) .bt-cycle-overview-today { visibility: hidden; }
+}
+
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 760px) and (max-height: 480px) {
+  .bt-cycle-overview-shell--calendar .bt-cycle-overview-moon { display: none; }
+  .bt-cycle-overview-shell--calendar .bt-cycle-overview-navigation-row { grid-template-columns: 1fr 1fr; }
+}

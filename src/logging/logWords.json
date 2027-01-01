@@ -74,7 +74,8 @@
     "temperatureUnit": "temperature unit",
     "colorMode": "light or dark",
     "colorPaletteId": "colors",
-    "customColors": "own colors"
+    "customColors": "own colors",
+    "debugBarIsShown": "debug bar"
   },
   "errorCodes": {
     "noConnection": "no answer from Google",

@@ -3,10 +3,11 @@
 //
 // Signature: renderCycleSettingsScreen(rootElement, applicationState, eventCallbacks)
 //   applicationState: { cycle, cycleStatus (see estimateMenstrualCycleStatusForDate),
-//                       todayDate, scrollPosition? }
+//                       todayDate, scrollPosition?, menuWasJustClosed? }
 //   eventCallbacks:   { onCycleChangeRequested(changedCycleFields, scrollPosition): shows the
 //                       screen anew, onWordSwapsChanged(wordSwaps): does not,
-//                       onEnterCycleInfoRequested(), onViewPicked(viewName), onBackRequested() }
+//                       onEnterCycleInfoRequested(), onViewPicked(viewName), onBackRequested(),
+//                       onAppMenuRequested(scrollPosition) }
 
 import setupQuestionsJsonContents from '../../../policy/menstrualCycleSetup.questions.json' with { type: 'json' }
 import { detectUsualLengths } from '../../../cycles/detectUsualLengths.js'
@@ -231,7 +232,8 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
 
   const footerElement = appendElement(rootElement, 'div', 'bt-cycle-overview-footer bt-fixed-bottom-action-bar')
   const navigation = renderCycleNavigation(footerElement, {
-    cycleStatus: applicationState.cycleStatus, todayDate: applicationState.todayDate, cycleWords: readCycleWords(cycle), shownViewName: 'Settings', leaveText: 'Back'
+    cycleStatus: applicationState.cycleStatus, todayDate: applicationState.todayDate, cycleWords: readCycleWords(cycle), shownViewName: 'Settings', leaveText: 'Back',
+    menuWasJustClosed: applicationState.menuWasJustClosed
   }, {
     onViewPicked(viewName) {
       wordSwapsCard.saveTypedWords()
@@ -240,6 +242,10 @@ export function renderCycleSettingsScreen(rootElement, applicationState, eventCa
     onBackRequested() {
       wordSwapsCard.saveTypedWords()
       eventCallbacks.onBackRequested()
+    },
+    onAppMenuRequested() {
+      wordSwapsCard.saveTypedWords()
+      eventCallbacks.onAppMenuRequested(contentElement.scrollTop)
     }
   })
 

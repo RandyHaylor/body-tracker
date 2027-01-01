@@ -794,9 +794,14 @@ const SCREEN_DISPATCH_TABLE = {
       }
     })
   },
+  // Closing it goes back to the screen it was opened on, also after a visit to one of the
+  // screens in it. menuOpenedOn: { screenName, transitionParameters } of a view of the
+  // cycle; without it Home.
   appMenu: function dispatchAppMenu(context) {
+    const { menuWasJustOpened, menuOpenedOn } = context.transitionParameters
+    if (menuWasJustOpened) context.applicationState.menuOpenedOn = menuOpenedOn || null
     context.renderFunctions.renderAppMenuScreen(context.mountElement, {
-      ...context.applicationState, menuWasJustOpened: Boolean(context.transitionParameters.menuWasJustOpened),
+      ...context.applicationState, menuWasJustOpened: Boolean(menuWasJustOpened),
       cycleIsTracked: readUserCyclesFromApplicationState(context.applicationState).length > 0
     }, {
       onUserChoseNewTopic() { context.transitionToScreen('createImportTopic', {}) },
@@ -835,7 +840,13 @@ const SCREEN_DISPATCH_TABLE = {
         context.transitionToScreen('login', {})
       },
       onUserChosePrivacyPolicy() { context.transitionToScreen('privacyPolicy', {}) },
-      onUserRequestedClose() { context.transitionToScreen('home', { menuWasJustClosed: true }) }
+      onUserRequestedClose() {
+        const placeToShow = context.applicationState.menuOpenedOn
+        // The cycle can be gone by now.
+        const isStillThere = placeToShow && findUserCycle(context, placeToShow.transitionParameters.cycleId)
+        const { screenName, transitionParameters } = isStillThere ? placeToShow : { screenName: 'home', transitionParameters: {} }
+        context.transitionToScreen(screenName, { ...transitionParameters, menuWasJustClosed: true })
+      }
     })
   },
   // Those that travel go into the user data, with a copy on this device: the colors are
@@ -1057,6 +1068,9 @@ const SCREEN_DISPATCH_TABLE = {
       },
       onSettingsRequested() { context.transitionToScreen('cycleSettings', { cycleId }) },
       onReportsRequested() { context.transitionToScreen('reports', { returnTo: { screenName: 'cycleOverview', transitionParameters: { cycleId } } }) },
+      onAppMenuRequested(placeToShow) {
+        context.transitionToScreen('appMenu', { menuWasJustOpened: true, menuOpenedOn: { screenName: 'cycleOverview', transitionParameters: { cycleId, ...placeToShow } } })
+      },
       onBackRequested() { context.transitionToScreen('home', {}) }
     })
   },
@@ -1145,7 +1159,7 @@ const SCREEN_DISPATCH_TABLE = {
     const cycle = findUserCycle(context, cycleId)
     const todayDate = readTodayLocalCalendarDate()
     context.renderFunctions.renderCycleSettingsScreen(context.mountElement, {
-      cycle, todayDate, scrollPosition: settingsParameters.scrollPosition,
+      cycle, todayDate, scrollPosition: settingsParameters.scrollPosition, menuWasJustClosed: Boolean(settingsParameters.menuWasJustClosed),
       cycleStatus: estimateMenstrualCycleStatusForDate(readCycleEntriesFromApplicationState(context.applicationState), cycle, todayDate)
     }, {
       onCycleChangeRequested(changedCycleFields, scrollPosition) {
@@ -1173,6 +1187,13 @@ const SCREEN_DISPATCH_TABLE = {
           if (openedFromAppOptions) context.transitionToScreen('appOptions', {})
           else context.transitionToScreen('cycleOverview', { cycleId })
         })
+      },
+      // Without openedFromAppOptions: else Back, and then closing the menu, would lead
+      // here again and again.
+      onAppMenuRequested(scrollPosition) {
+        leaveWhenWordsAreSaved(() => context.transitionToScreen('appMenu', {
+          menuWasJustOpened: true, menuOpenedOn: { screenName: 'cycleSettings', transitionParameters: { cycleId, scrollPosition } }
+        }))
       }
     })
   },

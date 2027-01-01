@@ -1,13 +1,15 @@
 // What the marks of the calendar mean, and where the estimates come from.
 //
-// Signature: renderCycleLegend(parentElement, { cycle, cycleWords, hasEstimates, hasEstimatedStarts, hasOvulation })
+// Signature: renderCycleLegend(parentElement, { cycle, cycleWords, hasEstimates, hasEstimatedStarts, hasOvulation, isInPanel? })
+//   isInPanel: the note is below the estimates, without the number that opens the sources:
+//              any tap closes that panel.
 
 import { buildDashedCircleSvgMarkup } from '../../widgets/dashedCircle/buildDashedCircleSvgMarkup.js'
 import { createSourceNumbers } from '../../widgets/sourceNumbers/createSourceNumbers.js'
 
 const FOOTNOTE_TEXT = '* Estimates based on your averages and published research.'
 
-export function renderCycleLegend(parentElement, { cycle, cycleWords, hasEstimates, hasEstimatedStarts, hasOvulation }) {
+export function renderCycleLegend(parentElement, { cycle, cycleWords, hasEstimates, hasEstimatedStarts, hasOvulation, isInPanel = false }) {
   const ownerDocument = parentElement.ownerDocument
   function appendElement(containerElement, tagName, className, textContent) {
     const createdElement = ownerDocument.createElement(tagName)
@@ -16,9 +18,11 @@ export function renderCycleLegend(parentElement, { cycle, cycleWords, hasEstimat
     containerElement.appendChild(createdElement)
     return createdElement
   }
+  let lastGroupElement = null
   function appendLegendGroup(groupName) {
     const groupElement = appendElement(legendElement, 'div', 'bt-cycle-calendar-legend-group')
     appendElement(groupElement, 'b', 'bt-cycle-calendar-legend-name', groupName)
+    lastGroupElement = groupElement
     return function appendLegendItem(itemName, swatchClassName, swatchText) {
       const legendItem = appendElement(groupElement, 'span', 'bt-cycle-calendar-legend-item')
       const swatchElement = appendElement(legendItem, 'i', 'bt-cycle-calendar-legend-swatch ' + swatchClassName, swatchText)
@@ -44,5 +48,6 @@ export function renderCycleLegend(parentElement, { cycle, cycleWords, hasEstimat
   appendEstimate(cycleWords.follicular, 'bt-cycle-overview-phase--follicular bt-cycle-calendar-bar--estimated')
   appendEstimate(cycleWords.luteal, 'bt-cycle-overview-phase--luteal bt-cycle-calendar-bar--estimated' + (hasEstimatedStarts ? ' bt-cycle-calendar-legend-swatch--below-start' : ''))
   if (hasOvulation) appendEstimate(cycleWords.ovulation, 'bt-cycle-calendar-legend-swatch--ovulation')
-  createSourceNumbers(parentElement)(appendElement(parentElement, 'p', 'bt-cycle-overview-note', FOOTNOTE_TEXT), 'calendarEstimates')
+  if (isInPanel) appendElement(lastGroupElement, 'p', 'bt-cycle-overview-note', FOOTNOTE_TEXT)
+  else createSourceNumbers(parentElement)(appendElement(parentElement, 'p', 'bt-cycle-overview-note', FOOTNOTE_TEXT), 'calendarEstimates')
 }

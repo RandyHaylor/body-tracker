@@ -8,7 +8,8 @@
 //   applicationState: { cycle, cyclePhases (see listCyclePhases), cycleStatus, cycleEntries,
 //                       userEntries, userTopics?, todayDate, deviceSpecificSettings?,
 //                       shownViewName? ('Calendar' unless 'Overview' or 'Entries'),
-//                       shownDate?: scrolled to in Entries, shownPhaseType?, scrollPosition? }
+//                       shownDate?: scrolled to in Entries, shownPhaseType?, scrollPosition?,
+//                       shownMonthFirstDate?, menuWasJustClosed? }
 //   The user chooses which topics are included. The cycle keeps the ones taken
 //   out (hiddenOverviewTopicIds), so a new topic shows by itself.
 //   eventCallbacks:   { onDaysMarked({ periods, spottingDates }, shownPlace),
@@ -17,8 +18,9 @@
 //                       onTopicPicked(topicId), onGeneralEntryRequested(userEntry, calendarDate),
 //                       onNotHavingPeriodsRequested(cycleEntry|null, calendarDate),
 //                       onHiddenTopicsChangeRequested(hiddenTopicIds, shownPlace),
-//                       onSettingsRequested(), onReportsRequested(), onBackRequested() }
-//   shownPlace: { shownViewName, shownDate?, shownPhaseType?, scrollPosition? }, to come back to
+//                       onSettingsRequested(), onReportsRequested(), onBackRequested(),
+//                       onAppMenuRequested(shownPlace) }
+//   shownPlace: { shownViewName, shownDate?, shownPhaseType?, scrollPosition?, shownMonthFirstDate? }, to come back to
 
 import notHavingPeriods from '../../../policy/notHavingPeriods.json' with { type: 'json' }
 import { convertIsoTimestampToLocalCalendarDateString } from '../../../cycles/convertIsoTimestampToLocalCalendarDateString.js'
@@ -40,11 +42,14 @@ import { listOverviewItems } from './listOverviewItems.js'
 import { readEarliestEntryMonth } from './readEarliestEntryMonth.js'
 import { renderCycleEntriesView } from './renderCycleEntriesView.js'
 import { renderCycleLegend } from './renderCycleLegend.js'
+import { renderCycleLegendPanel } from './renderCycleLegendPanel.js'
 import { renderCycleMonth } from './renderCycleMonth.js'
 import { renderCycleNavigation } from './renderCycleNavigation.js'
 import { renderDayMarking } from './renderDayMarking.js'
 import { renderSymptomChoice } from './renderSymptomChoice.js'
 import { renderSymptomEntryPanel } from './renderSymptomEntryPanel.js'
+
+const ESTIMATES_NOTE_TEXT = '* Estimates based on your averages and published research.'
 
 export function renderCycleOverviewScreen(rootElement, applicationState, eventCallbacks) {
   const ownerDocument = rootElement.ownerDocument || globalThis.document
@@ -64,7 +69,8 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
 
   let shownViewName = applicationState.shownViewName || 'Calendar'
   let shownPhaseType = applicationState.shownPhaseType || 'all'
-  let shownMonthFirstDate = todayDate.slice(0, 7) + '-01'
+  let shownMonthFirstDate = applicationState.shownMonthFirstDate || todayDate.slice(0, 7) + '-01'
+  let menuWasJustClosed = Boolean(applicationState.menuWasJustClosed)
   let removeQuestion = null
   let cleanupCallbacks = []
 
@@ -83,6 +89,7 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     for (const cleanupPart of cleanupCallbacks) cleanupPart()
     cleanupCallbacks = []
     closeQuestion()
+    rootElement.classList.remove('bt-cycle-overview-shell--calendar')
     rootElement.replaceChildren()
   }
   function closeQuestion() {
@@ -109,14 +116,19 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     return appendElement(rootElement, 'div', 'bt-cycle-overview-footer bt-fixed-bottom-action-bar')
   }
   function appendTodayAndNavigation(footerElement) {
-    const { cleanupNavigation } = renderCycleNavigation(footerElement, { cycleStatus, todayDate, cycleWords, shownViewName, leaveText: 'Home' }, {
+    const { cleanupNavigation } = renderCycleNavigation(footerElement, { cycleStatus, todayDate, cycleWords, shownViewName, leaveText: 'Home', menuWasJustClosed }, {
       onViewPicked(viewName) {
         if (viewName === 'Reports') eventCallbacks.onReportsRequested()
         else if (viewName === 'Settings') eventCallbacks.onSettingsRequested()
         else showView(viewName)
       },
-      onBackRequested: () => eventCallbacks.onBackRequested()
+      onBackRequested: () => eventCallbacks.onBackRequested(),
+      onAppMenuRequested() {
+        const scrollingElement = rootElement.querySelector('.bt-cycle-overview-content')
+        eventCallbacks.onAppMenuRequested({ shownViewName, shownPhaseType, shownMonthFirstDate, scrollPosition: scrollingElement.scrollTop })
+      }
     })
+    menuWasJustClosed = false
     cleanupCallbacks.push(cleanupNavigation)
   }
   function showView(viewName, shownDate = null) {
@@ -126,11 +138,12 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     else if (viewName === 'Entries') showEntries(shownDate)
     else showCalendar()
   }
-  function renderMonth(parentElement, monthState, onDayTapped, rerender) {
+  function renderMonth(parentElement, monthState, onDayTapped, rerender, onLegendRequested) {
     return renderCycleMonth(parentElement, {
       cycle, cyclePhases, todayDate, shownMonthFirstDate, earliestMonthFirstDate: readEarliestEntryMonth(todayDate), datesWithEntries, spottingDates: new Set(spottingDates), cycleWords, ...monthState
     }, {
       onDayTapped,
+      onLegendRequested,
       onMonthShown(monthFirstDate) {
         shownMonthFirstDate = monthFirstDate
         rerender()
@@ -144,19 +157,38 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     spottingDates, listDatesOfPeriods(allItems.map(({ firstDate, lastDate }) => ({ startDate: firstDate, endDate: lastDate })))
   ).filter((oneDate) => oneDate <= todayDate))
 
+  // In landscape the calendar is at the left and the rest at the right, and the legend is
+  // behind a button (user, 2027-01-01): see "Landscape" in cycleOverviewScreen.css.
   function showCalendar() {
+    rootElement.classList.add('bt-cycle-overview-shell--calendar')
+    const legendState = {
+      cycle, cycleWords,
+      hasEstimates: cyclePhases.some(({ type, startIsEstimated }) => type === 'follicular' || type === 'luteal' || (type === 'menstrual' && startIsEstimated)),
+      hasEstimatedStarts: listEstimatedPeriodStarts(cyclePhases, cycle, todayDate).length > 0,
+      hasOvulation: listLikelyOvulationDays(cyclePhases, cycle).length > 0
+    }
+    let removeLegendPanel = null
+    function closeLegend(legendButton) {
+      if (removeLegendPanel) removeLegendPanel()
+      removeLegendPanel = null
+      if (legendButton) legendButton.setAttribute('aria-expanded', 'false')
+    }
+    function toggleLegend(legendButton) {
+      if (removeLegendPanel) {
+        closeLegend(legendButton)
+        return
+      }
+      legendButton.setAttribute('aria-expanded', 'true')
+      removeLegendPanel = renderCycleLegendPanel(rootElement, legendState, { onClosed: () => closeLegend(legendButton) })
+    }
+    cleanupCallbacks.push(() => closeLegend(null))
     const contentElement = appendContent()
     const cardElement = appendElement(contentElement, 'div', 'bt-cycle-calendar')
     function rerenderCard() {
       cardElement.replaceChildren()
       const knownDates = [...datesWithEntries].concat(cyclePhases.map((onePhase) => onePhase.startDate)).sort()
-      renderMonth(cardElement, { earliestMonthFirstDate: (knownDates[0] || todayDate).slice(0, 7) + '-01' }, (calendarDate) => showView('Entries', calendarDate), rerenderCard)
-      renderCycleLegend(cardElement, {
-        cycle, cycleWords,
-        hasEstimates: cyclePhases.some(({ type, startIsEstimated }) => type === 'follicular' || type === 'luteal' || (type === 'menstrual' && startIsEstimated)),
-        hasEstimatedStarts: listEstimatedPeriodStarts(cyclePhases, cycle, todayDate).length > 0,
-        hasOvulation: listLikelyOvulationDays(cyclePhases, cycle).length > 0
-      })
+      renderMonth(cardElement, { earliestMonthFirstDate: (knownDates[0] || todayDate).slice(0, 7) + '-01' }, (calendarDate) => showView('Entries', calendarDate), rerenderCard, toggleLegend)
+      renderCycleLegend(cardElement, legendState)
     }
     rerenderCard()
 
@@ -171,6 +203,7 @@ export function renderCycleOverviewScreen(rootElement, applicationState, eventCa
     appendAddButton('•••', 'more', showSymptomChoice)
     addRow.lastChild.setAttribute('aria-label', 'Log something else')
     appendTodayAndNavigation(footerElement)
+    if (legendState.hasEstimates) createSourceNumbers(rootElement)(appendElement(footerElement, 'p', 'bt-cycle-overview-note bt-cycle-overview-side-note', ESTIMATES_NOTE_TEXT), 'calendarEstimates')
   }
 
   function showDayMarking(isSpotting) {

@@ -19,6 +19,7 @@ export function createDefaultDeviceSpecificUserSettings() {
     appStyleId: appOptions.appStyles[0].id,
     colorMode: appOptions.colorMode.standard,
     colorPaletteId: appOptions.colorPalettes[0].id,
-    customColors: null
+    customColors: null,
+    debugBarIsShown: false
   };
 }

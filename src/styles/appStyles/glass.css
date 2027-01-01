@@ -32,6 +32,7 @@
   --style-solid-1: light-dark(#fbf8ff, #221c35);
   --style-solid-2: light-dark(#f0e9fb, #302947);
   --style-solid-3: light-dark(#e4d9f5, #3e355a);
+  --style-card-radius: 26px;
   --style-field: light-dark(rgba(255, 255, 255, 0.5), rgba(16, 12, 30, 0.5));
   --style-card-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.22)), 0 14px 34px -16px light-dark(rgba(70, 40, 120, 0.35), rgba(0, 0, 0, 0.8));
 }
@@ -54,6 +55,7 @@
 :where(:root[data-app-style="glass"]) .bt-pop-up:not(:has(> .bt-pop-up-card)),
 :where(:root[data-app-style="glass"]) .bt-app-menu-screen-panel,
 :where(:root[data-app-style="glass"]) .bt-view-menu-list,
+:where(:root[data-app-style="glass"]) .bt-cycle-legend-panel,
 :where(:root[data-app-style="glass"]) .bt-guided-tour-tip,
 :where(:root[data-app-style="glass"]) .bt-cycle-entry-panel-time .bt-date-and-time-entry-panel {
   --color-surface: var(--style-solid-1);
